@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rok · vladacech.cz</title>
+<meta name="description" content="Rok v aplikacích – shrnutí commitů, učení v Engramu, deníku Daily, auta a Zpěvníku.">
+<meta name="theme-color" content="#050505">
+
+<!--
+  Roční shrnutí ve stylu „stories“ (klepnutím vpravo dál, vlevo zpět, šipky na klávesnici).
+  Zdroje dat – jen čtení, nic se nikam neodesílá ani nepřepisuje:
+  - commity webu z veřejného GitHub API (repo Vladaczech/vladaweb), deck a knihovna Engramu z raw.githubusercontent.com
+  - Engram: IndexedDB `engram` (store `kv`, klíče `core` a `logs`), záložně localStorage `engram:core` / `engram:logs`
+    (databáze se otevírá bez verze; když neexistuje, upgrade se zruší, aby tahle stránka nic nezaložila)
+  - Daily: localStorage `daily:v1` (dny v koších RRRR-MM, auto v koši `car`)
+  - Zpěvník: localStorage `zpevnik:v1` (písně v koších s0–sf, složky v `cfg`)
+  Vzkaz do dalšího roku je jen v tomhle zařízení: localStorage `rok:vzkazy` = { rok: { t, at } }; ukáže se od 1. ledna toho roku.
+  `?demo` = ukázková data jen v paměti.
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #050505; --panel: #0c0c0c; --line: #1b1b1b; --line-2: #2b2b2b;
+    --text: #ececec; --muted: #8c8c8c; --muted-2: #555;
+    --neon: #39ff88;
+    --again: #ff5d6c; --hard: #ffb547; --good: #39ff88; --easy: #4dc3ff;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+    --sans: "Inter", system-ui, sans-serif;
+    --display: "Space Grotesk", "Inter", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); }
+  body {
+    font-family: var(--sans); -webkit-font-smoothing: antialiased; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; min-height: 100dvh;
+  }
+
+  .story {
+    --a: var(--neon);
+    position: relative; width: 100%; max-width: 460px; height: 100vh; height: 100dvh; overflow: hidden;
+    background: var(--bg); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    cursor: pointer; isolation: isolate;
+  }
+  @media (min-width: 600px) {
+    .story { height: min(880px, calc(100dvh - 48px)); border: 1px solid var(--line-2); border-radius: 28px; }
+  }
+  .glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; transition: opacity .6s; }
+  .glow::before {
+    content: ""; position: absolute; inset: -25%;
+    background:
+      radial-gradient(55% 40% at 85% 8%, color-mix(in srgb, var(--a) 26%, transparent), transparent 70%),
+      radial-gradient(45% 35% at 5% 100%, color-mix(in srgb, var(--a) 14%, transparent), transparent 70%);
+    animation: drift 14s ease-in-out infinite alternate;
+  }
+  .glow::after {
+    content: ""; position: absolute; inset: 0; opacity: .5;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 32px 32px;
+    -webkit-mask-image: radial-gradient(80% 60% at 50% 40%, #000 20%, transparent 75%); mask-image: radial-gradient(80% 60% at 50% 40%, #000 20%, transparent 75%);
+  }
+  @keyframes drift { to { transform: translate(-6%, 5%) scale(1.08); } }
+
+  .bars {
+    position: absolute; z-index: 5; left: 14px; right: 14px; top: calc(env(safe-area-inset-top, 0px) + 12px);
+    display: flex; gap: 4px; pointer-events: none;
+  }
+  .bars i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .bars i b { display: block; height: 100%; width: 0; background: var(--text); }
+  .bars i.done b { width: 100%; }
+  .bars i.on b { width: 100%; transition: width .6s ease-out; }
+
+  .top {
+    position: absolute; z-index: 5; left: 16px; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 26px);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-2);
+  }
+  .top a { color: var(--muted); text-decoration: none; padding: 6px 0; }
+  .top a:hover { color: var(--text); }
+  .top .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--a); box-shadow: 0 0 10px var(--a); margin-right: 8px; vertical-align: 1px; }
+
+  .slide {
+    position: absolute; inset: 0; padding: calc(env(safe-area-inset-top, 0px) + 84px) 24px calc(env(safe-area-inset-bottom, 0px) + 56px);
+    display: flex; flex-direction: column; justify-content: flex-start; gap: 16px;
+    opacity: 0; visibility: hidden; transform: translateY(14px);
+    transition: opacity .4s, transform .4s, visibility 0s .4s; overflow-y: auto; scrollbar-width: none;
+  }
+  .slide::-webkit-scrollbar { display: none; }
+  .slide.on { opacity: 1; visibility: visible; transform: none; transition: opacity .4s, transform .4s; }
+  .slide > * { flex: none; }
+  .slide > :first-child { margin-top: auto; }
+  .slide > :last-child { margin-bottom: auto; }
+  .rv { opacity: 0; transform: translateY(14px); }
+  .slide.on .rv { animation: rv .65s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: calc(var(--i, 0) * 90ms + 100ms); }
+  @keyframes rv { to { opacity: 1; transform: none; } }
+
+  .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--a); }
+  .big { font-family: var(--display); font-weight: 700; font-size: clamp(64px, 21vw, 96px); line-height: .92; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .big small { display: block; font-size: 22px; letter-spacing: -.01em; font-weight: 500; color: var(--muted); margin-top: 10px; }
+  .huge { font-family: var(--display); font-weight: 700; font-size: clamp(110px, 38vw, 170px); line-height: .85; letter-spacing: -.06em;
+    background: linear-gradient(160deg, var(--text) 30%, var(--a)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 { font-family: var(--display); font-weight: 700; font-size: clamp(38px, 11vw, 50px); line-height: 1; letter-spacing: -.03em; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 26px; line-height: 1.1; letter-spacing: -.02em; }
+  .lead { font-size: 16px; line-height: 1.55; color: #b9b9b9; }
+  .lead b, .note b { color: var(--text); font-weight: 600; }
+  .note { font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .hl { color: var(--a); }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { border: 1px solid var(--line-2); border-radius: 16px; padding: 13px 14px; background: rgba(255,255,255,.025); min-width: 0; }
+  .stat b { display: block; font-family: var(--display); font-weight: 600; font-size: 25px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat > span { display: block; font-size: 12px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+  .stat.w { grid-column: 1 / -1; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font-family: var(--mono); font-size: 12px; padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line-2); color: #cfcfcf; background: rgba(255,255,255,.03); }
+  .chip em { font-style: normal; color: var(--a); margin-left: 6px; }
+  .chord { font-family: var(--display); font-weight: 700; font-size: 30px; padding: 10px 18px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--a) 45%, transparent); background: color-mix(in srgb, var(--a) 10%, transparent); }
+  .chord.k { font-size: 22px; opacity: .8; padding: 10px 14px; }
+
+  .chart { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart text { font-family: var(--mono); font-size: 8px; fill: var(--muted-2); }
+  .chart .bar { fill: rgba(255,255,255,.12); }
+  .chart .bar.mx { fill: var(--a); }
+  .slide.on .chart .bar { transform-box: fill-box; transform-origin: bottom; animation: grow .8s cubic-bezier(.2,.7,.2,1) backwards; animation-delay: calc(var(--i, 0) * 30ms + 300ms); }
+  @keyframes grow { from { transform: scaleY(0); } }
+
+  .grades { display: flex; height: 12px; border-radius: 6px; overflow: hidden; gap: 2px; }
+  .grades i { display: block; height: 100%; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+
+  .heat rect { rx: 1.6px; }
+  .heat .h0 { fill: rgba(255,255,255,.06); }
+  .heat .h1 { fill: var(--a); fill-opacity: .35; }
+  .heat .h2 { fill: var(--a); fill-opacity: .65; }
+  .heat .h3 { fill: var(--a); }
+  .heat .hf { fill: none; stroke: rgba(255,255,255,.06); stroke-width: .6; }
+  .heat .td { stroke: var(--text); stroke-width: .9; }
+
+  .letter { border: 1px solid var(--line-2); border-radius: 18px; padding: 18px; background: rgba(255,255,255,.03);
+    font-family: var(--display); font-size: 19px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+  .letter + .note { margin-top: -6px; }
+  textarea {
+    width: 100%; min-height: 110px; resize: vertical; font: inherit; font-size: 16px; line-height: 1.45; color: var(--text);
+    background: rgba(255,255,255,.04); border: 1px solid var(--line-2); border-radius: 14px; padding: 12px 14px; outline: none; user-select: text; -webkit-user-select: text;
+  }
+  textarea:focus { border-color: var(--a); }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; text-align: center;
+    padding: 12px 18px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text); background: rgba(255,255,255,.04);
+  }
+  .btn.p { background: var(--a); border-color: var(--a); color: #04140a; }
+  .btn:active { transform: scale(.97); }
+  .box { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line-2); padding-top: 16px; }
+
+  .hint {
+    position: absolute; z-index: 5; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); text-align: center;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted-2);
+    transition: opacity .4s; pointer-events: none;
+  }
+  .hint.off { opacity: 0; }
+  .spin { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line-2); border-top-color: var(--a); animation: sp 1s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glow::before, .slide.on .rv, .slide.on .chart .bar { animation: none !important; }
+    .rv { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="story" id="story" aria-roledescription="příběh">
+  <div class="glow"></div>
+  <div class="bars" id="bars"></div>
+  <div class="top"><a href="../aplikace.html">← rozcestník</a><span><span class="dot"></span><span id="yr">rok</span></span></div>
+  <main id="slides">
+    <section class="slide on"><div class="spin"></div><p class="note">Počítám tvůj rok…</p></section>
+  </main>
+  <div class="hint" id="hint">klepni vpravo →</div>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+'use strict';
+/* ═══ základ ═══ */
+const NOW = new Date();
+const CUR = NOW.getFullYear();
+const Y = NOW.getMonth() === 0 && NOW.getDate() < 15 ? CUR - 1 : CUR;   // na začátku ledna ještě ukazuje uplynulý rok
+const DEMO = new URLSearchParams(location.search).has('demo');
+const REPO = 'Vladaczech/vladaweb';
+const RAW = `https://raw.githubusercontent.com/${REPO}/main/`;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const fd = s => { const d = pd(s); return `${d.getDate()}. ${d.getMonth() + 1}.`; };
+const nf = (n, dec = 0) => Number(n).toLocaleString('cs-CZ', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const pl = (n, a, b, c) => n === 1 ? a : n >= 2 && n <= 4 ? b : c;
+const inY = ts => ts && new Date(ts).getFullYear() === Y;
+const MONN = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+const MONS = ['led', 'úno', 'bře', 'dub', 'kvě', 'čvn', 'čvc', 'srp', 'zář', 'říj', 'lis', 'pro'];
+const WDIN = ['v neděli', 'v pondělí', 'v úterý', 've středu', 've čtvrtek', 'v pátek', 'v sobotu'];
+const C = { neon: '#39ff88', cyan: '#4de1ff', violet: '#b98cff', amber: '#ffc94d', pink: '#ff6fae', blue: '#6f9bff', lime: '#c6ff4d' };
+const lsJSON = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+const cu = (n, dec = 0, suf = '') => `<span class="cu" data-n="${n}" data-dec="${dec}" data-suf="${esc(suf)}">${nf(n, dec)}${esc(suf)}</span>`;
+function longest(days) {           // nejdelší série po sobě jdoucích dní (pole 'RRRR-MM-DD')
+  const s = [...new Set(days)].sort(); let best = 0, run = 0, prev = null;
+  for (const d of s) { run = prev && (pd(d) - pd(prev)) / 864e5 === 1 ? run + 1 : 1; best = Math.max(best, run); prev = d; }
+  return best;
+}
+const vany = x => { const r = Math.round(x * 10) / 10; return `${nf(r, Number.isInteger(r) ? 0 : 1)} ${Number.isInteger(r) ? pl(r, 'vana', 'vany', 'van') : 'vany'}`; };
+const maxBy = (obj) => Object.entries(obj).sort((a, b) => b[1] - a[1])[0] || null;
+
+/* ═══ čtení dat ═══ */
+async function fetchJSON(url, ms = 7000, headers) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try { const r = await fetch(url, { signal: c.signal, cache: 'no-store', headers }); if (!r.ok) throw 0; return await r.json(); }
+  catch { return null; } finally { clearTimeout(t); }
+}
+async function ghCommits() {
+  const out = [];
+  for (let p = 1; p <= 6; p++) {
+    const r = await fetchJSON(`https://api.github.com/repos/${REPO}/commits?since=${Y}-01-01T00:00:00Z&until=${Y + 1}-01-01T00:00:00Z&per_page=100&page=${p}`, 7000, { Accept: 'application/vnd.github+json' });
+    if (!Array.isArray(r)) return out.length ? out : null;
+    out.push(...r); if (r.length < 100) break;
+  }
+  return out;
+}
+const deckData = async () => await fetchJSON(RAW + 'deck-data.json') || await fetchJSON('../deck-data.json');
+const libIndex = async () => await fetchJSON(RAW + 'projects/engram-decks/index.json') || await fetchJSON('./engram-decks/index.json');
+function idbRead(name, store, keys) {
+  return new Promise(res => {
+    let r; try { r = indexedDB.open(name); } catch { return res(null); }
+    r.onupgradeneeded = () => { try { r.transaction.abort(); } catch {} };   // databáze neexistuje – nezakládat ji
+    r.onerror = r.onblocked = () => res(null);
+    r.onsuccess = () => {
+      const db = r.result, out = {};
+      try {
+        const st = db.transaction(store, 'readonly').objectStore(store); let left = keys.length;
+        for (const k of keys) { const q = st.get(k); q.onsuccess = () => { out[k] = q.result; if (!--left) { db.close(); res(out); } }; q.onerror = () => { if (!--left) { db.close(); res(out); } }; }
+      } catch { db.close(); res(null); }
+    };
+  });
+}
+async function engram() {
+  const v = await idbRead('engram', 'kv', ['core', 'logs']);
+  const core = v?.core || lsJSON('engram:core'), logs = v?.logs || lsJSON('engram:logs');
+  return core ? { core, logs: Array.isArray(logs) ? logs : [] } : null;
+}
+async function collect() {
+  if (DEMO) { const [deck, lib] = await Promise.all([deckData(), libIndex()]); return demo(deck, lib); }
+  const [commits, deck, lib, eng] = await Promise.all([ghCommits(), deckData(), libIndex(), engram()]);
+  return { commits, deck, lib, eng, daily: lsJSON('daily:v1'), zp: lsJSON('zpevnik:v1') };
+}
+
+/* ═══ výpočty ═══ */
+const ACT = {};   // den → { w: commit, e: Engram, d: Daily }
+const mark = (day, k) => { if (day.startsWith(Y + '-')) (ACT[day] ??= {})[k] = 1; };
+
+function webStats(commits) {
+  if (!commits) return null;
+  const own = commits.filter(c => (c.parents || []).length < 2 && inY(c.commit?.author?.date));
+  if (!own.length) return null;
+  const months = Array(12).fill(0), hours = Array(24).fill(0), wd = Array(7).fill(0), byDay = {};
+  let feat = 0, fix = 0, sync = 0, first = null;
+  for (const c of own) {
+    const d = new Date(c.commit.author.date), k = ymd(d), m = (c.commit.message || '').split('\n')[0];
+    months[d.getMonth()]++; hours[d.getHours()]++; wd[d.getDay()]++; byDay[k] = (byDay[k] || 0) + 1; mark(k, 'w');
+    if (!first || k < first) first = k;
+    if (/^Sync deck/.test(m)) sync++; else if (/^feat/i.test(m)) feat++; else if (/^fix/i.test(m)) fix++;
+  }
+  const [bd, bn] = maxBy(byDay);
+  return { n: own.length, months, hours, wd, first, feat, fix, sync, bestDay: bd, bestN: bn, days: Object.keys(byDay).length,
+    hour: hours.indexOf(Math.max(...hours)), wday: wd.indexOf(Math.max(...wd)) };
+}
+function deckStats(deck) {
+  if (!Array.isArray(deck)) return null;
+  const themes = deck.map(t => ({ n: t.nazev, c: (t.projekty || []).length })).filter(t => t.c);
+  return { themes, n: themes.reduce((s, t) => s + t.c, 0) };
+}
+function libStats(lib) {
+  if (!lib || !Array.isArray(lib.decks)) return null;
+  const groups = {}; for (const d of lib.decks) if (d.group) groups[d.group] = (groups[d.group] || 0) + (d.count || 0);
+  return { decks: lib.decks.length, cards: lib.decks.reduce((s, d) => s + (d.count || 0), 0), tests: (lib.tests || []).length,
+    groups: Object.entries(groups).sort((a, b) => b[1] - a[1]).map(([n]) => n), testName: Object.fromEntries((lib.tests || []).map(t => [t.id, t.name])) };
+}
+function engStats(eng, lib) {
+  if (!eng) return null;
+  const { core, logs } = eng, cards = core.cards || {}, notes = core.notes || {}, decks = core.decks || {};
+  const L = logs.filter(l => Array.isArray(l) && inY(l[0]));
+  const deckOf = cid => decks[notes[cards[cid]?.nid]?.deck]?.name;
+  const g = [0, 0, 0, 0, 0], months = Array(12).fill(0), days = {}, perDeck = {}, last = {};
+  let ms = 0;
+  for (const l of logs) if (Array.isArray(l)) last[l[1]] = l[2];
+  for (const l of L) {
+    const d = new Date(l[0]), k = ymd(d);
+    g[l[2]] = (g[l[2]] || 0) + 1; months[d.getMonth()]++; days[k] = (days[k] || 0) + 1; mark(k, 'e');
+    ms += Math.min(Math.max(+l[5] || 0, 0), 5 * 60e3);   // nad 5 minut na kartu = odbíhání od telefonu
+    const dn = deckOf(l[1]); if (dn) perDeck[dn] = (perDeck[dn] || 0) + 1;
+  }
+  const known = Object.keys(cards).filter(id => last[id] >= 3).length;
+  const runs = Object.values(core.testRuns || {}).filter(r => r && !r.part && inY(r.at) && r.max);
+  let best = null; for (const r of runs) { const p = r.score / r.max; if (!best || p > best.p) best = { p, name: lib?.testName?.[r.test] || 'test' }; }
+  const bd = maxBy(days), td = maxBy(perDeck);
+  return { n: L.length, min: Math.round(ms / 60e3), days: Object.keys(days).length, streak: longest(Object.keys(days)), g, months,
+    known, cards: Object.keys(cards).length, decks: Object.keys(decks).length, bestDay: bd, topDeck: td, tests: runs.length, best };
+}
+function dailyStats(db) {
+  const b = db?.b; if (!b) return null;
+  const cfg = b.cfg || {};
+  const checks = new Set(['h_read', 'h_stretch']);
+  for (const k in cfg) if (k.startsWith('m:c') && cfg[k] && !cfg[k].x && cfg[k].t === 'check') checks.add(k.slice(2));
+  const empty = r => !Object.values(r.v || {}).some(Boolean) && !(r.pri || []).some(p => p.t) && !r.note;
+  const days = [];
+  for (const k in b) if (/^\d{4}-\d\d$/.test(k) && k.startsWith(Y + '-')) for (const d in b[k]) { const r = b[k][d]; if (r && !r.x && !empty(r)) days.push([d, r]); }
+  let water = 0, focus = 0, coffee = 0, habits = 0, pri = 0; const mood = [];
+  for (const [d, r] of days) {
+    const v = r.v || {}; mark(d, 'd');
+    water += +v.water || 0; focus += +v.focus || 0; coffee += +v.coffee || 0;
+    if (v.mood) mood.push(+v.mood);
+    for (const id of checks) if (v[id]) habits++;
+    pri += (r.pri || []).filter(p => p.t && p.d).length;
+  }
+  // auto
+  const car = Object.entries(b.car || {}).filter(([, r]) => r && !r.x).map(([id, r]) => ({ id, ...r }));
+  let fuel = 0, money = 0, fills = 0, km = 0;
+  const per = {};
+  for (const r of car) {
+    const y = (r.d || '').startsWith(Y + '-'), p = (per[r.car] ??= { before: null, lo: null, hi: null });
+    if (r.odo > 0) {
+      if (y) { p.lo = p.lo == null ? r.odo : Math.min(p.lo, r.odo); p.hi = p.hi == null ? r.odo : Math.max(p.hi, r.odo); }
+      else if ((r.d || '') < Y + '-') p.before = Math.max(p.before ?? 0, r.odo);
+    }
+    if (!y) continue;
+    if (r.t === 'f') { fuel += +r.l || 0; money += +r.p || 0; fills++; }
+    if (r.t === 'c') money += +r.p || 0;
+  }
+  for (const p of Object.values(per)) if (p.hi != null) km += Math.max(0, p.hi - (p.before ?? p.lo));
+  return {
+    days: days.length, streak: longest(days.map(x => x[0])), water: water / 1000, focus, coffee, habits, pri,
+    mood: mood.length ? mood.reduce((s, x) => s + x, 0) / mood.length : null,
+    car: fills || km || money ? { km, fuel, money, fills } : null,
+  };
+}
+function zpStats(db) {
+  const b = db?.b; if (!b) return null;
+  const songs = [];
+  for (const k in b) if (/^s[0-9a-f]$/.test(k)) for (const id in b[k]) { const r = b[k][id]; if (r && !r.x && r.txt && r.txt.trim()) songs.push({ id, ...r }); }
+  const folders = Object.entries(b.cfg || {}).filter(([k, r]) => k.startsWith('f:') && r && !r.x).length;
+  if (!songs.length && !folders) return null;
+  const ch = {};
+  for (const s of songs) for (const m of s.txt.matchAll(/\[([A-H][^\]\s]{0,7})\]/g)) ch[m[1]] = (ch[m[1]] || 0) + 1;
+  return { n: songs.length, own: songs.filter(s => s.id.startsWith('u:')).length, added: songs.filter(s => inY(s.u)).length, folders,
+    chords: Object.entries(ch).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0]) };
+}
+
+/* ═══ grafy ═══ */
+function bars(vals, labels, { h = 64, gap = 3, lab = 1 } = {}) {
+  const n = vals.length, w = 300, bw = (w - gap * (n - 1)) / n, mx = Math.max(...vals, 1), hi = vals.indexOf(mx);
+  let s = `<svg class="chart" viewBox="0 0 ${w} ${h + (lab ? 14 : 0)}" aria-hidden="true">`;
+  vals.forEach((v, i) => {
+    const bh = v ? Math.max(2, v / mx * h) : 1;
+    s += `<rect class="bar${i === hi && v ? ' mx' : ''}" style="--i:${i}" x="${(i * (bw + gap)).toFixed(1)}" y="${(h - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2"/>`;
+    if (lab && labels[i]) s += `<text x="${(i * (bw + gap) + bw / 2).toFixed(1)}" y="${h + 11}" text-anchor="middle">${labels[i]}</text>`;
+  });
+  return s + '</svg>';
+}
+function heat() {
+  const start = new Date(Y, 0, 1), off = (start.getDay() + 6) % 7, today = ymd(NOW), cs = 9;
+  const end = new Date(Y, 11, 31), total = Math.round((end - start) / 864e5) + 1, cols = Math.ceil((total + off) / 7);
+  let s = `<svg class="chart heat" viewBox="0 -12 ${cols * cs} ${7 * cs + 12}" aria-hidden="true">`;
+  for (let m = 0; m < 12; m++) { const i = Math.round((new Date(Y, m, 1) - start) / 864e5); s += `<text x="${Math.floor((i + off) / 7) * cs}" y="-4">${MONS[m]}</text>`; }
+  for (let i = 0; i < total; i++) {
+    const d = new Date(Y, 0, 1 + i), k = ymd(d), p = i + off, a = ACT[k], lv = a ? Object.keys(a).length : 0;
+    const cls = k > today ? 'hf' : 'h' + Math.min(lv, 3);
+    s += `<rect class="${cls}${k === today ? ' td' : ''}" x="${Math.floor(p / 7) * cs}" y="${(p % 7) * cs}" width="${cs - 2}" height="${cs - 2}"/>`;
+  }
+  return s + '</svg>';
+}
+
+/* ═══ vzkaz do dalšího roku ═══ */
+const NOTES = DEMO ? {} : (lsJSON('rok:vzkazy') || {});
+const openNote = NOTES[CUR]?.t ? NOTES[CUR] : null;        // vzkaz pro letošek je otevřený
+const target = Y + 1, canWrite = target > CUR;              // psát se dá jen do roku, který ještě nezačal
+function noteBox() {
+  if (!canWrite) return '';
+  const n = NOTES[target];
+  if (n?.t) return `<div class="box rv" style="--i:6" id="nbox"><p class="note">✉︎ Vzkaz do roku ${target} je zapečetěný. Otevře se tady <b>1. ledna ${target}</b>.</p>
+    <div class="btns"><button class="btn" data-a="edit">Přepsat vzkaz</button></div></div>`;
+  return `<div class="box rv" style="--i:6" id="nbox"><p class="note"><b>Vzkaz do roku ${target}.</b> Co chceš za rok vědět, zvládnout nebo si připomenout? Otevře se tady 1. ledna (uloží se jen v tomhle zařízení).</p>
+    <textarea id="ntxt" maxlength="2000" placeholder="Ahoj, budoucí já…"></textarea>
+    <div class="btns"><button class="btn p" data-a="seal">Zapečetit</button></div></div>`;
+}
+
+/* ═══ slidy ═══ */
+function build(D) {
+  const S = [];
+  const w = webStats(D.commits), dk = deckStats(D.deck), lib = libStats(D.lib), e = engStats(D.eng, lib), dl = dailyStats(D.daily), z = zpStats(D.zp);
+  const tag = DEMO ? ' · ukázka' : '';
+
+  if (openNote) S.push({ a: C.pink, h: `
+    <p class="kicker rv">Vzkaz z minulého roku</p>
+    <h1 class="rv" style="--i:1">Ahoj z roku ${new Date(openNote.at).getFullYear()}</h1>
+    <p class="note rv" style="--i:1">Zapečetěno ${new Date(openNote.at).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+    <div class="letter rv" style="--i:2">${esc(openNote.t)}</div>
+    <p class="note rv" style="--i:3">Klepni dál a podívej se, jaký byl rok ${Y}.</p>` });
+
+  S.push({ a: C.neon, h: `
+    <p class="kicker rv">vladacech.cz${tag}</p>
+    <div class="huge rv" style="--i:1">${Y}</div>
+    <h1 class="rv" style="--i:2">Tvůj rok<br>v aplikacích</h1>
+    <p class="lead rv" style="--i:3">Commity, kartičky, deník, auto i písničky – shrnuté do pár obrazovek.</p>
+    <p class="note rv" style="--i:4">Data z aplikací se čtou jen v tomhle zařízení a nikam se neposílají.</p>` });
+
+  if (w) {
+    const mm = w.months.indexOf(Math.max(...w.months));
+    const bits = [w.feat && `<b>${w.feat}</b> ${pl(w.feat, 'nová funkce', 'nové funkce', 'nových funkcí')}`, w.fix && `<b>${w.fix}</b> ${pl(w.fix, 'oprava', 'opravy', 'oprav')}`,
+      w.sync && `<b>${w.sync}×</b> deck upravený přímo z prohlížeče`].filter(Boolean);
+    S.push({ a: C.neon, h: `
+      <p class="kicker rv">Web</p>
+      <div class="big rv" style="--i:1">${cu(w.n)}<small>${pl(w.n, 'commit', 'commity', 'commitů')} od ${fd(w.first)}</small></div>
+      <p class="lead rv" style="--i:2">${bits.length ? bits.join(', ').replace(/, ([^,]*)$/, ' a $1') + '.' : ''} Dní s aspoň jedním commitem: <b>${w.days}</b>.</p>
+      <div class="rv" style="--i:3">${bars(w.months, MONS)}</div>
+      <div class="grid rv" style="--i:4">
+        <div class="stat"><b>${MONN[mm]}</b><span>nejpilnější měsíc · ${w.months[mm]} ${pl(w.months[mm], 'commit', 'commity', 'commitů')}</span></div>
+        <div class="stat"><b>${fd(w.bestDay)}</b><span>nejdivočejší den · ${w.bestN} ${pl(w.bestN, 'commit', 'commity', 'commitů')}</span></div>
+      </div>` });
+
+    const h = w.hour, shift = h >= 5 && h < 11 ? ['Ranní směna', 'Káva, světlo a čistá hlava.'] : h >= 11 && h < 17 ? ['Odpolední směna', 'Nejlepší nápady chodí po obědě.'] : h >= 17 && h < 22 ? ['Večerní směna', 'Den je za tebou, kód před tebou.'] : ['Noční směna', 'Když všichni spí, web roste.'];
+    S.push({ a: C.cyan, h: `
+      <p class="kicker rv">Tvůj rytmus</p>
+      <h1 class="rv" style="--i:1">${shift[0]}</h1>
+      <p class="lead rv" style="--i:2">Nejvíc commitů vzniká mezi <b>${h}:00 a ${(h + 1) % 24}:00</b>, nejčastěji <b>${WDIN[w.wday]}</b>. ${shift[1]}</p>
+      <div class="rv" style="--i:3">${bars(w.hours, w.hours.map((_, i) => i % 6 ? '' : i + 'h'), { h: 70, gap: 2 })}</div>
+      ${dk ? `<p class="lead rv" style="--i:4">Na rozcestníku je teď <b class="hl">${dk.n} ${pl(dk.n, 'projekt', 'projekty', 'projektů')}</b> v ${dk.themes.length} ${pl(dk.themes.length, 'tématu', 'tématech', 'tématech')}:</p>
+      <div class="chips rv" style="--i:5">${dk.themes.map(t => `<span class="chip">${esc(t.n)}<em>${t.c}</em></span>`).join('')}</div>` : ''}` });
+  } else if (dk) {
+    S.push({ a: C.cyan, h: `
+      <p class="kicker rv">Rozcestník</p>
+      <div class="big rv" style="--i:1">${cu(dk.n)}<small>${pl(dk.n, 'projekt', 'projekty', 'projektů')} v ${dk.themes.length} ${pl(dk.themes.length, 'tématu', 'tématech', 'tématech')}</small></div>
+      <div class="chips rv" style="--i:2">${dk.themes.map(t => `<span class="chip">${esc(t.n)}<em>${t.c}</em></span>`).join('')}</div>
+      <p class="note rv" style="--i:3">Historii commitů se teď nepodařilo načíst z GitHubu.</p>` });
+  }
+
+  if (e && e.n) {
+    const tot = e.g[1] + e.g[2] + e.g[3] + e.g[4] || 1, gp = i => Math.round(e.g[i] / tot * 100);
+    const hrs = Math.floor(e.min / 60), mins = e.min % 60;
+    S.push({ a: C.violet, h: `
+      <p class="kicker rv">Engram</p>
+      <div class="big rv" style="--i:1">${cu(e.n)}<small>${pl(e.n, 'opakování', 'opakování', 'opakování')} kartiček</small></div>
+      <div class="grid rv" style="--i:2">
+        <div class="stat"><b>${hrs ? `${hrs} h ${mins} min` : `${mins} min`}</b><span>čistého učení</span></div>
+        <div class="stat"><b>${cu(e.days)}</b><span>${pl(e.days, 'den', 'dny', 'dní')} s učením</span></div>
+        <div class="stat"><b>${cu(e.streak)}</b><span>${pl(e.streak, 'den', 'dny', 'dní')} nejdelší série</span></div>
+        <div class="stat"><b>${cu(e.known)}</b><span>${pl(e.known, 'karta umíš', 'karty umíš', 'karet umíš')} (naposledy Dobře / Snadné)</span></div>
+      </div>
+      <div class="rv" style="--i:3"><div class="grades"><i style="width:${gp(1)}%;background:var(--again)"></i><i style="width:${gp(2)}%;background:var(--hard)"></i><i style="width:${gp(3)}%;background:var(--good)"></i><i style="width:${gp(4)}%;background:var(--easy)"></i></div></div>
+      <div class="legend rv" style="--i:4"><span><i style="background:var(--again)"></i>Znovu ${gp(1)} %</span><span><i style="background:var(--hard)"></i>Těžké ${gp(2)} %</span><span><i style="background:var(--good)"></i>Dobře ${gp(3)} %</span><span><i style="background:var(--easy)"></i>Snadné ${gp(4)} %</span></div>
+      ${e.bestDay ? `<p class="note rv" style="--i:5">Nejpilnější den: <b>${fd(e.bestDay[0])}</b> – ${e.bestDay[1]} ${pl(e.bestDay[1], 'karta', 'karty', 'karet')}.</p>` : ''}` });
+  }
+  if ((e && (e.topDeck || e.tests)) || lib) {
+    S.push({ a: C.violet, h: `
+      <p class="kicker rv">Engram · studium</p>
+      ${e?.topDeck ? `<p class="note rv" style="--i:1">Nejvíc času v balíčku</p><h2 class="rv" style="--i:2">${esc(e.topDeck[0])}</h2>
+        <p class="lead rv" style="--i:3"><b>${nf(e.topDeck[1])}</b> ${pl(e.topDeck[1], 'opakování', 'opakování', 'opakování')} jen tady.</p>` : '<h1 class="rv" style="--i:1">Knihovna</h1>'}
+      <div class="grid rv" style="--i:4">
+        ${e?.tests ? `<div class="stat"><b>${cu(e.tests)}</b><span>${pl(e.tests, 'dokončený test', 'dokončené testy', 'dokončených testů')}</span></div>
+        <div class="stat"><b>${cu(Math.round(e.best.p * 100), 0, '\u00a0%')}</b><span>nejlepší výsledek · ${esc(e.best.name)}</span></div>` : ''}
+        ${lib ? `<div class="stat"><b>${cu(lib.cards)}</b><span>karet v knihovně</span></div><div class="stat"><b>${cu(lib.decks)}</b><span>${pl(lib.decks, 'balíček', 'balíčky', 'balíčků')} a ${lib.tests} ${pl(lib.tests, 'test', 'testy', 'testů')}</span></div>` : ''}
+      </div>
+      ${lib && lib.groups.length ? `<p class="lead rv" style="--i:5">Hodně štěstí u zkoušek z ${lib.groups.map(g => `<b>${esc(g)}</b>`).join(' a ')}. Karty jsou připravené, teď už jen opakovat. 💪</p>` : ''}` });
+  }
+
+  if (dl && dl.days) {
+    const st = [
+      dl.streak > 1 && `<div class="stat"><b>${cu(dl.streak)}</b><span>${pl(dl.streak, 'den', 'dny', 'dní')} nejdelší série</span></div>`,
+      dl.water && `<div class="stat"><b>${cu(dl.water, dl.water < 100 ? 1 : 0, '\u00a0l')}</b><span>vody${dl.water >= 150 ? ` · ${vany(dl.water / 150)}` : ''}</span></div>`,
+      dl.mood && `<div class="stat"><b>${nf(dl.mood, 1)} / 5</b><span>průměrná nálada</span></div>`,
+      dl.focus && `<div class="stat"><b>${cu(Math.round(dl.focus / 60), 0, '\u00a0h')}</b><span>hluboké práce</span></div>`,
+      dl.habits && `<div class="stat"><b>${cu(dl.habits, 0, '\u00a0✓')}</b><span>${pl(dl.habits, 'splněný návyk', 'splněné návyky', 'splněných návyků')}</span></div>`,
+      dl.pri && `<div class="stat"><b>${cu(dl.pri)}</b><span>${pl(dl.pri, 'hotová priorita', 'hotové priority', 'hotových priorit')}</span></div>`,
+      dl.coffee && `<div class="stat"><b>${cu(dl.coffee, 0, '×')}</b><span>káva ☕</span></div>`,
+    ].filter(Boolean);
+    if (st.length % 2) st[st.length - 1] = st[st.length - 1].replace('class="stat"', 'class="stat w"');
+    S.push({ a: C.blue, h: `
+      <p class="kicker rv">Daily</p>
+      <div class="big rv" style="--i:1">${cu(dl.days)}<small>${pl(dl.days, 'zapsaný den', 'zapsané dny', 'zapsaných dní')} v deníku</small></div>
+      <div class="grid rv" style="--i:2">${st.join('')}</div>` });
+  }
+  if (dl && dl.car) {
+    const c = dl.car;
+    S.push({ a: C.amber, h: `
+      <p class="kicker rv">Auto</p>
+      ${c.km ? `<div class="big rv" style="--i:1">${cu(c.km)}<small>najetých kilometrů</small></div>
+      <p class="lead rv" style="--i:2">To je ${c.km >= 410 ? `<b>${nf(c.km / 410, 1)}×</b> Praha – Brno a zpět` : `<b>${nf(c.km / 205 * 100)}&nbsp;%</b> cesty z Prahy do Brna`}${c.km >= 4000 ? `, nebo <b>${nf(c.km / 40075 * 100, 1)}&nbsp;%</b> cesty kolem Země` : ''}.</p>` : '<h1 class="rv" style="--i:1">Na cestách</h1>'}
+      <div class="grid rv" style="--i:3">
+        ${c.fuel ? `<div class="stat"><b>${cu(Math.round(c.fuel), 0, '\u00a0l')}</b><span>paliva · ${c.fills}× tankování</span></div>` : ''}
+        ${c.money ? `<div class="stat"><b>${cu(Math.round(c.money), 0, '\u00a0Kč')}</b><span>za palivo a výdaje</span></div>` : ''}
+      </div>
+      <p class="note rv" style="--i:4">Šťastnou cestu a ať tachometr točí jen hezké kilometry.</p>` });
+  }
+  if (z) {
+    S.push({ a: C.pink, h: `
+      <p class="kicker rv">Zpěvník</p>
+      <div class="big rv" style="--i:1">${cu(z.n)}<small>${pl(z.n, 'píseň', 'písně', 'písní')} s tvým textem a akordy</small></div>
+      <div class="grid rv" style="--i:2">
+        ${z.added ? `<div class="stat"><b>${cu(z.added)}</b><span>${pl(z.added, 'přidaná', 'přidané', 'přidaných')} letos</span></div>` : ''}
+        ${z.own ? `<div class="stat"><b>${cu(z.own)}</b><span>${pl(z.own, 'vlastní píseň', 'vlastní písně', 'vlastních písní')} mimo katalog</span></div>` : ''}
+        ${z.folders ? `<div class="stat"><b>${cu(z.folders)}</b><span>${pl(z.folders, 'složka', 'složky', 'složek')}</span></div>` : ''}
+      </div>
+      ${z.chords.length ? `<p class="note rv" style="--i:3">Akord, bez kterého by to nešlo</p>
+      <div class="chips rv" style="--i:4"><span class="chord">${esc(z.chords[0])}</span>${z.chords.slice(1).map(c => `<span class="chord k">${esc(c)}</span>`).join('')}</div>` : ''}
+      <p class="note rv" style="--i:5">Tak ať se ladička u příští písničky ani nezapotí. 🎸</p>` });
+  }
+
+  const active = Object.keys(ACT).length;
+  if (!e?.n && !dl?.days && !z) S.push({ a: C.lime, h: `
+    <p class="kicker rv">Tohle zařízení</p>
+    <h1 class="rv" style="--i:1">Kde je zbytek roku?</h1>
+    <p class="lead rv" style="--i:2">Engram, Daily a Zpěvník mají data v zařízení, kde je používáš. Otevři tuhle stránku v telefonu a shrnutí bude mnohem bohatší.</p>
+    <div class="btns rv" style="--i:3"><a class="btn" href="./engram.html">Engram</a><a class="btn" href="./daily.html">Daily</a><a class="btn" href="./zpevnik.html">Zpěvník</a></div>` });
+
+  if (active) {
+    const src = [w && 'commit', e?.n && 'učení v Engramu', dl?.days && 'zápis v Daily'].filter(Boolean);
+    S.push({ a: C.neon, h: `
+      <p class="kicker rv">Rok po dnech</p>
+      <div class="big rv" style="--i:1">${cu(active)}<small>${pl(active, 'aktivní den', 'aktivní dny', 'aktivních dní')} · série ${longest(Object.keys(ACT))}</small></div>
+      <div class="rv" style="--i:2">${heat()}</div>
+      <p class="note rv" style="--i:3">Každý čtvereček je jeden den. Svítí tím víc, čím víc se ten den stalo: ${src.join(', ').replace(/, ([^,]*)$/, ' nebo $1')}.</p>
+      <div class="legend rv" style="--i:4"><span><i style="background:rgba(255,255,255,.08)"></i>nic</span><span><i style="background:color-mix(in srgb,var(--a) 35%,transparent)"></i>jedna věc</span>${src.length > 1 ? `<span><i style="background:color-mix(in srgb,var(--a) 65%,transparent)"></i>dvě</span>` : ''}${src.length > 2 ? `<span><i style="background:var(--a)"></i>všechno</span>` : ''}</div>` });
+  }
+
+  const tiles = [w && [w.n, pl(w.n, 'commit', 'commity', 'commitů')], dk && [dk.n, pl(dk.n, 'projekt', 'projekty', 'projektů')], e?.n && [e.n, 'opakování'],
+    e?.known && [e.known, 'umíš karet'], dl?.days && [dl.days, 'dní v Daily'], dl?.water && [Math.round(dl.water), 'litrů vody'], dl?.car?.km && [dl.car.km, 'km autem'],
+    z && [z.n, pl(z.n, 'píseň', 'písně', 'písní')], active && [active, 'aktivních dní']].filter(Boolean).slice(0, 6);
+  S.push({ a: C.neon, fin: 1, h: `
+    <p class="kicker rv">Rok ${Y} v kostce${tag}</p>
+    <h1 class="rv" style="--i:1">Pěkná práce.</h1>
+    <p class="lead rv" style="--i:2">Kus po kousku se z rozcestníku stalo místo, kde se učíš, hlídáš si den, jezdíš, cvičíš i hraješ. A ${Y + 1} může být ještě lepší.</p>
+    ${tiles.length ? `<div class="grid rv" style="--i:3">${tiles.map(t => `<div class="stat"><b>${cu(t[0])}</b><span>${t[1]}</span></div>`).join('')}</div>` : ''}
+    ${noteBox()}
+    <div class="btns rv" style="--i:7"><button class="btn" data-a="again">↺ Znovu</button><a class="btn" href="../aplikace.html">Rozcestník</a></div>` });
+  return S;
+}
+
+/* ═══ přehrávání ═══ */
+let SL = [], cur = 0, raf = 0;
+const story = $('#story');
+function render(S) {
+  SL = S;
+  $('#slides').innerHTML = S.map((s, i) => `<section class="slide" data-i="${i}" aria-label="${i + 1} z ${S.length}">${s.h}</section>`).join('');
+  $('#bars').innerHTML = S.map(() => '<i><b></b></i>').join('');
+  go(0, 1);
+}
+function go(i, force) {
+  i = Math.max(0, Math.min(SL.length - 1, i));
+  if (i === cur && !force) return;
+  cur = i;
+  $$('.slide').forEach((el, k) => el.classList.toggle('on', k === cur));
+  $$('#bars i').forEach((el, k) => { el.className = k < cur ? 'done' : ''; });
+  requestAnimationFrame(() => $$('#bars i')[cur]?.classList.add('on'));
+  story.style.setProperty('--a', SL[cur].a);
+  $('meta[name=theme-color]').content = '#050505';
+  countUp($$('.slide')[cur]);
+  $('#hint').classList.toggle('off', cur > 0);
+  if (SL[cur].fin) setTimeout(confetti, 350);
+}
+function countUp(root) {
+  cancelAnimationFrame(raf);
+  const els = $$('.cu', root); if (!els.length) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const t0 = performance.now(), dur = 1300;
+  const step = t => {
+    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    for (const el of els) el.textContent = nf(el.dataset.n * e, +el.dataset.dec) + el.dataset.suf;
+    if (k < 1) raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+}
+document.addEventListener('click', ev => {   // i mimo kartu (desktop): vlevo zpět, vpravo dál
+  const a = ev.target.closest('[data-a]');
+  if (a) return act(a.dataset.a);
+  if (ev.target.closest('a, button, textarea, input, label')) return;
+  const r = story.getBoundingClientRect();
+  go(ev.clientX - r.left < r.width * 0.3 ? cur - 1 : cur + 1);
+});
+document.addEventListener('keydown', ev => {
+  if (ev.target.closest?.('textarea, input')) return;
+  if (ev.key === 'ArrowRight' || ev.key === ' ' || ev.key === 'PageDown') { ev.preventDefault(); go(cur + 1); }
+  if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') { ev.preventDefault(); go(cur - 1); }
+});
+function act(a) {
+  if (a === 'again') return go(0, 1);
+  if (a === 'seal') {
+    const t = $('#ntxt').value.trim(); if (!t) return $('#ntxt').focus();
+    if (!DEMO) { NOTES[target] = { t, at: Date.now() }; if (!lsSet('rok:vzkazy', NOTES)) return alert('Vzkaz se nepodařilo uložit – prohlížeč nepovoluje úložiště.'); }
+    $('#nbox').outerHTML = `<div class="box" id="nbox"><p class="note">✉︎ Zapečetěno${DEMO ? ' (v ukázce se neukládá)' : ''}. Uvidíme se <b>1. ledna ${target}</b>.</p></div>`;
+    confetti();
+  }
+  if (a === 'edit') {
+    $('#nbox').outerHTML = `<div class="box" id="nbox"><p class="note"><b>Vzkaz do roku ${target}</b></p><textarea id="ntxt" maxlength="2000">${esc(NOTES[target]?.t || '')}</textarea><div class="btns"><button class="btn p" data-a="seal">Zapečetit</button></div></div>`;
+    $('#ntxt').focus();
+  }
+}
+
+/* ═══ konfety ═══ */
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = $('#confetti'), x = cv.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
+  const W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr;
+  const cols = Object.values(C), P = Array.from({ length: 150 }, () => ({
+    x: W / 2 + (Math.random() - .5) * W * .3, y: H * .35, vx: (Math.random() - .5) * 16 * dpr, vy: (-Math.random() * 15 - 5) * dpr,
+    s: (4 + Math.random() * 5) * dpr, r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: cols[Math.random() * cols.length | 0],
+  }));
+  const t0 = performance.now();
+  const f = t => {
+    x.clearRect(0, 0, W, H); const k = (t - t0) / 3200;
+    for (const p of P) {
+      p.vy += .42 * dpr; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      x.save(); x.globalAlpha = Math.max(0, 1 - k); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore();
+    }
+    if (k < 1) requestAnimationFrame(f); else x.clearRect(0, 0, W, H);
+  };
+  requestAnimationFrame(f);
+}
+
+/* ═══ ukázková data (jen v paměti) ═══ */
+function demo(deck, lib) {
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const days = (from) => { const out = []; for (let d = new Date(from); d <= NOW; d.setDate(d.getDate() + 1)) out.push(new Date(d)); return out; };
+  const commits = [];
+  for (const d of days(new Date(Y, 5, 26))) { const n = rnd() < .45 ? Math.floor(rnd() * 5) : 0; for (let i = 0; i < n; i++) { const t = new Date(d); t.setHours(rnd() < .6 ? 13 + Math.floor(rnd() * 6) : 8 + Math.floor(rnd() * 15), Math.floor(rnd() * 60)); if (t > NOW) continue; const r = rnd(); commits.push({ parents: [{}], commit: { author: { date: t.toISOString() }, message: r < .5 ? 'feat: něco' : r < .8 ? 'fix: něco' : 'Sync deck (web)' } }); } }
+  const decks = {}, notes = {}, cards = {}, logs = [];
+  ['PVS 01 – Výrobní systémy', 'PVS 05 – Podpůrné procesy', 'ZUR 03 – Agenda 21', 'ZUR 06 – Resilience'].forEach((n, i) => { decks['d' + i] = { id: 'd' + i, name: n }; for (let k = 0; k < 60; k++) { notes[`n${i}_${k}`] = { deck: 'd' + i }; cards[`c${i}_${k}`] = { nid: `n${i}_${k}` }; } });
+  const cids = Object.keys(cards);
+  for (const d of days(new Date(Y, 8, 20))) { if (rnd() < .25) continue; const n = 10 + Math.floor(rnd() * 50); for (let i = 0; i < n; i++) { const t = new Date(d); t.setHours(18 + Math.floor(rnd() * 4), Math.floor(rnd() * 60)); if (t > NOW) continue; const g = rnd(); logs.push([t.getTime(), cids[Math.floor(rnd() * (rnd() < .5 ? 60 : cids.length))], g < .12 ? 1 : g < .25 ? 2 : g < .85 ? 3 : 4, 2, 3, 4000 + rnd() * 9000]); } }
+  const testRuns = { r1: { test: 'pvs01-test', at: Date.now() - 864e6, score: 41, max: 50 }, r2: { test: 'zur01-test', at: Date.now() - 2e8, score: 52, max: 60 } };
+  const b = { cfg: {}, car: {} };
+  for (const d of days(new Date(Y, 7, 1))) { if (rnd() < .2) continue; const k = ymd(d); (b[k.slice(0, 7)] ??= {})[k] = { v: { water: 1500 + Math.floor(rnd() * 1500), mood: 2 + Math.floor(rnd() * 4), focus: Math.floor(rnd() * 180), coffee: Math.floor(rnd() * 3), h_read: rnd() < .6 ? 1 : 0, h_stretch: rnd() < .4 ? 1 : 0 }, pri: [{ t: 'x', d: rnd() < .7 ? 1 : 0 }] }; }
+  let odo = 84210; b.car.pre = { t: 'o', car: 'a', d: (Y - 1) + '-12-28', odo };
+  for (const d of days(new Date(Y, 0, 5))) { odo += Math.floor(rnd() * 70); if (d.getDate() % 9 === 0) b.car[ymd(d)] = { t: 'f', car: 'a', d: ymd(d), odo, l: 30 + rnd() * 15, p: 1500 + rnd() * 700 }; }
+  const zb = { cfg: { 'f:1': { n: 'Táborák' }, 'f:2': { n: 'Vánoce' } }, s3: {} };
+  const tx = ['[Ami]Hrají [C]vlny [G]stále [Ami]dál', '[C]Na kopci [G]stojí [Ami]dům [F]náš', '[G]Kytaru [D]vem a [Emi]hraj [C]dál', '[Dmi]Večer [Ami]u ohně [E]zní'];
+  for (let i = 0; i < 14; i++) zb.s3[(i < 4 ? 'u:' : 'k:') + i] = { txt: tx[i % 4] + '\n' + tx[(i + 1) % 4], u: Date.now() - rnd() * 2e10 };
+  return { commits, deck, lib, eng: { core: { decks, notes, cards, testRuns }, logs }, daily: { b }, zp: { b: zb } };
+}
+
+/* ═══ start ═══ */
+document.title = `Rok ${Y} · vladacech.cz`;
+$('#yr').textContent = `rok ${Y}${DEMO ? ' · ukázka' : ''}`;
+collect().then(D => render(build(D))).catch(err => { console.error(err); render(build({})); });
+</script>
+</body>
+</html>
