@@ -89,6 +89,17 @@ Data jsou v `localStorage` (`zpevnik:v1`), synchronizace je volitelná přes ú�
 
 Offline režim: `projects/zpevnik-sw.js` (scope `./zpevnik`), ikony a manifest v `projects/zpevnik-icons/`. Při změně seznamu souborů nebo knihoven zvyš `VERSION`.
 
+## Teď (`projects/ted.html`)
+
+Osobní systém pozornosti – smyčka dne: schránka (vyprázdnit hlavu) → ranní plán (nejvýš 3 priority, WOOP „když–pak“, čas startu) → bloky soustředění na jednu věc → pauza → otázky „Teď?“ → večerní uzavření (nedokončené, vysypat hlavu, tři dobré věci, první krok na zítra). Každá část má v aplikaci zdroj a sílu důkazů (`fSci`); nové funkce přidávej jen s ověřeným zdrojem a poctivým hodnocením, nic nepřisuzuj studiím, co netvrdí.
+
+- Data v `localStorage` (`ted:v1`), synchronizace volitelná přes účet z Posilovny (`users/{uid}/ted/{koš}`, stejný vzor jako Daily – pole `r`, `u`, smazání `{ x: 1 }`; stávající pravidla to pokrývají, správce to nečte). Koše: `cfg` (`set` nastavení, `a:<id>` oblasti, `w:RRRR-Www` záměr týdne), `tRRRR-MM` úkoly podle měsíce vzniku (`c`), `sRRRR-MM` bloky (`k: 'anchor'` = kotva), `pRRRR-MM` odpovědi „Teď?“, `dRRRR-MM` dny (`mit`, `woop`, `start`, `plan`, `close`, `good`).
+- Běžící blok (`ted:run`, fáze `f` blok / `r` čeká na hodnocení / `b` pauza) a čas další otázky (`ted:ping`) jsou jen v zařízení.
+- Učí se z dat: `calib` (medián skutečný čas z bloků / odhad u hotových úkolů → přepočet zbývajícího času), `curve`/`peak` (chronotyp jako výchozí odhad, přebíjejí ho kvalita bloků a energie podle hodiny), `insights` (jen když je dost dat; korelace popisuj jako korelace).
+- Rychlý zápis (`parseQuick`): `50m`, `1h30`, `#oblast` (prefix názvu bez diakritiky), `!` = dnes, `!zítra`.
+- Oblast s `learn` → po bloku vybavování zpaměti a odkaz na Engram.
+- Offline: `projects/ted-sw.js` (scope `./ted`, i klepnutí na oznámení), ikony a manifest v `projects/ted-icons/`. Při změně seznamu souborů zvyš `VERSION`. `?demo` = ukázková data jen v paměti.
+
 ## Rok v aplikacích (`projects/rok.html`)
 
 Roční shrnutí ve stylu stories (klepnutí vpravo/vlevo, šipky). Jen čte: commity z veřejného GitHub API, deck a `index.json` knihovny Engramu z raw.githubusercontent.com, a místní data aplikací v tomhle zařízení – Engram (IndexedDB `engram`, otevírá se bez verze a neexistující databázi nezakládá), Daily (`daily:v1`), Zpěvník (`zpevnik:v1`). Nic neodesílá. Posilovna v něm není (data jsou šifrovaná / ve Firebase). Slide se ukáže jen, když pro něj jsou data. Do 14. ledna ukazuje uplynulý rok.

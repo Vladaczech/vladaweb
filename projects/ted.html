@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f0e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#110f0d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Teď">
+<meta name="description" content="Teď – osobní systém pozornosti: vyprázdni hlavu, vyber jednu věc, soustřeď se v blocích a buď u toho, co děláš.">
+<link rel="apple-touch-icon" href="./ted-icons/ted-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./ted-icons/ted-192.png">
+<link rel="manifest" href="./ted-icons/ted.webmanifest">
+<title>Teď</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f0e9;--card:#fdfbf7;--card2:#f3eee6;--line:#e6dfd3;--line2:#d3cabc;
+  --ink:#1d1814;--ink2:#51483f;--mute:#857a6e;
+  --acc:#c4502c;--acc-ink:#fff;--acc-soft:rgba(196,80,44,.11);
+  --ok:#2a8a5c;--warn:#a8700a;--bad:#c63a3a;--calm:#3a78b8;
+  --shadow:0 1px 2px rgba(40,28,18,.04),0 8px 24px rgba(40,28,18,.05);
+  --serif:'Instrument Serif',Georgia,'Times New Roman',serif;--sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'Geist Mono',ui-monospace,Menlo,monospace;
+  --r:18px;--tab:62px;--ease:cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#110f0d;--card:#1a1714;--card2:#211d19;--line:#2b2621;--line2:#3d362f;
+  --ink:#f1ece5;--ink2:#c2b8ac;--mute:#8d8277;
+  --acc:#ff8a5e;--acc-ink:#1a0c06;--acc-soft:rgba(255,138,94,.13);
+  --ok:#5fd49a;--warn:#ebb24c;--bad:#f27474;--calm:#79b3ef;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.22);
+}}
+:root[data-theme="dark"]{
+  --bg:#110f0d;--card:#1a1714;--card2:#211d19;--line:#2b2621;--line2:#3d362f;
+  --ink:#f1ece5;--ink2:#c2b8ac;--mute:#8d8277;
+  --acc:#ff8a5e;--acc-ink:#1a0c06;--acc-soft:rgba(255,138,94,.13);
+  --ok:#5fd49a;--warn:#ebb24c;--bad:#f27474;--calm:#79b3ef;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.22);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45;min-height:100dvh;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;width:100%;min-width:0}
+textarea{resize:vertical;min-height:84px;line-height:1.45}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+a{color:var(--acc)}
+.i{flex:none;display:block}
+.hidden{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+
+.app{max-width:580px;margin:0 auto;padding:0 16px calc(var(--tab) + env(safe-area-inset-bottom) + 36px)}
+header.top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 14px) 0 4px}
+.brand{flex:1;font-family:var(--serif);font-size:25px;font-style:italic;letter-spacing:-.01em;line-height:1}
+.brand i{color:var(--acc);font-style:normal}
+.pill{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mute);padding:6px 11px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.pill.demo{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.hbtn{width:34px;height:34px;border-radius:99px;border:1px solid var(--line);display:grid;place-items:center;color:var(--mute)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mute);flex:none}
+.dot.ok{background:var(--ok)}.dot.pend{background:var(--warn)}.dot.err{background:var(--bad)}
+
+.cap{position:relative;margin:12px 0 4px}
+.cap input{padding:13px 48px 13px 44px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);font-size:16px}
+.cap>.i{position:absolute;left:14px;top:14px;color:var(--mute);pointer-events:none}
+.cap button{position:absolute;right:6px;top:6px;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--acc);color:var(--acc-ink)}
+.capv{display:flex;gap:6px;flex-wrap:wrap;min-height:0;margin:6px 2px 0;font-size:12px;color:var(--mute)}
+.capv span{padding:2px 8px;border-radius:99px;background:var(--card2);border:1px solid var(--line)}
+
+.hero{margin:22px 0 16px}
+.kick{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(34px,10vw,48px);line-height:1;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+h1 span{font-style:italic;color:var(--acc)}
+h1.one{font-size:clamp(30px,8.6vw,42px)}
+.sub{font-size:14px;color:var(--ink2);margin-top:10px;text-wrap:pretty}
+.sub b{color:var(--ink);font-weight:600}
+.hero .row{margin-top:16px}
+h2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600;margin:26px 2px 10px;display:flex;align-items:center;gap:8px}
+h2 .r{margin-left:auto;letter-spacing:0;text-transform:none;font-weight:500;font-size:12.5px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.card.acc{border-color:color-mix(in srgb,var(--acc) 35%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 7%,var(--card)),var(--card))}
+.card-h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--c,var(--mute));flex:1;display:flex;align-items:center;gap:6px}
+.sub .i,.note .i{display:inline-block;vertical-align:-2px;margin-right:3px}
+.card-h .r{font-size:13px;color:var(--mute)}
+.card p{font-size:14px;color:var(--ink2);text-wrap:pretty}
+.card p+p{margin-top:8px}
+.empty{font-size:13.5px;color:var(--mute);padding:4px 0}
+.note{font-size:12.5px;color:var(--mute);margin-top:8px;text-wrap:pretty}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 15px;border-radius:12px;border:1px solid var(--line2);font-weight:500;font-size:14px;white-space:nowrap;transition:transform .12s,background .15s}
+.btn:active:not(:disabled){transform:scale(.96)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.btn.soft{background:var(--acc-soft);border-color:transparent;color:var(--acc);font-weight:600}
+.btn.sm{min-height:34px;padding:0 11px;font-size:13px;border-radius:10px}
+.btn.ico{padding:0;width:42px}.btn.sm.ico{width:34px}
+.btn.wide{width:100%}
+.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.btn.ghost{border-color:transparent;color:var(--mute)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.end{justify-content:flex-end}
+
+.bar{height:8px;border-radius:99px;background:var(--card2);overflow:hidden;display:flex;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--c,var(--acc))}
+.bar i+i{border-left:2px solid var(--card)}
+.capl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-top:6px;gap:10px}
+.capl b{color:var(--ink);font-weight:600}
+.capl .w{color:var(--warn)}
+
+.li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);width:100%;text-align:left}
+.li:first-child{border-top:0;padding-top:2px}.li:last-child{padding-bottom:2px}
+.li .t{flex:1;min-width:0;text-align:left}
+.li .t b{display:block;font-weight:500;overflow-wrap:anywhere}
+.li .t small{font-size:12.5px;color:var(--mute);display:block}
+.li.done .t b{text-decoration:line-through;color:var(--mute)}
+.li .x{font-size:13px;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--c,var(--line2));display:grid;place-items:center;flex:none;color:transparent;transition:background .15s}
+.ck.on{background:var(--c,var(--ok));border-color:var(--c,var(--ok));color:#fff}
+.nb{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-family:var(--serif);font-size:18px;flex:none;color:var(--acc);background:var(--acc-soft)}
+.ad{width:8px;height:8px;border-radius:50%;background:var(--c,var(--line2));display:inline-block;flex:none;vertical-align:1px;margin-right:5px}
+.go{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--acc);background:var(--acc-soft);flex:none}
+.sw{width:44px;height:26px;border-radius:99px;background:var(--line2);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s var(--ease);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw.on{background:var(--acc)}.sw.on::after{transform:translateX(18px)}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 12px;border-radius:99px;border:1px solid var(--line2);font-size:13px;font-weight:500;color:var(--ink2);display:inline-flex;gap:6px;align-items:center}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip input{display:none}
+.sheet .chip{display:inline-flex;font-size:13px;color:var(--ink2)}
+.chip:has(input:checked){background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{height:32px;border-radius:9px;font-size:13px;font-weight:500;color:var(--mute);white-space:nowrap;padding:0 4px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.scale label{display:grid!important;place-items:center;height:42px;border-radius:12px;border:1px solid var(--line2);font-size:15px!important;font-weight:600!important;color:var(--ink2)!important;cursor:pointer}
+.scale input{display:none}
+.scale label:has(input:checked){background:var(--acc);border-color:var(--acc);color:var(--acc-ink)!important}
+.opts{display:grid;gap:6px}
+.opts label{display:flex!important;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line2);font-size:14px!important;color:var(--ink)!important;cursor:pointer}
+.opts input{display:none}
+.opts label:has(input:checked){border-color:var(--acc);background:var(--acc-soft)}
+.opts label i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;box-shadow:var(--shadow);min-width:0}
+.tile .k{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.tile .v{font-family:var(--serif);font-size:32px;line-height:1.05;letter-spacing:-.01em;margin-top:4px}
+.tile .v small{font-family:var(--sans);font-size:12px;color:var(--mute);margin-left:4px;letter-spacing:0}
+.tile .s{font-size:12px;color:var(--mute);margin-top:4px}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font-family:var(--sans);font-size:9px;fill:var(--mute)}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .cap{stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 3;opacity:.55}
+.tip{font-size:12.5px;color:var(--ink2);min-height:19px;margin-top:8px;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:10px}
+.legend span{display:flex;gap:6px;align-items:center}
+.legend i{width:9px;height:9px;border-radius:3px;background:var(--c)}
+.ins{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.ins:first-child{border-top:0;padding-top:0}.ins:last-child{padding-bottom:0}
+.ins p{font-size:13.5px;color:var(--ink2)}.ins p b{color:var(--ink);font-weight:600}
+.ins .d{grid-row:1/3;grid-column:2;align-self:center;font-family:var(--serif);font-size:28px;color:var(--acc)}
+.ins small{font-size:11.5px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{padding:8px 0 8px 10px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600;border-top:0;padding-top:0}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+
+.ping{border-color:color-mix(in srgb,var(--calm) 40%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--calm) 9%,var(--card)),var(--card))}
+.ping .lab{color:var(--calm)}
+.qs{display:grid;gap:14px}
+.qs>div>span{display:block;font-size:12px;color:var(--mute);font-weight:500;margin-bottom:6px}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs div{max-width:580px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);height:var(--tab)}
+.tabs button{display:grid;place-items:center;align-content:center;gap:3px;font-size:10.5px;font-weight:500;color:var(--mute);position:relative}
+.tabs button.on{color:var(--acc)}
+.tabs em{position:absolute;top:7px;left:calc(50% + 7px);font-style:normal;font-size:10px;font-weight:700;background:var(--acc);color:var(--acc-ink);border-radius:99px;min-width:16px;height:16px;padding:0 4px;display:grid;place-items:center}
+.shade{position:fixed;inset:0;z-index:60;background:rgba(18,12,8,.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:var(--card);width:100%;max-width:580px;max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);animation:up .28s var(--ease)}
+.sheet-h{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.sheet-h b{flex:1;font-family:var(--serif);font-weight:400;font-size:27px;line-height:1.05}
+.steps{display:flex;gap:4px;margin:-4px 0 14px}
+.steps i{flex:1;height:3px;border-radius:2px;background:var(--line)}
+.steps i.on{background:var(--acc)}
+.sheet form,.sheet .form{display:grid;gap:13px}
+.sheet label{display:grid;gap:5px;font-size:12px;color:var(--mute);font-weight:500;min-width:0}
+.sheet .why{font-size:13px;color:var(--ink2);background:var(--card2);border-radius:12px;padding:10px 12px;text-wrap:pretty}
+.sheet .why b{color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.sheet label.tog{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink)}
+.tog input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.ferr{font-size:13px;color:var(--bad);min-height:0}
+.sheet-b{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}.sheet-b .p{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:13.5px;z-index:90;animation:fade .25s;max-width:calc(100vw - 32px);text-align:center}
+.sci h3{font-family:var(--serif);font-weight:400;font-size:22px;margin:18px 0 4px;line-height:1.1}
+.sci h3:first-of-type{margin-top:4px}
+.sci p{font-size:14px;color:var(--ink2);text-wrap:pretty}
+.sci .ref{font-size:12px;color:var(--mute);margin-top:4px}
+.ev{display:inline-block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:middle;font-family:var(--sans)}
+.ev.s{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.ev.m{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.ev.p{background:var(--card2);color:var(--mute)}
+
+/* soustředění / pauza / kotva – celá obrazovka */
+.over{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;overflow:auto;padding:calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 22px);animation:fade .3s}
+.over>div{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;gap:16px;margin:auto 0}
+.over .kick{justify-content:center;margin:0;color:var(--c,var(--mute))}
+.oring{position:relative;width:min(72vw,290px);aspect-ratio:1}
+.oring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.oring circle{fill:none;stroke-width:5}
+.oring .tr{stroke:var(--line)}
+.oring .fg{stroke:var(--c,var(--acc));stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset .9s linear}
+.oring.ot .fg{stroke:var(--ok)}
+.oring>div{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:4px;text-align:center}
+.oring b{font-family:var(--mono);font-weight:500;font-size:clamp(44px,15vw,64px);letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.oring small{font-size:12.5px;color:var(--mute)}
+.over h3{font-family:var(--serif);font-weight:400;font-size:clamp(24px,7vw,32px);line-height:1.1;text-align:center;text-wrap:balance;overflow-wrap:anywhere}
+.over .ii{font-size:13.5px;color:var(--ink2);text-align:center;max-width:360px;text-wrap:pretty;font-style:italic}
+.oacts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.oacts button{display:grid;place-items:center;gap:4px;padding:10px 4px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:11.5px;color:var(--ink2);font-weight:500}
+.oacts button.on{border-color:var(--acc);color:var(--acc);background:var(--acc-soft)}
+.adj{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+.adj button{width:34px;height:30px;border-radius:9px;border:1px solid var(--line2);font-size:13px}
+.park{width:100%;display:flex;gap:8px}
+.park input{flex:1}
+.breath{width:min(66vw,260px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative}
+.breath::before{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px dashed var(--line2)}
+.breath i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--calm) 55%,var(--bg)),color-mix(in srgb,var(--calm) 22%,var(--bg)));transform:scale(var(--s,.55));will-change:transform}
+.breath b{position:relative;font-family:var(--serif);font-weight:400;font-size:24px;text-align:center;line-height:1.1;padding:0 20px}
+.sug{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:14px;color:var(--ink2);text-align:center;text-wrap:pretty;width:100%}
+.sug b{display:block;color:var(--ink);font-family:var(--serif);font-weight:400;font-size:21px;margin-bottom:4px}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+@keyframes pulse{50%{opacity:.55}}
+.oring.ot b{animation:pulse 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (min-width:720px){.oacts button{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">Teď<i>.</i></div>
+    <button class="pill demo hidden" id="demo" data-a="demo-off">Ukázka · ukončit</button>
+    <button class="pill" id="sync" data-a="tab" data-tab="set"><span class="dot"></span><span>V zařízení</span></button>
+    <button class="hbtn" data-a="sci" aria-label="Jak to funguje a proč" title="Jak to funguje a proč"></button>
+  </header>
+  <main id="view"></main>
+</div>
+<nav class="tabs" aria-label="Sekce"><div id="tabs"></div></nav>
+<div id="over"></div>
+<div id="modal"></div>
+
+<script>
+'use strict';
+/* ═══ Teď – osobní systém pozornosti ═════════════════════════════════════
+   Smyčka dne: vyprázdnit hlavu (schránka) → vybrat nejvýš 3 priority a plán „když–pak“ →
+   soustředěné bloky na jednu věc (parkoviště myšlenek, hodnocení, vybavování u učení) →
+   pauzy, které obnovují pozornost → občasné otázky „kde jsou tvé myšlenky“ (experience
+   sampling) → večerní uzavření. Z dat se učí: kdy se soustředíš nejlíp a kolikrát déle
+   věci trvají oproti odhadu.
+
+   Data: místně v localStorage (ted:v1), volitelně synchronizace přes účet z Posilovny →
+   users/{uid}/ted/{koš}, pole r = { id: záznam }, u = čas změny (vyhrává novější), smazání { x:1 }.
+   Koše: „cfg“ (nastavení set, oblasti a:…, záměr týdne w:RRRR-Www), tRRRR-MM (úkoly podle
+   měsíce vzniku), sRRRR-MM (bloky a kotvy podle začátku), pRRRR-MM (odpovědi „Teď?“),
+   dRRRR-MM (dny: priority, WOOP, uzavření).
+   Běžící blok (ted:run) a čas další otázky (ted:ping) jsou jen v zařízení.
+   ═════════════════════════════════════════════════════════════════════ */
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyAsd042qIzIAXKIXHO3VY6JXIuvdyKLRtU', authDomain: 'posilovna-59716.firebaseapp.com', projectId: 'posilovna-59716',
+  storageBucket: 'posilovna-59716.firebasestorage.app', messagingSenderId: '1097378144969', appId: '1:1097378144969:web:5d38f8e38157910f18a318',
+};
+const K = 'ted:v1', KS = 'ted:sync', KU = 'ted:uid', KT = 'ted:theme', KR = 'ted:run', KP = 'ted:ping';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addD = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ymd(d); };
+const today = () => ymd(new Date());
+const dOf = ts => ymd(new Date(ts));
+const nfx = (n, dec = 1) => n == null || !isFinite(n) ? '–' : n.toLocaleString('cs-CZ', { maximumFractionDigits: dec });
+const num = s => { const n = parseFloat(String(s ?? '').replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : null; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+const sum = a => a.reduce((s, x) => s + x, 0);
+const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const clone = o => JSON.parse(JSON.stringify(o));
+const strip = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const hm = ts => { const d = new Date(ts); return `${d.getHours()}:${pad(d.getMinutes())}`; };
+const fmin = m => { m = Math.round(m || 0); if (m < 60) return m + ' min'; const h = Math.floor(m / 60), r = m % 60; return r ? `${h} h ${r} min` : `${h} h`; };
+const fh = m => nfx(m / 60, 1) + ' h';
+const DOWL = ['Neděle', 'Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota'], DOW = ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'];
+const MON = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
+const fdl = s => { const d = pd(s); return `${DOWL[d.getDay()]} ${d.getDate()}. ${MON[d.getMonth()]}`; };
+const fd = s => { const d = pd(s); return `${d.getDate()}. ${d.getMonth() + 1}.`; };
+const isoWeek = s => { const t = pd(s); t.setDate(t.getDate() + 3 - (t.getDay() + 6) % 7); const y = t.getFullYear(), w1 = new Date(y, 0, 4); return `${y}-W${pad(1 + Math.round(((t - w1) / 864e5 - 3 + (w1.getDay() + 6) % 7) / 7))}`; };
+const typing = () => { const a = document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); };
+
+const ICON = {
+  now: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/>',
+  stats: '<path d="M4 19c3-1 4-9 8-9s4 5 8 3"/><path d="M4 21h16"/>',
+  set: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>', pause: '<path d="M8 5v14M16 5v14"/>',
+  brain: '<path d="M12 5a3 3 0 0 0-5.6 1.5A3 3 0 0 0 4.5 12a3 3 0 0 0 2 5.2A3 3 0 0 0 12 19M12 5a3 3 0 0 1 5.6 1.5 3 3 0 0 1 1.9 5.5 3 3 0 0 1-2 5.2A3 3 0 0 1 12 19M12 5v14"/>',
+  bolt: '<path d="M13 3 5 13.5h6l-1 7.5 8-10.5h-6z"/>', wave: '<path d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/>',
+  leaf: '<path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15zM5 19l7-7"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>', inbox: '<path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20"/><path d="M5.5 5h13L20 13v6H4v-6z"/>',
+  q: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6M12 17h.01"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', r: '<path d="m9 5 7 7-7 7"/>', stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
+};
+const ic = (n, s = 20, w = 1.8) => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+
+/* ─── úložiště ─── */
+let DB = (() => { try { const d = JSON.parse(LS.get(K) || 'null'); if (d && d.b) return { b: d.b, dirty: d.dirty || {} }; } catch {} return { b: {}, dirty: {} }; })();
+let DEMO = false, REAL = null, CX = null;
+const inv = () => { CX = null; };
+function save() { if (DEMO) return; if (!LS.set(K, JSON.stringify(DB))) toast('Úložiště prohlížeče je plné – data se neuložila.'); }
+function put(b, id, rec) { rec.u = Date.now(); (DB.b[b] ??= {})[id] = rec; (DB.dirty[b] ??= {})[id] = 1; inv(); save(); schedulePush(); }
+const rec = (b, id) => { const r = DB.b[b]?.[id]; return r && !r.x ? r : null; };
+const cfgPre = pre => Object.entries(DB.b.cfg || {}).filter(([id, r]) => !r.x && id.startsWith(pre)).map(([id, r]) => ({ ...r, id }));
+function each(p) { const o = []; for (const b of Object.keys(DB.b)) if (b[0] === p && /^.\d{4}-\d\d$/.test(b)) for (const [id, r] of Object.entries(DB.b[b])) if (!r.x) o.push({ ...r, id }); return o; }
+const ym = ts => dOf(ts).slice(0, 7);
+function cx() {
+  if (CX) return CX;
+  const tasks = each('t').sort((a, b) => (a.o ?? a.c) - (b.o ?? b.c)), ses = each('s').sort((a, b) => a.s - b.s), smp = each('p').sort((a, b) => a.t - b.t);
+  const foc = ses.filter(s => !s.k), spent = {};
+  for (const s of foc) if (s.t) spent[s.t] = (spent[s.t] || 0) + s.m;
+  return CX = { T: today(), tasks, ses, foc, smp, spent, byId: Object.fromEntries(tasks.map(t => [t.id, t])) };
+}
+
+/* ─── nastavení a oblasti ─── */
+const SET_DEF = { cap: 240, blk: 50, chrono: 'mid', ping: 1, every: 90, from: 8, to: 21, notif: 0, wake: 0, sound: 1, eve: 18 };
+const setg = () => ({ ...SET_DEF, ...(rec('cfg', 'set') || {}) });
+function setPut(o) { const c = { ...(rec('cfg', 'set') || {}) }; delete c.u; put('cfg', 'set', { ...c, ...o }); }
+const AREAS_DEF = [
+  { id: 'work', n: 'Práce', c: '#2f6fd0' },
+  { id: 'study', n: 'Studium', c: '#8250df', learn: 1 },
+  { id: 'life', n: 'Osobní', c: '#1f8a5b' },
+];
+const COLORS = ['#2f6fd0', '#8250df', '#1f8a5b', '#c4502c', '#c08a0c', '#c43c7a', '#0e8585', '#6b7280'];
+function areas() {
+  const o = AREAS_DEF.map(a => ({ ...a, ...(rec('cfg', 'a:' + a.id) || {}), id: a.id, def: 1 }));
+  for (const r of cfgPre('a:')) if (!AREAS_DEF.some(a => 'a:' + a.id === r.id)) o.push({ ...r, id: r.id.slice(2), custom: 1 });
+  return o;
+}
+const areaOf = id => areas().find(a => a.id === id) || null;
+const acol = id => areaOf(id)?.c || 'var(--line2)';
+
+/* ─── úkoly ─── */
+const TB = c => 't' + ym(c);
+function newTask(p) { const c = Date.now(), id = 't' + uid(); put(TB(c), id, { n: p.n, a: p.a || '', est: p.est || 0, s: p.s || 'in', day: p.day || '', c, o: c, ...(p.src ? { src: p.src } : {}) }); return id; }
+function editTask(id, fn) { const t = cx().byId[id]; if (!t) return; const b = TB(t.c), r = clone(DB.b[b][id]); delete r.u; fn(r); put(b, id, r); }
+function parseQuick(s) {
+  let t = ' ' + s + ' ', est = 0, a = '', day = '', st = 'in';
+  t = t.replace(/\s(\d{1,2})\s?(?:h|hod)\.?\s?(\d{1,2})?\s?(?:m|min)?\.?(?=\s)/i, (_, h, m) => { est = +h * 60 + (+m || 0); return ' '; });
+  if (!est) t = t.replace(/\s(\d{1,3})\s?(?:m|min)\.?(?=\s)/i, (_, m) => { est = +m; return ' '; });
+  t = t.replace(/\s#(\S+)(?=\s)/g, (w, x) => { const f = !a && areas().find(ar => strip(ar.n).startsWith(strip(x)) || ar.id === strip(x)); if (f) { a = f.id; return ' '; } return w; });
+  t = t.replace(/\s!(dnes|zitra|zítra)?(?=\s)/i, (_, w) => { day = w && strip(w) === 'zitra' ? addD(today(), 1) : today(); st = 'next'; return ' '; });
+  return { n: t.replace(/\s+/g, ' ').trim(), est: clamp(est, 0, 600), a, day, s: st };
+}
+const DAYK = d => 'd' + d.slice(0, 7);
+const dayR = d => rec(DAYK(d), d) || {};
+function editDay(d, fn) { const r = clone(dayR(d)); delete r.u; fn(r); put(DAYK(d), d, r); }
+
+/* ─── učení z dat ─── */
+// kalibrace odhadů (planning fallacy): medián skutečnost / odhad u hotových úkolů s naměřeným časem
+function calib() {
+  const { tasks, spent } = cx(), r = [];
+  for (const t of tasks) if (t.s === 'done' && t.est > 0 && (spent[t.id] || 0) >= 5) r.push([t.d || 0, spent[t.id] / t.est]);
+  r.sort((a, b) => b[0] - a[0]); const v = r.slice(0, 25).map(x => x[1]);
+  return v.length < 3 ? { f: 1, n: v.length } : { f: clamp(median(v), .5, 3), n: v.length };
+}
+const real = (t, f) => Math.max(0, (t.est || 0) * f - (cx().spent[t.id] || 0));
+// křivka dne: chronotyp jako výchozí odhad, který postupně přebíjejí vlastní data (kvalita bloků + energie z odpovědí)
+const CHR = { lark: { p: 9, n: 'Ranní ptáče' }, mid: { p: 10.5, n: 'Něco mezi' }, owl: { p: 13.5, e: 19.5, n: 'Sova' } };
+function prior(h) {
+  const c = CHR[setg().chrono] || CHR.mid; let v = .3 + .45 * Math.exp(-((h - c.p) ** 2) / (2 * 2.3 ** 2));
+  if (c.e) v = Math.max(v, .28 + .36 * Math.exp(-((h - c.e) ** 2) / 8));
+  v -= .1 * Math.exp(-((h - 14.5) ** 2) / 2); if (h < 7 || h > 22) v -= .1; return clamp(v, .05, .95);
+}
+function curve(days = 60) {
+  const { T, foc, smp } = cx(), from = addD(T, -days), H = Array.from({ length: 24 }, () => []);
+  for (const s of foc) if (s.q && dOf(s.s) >= from) H[new Date(s.s).getHours()].push((s.q - 1) / 4);
+  for (const p of smp) if (p.e && dOf(p.t) >= from) H[new Date(p.t).getHours()].push((p.e - 1) / 4);
+  const k = 3, sc = H.map((a, h) => (prior(h) * k + sum(a)) / (k + a.length));
+  return { sc, H, n: sum(H.map(a => a.length)) };
+}
+function peak() {
+  const { sc, n } = curve(); let from = 9, bv = -1, dip = 14, dv = 9;
+  for (let h = 6; h <= 21; h++) { const v = sc[h] + sc[h + 1]; if (v > bv) { bv = v; from = h; } }
+  for (let h = 12; h <= 18; h++) if (sc[h] < dv) { dv = sc[h]; dip = h; }
+  return { from, to: from + 2, dip, n, sure: n >= 15 };
+}
+const inPeak = (pk, d = new Date()) => d.getHours() >= pk.from && d.getHours() < pk.to;
+const focusOn = d => sum(cx().foc.filter(s => dOf(s.s) === d).map(s => s.m));
+
+function todayInfo() {
+  const { T, tasks, byId } = cx(), dr = dayR(T);
+  const mit = (dr.mit || []).map(id => byId[id]).filter(t => t && t.s !== 'drop').slice(0, 3);
+  const ms = new Set(mit.map(t => t.id));
+  const rest = tasks.filter(t => t.day === T && (t.s === 'next' || t.s === 'done') && !ms.has(t.id)).sort((a, b) => (a.s === 'done') - (b.s === 'done'));
+  const over = tasks.filter(t => t.s === 'next' && t.day && t.day < T && !ms.has(t.id));
+  const one = mit.find(t => t.s !== 'done') || rest.find(t => t.s === 'next') || null;
+  return { dr, mit, rest, over, one };
+}
+
+/* ─── přítomnost (experience sampling) ─── */
+const WANDER = [
+  { n: 'U toho, co dělám', c: 'var(--acc)' },
+  { n: 'Jinde – něco příjemného', c: 'var(--ok)' },
+  { n: 'Jinde – něco neutrálního', c: 'var(--calm)' },
+  { n: 'Jinde – něco nepříjemného', c: 'var(--bad)' },
+];
+const ACTS = { work: 'Práce', study: 'Učení', move: 'Pohyb', people: 'S lidmi', rest: 'Odpočinek', phone: 'Telefon / sítě', food: 'Jídlo', travel: 'Cesta', chores: 'Domácnost' };
+function nextPing(from = Date.now()) {
+  const s = setg(), d = new Date(from + s.every * 6e4 * (.6 + Math.random() * .8)); // náhodný rozptyl – aby se otázka nedala čekat
+  const start = (dd) => { dd.setHours(s.from, Math.round(Math.random() * 45), 0, 0); };
+  if (d.getHours() < s.from) start(d); else if (d.getHours() >= s.to) { d.setDate(d.getDate() + 1); start(d); }
+  return +d;
+}
+function pingDue() {
+  const s = setg(); if (!s.ping || RUN) return false; if (DEMO) return !UI.demoPinged;
+  let p = +LS.get(KP) || 0; if (!p) { p = nextPing(); LS.set(KP, String(p)); }
+  const h = new Date().getHours(); return Date.now() >= p && h >= s.from && h < s.to;
+}
+
+/* ═══ VYKRESLENÍ ═══ */
+let UI = { tab: ({ seznam: 'list', prehled: 'stats', nastaveni: 'set' })[location.hash.slice(1)] || 'now', seg: 'in', per: 30, keepCap: false };
+let SYNC = { st: 'local', msg: '' };
+const TABS = [['now', 'Teď', 'now'], ['list', 'Seznam', 'list'], ['stats', 'Přehled', 'stats'], ['set', 'Nastavení', 'set']];
+function render() {
+  inv();
+  const n = cx().tasks.filter(t => t.s === 'in').length;
+  $('#view').innerHTML = VIEWS[UI.tab]();
+  $('#tabs').innerHTML = TABS.map(([k, l, i]) => `<button class="${UI.tab === k ? 'on' : ''}" data-a="tab" data-tab="${k}" aria-current="${UI.tab === k ? 'page' : 'false'}">${ic(i, 22)}${l}${k === 'list' && n ? `<em>${n}</em>` : ''}</button>`).join('');
+  $('#demo').classList.toggle('hidden', !DEMO);
+  if (UI.keepCap) { UI.keepCap = false; $('#cap input')?.focus(); }
+  renderOver();
+}
+function toast(t, ms = 2600) { $('.toast')?.remove(); const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.innerHTML = t; document.body.append(el); setTimeout(() => el.remove(), ms); }
+function sheet(title, body, o = {}) {
+  UI.sheet = o.id || 'x';
+  $('#modal').innerHTML = `<div class="shade" ${o.lock ? '' : 'data-a="close"'}><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title.replace(/<[^>]+>/g, ''))}"><div class="sheet-h"><b>${title}</b>${o.lock ? '' : `<button class="btn sm ico ghost" data-a="x" aria-label="Zavřít">${ic('x', 18)}</button>`}</div>${o.steps ? `<div class="steps">${Array.from({ length: o.steps[1] }, (_, i) => `<i class="${i <= o.steps[0] ? 'on' : ''}"></i>`).join('')}</div>` : ''}${body}</div></div>`;
+  const af = $('#modal [autofocus]'); if (af && matchMedia('(hover:hover)').matches) setTimeout(() => af.focus(), 60);
+}
+function closeSheet() { $('#modal').innerHTML = ''; UI.sheet = null; }
+const areaOpts = sel => `<option value="">Bez oblasti</option>${areas().map(a => `<option value="${a.id}"${a.id === sel ? ' selected' : ''}>${esc(a.n)}</option>`).join('')}`;
+function meta(t, f) {
+  const a = areaOf(t.a), T = cx().T, sp = cx().spent[t.id] || 0, bits = [];
+  if (a) bits.push(`<span class="ad" style="--c:${a.c}"></span>${esc(a.n)}`);
+  if (t.est) bits.push(f && f !== 1 && t.s !== 'done' ? `${fmin(t.est)} → reálně ~${fmin(Math.round(t.est * f / 5) * 5)}` : fmin(t.est));
+  if (sp) bits.push(`odpracováno ${fmin(sp)}`);
+  if (t.day && t.s === 'next') bits.push(t.day === T ? 'dnes' : t.day === addD(T, 1) ? 'zítra' : t.day < T ? `<span style="color:var(--warn)">z ${fd(t.day)}</span>` : fd(t.day));
+  if (t.ii) bits.push('když–pak ✓');
+  return bits.join(' · ');
+}
+function taskRow(t, o = {}) {
+  const done = t.s === 'done', c = acol(t.a);
+  return `<div class="li${done ? ' done' : ''}">${o.nb ? `<span class="nb">${o.nb}</span>` : ''}<button class="ck${done ? ' on' : ''}" style="--c:${c === 'var(--line2)' ? 'var(--ok)' : c}" data-a="t-done" data-id="${t.id}" role="checkbox" aria-checked="${done}" aria-label="Hotovo: ${esc(t.n)}">${ic('ok', 14, 2.6)}</button><button class="t" data-a="t-edit" data-id="${t.id}"><b>${esc(t.n)}</b><small>${meta(t, o.f) || '&nbsp;'}</small></button>${done || o.nogo ? '' : `<button class="go" data-a="t-go" data-id="${t.id}" aria-label="Začít blok: ${esc(t.n)}">${ic('play', 14)}</button>`}</div>`;
+}
+const capture = () => `<form class="cap" id="cap" data-f="cap" autocomplete="off">${ic('brain', 18)}<input name="q" placeholder="Co ti leží v hlavě? Zapiš a pusť to…" aria-label="Rychlý zápis do schránky" enterkeyhint="done" data-in="cap"><button aria-label="Uložit do schránky">${ic('plus', 18, 2.2)}</button></form><div class="capv" id="capv"></div>`;
+
+function pingForm(id = 'ping') {
+  return `<form class="qs" data-f="ping" data-id="${id}">
+    <div><span>Kde jsou teď tvoje myšlenky?</span><div class="opts">${WANDER.map((w, i) => `<label style="--c:${w.c}"><input type="radio" name="w" value="${i}" required><i></i>${w.n}</label>`).join('')}</div></div>
+    <div><span>Jak se cítíš?</span><div class="scale">${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="h" value="${n}">${['😞', '🙁', '😐', '🙂', '😄'][n - 1]}</label>`).join('')}</div></div>
+    <div><span>Energie <small>(1 = vyčerpaný, 5 = nabitý)</small></span><div class="scale">${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="e" value="${n}">${n}</label>`).join('')}</div></div>
+    <div><span>Co právě děláš?</span><div class="chips">${Object.entries(ACTS).map(([k, l]) => `<label class="chip"><input type="radio" name="act" value="${k}">${l}</label>`).join('')}</div></div>
+    <p class="ferr"></p><div class="row"><button class="btn p" style="flex:1">Zapsat</button>${id === 'ping' ? '<button type="button" class="btn ghost" data-a="ping-later">Teď ne</button>' : ''}</div></form>`;
+}
+
+/* ─── Teď ─── */
+function vNow() {
+  const { T } = cx(), s = setg(), ti = todayInfo(), { dr, mit, rest, over, one } = ti, h = new Date().getHours(), cal = calib(), pk = peak();
+  const fm = focusOn(T), greet = h < 5 ? 'Dobrou noc' : h < 10 ? 'Dobré ráno' : h < 12 ? 'Dobré dopoledne' : h < 18 ? 'Dobré odpoledne' : 'Dobrý večer';
+  const planned = !!dr.plan, closed = !!dr.close, wk = rec('cfg', 'w:' + isoWeek(T));
+  const open = [...mit, ...rest].filter(t => t.s !== 'done'), need = sum(open.map(t => real(t, cal.f))), left = Math.max(0, s.cap - fm);
+  let o = capture();
+  const pingH = !pingDue() ? '' : `<article class="card ping"><div class="card-h"><span class="lab">${ic('eye', 14)} Teď?</span><span class="r">10 vteřin</span></div><p style="margin-bottom:14px">Zastav se a odpověz podle pravdy, ne podle toho, jak by to mělo být.</p>${pingForm()}</article>`;
+
+  // hlavní karta: jedna věc
+  if (closed) {
+    const tm = dayR(addD(T, 1)), first = tm.mit?.[0] && cx().byId[tm.mit[0]];
+    o += `<section class="hero"><div class="kick">${fdl(T)}</div><h1>Den je <span>uzavřený.</span></h1><p class="sub">${first ? `Zítra začneš: <b>${esc(first.n)}</b>${tm.start ? ` v ${esc(tm.start)}` : ''}. ` : ''}Hlava je vyprázdněná, plán je zapsaný – zbytek dne patří tobě a lidem kolem.</p><div class="row"><button class="btn soft" data-a="anchor">${ic('wave', 18)}Kotva</button><button class="btn ghost" data-a="reopen">Otevřít den</button></div></section>`;
+  } else if (one) {
+    const a = areaOf(one.a), isMit = mit.includes(one);
+    o += `<section class="hero"><div class="kick" style="color:${a ? a.c : 'var(--mute)'}">${isMit ? `Priorita ${mit.indexOf(one) + 1} z ${mit.length}` : 'Na řadě'}${a ? ' · ' + esc(a.n) : ''}</div><h1 class="one">${esc(one.n)}</h1>
+      ${one.ii ? `<p class="sub"><i>${esc(one.ii)}</i></p>` : ''}
+      <p class="sub">${inPeak(pk) ? `${ic('bolt', 14)} Teď jsi ve svém nejlepším okně (${pk.from}–${pk.to} h) – ideální čas na tohle.` : `Tvoje nejlepší okno: <b>${pk.from}–${pk.to} h</b>${pk.sure ? '' : ' (odhad podle chronotypu)'}.`}</p>
+      <div class="row"><button class="btn p" data-a="t-go" data-id="${one.id}" style="flex:1">${ic('play', 16)}Začít blok · ${s.blk} min</button><button class="btn" data-a="go-len" data-id="${one.id}" aria-label="Zvolit délku bloku">⋯</button><button class="btn soft ico" data-a="anchor" aria-label="Kotva – minuta dechu">${ic('wave', 18)}</button></div></section>`;
+  } else if (!planned && h >= 4 && h < 17) {
+    o += `<section class="hero"><div class="kick">${fdl(T)} · ${greet}</div><h1>Co dnes <span>opravdu</span> rozhodne?</h1><p class="sub">Tři minuty ráno: vyprázdníš hlavu, vybereš nejvýš tři priority a pro tu hlavní si připravíš plán „když–pak“. Lidé s konkrétním plánem cíle dotahují výrazně častěji.</p><div class="row"><button class="btn p" data-a="plan" style="flex:1">${ic('sun', 18)}Ranní plán · 3 min</button><button class="btn" data-a="go-free">Volný blok</button></div></section>`;
+  } else {
+    o += `<section class="hero"><div class="kick">${fdl(T)} · ${greet}</div><h1>${mit.length && !open.length ? 'Priority <span>hotové.</span>' : 'Jedna věc <span>po druhé.</span>'}</h1><p class="sub">${mit.length && !open.length ? 'Všechno důležité je za tebou. Další věc si vyber ze seznamu – nebo den uzavři a buď offline.' : 'Na dnes nemáš nic naplánovaného. Vyber si ze seznamu, nebo začni volný blok.'}</p><div class="row"><button class="btn p" data-a="go-free" style="flex:1">${ic('play', 16)}Volný blok · ${s.blk} min</button><button class="btn" data-a="plan">${ic('sun', 18)}Plán</button></div></section>`;
+  }
+  if (wk?.t) o += `<p class="note" style="margin:-6px 2px 14px">${ic('flag', 13)}Záměr týdne: <b style="color:var(--ink2)">${esc(wk.t)}</b></p>`;
+  o += pingH;
+
+  // dnešní plán
+  if (mit.length || rest.length) {
+    const pct = s.cap ? clamp(fm / s.cap, 0, 1) : 0, npct = s.cap ? clamp(need / s.cap, 0, 1 - pct) : 0;
+    o += `<h2>Dnes<span class="r">${planned ? '' : '<button class="btn sm ghost" data-a="plan" style="min-height:24px;padding:0">Naplánovat</button>'}</span></h2><article class="card">${mit.map((t, i) => taskRow(t, { nb: i + 1, f: cal.f })).join('')}${rest.length ? (mit.length ? '<div style="height:6px"></div>' : '') + rest.map(t => taskRow(t, { f: cal.f })).join('') : ''}
+      <div class="bar" role="img" aria-label="Hluboká práce dnes ${fmin(fm)}, zbývá naplánováno ${fmin(need)} z kapacity ${fmin(s.cap)}"><i style="width:${pct * 100}%;--c:var(--ok)"></i><i style="width:${npct * 100}%;--c:color-mix(in srgb,var(--acc) 55%,transparent)"></i></div>
+      <div class="capl"><span>Soustředěně <b>${fmin(fm)}</b> · zbývá ~<b>${fmin(Math.round(need / 5) * 5)}</b></span><span class="${need > left ? 'w' : ''}">${need > left ? `přeplněno o ${fmin(Math.round((need - left) / 5) * 5)}` : `kapacita ${fh(s.cap)}`}</span></div>
+      ${cal.n >= 3 && Math.abs(cal.f - 1) > .1 ? `<p class="note">Zbývající čas je přepočítaný podle tvé historie: věci ti trvají <b>${nfx(cal.f, 1)}×</b> ${cal.f > 1 ? 'déle' : 'kratší dobu'}, než odhadneš.</p>` : ''}</article>`;
+  }
+  if (over.length && !closed) o += `<h2>Z minulých dnů<span class="r">${over.length}</span></h2><article class="card">${over.slice(0, 5).map(t => taskRow(t, { f: cal.f })).join('')}<p class="note">Rozhodni o nich: odškrtnout, přesunout na dnes (v úpravě), nebo pustit. Nedokončené věci tahají pozornost, dokud o nich nerozhodneš.</p></article>`;
+
+  // dnešek v číslech
+  const ses = cx().foc.filter(x => dOf(x.s) === T), sm = cx().smp.filter(p => dOf(p.t) === T), here = sm.filter(p => p.w === 0).length;
+  if (ses.length || sm.length) o += `<div class="tiles" style="margin-top:12px"><div class="tile"><div class="k">Bloky dnes</div><div class="v">${ses.length}<small>${fmin(fm)}</small></div><div class="s">${ses.filter(x => x.q).length ? 'kvalita ' + nfx(mean(ses.filter(x => x.q).map(x => x.q)), 1) + ' / 5' : '&nbsp;'}</div></div><div class="tile"><div class="k">Přítomnost</div><div class="v">${sm.length ? Math.round(here / sm.length * 100) + '<small>%</small>' : '–'}</div><div class="s">${sm.length ? `${here} z ${sm.length} chvil` : 'zatím bez odpovědi'}</div></div></div>`;
+
+  // rituály
+  if (!closed && (h >= s.eve || (mit.length && !open.length) || h < 4)) o += `<article class="card acc" style="margin-top:14px"><div class="card-h"><span class="lab" style="color:var(--acc)">${ic('moon', 14)} Uzavřít den</span><span class="r">2 min</span></div><p>Rozhodni o nedokončeném, vysyp z hlavy, co ještě běží, zapiš tři dobré věci a první krok na zítra. Pak už nemusíš na práci myslet.</p><button class="btn p wide" data-a="close-day" style="margin-top:12px">Uzavřít den</button></article>`;
+  else if (planned && !closed) o += `<div class="row" style="margin-top:14px"><button class="btn sm" data-a="checkin">${ic('eye', 16)}Zastavit se · Teď?</button><button class="btn sm" data-a="close-day">${ic('moon', 16)}Uzavřít den</button></div>`;
+  else if (!closed) o += `<div class="row" style="margin-top:14px"><button class="btn sm" data-a="checkin">${ic('eye', 16)}Zastavit se · Teď?</button></div>`;
+  return o;
+}
+
+/* ─── Seznam ─── */
+function vList() {
+  const { tasks } = cx(), cal = calib(), segs = [['in', 'Schránka'], ['next', 'Další kroky'], ['some', 'Někdy'], ['done', 'Hotové']];
+  const cnt = k => tasks.filter(t => t.s === k).length;
+  let o = `${capture()}<div class="seg" style="margin-top:14px">${segs.map(([k, l]) => `<button class="${UI.seg === k ? 'on' : ''}" data-a="seg" data-s="${k}">${l}${k !== 'done' && cnt(k) ? ` · ${cnt(k)}` : ''}</button>`).join('')}</div>`;
+  let L = tasks.filter(t => t.s === UI.seg);
+  if (UI.seg === 'in') {
+    o += L.length ? `<article class="card acc"><p><b style="color:var(--ink)">${L.length} ${L.length === 1 ? 'věc čeká' : L.length < 5 ? 'věci čekají' : 'věcí čeká'} na rozhodnutí.</b> U každé jen jedna otázka: co je další konkrétní krok? Pod 2 minuty → hned. Jinak dnes, do seznamu, někdy – nebo pryč.</p><button class="btn p wide" data-a="process" style="margin-top:12px">${ic('inbox', 18)}Zpracovat schránku</button></article><article class="card">${L.map(t => taskRow(t, { nogo: 1 })).join('')}</article>`
+      : `<article class="card"><p class="empty">Schránka je prázdná. Všechno, co tě napadne – úkol, nápad, starost – zapiš nahoře a pusť z hlavy. Rozhodneš o tom později.</p><p class="note">Tip: <b>Napsat esej 90m #studium !</b> → odhad 90 min, oblast Studium, na dnes. „!zítra“ = na zítra.</p></article>`;
+    return o;
+  }
+  if (UI.seg === 'done') { L = L.sort((a, b) => (b.d || 0) - (a.d || 0)).slice(0, 60); return o + (L.length ? `<article class="card">${L.map(t => taskRow(t)).join('')}</article>` : '<article class="card"><p class="empty">Zatím nic hotového.</p></article>'); }
+  if (!L.length) return o + `<article class="card"><p class="empty">${UI.seg === 'next' ? 'Žádné další kroky. Zpracuj schránku, nebo přidej úkol nahoře.' : 'Sem patří věci, které teď dělat nechceš, ale nechceš na ně zapomenout. Projdi je při týdenní revizi.'}</p></article>`;
+  const groups = [...areas(), { id: '', n: 'Bez oblasti', c: 'var(--line2)' }];
+  for (const g of groups) {
+    const G = L.filter(t => (areaOf(t.a) ? t.a : '') === g.id); if (!G.length) continue;
+    const est = sum(G.map(t => real(t, cal.f)));
+    o += `<h2><span class="ad" style="--c:${g.c}"></span>${esc(g.n)}<span class="r">${G.length}${est ? ' · ~' + fmin(Math.round(est / 5) * 5) : ''}</span></h2><article class="card">${G.map(t => taskRow(t, { f: cal.f })).join('')}</article>`;
+  }
+  return o;
+}
+
+/* ─── Přehled ─── */
+function vStats() {
+  const N = UI.per, { T, foc, smp, tasks, ses } = cx(), from = addD(T, -(N - 1)), inP = ts => dOf(ts) >= from, s = setg();
+  const F = foc.filter(x => inP(x.s)), S = smp.filter(p => inP(p.t)), Q = F.filter(x => x.q);
+  const tot = sum(F.map(x => x.m)), pres = S.length ? S.filter(p => p.w === 0).length / S.length : null, cal = calib(), pk = peak();
+  let md = 0, mt = 0; for (let i = 0; i < N; i++) { const d = addD(T, -i), r = dayR(d); for (const id of r.mit || []) { const t = cx().byId[id]; if (t) { mt++; if (t.s === 'done') md++; } } }
+  const anc = ses.filter(x => x.k === 'anchor' && inP(x.s)).length;
+  let o = `<section class="hero" style="margin-bottom:12px"><div class="kick">Přehled</div><h1>Jak ti <span>funguje</span> pozornost</h1></section><div class="seg">${[[7, 'Týden'], [30, '30 dní'], [90, '90 dní']].map(([k, l]) => `<button class="${UI.per === k ? 'on' : ''}" data-a="per" data-n="${k}">${l}</button>`).join('')}</div>`;
+  o += `<div class="tiles">
+    <div class="tile"><div class="k">Hluboká práce</div><div class="v">${nfx(tot / 60 / N * 7, 1)}<small>h / týden</small></div><div class="s">${F.length} bloků · ${fh(tot)} celkem</div></div>
+    <div class="tile"><div class="k">Kvalita bloku</div><div class="v">${Q.length ? nfx(mean(Q.map(x => x.q)), 1) : '–'}<small>/ 5</small></div><div class="s">${F.length ? nfx(mean(F.map(x => x.i || 0)), 1) + ' vyrušení na blok' : '&nbsp;'}</div></div>
+    <div class="tile"><div class="k">Přítomnost</div><div class="v">${pres == null ? '–' : Math.round(pres * 100)}<small>${pres == null ? '' : '%'}</small></div><div class="s">${S.length} odpovědí „Teď?“</div></div>
+    <div class="tile"><div class="k">Priority splněné</div><div class="v">${mt ? Math.round(md / mt * 100) : '–'}<small>${mt ? '%' : ''}</small></div><div class="s">${mt ? `${md} z ${mt}` : 'zatím bez ranního plánu'}</div></div>
+    <div class="tile"><div class="k">Realita / odhad</div><div class="v">${cal.n >= 3 ? nfx(cal.f, 1) + '<small>×</small>' : '–'}</div><div class="s">${cal.n >= 3 ? `z ${cal.n} úkolů` : `učím se (${cal.n}/3 úkolů)`}</div></div>
+    <div class="tile"><div class="k">Nejlepší okno</div><div class="v">${pk.from}–${pk.to}<small>h</small></div><div class="s">${pk.sure ? `útlum kolem ${pk.dip} h` : 'zatím podle chronotypu'}</div></div></div>`;
+  o += `<h2>Hluboká práce po dnech</h2><article class="card">${chartDays(N, s.cap)}<div class="tip" id="tip-d">Čárkovaná čára = tvoje denní kapacita ${fh(s.cap)}. Klepni na sloupec.</div></article>`;
+  o += `<h2>Tvůj den<span class="r">${pk.n} měření</span></h2><article class="card">${chartCurve()}<p class="note">Křivka kombinuje kvalitu tvých bloků a energii z odpovědí „Teď?“ podle hodiny. Bez dat vychází z chronotypu (${CHR[s.chrono].n}), s každým měřením víc z tebe. Sem plánuj nejtěžší, kreativní práci; do útlumu rutinu.</p></article>`;
+  if (S.length) {
+    const byW = WANDER.map((w, i) => { const a = S.filter(p => p.w === i); return { ...w, n: w.n, k: a.length, h: mean(a.filter(p => p.h).map(p => p.h)) }; });
+    o += `<h2>Kde jsou tvoje myšlenky</h2><article class="card"><div class="bar" style="height:12px;margin-top:0">${byW.map(w => w.k ? `<i style="width:${w.k / S.length * 100}%;--c:${w.c}"></i>` : '').join('')}</div>
+      <table style="margin-top:14px"><tr><th>Myšlenky</th><th>Podíl</th><th>Nálada</th></tr>${byW.map(w => `<tr><td><span class="ad" style="--c:${w.c};margin-right:7px"></span>${w.n}</td><td>${Math.round(w.k / S.length * 100)} %</td><td>${w.h == null ? '–' : nfx(w.h, 1)}</td></tr>`).join('')}</table>
+      <p class="note">Ve velké studii s 2 250 lidmi byly myšlenky jinde ve 47 % chvil – a lidé byli méně šťastní, i když utíkali k příjemným věcem. Nálada na škále 1–5.</p></article>`;
+    const A = Object.entries(ACTS).map(([k, l]) => { const a = S.filter(p => p.act === k); return { l, k: a.length, p: a.length ? a.filter(p => p.w === 0).length / a.length : 0, h: mean(a.filter(p => p.h).map(p => p.h)) }; }).filter(x => x.k).sort((a, b) => b.p - a.p);
+    if (A.length) o += `<h2>Přítomnost podle činnosti</h2><article class="card"><table><tr><th>Činnost</th><th>Odpovědí</th><th>U toho</th><th>Nálada</th></tr>${A.map(x => `<tr><td>${x.l}</td><td>${x.k}</td><td>${Math.round(x.p * 100)} %</td><td>${x.h == null ? '–' : nfx(x.h, 1)}</td></tr>`).join('')}</table></article>`;
+  }
+  const AR = [...areas(), { id: '', n: 'Bez oblasti', c: 'var(--line2)' }].map(a => ({ ...a, m: sum(F.filter(x => (areaOf(x.a) ? x.a : '') === a.id).map(x => x.m)) })).filter(a => a.m);
+  if (AR.length) o += `<h2>Kam jde soustředění</h2><article class="card"><div class="bar" style="height:12px;margin-top:0">${AR.map(a => `<i style="width:${a.m / tot * 100}%;--c:${a.c}"></i>`).join('')}</div><div class="legend">${AR.map(a => `<span style="--c:${a.c}"><i></i>${esc(a.n)} · ${fh(a.m)}</span>`).join('')}</div></article>`;
+  const I = insights(F, S, N);
+  o += `<h2>Co z dat vyplývá</h2><article class="card">${I.length ? I.map(x => `<div class="ins"><p>${x.t}</p><small>${x.s}</small><div class="d">${x.d}</div></div>`).join('') : '<p class="empty">Postřehy se objeví po pár dnech používání – potřebuju aspoň několik bloků s hodnocením a odpovědí „Teď?“.</p>'}</article>`;
+  if (anc) o += `<p class="note" style="text-align:center">Kotva (dechové cvičení) za období: ${anc}×</p>`;
+  const wk = rec('cfg', 'w:' + isoWeek(T));
+  o += `<h2>Týdenní revize</h2><article class="card"><p>Jednou týdně: vyprázdni schránku, projdi Další kroky a Někdy, podívej se sem, co fungovalo – a zvol <b style="color:var(--ink)">jeden záměr na týden</b>. Ukáže se ti na hlavní stránce.</p><label style="display:grid;gap:5px;font-size:12px;color:var(--mute);margin-top:12px">Záměr týdne ${isoWeek(T).slice(6)}<input data-ch="week" value="${esc(wk?.t || '')}" placeholder="např. Dopsat kapitolu 2 a každý den jít ven"></label></article>`;
+  return o;
+}
+function chartDays(N, cap) {
+  const { T, foc } = cx(), W = 320, H = 120, P = 18, days = Array.from({ length: N }, (_, i) => addD(T, -(N - 1 - i)));
+  const v = days.map(d => sum(foc.filter(s => dOf(s.s) === d).map(s => s.m))), mx = Math.max(cap * 1.15, ...v, 60), bw = (W - 4) / N;
+  const y = m => H - P - (m / mx) * (H - P - 6);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Minuty hluboké práce po dnech">
+    <line class="gl" x1="0" x2="${W}" y1="${H - P}" y2="${H - P}"/><line class="cap" x1="0" x2="${W}" y1="${y(cap)}" y2="${y(cap)}"/>
+    ${v.map((m, i) => `<rect x="${2 + i * bw + bw * .15}" y="${y(m)}" width="${Math.max(1.5, bw * .7)}" height="${Math.max(0, H - P - y(m))}" rx="${Math.min(3, bw * .25)}" fill="${days[i] === T ? 'var(--acc)' : 'color-mix(in srgb,var(--acc) 55%,var(--card2))'}" data-tip="${fdl(days[i])}: ${m ? fmin(m) : 'bez bloku'}" data-tipf="tip-d" style="cursor:pointer"/>`).join('')}
+    ${days.map((d, i) => (N <= 7 || i % (N <= 30 ? 7 : 21) === (N - 1) % (N <= 30 ? 7 : 21)) ? `<text x="${2 + i * bw + bw / 2}" y="${H - 4}" text-anchor="middle">${N <= 7 ? DOW[pd(d).getDay()] : fd(d)}</text>` : '').join('')}
+  </svg>`;
+}
+function chartCurve() {
+  const { sc, H: Hh } = curve(), pk = peak(), W = 320, H = 130, x0 = 6, x1 = 23, X = h => 8 + (h - x0) / (x1 - x0) * (W - 16), Y = v => 10 + (1 - v) * (H - 34);
+  const pts = []; for (let h = x0; h <= x1; h++) pts.push([X(h), Y(sc[h])]);
+  const path = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Kvalita soustředění a energie podle hodiny; nejlepší okno ${pk.from}–${pk.to} h">
+    <rect x="${X(pk.from)}" y="4" width="${X(pk.to) - X(pk.from)}" height="${H - 28}" rx="6" fill="var(--acc-soft)"/>
+    <text x="${(X(pk.from) + X(pk.to)) / 2}" y="${H - 30}" text-anchor="middle" style="fill:var(--acc);font-weight:600">nejlepší okno</text>
+    <line class="gl" x1="0" x2="${W}" y1="${H - 22}" y2="${H - 22}"/>
+    <path d="${path} L ${X(x1)} ${H - 22} L ${X(x0)} ${H - 22} Z" fill="color-mix(in srgb,var(--acc) 9%,transparent)"/>
+    <path d="${path}" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.map((p, i) => Hh[i + x0].length ? `<circle cx="${p[0]}" cy="${p[1]}" r="${clamp(1.6 + Hh[i + x0].length * .35, 2, 5)}" fill="var(--card)" stroke="var(--acc)" stroke-width="1.5"/>` : '').join('')}
+    ${[6, 9, 12, 15, 18, 21].map(h => `<text x="${X(h)}" y="${H - 8}" text-anchor="middle">${h} h</text>`).join('')}
+  </svg>`;
+}
+function insights(F, S, N) {
+  const o = [], Q = F.filter(x => x.q), pk = peak();
+  const inW = Q.filter(x => inPeak(pk, new Date(x.s))), outW = Q.filter(x => !inPeak(pk, new Date(x.s)));
+  if (inW.length >= 3 && outW.length >= 3) { const a = mean(inW.map(x => x.q)), b = mean(outW.map(x => x.q)); o.push({ t: `Bloky mezi <b>${pk.from}–${pk.to} h</b> mají kvalitu <b>${nfx(a, 1)}</b>, jindy ${nfx(b, 1)}.`, s: 'Tohle okno chraň: žádné porady, e-maily ani telefon. Nejtěžší úkol sem.', d: (a - b >= 0 ? '+' : '') + nfx(a - b, 1) }); }
+  const L = [['do 35 min', x => x.m <= 35], ['36–70 min', x => x.m > 35 && x.m <= 70], ['přes 70 min', x => x.m > 70]].map(([l, f]) => { const a = Q.filter(f); return { l, n: a.length, q: mean(a.map(x => x.q)) }; }).filter(x => x.n >= 3);
+  if (L.length >= 2) { const b = L.reduce((a, c) => c.q > a.q ? c : a); o.push({ t: `Nejlíp se soustředíš v blocích <b>${b.l}</b> (kvalita ${nfx(b.q, 1)}).`, s: L.map(x => `${x.l}: ${nfx(x.q, 1)} (${x.n}×)`).join(' · '), d: nfx(b.q, 1) }); }
+  if (S.length >= 8) {
+    const here = S.filter(p => p.w === 0), away = S.filter(p => p.w > 0), hh = mean(here.filter(p => p.h).map(p => p.h)), ha = mean(away.filter(p => p.h).map(p => p.h));
+    o.push({ t: `Myšlenky ti utíkají v <b>${Math.round(away.length / S.length * 100)} %</b> chvil.${hh != null && ha != null ? ` Když jsi u toho, co děláš, máš náladu <b>${nfx(hh, 1)}</b>, jinak ${nfx(ha, 1)}.` : ''}`, s: 'Pro srovnání: lidé ve studii Killingswortha a Gilberta byli myšlenkami jinde ve 47 % chvil.', d: Math.round(away.length / S.length * 100) + ' %' });
+    const A = Object.keys(ACTS).map(k => { const a = S.filter(p => p.act === k); return { k, n: a.length, p: a.length ? a.filter(p => p.w === 0).length / a.length : 0 }; }).filter(x => x.n >= 3).sort((a, b) => b.p - a.p);
+    if (A.length >= 2) o.push({ t: `Nejvíc přítomný jsi u činnosti <b>„${ACTS[A[0].k]}“</b>, nejméně u <b>„${ACTS[A.at(-1).k]}“</b>.`, s: `${Math.round(A[0].p * 100)} % vs. ${Math.round(A.at(-1).p * 100)} % chvil u toho, co děláš.`, d: Math.round(A[0].p * 100) + ' %' });
+  }
+  const cal = calib(); if (cal.n >= 3) o.push({ t: cal.f > 1.05 ? `Úkoly ti trvají v průměru <b>${nfx(cal.f, 1)}× déle</b>, než odhadneš.` : cal.f < .95 ? `Úkoly zvládáš rychleji, než odhaduješ (<b>${nfx(cal.f, 1)}×</b>).` : 'Odhaduješ přesně – skutečnost odpovídá plánu.', s: 'Plánovací klam je univerzální; Teď proto zbývající čas v plánu dne přepočítává.', d: nfx(cal.f, 1) + '×' });
+  // vliv ranního plánu a uzavření na soustředění (jen pracovní dny)
+  const { T } = cx(); const wd = []; for (let i = 1; i < N; i++) { const d = addD(T, -i), w = pd(d).getDay(); if (w && w < 6) wd.push(d); }
+  const pl = wd.filter(d => dayR(d).plan).map(focusOn), np = wd.filter(d => !dayR(d).plan).map(focusOn);
+  if (pl.length >= 3 && np.length >= 3) { const a = mean(pl), b = mean(np); o.push({ t: `Ve dny s ranním plánem máš <b>${fh(a)}</b> hluboké práce, bez něj ${fh(b)}.`, s: `Pracovní dny: ${pl.length}× s plánem, ${np.length}× bez. ${a >= b ? 'Korelace, ne důkaz – ale stojí za pozornost.' : 'Možná plánuješ hlavně dny plné schůzek – sleduj dál.'}`, d: (a >= b ? '+' : '') + nfx((a - b) / 60, 1) + ' h' }); }
+  const cl = wd.filter(d => dayR(addD(d, -1)).close).map(focusOn), nc = wd.filter(d => !dayR(addD(d, -1)).close).map(focusOn);
+  if (cl.length >= 3 && nc.length >= 3) { const a = mean(cl), b = mean(nc); if (Math.abs(a - b) >= 15) o.push({ t: `Po uzavřeném večeru máš další den <b>${fh(a)}</b> soustředění, jinak ${fh(b)}.`, s: a >= b ? 'Vypsané otevřené smyčky večer = klidnější hlava a lepší start.' : 'Zatím se to v číslech neukazuje – možná uzavíráš hlavně náročné dny. Sleduj dál.', d: (a >= b ? '+' : '') + nfx((a - b) / 60, 1) + ' h' }); }
+  const pkd = sum(F.map(x => x.pk || 0)); if (F.length >= 5) o.push({ t: `Parkoviště zachytilo <b>${pkd}</b> myšlenek během bloků – místo ${pkd} odboček.`, s: `Průměrně ${nfx(mean(F.map(x => x.i || 0)), 1)} vyrušení na blok. Každé přepnutí nechává „zbytek pozornosti“ na předchozí věci.`, d: pkd });
+  return o;
+}
+
+/* ─── Nastavení ─── */
+function vSet() {
+  const s = setg(), th = LS.get(KT) || 'auto', on = !!LS.get(KS), nperm = 'Notification' in window ? Notification.permission : 'unsupported';
+  const sw = (k, l, sub) => `<div class="li"><div class="t"><b>${l}</b>${sub ? `<small>${sub}</small>` : ''}</div><button class="sw${s[k] ? ' on' : ''}" data-a="set-tog" data-k="${k}" role="switch" aria-checked="${!!s[k]}" aria-label="${l}"></button></div>`;
+  const segS = (k, opts) => `<div class="seg" style="margin:8px 0 0">${opts.map(([v, l]) => `<button class="${s[k] == v ? 'on' : ''}" data-a="set-v" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  return `<section class="hero" style="margin-bottom:12px"><div class="kick">Nastavení</div><h1>Tvůj <span>systém</span></h1></section>
+  <h2>Oblasti života</h2><article class="card">${areas().map(a => `<div class="li"><span class="ad" style="--c:${a.c};width:12px;height:12px"></span><button class="t" data-a="f-area" data-id="${a.id}"><b>${esc(a.n)}</b><small>${a.learn ? 'učení – po bloku vybavování zpaměti' : 'úkoly a bloky'}</small></button></div>`).join('')}<button class="btn sm" data-a="f-area" style="margin-top:12px">${ic('plus', 16)}Nová oblast</button></article>
+  <h2>Soustředění</h2><article class="card">
+    <div class="li" style="display:block"><div class="t"><b>Výchozí délka bloku</b><small>25 min na rozjezd, 50 na běžnou práci, 90 na hluboký ponor</small></div>${segS('blk', [[25, '25'], [50, '50'], [90, '90']])}</div>
+    <div class="li" style="display:block"><div class="t"><b>Denní kapacita hluboké práce</b><small>Špičkoví odborníci zvládají kolem 4 h soustředěné práce denně – víc obvykle nejde do kvality.</small></div>${segS('cap', [[120, '2 h'], [180, '3 h'], [240, '4 h'], [300, '5 h']])}</div>
+    <div class="li" style="display:block"><div class="t"><b>Chronotyp</b><small>Výchozí odhad nejlepšího okna, než se naučím z tvých dat</small></div>${segS('chrono', Object.entries(CHR).map(([k, v]) => [k, v.n]))}</div>
+    ${sw('sound', 'Zvuk na konci bloku a pauzy')}
+    ${sw('wake', 'Nezhasínat displej během bloku', 'Hodí se, když telefon leží na stole jako hodiny')}
+  </article>
+  <h2>Přítomnost · „Teď?“</h2><article class="card">
+    ${sw('ping', 'Občas se zeptat, kde jsou moje myšlenky', 'V náhodných chvílích, ať se otázka nedá čekat. Z odpovědí se učí tvoje křivka energie a přítomnosti.')}
+    <div class="li" style="display:block"><div class="t"><b>Jak často</b></div>${segS('every', [[60, '~1 h'], [90, '~1,5 h'], [150, '~2,5 h']])}</div>
+    <div class="li" style="display:block"><div class="t"><b>Kdy</b><small>${s.from}:00 – ${s.to}:00</small></div><div class="g2" style="margin-top:8px"><select data-ch="set-from" aria-label="Od">${Array.from({ length: 12 }, (_, i) => i + 5).map(h => `<option value="${h}"${h === s.from ? ' selected' : ''}>od ${h}:00</option>`).join('')}</select><select data-ch="set-to" aria-label="Do">${Array.from({ length: 10 }, (_, i) => i + 15).map(h => `<option value="${h}"${h === s.to ? ' selected' : ''}>do ${h}:00</option>`).join('')}</select></div></div>
+    <div class="li"><div class="t"><b>Oznámení</b><small>${nperm === 'granted' && s.notif ? 'Zapnutá – konec bloku, pauzy a „Teď?“, i když je aplikace na pozadí (dokud je otevřená).' : nperm === 'denied' ? 'Prohlížeč je zablokoval – povol je v nastavení prohlížeče.' : nperm === 'unsupported' ? 'Tento prohlížeč oznámení nepodporuje (na iPhonu jen aplikace přidaná na plochu).' : 'Upozorní na konec bloku i otázku „Teď?“, když jsi v jiné aplikaci.'}</small></div>${nperm === 'unsupported' || nperm === 'denied' ? '' : `<button class="sw${s.notif && nperm === 'granted' ? ' on' : ''}" data-a="notif" role="switch" aria-checked="${!!(s.notif && nperm === 'granted')}" aria-label="Oznámení"></button>`}</div>
+    <div class="li" style="display:block"><div class="t"><b>Večerní uzavření nabízet od</b></div>${segS('eve', [[16, '16 h'], [17, '17 h'], [18, '18 h'], [19, '19 h'], [20, '20 h']])}</div>
+  </article>
+  <h2>Synchronizace</h2><article class="card"><p>${on ? (USER ? `Přihlášen jako <b>${esc(USER.email || '')}</b>. Data se zálohují do tvého účtu a jsou stejná ve všech zařízeních.` : esc(SYNC.msg || 'Připojuji se k účtu…')) : 'Data jsou teď jen v tomto prohlížeči. Po přihlášení účtem z Posilovny se zálohují a synchronizují mezi telefonem a počítačem.'}</p><div class="row" style="margin-top:12px">${on ? `<button class="btn sm" data-a="sync-off">Vypnout synchronizaci</button>${USER ? '' : '<button class="btn sm p" data-a="login">Přihlásit</button>'}` : '<button class="btn p" data-a="sync-on">Zapnout synchronizaci</button>'}</div></article>
+  <h2>Vzhled</h2><div class="seg">${[['auto', 'Podle systému'], ['light', 'Světlý'], ['dark', 'Tmavý']].map(([k, l]) => `<button class="${th === k ? 'on' : ''}" data-a="theme" data-t="${k}">${l}</button>`).join('')}</div>
+  <h2>Data</h2><article class="card"><div class="row"><button class="btn sm" data-a="export">Záloha (JSON)</button><label class="btn sm" style="cursor:pointer">Obnovit ze zálohy<input type="file" accept="application/json,.json" data-ch="import" class="hidden"></label></div><div class="row" style="margin-top:10px"><button class="btn sm" data-a="${DEMO ? 'demo-off' : 'demo-on'}">${DEMO ? 'Ukončit ukázku' : 'Ukázková data'}</button><button class="btn sm danger" data-a="wipe">Smazat všechna data</button></div><p class="note">Klávesy na počítači: <b>N</b> zápis, <b>F</b> blok na „jednu věc“, <b>K</b> kotva, <b>T</b> „Teď?“, <b>Esc</b> zavřít.</p></article>
+  <article class="card"><p><b style="color:var(--ink)">Proč to funguje</b> – každá část Teď vychází z výzkumu pozornosti, motivace a učení. Přehled studií i to, jak silné jsou důkazy.</p><button class="btn sm" data-a="sci" style="margin-top:10px">${ic('q', 16)}Věda za Teď</button></article>
+  <p style="text-align:center;margin-top:22px;font-size:13px"><a href="../aplikace.html">← Rozcestník</a></p>`;
+}
+function fArea(a) {
+  const e = a || { n: '', c: COLORS[areas().length % COLORS.length] };
+  sheet(a ? esc(a.n) : 'Nová oblast', `<form data-f="area" data-id="${a?.id || ''}"><label>Název<input name="n" value="${esc(e.n)}" required maxlength="40" ${a ? '' : 'autofocus'}></label>
+    <div><span style="display:block;font-size:12px;color:var(--mute);font-weight:500;margin-bottom:6px">Barva</span><div class="chips">${COLORS.map(c => `<label class="chip" style="padding:5px"><input type="radio" name="c" value="${c}"${c === e.c ? ' checked' : ''}><span class="ad" style="--c:${c};width:20px;height:20px"></span></label>`).join('')}</div></div>
+    <label class="tog"><input type="checkbox" name="learn"${e.learn ? ' checked' : ''}>Učení – po bloku si zpaměti vybavím, co jsem se naučil</label>
+    <p class="ferr"></p><div class="sheet-b">${a?.custom ? `<button type="button" class="btn danger" data-a="del-area" data-id="${a.id}">Smazat</button>` : ''}<button class="btn p">Uložit</button></div></form>`);
+}
+
+/* ─── úprava úkolu ─── */
+function fTask(t) {
+  const T = cx().T, cal = calib(), sp = cx().spent[t.id] || 0;
+  sheet('Úkol', `<form data-f="task" data-id="${t.id}"><label>Co je další konkrétní krok?<input name="n" value="${esc(t.n)}" required></label>
+    <div class="g2"><label>Oblast<select name="a">${areaOpts(t.a)}</select></label><label>Odhad (min)<input name="est" inputmode="numeric" value="${t.est || ''}" placeholder="např. 50"></label></div>
+    <div class="g2"><label>Stav<select name="s">${[['in', 'Schránka'], ['next', 'Další krok'], ['some', 'Někdy / možná'], ['done', 'Hotovo']].map(([k, l]) => `<option value="${k}"${t.s === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>Na den<input type="date" name="day" value="${t.day || ''}"></label></div>
+    <div class="chips"><button type="button" class="chip" data-a="t-day" data-d="${T}">Dnes</button><button type="button" class="chip" data-a="t-day" data-d="${addD(T, 1)}">Zítra</button><button type="button" class="chip" data-a="t-day" data-d="">Bez dne</button></div>
+    <label>Plán „když–pak“ <input name="ii" value="${esc(t.ii || '')}" placeholder="Když v 9:00 sednu ke stolu, tak otevřu jen tenhle dokument."></label>
+    <label>Poznámka<textarea name="note" rows="3">${esc(t.note || '')}</textarea></label>
+    ${sp || (t.est && cal.n >= 3) ? `<p class="note">${sp ? `Odpracováno v blocích: <b>${fmin(sp)}</b>. ` : ''}${t.est && cal.n >= 3 ? `Podle tvé historie to reálně zabere ~${fmin(Math.round(t.est * cal.f / 5) * 5)}.` : ''}</p>` : ''}
+    <p class="ferr"></p><div class="sheet-b"><button type="button" class="btn danger" data-a="t-del" data-id="${t.id}">Smazat</button>${t.s !== 'done' ? `<button type="button" class="btn" data-a="t-go" data-id="${t.id}">${ic('play', 14)}Blok</button>` : ''}<button class="btn p">Uložit</button></div></form>`);
+}
+
+/* ─── zpracování schránky (GTD: ujasnit) ─── */
+function fProcess() {
+  const L = cx().tasks.filter(t => t.s === 'in'); if (!L.length) { closeSheet(); toast('Schránka je prázdná 🎉'); render(); return; }
+  const t = L[0], T = cx().T;
+  sheet(`Schránka <span style="color:var(--mute);font-size:18px">· zbývá ${L.length}</span>`, `<form class="form" data-f="proc" data-id="${t.id}">
+    <label>Co přesně je další krok? <small style="color:var(--mute)">(sloveso + věc: „Napsat osnovu“, ne „Seminárka“)</small><input name="n" value="${esc(t.n)}" required></label>
+    <div><span style="display:block;font-size:12px;color:var(--mute);font-weight:500;margin-bottom:6px">Oblast</span><div class="chips"><label class="chip"><input type="radio" name="a" value=""${!t.a ? ' checked' : ''}>žádná</label>${areas().map(a => `<label class="chip"><input type="radio" name="a" value="${a.id}"${t.a === a.id ? ' checked' : ''}><span class="ad" style="--c:${a.c}"></span>${esc(a.n)}</label>`).join('')}</div></div>
+    <div><span style="display:block;font-size:12px;color:var(--mute);font-weight:500;margin-bottom:6px">Odhad</span><div class="chips">${[[0, '?'], [15, '15 min'], [25, '25'], [50, '50'], [90, '90'], [180, '3 h']].map(([v, l]) => `<label class="chip"><input type="radio" name="est" value="${v}"${(t.est || 0) === v ? ' checked' : ''}>${l}</label>`).join('')}</div></div>
+    <div class="why">Zabere to <b>méně než 2 minuty</b>? Udělej to hned – evidovat by to trvalo déle.</div>
+    <div class="g2"><button class="btn" name="go" value="done">${ic('ok', 16)}Hotovo hned</button><button class="btn p" name="go" value="today">Dnes</button><button class="btn" name="go" value="tomorrow">Zítra</button><button class="btn" name="go" value="next">Do seznamu</button><button class="btn" name="go" value="some">Někdy</button><button class="btn danger" name="go" value="drop">Pustit</button></div></form>`, { id: 'proc' });
+}
+
+/* ─── ranní plán ─── */
+let PLAN = null;
+function fPlan(step = 0) {
+  const { T, tasks } = cx(), cal = calib(), s = setg(), pk = peak(), dr = dayR(T);
+  PLAN ??= { mit: [...(dr.mit || [])].filter(id => cx().byId[id]?.s !== 'drop'), woop: { ...(dr.woop || {}) }, start: dr.start || '' };
+  PLAN.step = step; const N = 4, st = { steps: [step, N], id: 'plan' };
+  if (step === 0) {
+    const over = tasks.filter(t => t.s === 'next' && t.day && t.day < T);
+    return sheet('Vyprázdni hlavu', `<div class="form"><div class="why">Nedokončené věci se ti vracejí do myšlenek, dokud pro ně nemáš plán (<b>Zeigarnikův efekt</b>). Zapiš všechno, co ti teď leží v hlavě – každý řádek jedna věc. Nemusíš nic řešit.</div>
+      <label>Co ti běží hlavou?<textarea id="dump" rows="5" placeholder="Zavolat do banky&#10;Osnova seminárky 50m #studium&#10;Koupit dárek pro mámu"></textarea></label>
+      ${over.length ? `<div><span style="display:block;font-size:12px;color:var(--mute);font-weight:500;margin-bottom:6px">Zůstalo z minulých dnů – rozhodni</span>${over.map(t => `<div class="li"><div class="t"><b>${esc(t.n)}</b><small>${meta(t)}</small></div><div class="chips"><button class="chip" data-a="ov" data-id="${t.id}" data-v="today">Dnes</button><button class="chip" data-a="ov" data-id="${t.id}" data-v="list">Seznam</button><button class="chip" data-a="ov" data-id="${t.id}" data-v="drop">Pustit</button></div></div>`).join('')}</div>` : ''}
+      <div class="sheet-b"><button class="btn p" data-a="plan-next" data-s="1">Dál</button></div></div>`, st);
+  }
+  if (step === 1) {
+    const rank = t => PLAN.mit.includes(t.id) ? 0 : t.day === T ? 1 : t.day ? 2 : t.s === 'next' ? 3 : 4;
+    const cand = tasks.filter(t => (t.s === 'next' || t.s === 'in') && (!t.day || t.day <= T)).sort((a, b) => rank(a) - rank(b) || (b.c - a.c)).slice(0, PLAN.all ? 999 : 12), more = tasks.filter(t => (t.s === 'next' || t.s === 'in') && (!t.day || t.day <= T)).length - cand.length;
+    const sel = PLAN.mit.map(id => cx().byId[id]).filter(Boolean), need = sum(sel.map(t => real(t, cal.f)));
+    return sheet('Nejvýš tři priority', `<div class="form"><div class="why">Co by dnešek udělalo úspěšným, i kdyby se nic jiného nestihlo? Méně je víc: každá další priorita ředí pozornost. První = <b>nejdůležitější</b> (ideálně i nejtěžší – do nejlepšího okna).</div>
+      ${cand.length ? `<div>${cand.map(t => { const i = PLAN.mit.indexOf(t.id); return `<button class="li" data-a="plan-pick" data-id="${t.id}" style="text-align:left">${i >= 0 ? `<span class="nb">${i + 1}</span>` : `<span class="ck" style="--c:${acol(t.a)}"></span>`}<span class="t"><b>${esc(t.n)}</b><small>${meta(t, cal.f) || '&nbsp;'}</small></span></button>`; }).join('')}${more > 0 ? `<button class="btn sm ghost" data-a="plan-all">Zobrazit dalších ${more}</button>` : ''}</div>` : '<p class="empty">Žádné úkoly. Přidej je níž.</p>'}
+      <form class="cap" data-f="plan-add" style="margin:0" autocomplete="off">${ic('plus', 18)}<input name="q" placeholder="Přidat úkol (např. Report 90m #práce)"><button aria-label="Přidat">${ic('plus', 18, 2.2)}</button></form>
+      ${sel.length ? `<div class="capl"><span>Vybráno ${sel.length}/3 · reálně ~<b>${fmin(Math.round(need / 5) * 5)}</b></span><span class="${need > s.cap ? 'w' : ''}">${need > s.cap ? 'víc než tvá kapacita ' + fh(s.cap) : 'kapacita ' + fh(s.cap)}</span></div>` : ''}
+      <div class="sheet-b"><button class="btn" data-a="plan-next" data-s="0">Zpět</button><button class="btn p" data-a="plan-next" data-s="${sel.length ? 2 : 3}">${sel.length ? 'Dál' : 'Přeskočit'}</button></div></div>`, st);
+  }
+  if (step === 2) {
+    const t = cx().byId[PLAN.mit[0]], w = PLAN.woop;
+    return sheet('Plán pro prioritu 1', `<form class="form" data-f="woop"><div class="why"><b>${esc(t?.n || '')}</b><br>Metoda <b>WOOP</b>: představ si výsledek, pak poctivě překážku v sobě – a připrav si přesnou reakci. Spojení „když–pak“ zvyšuje šanci, že věc opravdu uděláš.</div>
+      <label>Nejlepší výsledek – jak to bude, až to bude hotové?<input name="o" value="${esc(w.o || '')}" placeholder="Report je odeslaný a mám klidné odpoledne"></label>
+      <label>Hlavní překážka v tobě (ne okolnosti)<input name="ob" value="${esc(w.ob || '')}" placeholder="Začnu kontrolovat e-maily"></label>
+      <label>Když nastane překážka, tak…<input name="p" value="${esc(w.p || t?.ii || '')}" placeholder="Když sáhnu po e-mailu, tak si ho zapíšu na parkoviště a vrátím se k reportu."></label>
+      <div class="sheet-b"><button type="button" class="btn" data-a="plan-next" data-s="1">Zpět</button><button class="btn p">Dál</button></div></form>`, st);
+  }
+  const now = new Date(), sug = now.getHours() < pk.from ? `${pk.from}:00` : `${pad(now.getHours())}:${pad(Math.ceil((now.getMinutes() + 5) / 15) * 15 % 60)}`;
+  return sheet('Kdy začneš?', `<form class="form" data-f="plan-save"><div class="why">Konkrétní čas mění „někdy dnes“ v závazek. Tvoje nejlepší okno je <b>${pk.from}–${pk.to} h</b>${pk.sure ? ' (z tvých dat)' : ' (odhad podle chronotypu)'}.</div>
+    <label>První blok začnu v<input type="time" name="start" value="${esc(PLAN.start || sug)}"></label>
+    <div class="sheet-b"><button type="button" class="btn" data-a="plan-next" data-s="${PLAN.mit.length ? 2 : 1}">Zpět</button><button class="btn p">Hotovo – jdeme na to</button></div></form>`, st);
+}
+
+/* ─── večerní uzavření ─── */
+let CLOSE = null;
+function fClose(step = 0) {
+  const { T, tasks, byId } = cx(), ti = todayInfo(), st = { steps: [step, 4], id: 'close' };
+  CLOSE ??= { good: [...(dayR(T).good || ['', '', ''])], first: '', start: '' };
+  if (step === 0) {
+    const L = [...ti.mit, ...ti.rest, ...ti.over], done = L.filter(t => t.s === 'done'), open = L.filter(t => t.s !== 'done');
+    return sheet('Co se dnes stalo', `<div class="form"><div class="why">${done.length ? `Hotovo <b>${done.length}</b> z ${L.length}. ` : ''}${focusOn(T) ? `Soustředěně ${fmin(focusOn(T))}. ` : ''}O každé nedokončené věci rozhodni – ať v hlavě nezůstane otevřená.</div>
+      ${open.length ? open.map(t => `<div class="li"><div class="t"><b>${esc(t.n)}</b><small>${meta(t)}</small></div><div class="chips"><button class="chip" data-a="cl-mv" data-id="${t.id}" data-v="tomorrow">Zítra</button><button class="chip" data-a="cl-mv" data-id="${t.id}" data-v="list">Seznam</button><button class="chip" data-a="cl-mv" data-id="${t.id}" data-v="done">Hotovo</button></div></div>`).join('') : '<p class="empty">Nic nedokončeného. Krásný den.</p>'}
+      <div class="sheet-b"><button class="btn p" data-a="close-next" data-s="1">Dál</button></div></div>`, st);
+  }
+  if (step === 1) return sheet('Vysyp, co ještě běží', `<div class="form"><div class="why">Lidé, kteří si před spaním 5 minut psali <b>úkoly na další dny</b>, usínali rychleji než ti, kdo psali o tom, co už zvládli. Co ti ještě leží v hlavě? Každý řádek jedna věc – půjde do schránky.</div>
+    <textarea id="dump" rows="5" placeholder="Odpovědět Petrovi&#10;Rezervovat stůl na pátek"></textarea><div class="sheet-b"><button class="btn" data-a="close-next" data-s="0">Zpět</button><button class="btn p" data-a="close-next" data-s="2">Dál</button></div></div>`, st);
+  if (step === 2) return sheet('Tři dobré věci', `<form class="form" data-f="good"><div class="why">Co se dnes povedlo nebo potěšilo – a proč? V experimentu stačil týden takových zápisků a lidé byli šťastnější ještě po šesti měsících.</div>
+    ${[0, 1, 2].map(i => `<input name="g${i}" value="${esc(CLOSE.good[i] || '')}" placeholder="${['Dopsal jsem úvod', 'Oběd s Martinem', 'Západ slunce cestou domů'][i]}" aria-label="Dobrá věc ${i + 1}">`).join('')}
+    <div class="sheet-b"><button type="button" class="btn" data-a="close-next" data-s="1">Zpět</button><button class="btn p">Dál</button></div></form>`, st);
+  const T1 = addD(T, 1), cand = tasks.filter(t => t.s === 'next' && (!t.day || t.day <= T1)), tm = dayR(T1), cur = CLOSE.first || tm.mit?.[0] || cand.find(t => t.day === T1)?.id || '';
+  return sheet('Zítra začneš…', `<form class="form" data-f="close-save"><div class="why">Rozhodnutí o prvním kroku večer = ráno nezačínáš vybíráním, ale prací. Stačí jedna věc a čas.</div>
+    <label>První věc zítra<select name="first"><option value="">– zatím nevím –</option>${cand.map(t => `<option value="${t.id}"${t.id === cur ? ' selected' : ''}>${esc(t.n)}</option>`).join('')}</select></label>
+    <label>…nebo nová<input name="nw" placeholder="např. Dopsat závěr reportu 50m"></label>
+    <label>V kolik<input type="time" name="start" value="${esc(tm.start || CLOSE.start || peak().from + ':00')}"></label>
+    <div class="sheet-b"><button type="button" class="btn" data-a="close-next" data-s="2">Zpět</button><button class="btn p">Uzavřít den</button></div></form>`, st);
+}
+function dumpLines() { const v = $('#dump')?.value || ''; let n = 0; for (const l of v.split('\n').map(x => x.trim()).filter(Boolean)) { const p = parseQuick(l); if (p.n) { newTask(p); n++; } } return n; }
+
+/* ═══ SOUSTŘEDĚNÍ, PAUZA, KOTVA ═══ */
+let RUN = (() => { try { return JSON.parse(LS.get(KR) || 'null'); } catch { return null; } })(), ANCH = null, TICK = null, WL = null, NOISE = null, ACX = null;
+const saveRun = () => { if (DEMO) return; RUN ? LS.set(KR, JSON.stringify(RUN)) : LS.del(KR); };
+const elapsed = () => RUN ? (Date.now() - RUN.s - (RUN.pz || 0) - (RUN.pa ? Date.now() - RUN.pa : 0)) : 0;
+const BREAKS = [
+  ['Ven nebo k oknu', 'Pohled do zeleně a do dálky obnovuje unavenou pozornost – i pár minut.'],
+  ['Projdi se', 'Krátká chůze zvedá energii a v pokusech zvýšila tvořivé nápady.'],
+  ['Telefon nech ležet', 'Pauza s mobilem obnovuje soustředění hůř než pauza bez něj.'],
+  ['Protáhni se a napij', 'Ramena, krk, záda. Sklenice vody. Nic víc.'],
+  ['Kotva', 'Minuta cyklického vzdychání: dva nádechy nosem, dlouhý výdech ústy.'],
+  ['Zavři oči', 'Jen tak seď a nech myšlenky plynout. I krátký klid pomáhá paměti ukládat, co ses naučil.'],
+];
+function startFocus(tid, pm) {
+  if (RUN && RUN.ph === 'f') return renderOver();
+  const t = tid ? cx().byId[tid] : null, s = setg();
+  RUN = { ph: 'f', s: Date.now(), pm: pm || s.blk, t: t?.id || '', n: t?.n || 'Soustředěná práce', a: t?.a || '', ii: t?.ii || (t && dayR(cx().T).mit?.[0] === t.id ? dayR(cx().T).woop?.p : '') || '', i: 0, park: [], pz: 0, pa: 0, rung: 0 };
+  saveRun(); closeSheet(); wake(true); unlockAudio(); renderOver();
+}
+function renderOver() {
+  const el = $('#over');
+  if (ANCH) { el.innerHTML = anchorHTML(); startTick(); return; }
+  if (!RUN) { el.innerHTML = ''; stopTick(); document.title = 'Teď'; return; }
+  if (RUN.ph === 'r') { el.innerHTML = ''; stopTick(); document.title = 'Teď'; if (UI.sheet !== 'rev') fReview(); return; }
+  const a = areaOf(RUN.a), c = a?.c || 'var(--acc)', nb = cx().foc.filter(x => dOf(x.s) === cx().T).length + 1;
+  if (RUN.ph === 'f') el.innerHTML = `<div class="over" style="--c:${c}" role="dialog" aria-label="Soustředění"><div>
+    <div class="kick">${a ? esc(a.n) + ' · ' : ''}${nb}. blok dnes</div>
+    <div class="oring" id="oring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="54" pathLength="100"/><circle class="fg" id="ofg" cx="60" cy="60" r="54" pathLength="100" stroke-dashoffset="100"/></svg><div><b id="ot">--:--</b><small id="os"></small></div></div>
+    <h3>${esc(RUN.n)}</h3>${RUN.ii ? `<p class="ii">${esc(RUN.ii)}</p>` : ''}
+    <div class="adj"><button data-a="fz-adj" data-n="-5" aria-label="Zkrátit o 5 minut">−5</button><span id="opm">${RUN.pm} min</span><button data-a="fz-adj" data-n="5" aria-label="Prodloužit o 5 minut">+5</button></div>
+    <form class="park hidden" id="park" data-f="park" autocomplete="off"><input name="q" placeholder="Zaparkuj myšlenku a vrať se…" aria-label="Myšlenka na parkoviště"><button class="btn p">Uložit</button></form>
+    <div class="oacts"><button data-a="fz-park">${ic('brain', 20)}Myšlenka${RUN.park.length ? ' · ' + RUN.park.length : ''}</button><button data-a="fz-int">${ic('bolt', 20)}Vyrušení · ${RUN.i}</button><button data-a="fz-pause" class="${RUN.pa ? 'on' : ''}">${ic(RUN.pa ? 'play' : 'pause', 20)}${RUN.pa ? 'Pokračovat' : 'Pauza'}</button><button data-a="noise" class="${NOISE ? 'on' : ''}">${ic('wave', 20)}Hnědý šum</button></div>
+    <button class="btn p wide" data-a="fz-end">${ic('stop', 16)}Ukončit blok</button>
+    <p class="note" style="text-align:center">Jedna věc. Telefon displejem dolů. Když tě něco napadne, zaparkuj to – po bloku to najdeš ve schránce.</p></div></div>`;
+  else {
+    const b = BREAKS[RUN.sug % BREAKS.length];
+    el.innerHTML = `<div class="over" style="--c:var(--ok)" role="dialog" aria-label="Pauza"><div>
+      <div class="kick">Pauza</div>
+      <div class="oring" id="oring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="54" pathLength="100"/><circle class="fg" id="ofg" cx="60" cy="60" r="54" pathLength="100" stroke-dashoffset="100"/></svg><div><b id="ot">--:--</b><small id="os"></small></div></div>
+      <div class="sug"><b>${b[0]}</b>${b[1]}</div>
+      <div class="row" style="width:100%"><button class="btn soft" data-a="anchor" style="flex:1">${ic('wave', 18)}Kotva</button><button class="btn" data-a="brk-next" style="flex:1">${ic('play', 14)}Další blok</button></div>
+      <button class="btn ghost wide" data-a="brk-end">Konec pauzy</button></div></div>`;
+  }
+  startTick();
+}
+function startTick() { if (!TICK) TICK = setInterval(tick, 500); tick(); }
+function stopTick() { clearInterval(TICK); TICK = null; }
+function tick() {
+  if (ANCH) return anchorTick();
+  if (!RUN || RUN.ph === 'r') return;
+  const el = elapsed(), tot = RUN.pm * 6e4, rem = tot - el, ot = rem < 0, sec = Math.floor(Math.abs(rem) / 1000);
+  const t = `${ot ? '+' : ''}${Math.floor(sec / 60)}:${pad(sec % 60)}`;
+  const tEl = $('#ot'); if (!tEl) return;
+  tEl.textContent = t; $('#ofg').style.strokeDashoffset = 100 * (1 - clamp(el / tot, 0, 1)); $('#oring').classList.toggle('ot', ot);
+  $('#os').textContent = RUN.ph === 'f' ? (RUN.pa ? 'pozastaveno' : ot ? 'čas vypršel · klidně pokračuj ve flow' : `do ${hm(Date.now() + rem)}`) : ot ? 'pauza skončila' : 'zbývá z pauzy';
+  document.title = `${t} · ${RUN.ph === 'f' ? RUN.n : 'Pauza'}`;
+  if (ot && !RUN.rung && !RUN.pa) { RUN.rung = 1; saveRun(); chime(); notify(RUN.ph === 'f' ? 'Blok skončil' : 'Pauza skončila', RUN.ph === 'f' ? `${RUN.n} – ukonči blok, nebo pokračuj ve flow.` : 'Zpátky k jedné věci.'); }
+}
+function endFocus() {
+  const m = Math.round(elapsed() / 6e4); wake(false); noise(false);
+  if (m < 1) { if (!confirm('Blok kratší než minuta se neuloží. Zahodit?')) return; RUN = null; saveRun(); renderOver(); render(); return; }
+  RUN = { ...RUN, ph: 'r', m, e: Date.now(), pa: 0 }; saveRun(); renderOver();
+}
+function fReview() {
+  const learn = areaOf(RUN.a)?.learn, t = RUN.t && cx().byId[RUN.t], brk = clamp(Math.round(RUN.m / 5), 5, 20);
+  sheet('Jak to šlo?', `<form class="form" data-f="review"><div class="why"><b>${esc(RUN.n)}</b> · ${fmin(RUN.m)}${RUN.i ? ` · vyrušení ${RUN.i}×` : ''}${RUN.park.length ? ` · zaparkováno ${RUN.park.length}` : ''}</div>
+    <div><span style="display:block;font-size:12px;color:var(--mute);font-weight:500;margin-bottom:6px">Jak hluboké bylo soustředění?</span><div class="scale">${[1, 2, 3, 4, 5].map(n => `<label title="${['roztěkané', 'slabé', 'průměrné', 'dobré', 'flow'][n - 1]}"><input type="radio" name="q" value="${n}"${n === 4 ? ' checked' : ''}>${n}</label>`).join('')}</div><div class="capl"><span>roztěkané</span><span>flow</span></div></div>
+    ${t && t.s !== 'done' ? `<label class="tog"><input type="checkbox" name="done">Úkol je hotový</label>` : ''}
+    ${learn ? `<label>Vybavování: napiš zpaměti, co sis zapamatoval <small style="color:var(--mute)">(nedívej se do poznámek – právě vybavování ukládá do paměti)</small><textarea name="rc" rows="4" placeholder="Hlavní pojmy, souvislosti, co mi není jasné…"></textarea></label><p class="note">Co chceš umět dlouhodobě, převeď na kartičky v <a href="./engram.html">Engramu</a> – opakování v rozestupech.</p>` : ''}
+    <div class="sheet-b"><button class="btn p" name="go" value="break">Uložit a pauza ${brk} min</button><button class="btn" name="go" value="end">Uložit</button></div><button type="button" class="btn ghost sm" data-a="rev-drop" style="justify-self:center">Blok neukládat</button></form>`, { lock: 1, id: 'rev' });
+}
+function startBreak(min) { RUN = { ph: 'b', s: Date.now(), pm: min, pz: 0, pa: 0, sug: Math.floor(Math.random() * BREAKS.length), rung: 0 }; saveRun(); closeSheet(); renderOver(); render(); }
+
+// Kotva – cyklické vzdychání (2 nádechy nosem, dlouhý výdech) nebo krabicové dýchání 4-4-4-4
+const PAT = { sigh: [['Nádech nosem', 2, .55, .9], ['Ještě krátký nádech', .9, .9, 1], ['Dlouhý výdech ústy', 5.5, 1, .55]], box: [['Nádech', 4, .55, 1], ['Zadrž', 4, 1, 1], ['Výdech', 4, 1, .55], ['Zadrž', 4, .55, .55]] };
+function anchorHTML() {
+  if (!ANCH.s) return `<div class="over" style="--c:var(--calm)" role="dialog" aria-label="Kotva"><div><div class="kick">${ic('wave', 14)} Kotva</div><h3>Zpátky do těla, zpátky do teď</h3>
+    <p class="ii" style="font-style:normal">Cyklické vzdychání – dva nádechy nosem a dlouhý pomalý výdech ústy. V randomizované studii zlepšilo náladu a zklidnilo dech víc než meditace všímavosti.</p>
+    <div class="seg" style="width:100%">${[['sigh', 'Vzdychání'], ['box', 'Krabicové 4-4-4-4']].map(([k, l]) => `<button class="${ANCH.mode === k ? 'on' : ''}" data-a="an-mode" data-m="${k}">${l}</button>`).join('')}</div>
+    <div class="row" style="width:100%">${[1, 3, 5].map(m => `<button class="btn ${m === 1 ? 'p' : ''}" style="flex:1" data-a="an-go" data-n="${m}">${m} min</button>`).join('')}</div>
+    <button class="btn ghost" data-a="an-x">Zavřít</button></div></div>`;
+  return `<div class="over" style="--c:var(--calm)" role="dialog" aria-label="Kotva"><div><div class="kick" id="ak">Kotva</div><div class="breath"><i id="ab"></i><b id="at"></b></div><p class="note" id="ar" style="text-align:center"></p><button class="btn ghost" data-a="an-x">Ukončit</button></div></div>`;
+}
+function anchorTick() {
+  if (!ANCH?.s) return; const t = (Date.now() - ANCH.s) / 1000, P = PAT[ANCH.mode], cyc = sum(P.map(p => p[1]));
+  if (t >= ANCH.dur) { const m = Math.round(ANCH.dur / 60); put('s' + ym(ANCH.s), 'k' + uid(), { s: ANCH.s, m, k: 'anchor' }); ANCH = null; chime(1); renderOver(); if (!RUN) render(); toast('Hotovo. Všimni si, jak ti teď je.'); return; }
+  let x = t % cyc, i = 0; while (x > P[i][1]) { x -= P[i][1]; i++; }
+  const [l, d, a, b] = P[i], k = x / d, e = .5 - Math.cos(Math.PI * k) / 2, sc = a + (b - a) * e;
+  const ab = $('#ab'); if (!ab) return; ab.style.setProperty('--s', sc.toFixed(3)); $('#at').textContent = l;
+  const r = Math.ceil(ANCH.dur - t); $('#ar').textContent = `${Math.floor(r / 60)}:${pad(r % 60)}`; $('#ak').textContent = `Kotva · ${Math.floor(t / cyc) + 1}. dech`;
+}
+function anchorLoop() { if (!ANCH?.s) return; anchorTick(); requestAnimationFrame(anchorLoop); }
+
+/* ─── zvuk, oznámení, displej ─── */
+function unlockAudio() { try { ACX ??= new (window.AudioContext || window.webkitAudioContext)(); if (ACX.state === 'suspended') ACX.resume(); } catch {} }
+function chime(soft) {
+  if (!setg().sound) return; navigator.vibrate?.(soft ? 60 : [120, 80, 120]);
+  try { unlockAudio(); const t0 = ACX.currentTime; [[659.3, 0], [880, .18], [1318.5, .36]].slice(0, soft ? 2 : 3).forEach(([f, dt]) => { const o = ACX.createOscillator(), g = ACX.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t0 + dt); g.gain.linearRampToValueAtTime(.16, t0 + dt + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + dt + 2.2); o.connect(g).connect(ACX.destination); o.start(t0 + dt); o.stop(t0 + dt + 2.3); }); } catch {}
+}
+function noise(on) {
+  if (!on) { if (NOISE) { try { NOISE.g.gain.setTargetAtTime(0, ACX.currentTime, .15); const n = NOISE; setTimeout(() => n.src.stop(), 600); } catch {} NOISE = null; } return; }
+  try { unlockAudio(); const len = ACX.sampleRate * 6, buf = ACX.createBuffer(1, len, ACX.sampleRate), d = buf.getChannelData(0); let last = 0; for (let i = 0; i < len; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; } const src = ACX.createBufferSource(), g = ACX.createGain(); src.buffer = buf; src.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(.32, ACX.currentTime, .4); src.connect(g).connect(ACX.destination); src.start(); NOISE = { src, g }; } catch { toast('Zvuk se nepodařilo spustit.'); }
+}
+async function notify(title, body, hash = '') {
+  if (!setg().notif || !('Notification' in window) || Notification.permission !== 'granted' || !document.hidden) return;
+  try { const r = await navigator.serviceWorker?.getRegistration('./ted'); if (r) return r.showNotification(title, { body, tag: 'ted', icon: './ted-icons/ted-192.png', data: { h: hash } }); new Notification(title, { body, tag: 'ted', icon: './ted-icons/ted-192.png' }); } catch {}
+}
+async function wake(on) { try { if (on && setg().wake && navigator.wakeLock && !WL) { WL = await navigator.wakeLock.request('screen'); WL.addEventListener('release', () => { WL = null; }); } if (!on && WL) { await WL.release(); WL = null; } } catch {} }
+let pingNotified = 0;
+setInterval(() => { // na pozadí: otázka „Teď?“
+  if (!pingDue()) return; const p = +LS.get(KP);
+  if (document.hidden) { if (pingNotified !== p) { pingNotified = p; notify('Teď?', 'Kde jsou právě tvoje myšlenky? 10 vteřin.', '#ted'); } }
+  else if (UI.tab === 'now' && !typing() && !$('#modal').innerHTML && !$('.ping')) render();
+}, 20000);
+
+/* ═══ FORMULÁŘE ═══ */
+const FORMS = {
+  cap(f) { const p = parseQuick(f.q || ''); if (!p.n) return false; newTask(p); UI.keepCap = true; toast(p.s === 'next' ? `Na ${p.day === cx().T ? 'dnes' : 'zítra'}: ${esc(p.n)}` : 'Ve schránce – můžeš to pustit z hlavy'); },
+  task(f, id) { if (!f.n.trim()) return 'Zadej název.'; editTask(id, r => { r.n = f.n.trim(); r.a = f.a; r.est = clamp(Math.round(num(f.est) || 0), 0, 600); if (f.s === 'done' && r.s !== 'done') r.d = Date.now(); if (f.s !== 'done') delete r.d; r.s = f.s; r.day = f.day || ''; if (r.day && r.s === 'in') r.s = 'next'; r.ii = f.ii.trim(); r.note = f.note.trim(); }); },
+  area(f, id) { if (!f.n.trim()) return 'Zadej název.'; const key = 'a:' + (id || 'c' + uid()), cur = rec('cfg', key) || {}; put('cfg', key, { ...cur, n: f.n.trim(), c: f.c || COLORS[0], learn: f.learn ? 1 : 0 }); },
+  proc(f, id, fm, go) {
+    const T = cx().T, n = (f.n || '').trim(); if (!n) return 'Zadej, co je potřeba udělat.';
+    if (go === 'drop') put(TB(cx().byId[id].c), id, { x: 1 });
+    else editTask(id, r => { r.n = n; r.a = f.a || ''; r.est = +f.est || 0; if (go === 'done') { r.s = 'done'; r.d = Date.now(); } else if (go === 'today') { r.s = 'next'; r.day = T; } else if (go === 'tomorrow') { r.s = 'next'; r.day = addD(T, 1); } else { r.s = go === 'some' ? 'some' : 'next'; r.day = ''; } });
+    fProcess(); return false;
+  },
+  ping(f, id) {
+    if (f.w == null) return 'Vyber, kde jsou tvoje myšlenky.'; const t = Date.now();
+    put('p' + ym(t), 'p' + uid(), { t, w: +f.w, ...(f.h ? { h: +f.h } : {}), ...(f.e ? { e: +f.e } : {}), ...(f.act ? { act: f.act } : {}), ...(id === 'ping' ? {} : { man: 1 }) });
+    if (id === 'ping') { if (DEMO) UI.demoPinged = true; else LS.set(KP, String(nextPing())); }
+    toast(+f.w === 0 ? 'Jsi tady. 🌿' : 'Díky. Všimnout si toulavé mysli je první krok zpátky.');
+  },
+  park(f) { const n = (f.q || '').trim(); if (!n || !RUN) return false; newTask({ n, s: 'in', src: 'park' }); RUN.park.push(n); saveRun(); renderOver(); toast('Zaparkováno – po bloku to najdeš ve schránce'); return false; },
+  review(f, id, fm, go) {
+    const r = RUN; if (!r || r.ph !== 'r') return;
+    put('s' + ym(r.s), 's' + uid(), { s: r.s, m: r.m, pm: r.pm, t: r.t, n: r.n, a: r.a, q: +f.q || 0, i: r.i, pk: r.park.length, ...(f.rc?.trim() ? { rc: f.rc.trim() } : {}) });
+    if (f.done && r.t) editTask(r.t, x => { x.s = 'done'; x.d = Date.now(); });
+    RUN = null; saveRun(); if (go === 'break') { startBreak(clamp(Math.round(r.m / 5), 5, 20)); return false; }
+    toast(f.done ? 'Hotovo ✓ Další věc, nebo zasloužená pauza.' : `Uloženo · ${fmin(r.m)} soustředění`);
+  },
+  'plan-add'(f) { const p = parseQuick(f.q || ''); if (!p.n) return false; const id = newTask({ ...p, s: 'next' }); if (PLAN.mit.length < 3) PLAN.mit.push(id); fPlan(1); return false; },
+  woop(f) { PLAN.woop = { o: f.o.trim(), ob: f.ob.trim(), p: f.p.trim() }; fPlan(3); return false; },
+  'plan-save'(f) {
+    const T = cx().T; PLAN.start = f.start || '';
+    for (const id of PLAN.mit) editTask(id, r => { if (r.s === 'in' || r.s === 'some') r.s = 'next'; r.day = T; });
+    if (PLAN.mit[0] && PLAN.woop.p) editTask(PLAN.mit[0], r => { r.ii = PLAN.woop.p; });
+    editDay(T, r => { r.mit = PLAN.mit; r.woop = PLAN.woop; r.start = PLAN.start; r.plan = Date.now(); });
+    PLAN = null; toast('Plán je hotový. Teď už jen jedna věc.');
+  },
+  good(f) { CLOSE.good = [f.g0.trim(), f.g1.trim(), f.g2.trim()]; fClose(3); return false; },
+  'close-save'(f) {
+    const T = cx().T, T1 = addD(T, 1); let first = f.first;
+    if (f.nw?.trim()) { const p = parseQuick(f.nw); first = newTask({ ...p, s: 'next', day: T1 }); }
+    if (first) { editTask(first, r => { r.s = 'next'; r.day = T1; }); editDay(T1, r => { r.mit = [first, ...(r.mit || []).filter(x => x !== first)].slice(0, 3); r.start = f.start || ''; }); }
+    editDay(T, r => { r.good = CLOSE.good; r.close = Date.now(); });
+    CLOSE = null; toast('Den je uzavřený. Užij si večer.', 3200);
+  },
+  login(f, id, fm) {
+    const er = $('.ferr', fm), bt = $('button.p', fm); bt.disabled = true; er.textContent = '';
+    (async () => {
+      try {
+        await loadFb(); let email = f.login.trim();
+        if (!email.includes('@')) { const d = await firebase.firestore().collection('usernames').doc(email.toLowerCase()).get(); if (!d.exists) throw new Error('Uživatel s tímto jménem neexistuje.'); email = d.data().email; }
+        const cred = await firebase.auth().signInWithEmailAndPassword(email, f.pw); USER = cred.user; LS.set(KS, '1'); bindAuth(); attach(); closeSheet(); toast('Synchronizace zapnuta'); render();
+      } catch (e) { er.textContent = fbErr(e); bt.disabled = false; }
+    })(); return false;
+  },
+};
+document.addEventListener('submit', e => {
+  const fm = e.target.closest('form[data-f]'); if (!fm) return; e.preventDefault();
+  const err = FORMS[fm.dataset.f](Object.fromEntries(new FormData(fm)), fm.dataset.id, fm, e.submitter?.value);
+  if (err) { const fe = $('.ferr', fm); fe ? fe.textContent = err : toast(err); return; }
+  if (err !== false) { if (fm.closest('#modal')) closeSheet(); render(); }
+});
+
+/* ═══ AKCE ═══ */
+const ACT = {
+  tab(b) { UI.tab = b.dataset.tab; history.replaceState(null, '', '#' + ({ now: 'ted', list: 'seznam', stats: 'prehled', set: 'nastaveni' })[UI.tab]); window.scrollTo(0, 0); render(); },
+  close(b, e) { if (e.target === b) { closeSheet(); PLAN = CLOSE = null; } },
+  x() { closeSheet(); PLAN = CLOSE = null; render(); },
+  seg(b) { UI.seg = b.dataset.s; render(); },
+  per(b) { UI.per = +b.dataset.n; render(); },
+  sci() { fSci(); },
+  't-done'(b) { const t = cx().byId[b.dataset.id]; if (!t) return; editTask(t.id, r => { if (r.s === 'done') { r.s = 'next'; delete r.d; } else { r.s = 'done'; r.d = Date.now(); } }); if (t.s !== 'done') { navigator.vibrate?.(12); toast('Hotovo ✓'); } render(); },
+  't-edit'(b) { const t = cx().byId[b.dataset.id]; if (t) fTask(t); },
+  't-day'(b) { const f = $('#modal form[data-f="task"]'); if (!f) return; f.day.value = b.dataset.d; if (b.dataset.d && f.s.value === 'in') f.s.value = 'next'; },
+  't-del'(b) { const t = cx().byId[b.dataset.id]; if (!t) return; put(TB(t.c), t.id, { x: 1 }); closeSheet(); render(); toast('Smazáno'); },
+  't-go'(b) { startFocus(b.dataset.id); },
+  'go-free'() { startFocus(''); },
+  'go-len'(b) { const id = b.dataset.id; sheet('Délka bloku', `<div class="form"><div class="why">Na rozjezd nebo když se ti nechce stačí 25 minut – začít je nejtěžší. Na hlubokou práci 50–90 minut.</div><div class="g3">${[15, 25, 50, 75, 90, 120].map(m => `<button class="btn${m === setg().blk ? ' p' : ''}" data-a="go-m" data-id="${id}" data-n="${m}">${m} min</button>`).join('')}</div></div>`); },
+  'go-m'(b) { startFocus(b.dataset.id, +b.dataset.n); },
+  process() { fProcess(); },
+  plan() { PLAN = null; fPlan(0); },
+  'plan-next'(b) { const s = +b.dataset.s; if (PLAN.step === 0) { const n = dumpLines(); if (n) toast(`Do schránky: ${n}`); } if (s === 2 && !PLAN.mit.length) return fPlan(3); fPlan(s); },
+  'plan-all'() { PLAN.all = 1; fPlan(1); },
+  'plan-pick'(b) { const id = b.dataset.id, i = PLAN.mit.indexOf(id); if (i >= 0) PLAN.mit.splice(i, 1); else if (PLAN.mit.length < 3) PLAN.mit.push(id); else return toast('Nejvýš tři. Méně je víc.'); fPlan(1); },
+  ov(b) { const v = b.dataset.v, T = cx().T; if (v === 'drop') editTask(b.dataset.id, r => { r.s = 'drop'; }); else editTask(b.dataset.id, r => { r.day = v === 'today' ? T : ''; }); const dump = $('#dump')?.value; fPlan(0); if (dump) $('#dump').value = dump; },
+  'close-day'() { CLOSE = null; fClose(0); },
+  'close-next'(b) { const n = dumpLines(); if (n) toast(`Do schránky: ${n}`); fClose(+b.dataset.s); },
+  'cl-mv'(b) { const v = b.dataset.v, T1 = addD(cx().T, 1); editTask(b.dataset.id, r => { if (v === 'done') { r.s = 'done'; r.d = Date.now(); } else if (v === 'tomorrow') { r.s = 'next'; r.day = T1; } else { r.s = 'next'; r.day = ''; } }); fClose(0); },
+  reopen() { editDay(cx().T, r => { delete r.close; }); render(); },
+  checkin() { sheet(`${ic('eye', 22)} Teď?`, `<div class="why" style="margin-bottom:14px">Zastav se na 10 vteřin. Odpověz podle pravdy.</div>${pingForm('man')}`); },
+  'ping-later'() { if (DEMO) UI.demoPinged = true; else LS.set(KP, String(Date.now() + 20 * 6e4)); render(); },
+  'fz-park'() { const p = $('#park'); p.classList.toggle('hidden'); if (!p.classList.contains('hidden')) p.q.focus(); },
+  'fz-int'() { RUN.i++; saveRun(); renderOver(); },
+  'fz-pause'() { if (RUN.pa) { RUN.pz += Date.now() - RUN.pa; RUN.pa = 0; } else RUN.pa = Date.now(); saveRun(); renderOver(); },
+  'fz-adj'(b) { RUN.pm = clamp(RUN.pm + +b.dataset.n, 5, 240); if (elapsed() < RUN.pm * 6e4) RUN.rung = 0; saveRun(); $('#opm').textContent = RUN.pm + ' min'; tick(); },
+  'fz-end'() { endFocus(); },
+  'rev-drop'() { if (!confirm('Blok se neuloží. Pokračovat?')) return; RUN = null; saveRun(); closeSheet(); render(); },
+  'brk-end'() { RUN = null; saveRun(); renderOver(); render(); },
+  'brk-next'() { RUN = null; saveRun(); const one = todayInfo().one; startFocus(one?.id || ''); render(); },
+  noise() { noise(!NOISE); renderOver(); },
+  anchor() { ANCH = { mode: 'sigh' }; unlockAudio(); renderOver(); },
+  'an-mode'(b) { ANCH.mode = b.dataset.m; renderOver(); },
+  'an-go'(b) { ANCH.dur = +b.dataset.n * 60; ANCH.s = Date.now(); renderOver(); requestAnimationFrame(anchorLoop); },
+  'an-x'() { ANCH = null; renderOver(); },
+  'f-area'(b) { fArea(b.dataset.id ? areaOf(b.dataset.id) : null); },
+  'del-area'(b) { put('cfg', 'a:' + b.dataset.id, { x: 1 }); closeSheet(); render(); },
+  'set-tog'(b) { const k = b.dataset.k, s = setg(); setPut({ [k]: s[k] ? 0 : 1 }); if (k === 'ping') LS.del(KP); render(); },
+  'set-v'(b) { const k = b.dataset.k, v = b.dataset.v; setPut({ [k]: isNaN(+v) ? v : +v }); if (k === 'every') LS.del(KP); render(); },
+  async notif() { const s = setg(); if (s.notif && Notification.permission === 'granted') { setPut({ notif: 0 }); return render(); } const p = await Notification.requestPermission(); setPut({ notif: p === 'granted' ? 1 : 0 }); render(); if (p !== 'granted') toast('Oznámení nejsou povolená.'); },
+  theme(b) { const t = b.dataset.t; t === 'auto' ? LS.del(KT) : LS.set(KT, t); applyTheme(); render(); },
+  'demo-on'() { if (DEMO) return; if (RUN) return toast('Nejdřív ukonči blok.'); REAL = DB; DB = demoDB(); DEMO = true; UI.tab = 'now'; toast('Ukázková data – nic se neukládá'); render(); },
+  'demo-off'() { if (!DEMO) return; DB = REAL; REAL = null; DEMO = false; RUN = null; try { RUN = JSON.parse(LS.get(KR) || 'null'); } catch {} render(); },
+  export() { download(`ted-zaloha-${today()}.json`, JSON.stringify({ app: 'ted', v: 1, b: DB.b }), 'application/json'); },
+  wipe() { if (DEMO) return toast('V ukázce není co mazat.'); if (!confirm('Opravdu smazat všechna data Teď' + (LS.get(KS) ? ' – i v účtu a na ostatních zařízeních' : '') + '? Nejde to vrátit.')) return; for (const b of Object.keys(DB.b)) for (const id of Object.keys(DB.b[b])) if (!DB.b[b][id].x) put(b, id, { x: 1 }); RUN = null; saveRun(); render(); toast('Smazáno'); },
+  'sync-on'() { syncOn(); }, 'sync-off'() { LS.del(KS); detach(); setSync('local'); render(); }, login() { loginSheet(); },
+};
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+document.addEventListener('click', e => {
+  const tp = e.target.closest('[data-tip]'); if (tp) { const t = $('#' + tp.dataset.tipf); if (t) t.textContent = tp.dataset.tip; }
+  const b = e.target.closest('[data-a]'); if (b && ACT[b.dataset.a]) { if (b.tagName === 'BUTTON' && b.type === 'submit' && b.closest('form')) e.preventDefault(); ACT[b.dataset.a](b, e); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (ANCH) { ANCH = null; renderOver(); } else if (UI.sheet && UI.sheet !== 'rev') { closeSheet(); PLAN = CLOSE = null; } else if ($('#park') && !$('#park').classList.contains('hidden')) $('#park').classList.add('hidden'); return; }
+  if (typing() || e.metaKey || e.ctrlKey || e.altKey || UI.sheet || ANCH || (RUN && RUN.ph !== 'b')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'n' || k === '/') { e.preventDefault(); if (!$('#cap')) { UI.tab = 'now'; render(); } $('#cap input').focus(); }
+  else if (k === 'f') { const one = todayInfo().one; startFocus(one?.id || ''); }
+  else if (k === 'k') ACT.anchor();
+  else if (k === 't') ACT.checkin();
+});
+document.addEventListener('input', e => {
+  if (e.target.dataset.in !== 'cap') return; const v = e.target.value, p = parseQuick(v), out = $('#capv'); if (!out) return;
+  const bits = []; if (v.trim()) { const a = areaOf(p.a); if (a) bits.push(`<span><span class="ad" style="--c:${a.c}"></span> ${esc(a.n)}</span>`); if (p.est) bits.push(`<span>${fmin(p.est)}</span>`); if (p.day) bits.push(`<span>${p.day === today() ? 'dnes' : 'zítra'}</span>`); if (!p.day) bits.push('<span>→ schránka</span>'); }
+  out.innerHTML = bits.join('');
+});
+document.addEventListener('change', e => {
+  const t = e.target, ch = t.dataset.ch; if (!ch) return;
+  if (ch === 'week') { const key = 'w:' + isoWeek(today()), v = t.value.trim(); put('cfg', key, v ? { t: v } : { x: 1 }); toast(v ? 'Záměr týdne uložen' : 'Záměr smazán'); }
+  else if (ch === 'set-from' || ch === 'set-to') { setPut({ [ch.slice(4)]: +t.value }); LS.del(KP); render(); }
+  else if (ch === 'import') { const f = t.files[0]; if (f) f.text().then(importData).catch(() => toast('Soubor se nepodařilo načíst.')); }
+});
+function importData(text) {
+  if (DEMO) return toast('Nejdřív ukonči ukázku.'); let d; try { d = JSON.parse(text); } catch { return toast('To není záloha Teď.'); }
+  if (!d || d.app !== 'ted' || !d.b) return toast('To není záloha Teď.'); let n = 0;
+  for (const b of Object.keys(d.b)) for (const id of Object.keys(d.b[b] || {})) { const r = d.b[b][id], loc = DB.b[b]?.[id]; if (r && typeof r === 'object' && (!loc || (r.u || 0) > (loc.u || 0))) { (DB.b[b] ??= {})[id] = r; (DB.dirty[b] ??= {})[id] = 1; n++; } }
+  inv(); save(); schedulePush(); render(); toast(n ? `Obnoveno ${n} záznamů` : 'Záloha neobsahuje nic novějšího');
+}
+function applyTheme() { const t = LS.get(KT); if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+
+/* ═══ VĚDA ZA TEĎ ═══ */
+function fSci() {
+  const S = [
+    ['Schránka – vyprázdnit hlavu', 's', 'Nedokončené úkoly se samy vracejí do myšlenek a ruší soustředění. Stačí ale udělat <b>konkrétní plán</b>, kdy a jak je dotáhneš – a rušivé myšlenky zmizí, i když úkol hotový není. Proto Teď všechno nejdřív zachytí a pak pomůže rozhodnout o dalším kroku.', 'Masicampo & Baumeister (2011), J. Personality and Social Psychology; Allen: Getting Things Done (metoda, ne studie)'],
+    ['Plán „když–pak“', 's', 'Formulace „Když nastane situace X, udělám Y“ přesouvá rozhodnutí z okamžiku pokušení do chvíle plánování. Metaanalýza 94 studií: střední až velký účinek na dosažení cílů (d ≈ 0,65).', 'Gollwitzer & Sheeran (2006), Advances in Experimental Social Psychology'],
+    ['WOOP v ranním plánu', 's', 'Samotné pozitivní snění motivaci spíš snižuje. Pomáhá <b>mentální kontrast</b>: představit si výsledek a hned potom skutečnou překážku v sobě – a na ni připravit plán. U studentů vedl k lepší přípravě na zkoušky.', 'Oettingen (2014): Rethinking Positive Thinking; Duckworth et al. (2011), Educational Psychology'],
+    ['Nejvýš tři priority a kapacita', 'm', 'Soustředěná, náročná práce má strop – u špičkových hudebníků kolem 4 hodin denně, víc nešlo do kvality. Teď proto hlídá kapacitu a varuje, když plán přeteče.', 'Ericsson, Krampe & Tesch-Römer (1993), Psychological Review'],
+    ['Kalibrace odhadů', 's', '<b>Plánovací klam</b>: lidé systematicky podceňují, jak dlouho jim věci trvají, i když vědí, že minule to trvalo déle. Teď porovná odhad se skutečným časem z bloků a zbývající čas přepočítá podle tvého osobního koeficientu.', 'Buehler, Griffin & Ross (1994), J. Personality and Social Psychology'],
+    ['Jedna věc a parkoviště myšlenek', 's', 'Přepínání mezi úkoly stojí čas i chyby a po přepnutí zůstává <b>zbytek pozornosti</b> na předchozí věci. Blok je proto vždy jen na jednu věc a nápady se zaparkují do schránky, místo aby tě odvedly.', 'Rubinstein, Meyer & Evans (2001), J. Experimental Psychology: HPP; Leroy (2009), OBHDP'],
+    ['Nejlepší okno dne', 'm', 'Výkon v náročných úlohách kolísá během dne podle chronotypu (efekt synchronie) a po obědě bývá útlum. Teď začne odhadem podle chronotypu a postupně ho nahradí tvými daty – kvalitou bloků a energií podle hodiny.', 'May, Hasher & Stoltzfus (1993), Psychological Science; Schmidt et al. (2007), Cognitive Neuropsychology'],
+    ['Pauzy, které opravdu obnovují', 'm', 'Krátké pauzy zvyšují vitalitu a snižují únavu (metaanalýza 22 studií). Příroda a pohled do dálky obnovují pozornost, chůze zvedá tvořivost, mobil v pauze obnovuje hůř.', 'Albulescu et al. (2022), PLOS ONE; Berman, Jonides & Kaplan (2008), Psychological Science; Oppezzo & Schwartz (2014), JEP:LMC; Kang & Kurtzberg (2019), J. Behavioral Addictions'],
+    ['Flow se nepřerušuje', 'p', 'Když čas vyprší, Teď jen tiše zazvoní. Pokud jsi v proudu, pokračuj – flow je stav, kdy se práce daří nejvíc, a násilné přerušení ho ničí.', 'Csikszentmihalyi (1990): Flow'],
+    ['„Teď?“ – kde jsou tvoje myšlenky', 's', 'Studie s 2 250 lidmi a náhodnými dotazy během dne: myšlenky byly jinde ve 46,9 % chvil a lidé byli méně šťastní, když mysl bloudila – i k příjemným věcem. Teď používá stejnou metodu (experience sampling): náhodné otázky, které ti ukážou, kdy a při čem jsi opravdu přítomný.', 'Killingsworth & Gilbert (2010), Science'],
+    ['Kotva – cyklické vzdychání', 'm', 'Pět minut denně cyklického vzdychání (dva nádechy nosem, dlouhý výdech) zlepšilo náladu a zklidnilo dech víc než meditace všímavosti. Randomizovaná studie, 111 lidí, měsíc.', 'Balban et al. (2023), Cell Reports Medicine'],
+    ['Vybavování po učení', 's', 'Vybavit si zpaměti, co ses naučil, ukládá do paměti víc než opakované čtení – je to jedna ze dvou technik s nejsilnějšími důkazy. Druhá je opakování v rozestupech – na to je Engram.', 'Roediger & Karpicke (2006), Psychological Science; Dunlosky et al. (2013), Psychological Science in the Public Interest; Cepeda et al. (2006)'],
+    ['Večerní uzavření', 'm', 'Lidé, kteří si před spaním 5 minut psali úkoly na další dny, usínali rychleji než ti, kdo psali o hotových věcech. Zakončení práce jasným rituálem pomáhá psychicky se od ní odpojit – a odpojení večer souvisí s lepší energií další den.', 'Scullin et al. (2018), J. Experimental Psychology: General; Sonnentag & Fritz (2007), J. Occupational Health Psychology'],
+    ['Tři dobré věci', 'm', 'Týden večerních zápisků tří dobrých věcí a jejich příčin zvýšil pocit štěstí a snížil depresivní příznaky ještě po šesti měsících. Pozdější replikace ukazují menší, ale skutečný účinek.', 'Seligman, Steen, Park & Peterson (2005), American Psychologist'],
+  ];
+  sheet('Věda za Teď', `<div class="sci"><p style="margin-bottom:8px">Teď je smyčka dne: <b>vyprázdnit hlavu → vybrat jednu věc → soustředit se → obnovit pozornost → být přítomný → uzavřít den</b>. Každý krok má oporu ve výzkumu. U každého je poctivě, jak silné jsou důkazy:</p>
+    <p class="ref" style="margin-bottom:6px"><span class="ev s" style="margin:0">silné</span> opakovaně potvrzené, metaanalýzy · <span class="ev m">střední</span> dobré studie, méně replikací · <span class="ev p">praxe</span> osvědčený princip, málo přímých studií</p>
+    ${S.map(([h, e, p, r]) => `<h3>${h}<span class="ev ${e}">${{ s: 'silné', m: 'střední', p: 'praxe' }[e]}</span></h3><p>${p}</p><p class="ref">${r}</p>`).join('')}
+    <h3>Co Teď neslibuje</h3><p>Žádná aplikace z tebe neudělá nadčlověka. Rozdíl dělá opakování jednoduché smyčky každý den. Data zůstávají u tebe – v zařízení, případně ve tvém účtu – a nikdo jiný je nečte.</p></div>`);
+}
+
+/* ═══ SYNCHRONIZACE (Firebase, účet z Posilovny) ═══ */
+let USER = null, unsub = null, authReady = null, pushT = null, pushing = false;
+const FB_V = '10.12.2';
+async function loadFb() {
+  if (!window.firebase?.firestore) for (const m of ['app', 'auth', 'firestore']) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = `https://www.gstatic.com/firebasejs/${FB_V}/firebase-${m}-compat.js`; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Nejsi online – zkus to znovu se signálem.')); }; document.head.append(s); });
+  if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+}
+function fbErr(e) {
+  const c = (e && e.code) || '';
+  return ({ 'auth/invalid-credential': 'Špatné jméno nebo heslo.', 'auth/wrong-password': 'Špatné jméno nebo heslo.', 'auth/invalid-login-credentials': 'Špatné jméno nebo heslo.', 'auth/user-not-found': 'Účet s tímto e-mailem neexistuje.', 'auth/too-many-requests': 'Moc pokusů – chvíli počkej.', 'auth/network-request-failed': 'Nejsi online.', 'auth/invalid-email': 'Neplatný e-mail.', 'auth/unauthorized-domain': 'Tahle doména není ve Firebase povolená.', 'permission-denied': 'Databáze odmítla přístup.', 'unavailable': 'Nejsi online – uloží se, až bude signál.' })[c] || (e && e.message) || 'Něco se pokazilo.';
+}
+function setSync(st, msg = '') { SYNC = { st, msg }; const el = $('#sync'); el.firstElementChild.className = 'dot ' + (st === 'local' ? '' : st); el.lastElementChild.textContent = { local: 'V zařízení', ok: 'Synchronizováno', pend: 'Ukládám…', err: 'Nesynchronizováno' }[st]; el.title = msg; }
+function bindAuth() { return authReady ||= new Promise(res => firebase.auth().onAuthStateChanged(u => { USER = u; detach(); if (u && LS.get(KS)) attach(); else if (LS.get(KS)) setSync('err', 'Přihlášení vypršelo – přihlas se znovu.'); res(); if (UI.tab === 'set' && !typing() && !UI.sheet) render(); })); }
+const coll = () => firebase.firestore().collection('users').doc(USER.uid).collection('ted');
+function detach() { if (unsub) { unsub(); unsub = null; } }
+function attach() {
+  if (unsub || !USER || DEMO) return;
+  const prev = LS.get(KU);
+  if (prev && prev !== USER.uid && Object.keys(DB.b).length && !confirm('V tomto zařízení jsou data jiného účtu. Sloučit je s účtem ' + (USER.email || '') + '?')) { LS.del(KS); setSync('local'); return; }
+  LS.set(KU, USER.uid); setSync('pend');
+  unsub = coll().onSnapshot({ includeMetadataChanges: true }, q => {
+    let ch = false;
+    q.docChanges().forEach(c => { if (c.type === 'removed') return; const b = c.doc.id, rs = c.doc.data().r || {}; for (const id in rs) { const loc = DB.b[b]?.[id]; if (!loc || (rs[id].u || 0) > (loc.u || 0)) { (DB.b[b] ??= {})[id] = rs[id]; if (DB.dirty[b]) delete DB.dirty[b][id]; ch = true; } } });
+    if (ch) { inv(); save(); if (!typing() && !UI.sheet) render(); }
+    if (!pushing && !isDirty()) setSync(q.metadata.fromCache ? 'pend' : 'ok', q.metadata.fromCache ? 'Čekám na připojení.' : '');
+    push();
+  }, e => { setSync('err', fbErr(e)); unsub = null; });
+}
+const isDirty = () => Object.values(DB.dirty).some(o => Object.keys(o).length);
+function schedulePush() { if (DEMO || !unsub) return; clearTimeout(pushT); pushT = setTimeout(push, 1200); }
+async function push() {
+  if (DEMO || !USER || !unsub || pushing || !isDirty()) return;
+  pushing = true; setSync('pend', 'Odesílám změny.');
+  try {
+    for (const b of Object.keys(DB.dirty)) {
+      const ids = Object.keys(DB.dirty[b]).filter(id => DB.b[b]?.[id]); if (!ids.length) { delete DB.dirty[b]; continue; }
+      const data = { r: {} }, sent = ids.map(id => [id, DB.b[b][id].u]);
+      for (const id of ids) data.r[id] = clone(DB.b[b][id]);
+      await coll().doc(b).set(data, { mergeFields: ids.map(id => new firebase.firestore.FieldPath('r', id)) });
+      for (const [id, u] of sent) if (DB.b[b]?.[id]?.u === u) delete DB.dirty[b][id];
+    }
+    save(); setSync('ok');
+  } catch (e) { setSync('err', fbErr(e)); }
+  pushing = false; if (isDirty() && SYNC.st !== 'err') schedulePush();
+}
+async function syncOn() {
+  if (DEMO) return toast('Nejdřív ukonči ukázku.');
+  try { toast('Připojuji…'); await loadFb(); await bindAuth(); if (firebase.auth().currentUser) { USER = firebase.auth().currentUser; LS.set(KS, '1'); attach(); toast('Synchronizace zapnuta'); render(); } else loginSheet(); } catch (e) { toast(fbErr(e)); }
+}
+function loginSheet() { sheet('Přihlášení', `<form data-f="login" autocomplete="on"><p style="font-size:13.5px;color:var(--ink2)">Stejný účet jako v <a href="./posilovna.html">Posilovně</a> – tam si ho taky založíš nebo obnovíš heslo.</p><label>Jméno nebo e-mail<input name="login" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus></label><label>Heslo<input name="pw" type="password" autocomplete="current-password" required></label><p class="ferr"></p><div class="sheet-b"><button class="btn p">Přihlásit a synchronizovat</button></div></form>`); }
+function bootSync() { if (LS.get(KS) && !authReady) { setSync('pend', 'Připojuji se…'); loadFb().then(bindAuth).catch(e => setSync('err', fbErr(e))); } }
+addEventListener('online', () => { bootSync(); if (USER && !unsub && LS.get(KS)) attach(); push(); });
+let lastToday = today();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return; if (RUN?.ph === 'f') wake(true);
+  if (today() !== lastToday) { lastToday = today(); inv(); }
+  if (!typing() && !UI.sheet) render(); else renderOver(); push();
+});
+
+/* ═══ UKÁZKOVÁ DATA (jen v paměti) ═══ */
+function demoDB() {
+  const b = { cfg: {} }, T = today(); let seed = 23; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, rn = (a, c) => a + rnd() * (c - a), pick = a => a[Math.floor(rnd() * a.length)];
+  const P = (bk, id, r) => { (b[bk] ??= {})[id] = { ...r, u: 1 }; };
+  const NM = { work: ['Dopsat report za Q4', 'Připravit podklady na poradu', 'Projít smlouvu s dodavatelem', 'Analýza dat z dotazníku', 'Prezentace pro klienta', 'Rozpočet na příští rok', 'Návrh procesu reklamací'], study: ['Makroekonomie – kapitola 4', 'Seminárka: osnova a zdroje', 'Příklady ze statistiky', 'Shrnutí přednášky PVS', 'Článek k ZUR + výpisky', 'Opakování na zápočet'], life: ['Objednat se k zubaři', 'Naplánovat víkend na horách', 'Vyřešit pojištění auta', 'Uklidit pracovní stůl', 'Dárek k narozeninám'] };
+  const PR = { move: .86, people: .74, food: .62, work: .55, study: .5, rest: .48, chores: .45, travel: .4, phone: .28 };
+  let k = 0;
+  for (let i = 44; i >= 0; i--) {
+    const d = addD(T, -i), wd = pd(d).getDay(), we = wd === 0 || wd === 6, base = +pd(d), M = d.slice(0, 7);
+    const planned = (!we && rnd() < .7) || i === 0, ids = [];
+    for (let j = 0; j < (we ? 1 : 3); j++) { const a = we ? 'life' : pick(['work', 'work', 'study', 'study', 'life']), est = pick([25, 45, 50, 60, 90]), c = base + rn(7, 8.5) * 36e5, id = 'td' + k++; P('t' + M, id, { n: pick(NM[a]), a, est, s: 'next', day: d, c, o: c }); ids.push([id, a, est]); }
+    if (planned) (b['d' + M] ??= {})[d] = { mit: ids.map(x => x[0]), woop: { o: 'Hotovo a klidný večer', ob: 'Sáhnu po telefonu', p: 'Když sáhnu po telefonu, tak ho otočím a myšlenku zaparkuju.' }, start: '9:00', plan: base + 7.6 * 36e5, u: 1 };
+    const nb = i === 0 ? 1 : we ? (rnd() < .35 ? 1 : 0) : Math.round(rn(planned ? 2.2 : 1, planned ? 4.4 : 2.8)), starts = [9, 10.6, 13.6, 15.3, 16.9], sp = {};
+    for (let j = 0; j < nb; j++) {
+      const h = starts[j] + rn(-.4, .4), s = base + h * 36e5, [tid, a, est] = ids[Math.min(j, ids.length - 1)], pm = pick([25, 50, 50, 90]);
+      const q = clamp(Math.round(3.1 + (h >= 9 && h < 11.4 ? 1.1 : h >= 13 && h < 15 ? -.8 : 0) + rn(-1, 1) + (planned ? .3 : 0) + (pm === 50 ? .3 : 0)), 1, 5), m = Math.round(pm * rn(.8, 1.15));
+      P('s' + M, 'sd' + k++, { s, m, pm, t: tid, n: '', a, q, i: Math.round(rn(0, 2.4)), pk: Math.round(rn(0, 3)) }); sp[tid] = (sp[tid] || 0) + m;
+    }
+    for (const [tid, , est] of ids) { const r = b['t' + M][tid]; if ((sp[tid] || 0) >= est * rn(1.1, 1.7) || (i > 0 && rnd() < .3)) { r.s = 'done'; r.d = base + 17 * 36e5; } else if (i > 0) { r.day = ''; if (rnd() < .5) { r.s = 'done'; r.d = base + 18 * 36e5; } } }
+    if (planned && i > 0 && rnd() < .62) b['d' + M][d] = { ...b['d' + M][d], close: base + 20 * 36e5, good: ['Dotažený úkol', 'Procházka', 'Dobrá večeře'] };
+    for (let j = 0; j < (i === 0 ? 2 : Math.round(rn(3, 7))); j++) {
+      const h = rn(8, 21.5), t = base + h * 36e5, act = h < 17 && !we ? pick(['work', 'work', 'study', 'study', 'food', 'phone', 'travel']) : pick(['rest', 'people', 'move', 'phone', 'food', 'chores']);
+      const here = rnd() < PR[act], w = here ? 0 : pick([1, 2, 2, 3]), e = clamp(Math.round(3 + 1.3 * Math.exp(-((h - 10) ** 2) / 8) - .9 * Math.exp(-((h - 14.5) ** 2) / 2) - (h > 20 ? .7 : 0) + rn(-.8, .8)), 1, 5);
+      P('p' + M, 'pd' + k++, { t, w, h: clamp(Math.round(3.3 + (here ? .7 : w === 3 ? -.9 : -.2) + rn(-.9, .9)), 1, 5), e, act });
+    }
+  }
+  const inb = ['Zavolat do banky kvůli kartě', 'Nápad: aplikace na sdílení receptů', 'Odpovědět Petrovi na e-mail', 'Koupit nové běžecké boty'], c0 = Date.now() - 36e5;
+  inb.forEach((n, i) => P('t' + ym(c0), 'ti' + i, { n, a: '', est: 0, s: 'in', day: '', c: c0 + i, o: c0 + i }));
+  ['Naučit se základy Pythonu', 'Přečíst Hluboká práce', 'Výlet do Jizerek'].forEach((n, i) => P('t' + ym(c0), 'tz' + i, { n, a: i === 2 ? 'life' : 'study', est: 0, s: 'some', day: '', c: c0 + 10 + i, o: c0 + 10 + i }));
+  b.cfg['w:' + isoWeek(T)] = { t: 'Dopsat report a každý den 20 minut ven', u: 1 };
+  return { b, dirty: {} };
+}
+
+const VIEWS = { now: vNow, list: vList, stats: vStats, set: vSet };
+$('.hbtn').innerHTML = ic('q', 18);
+applyTheme();
+if (/[?&]demo\b/.test(location.search)) { REAL = DB; DB = demoDB(); DEMO = true; }
+render(); bootSync();
+if (location.hash === '#kotva') ACT.anchor();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./ted-sw.js', { scope: './ted' }).catch(() => {});
+</script>
+</body>
+</html>
