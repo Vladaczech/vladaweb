@@ -88,3 +88,9 @@ Odkazy „Najít na webu“ (akordy.kytary.cz, pisnicky-akordy.cz, kytaristka.cz
 Data jsou v `localStorage` (`zpevnik:v1`), synchronizace je volitelná přes účet z Posilovny (`users/{uid}/zpevnik/{koš}`, stejný vzor jako Daily – pole `r`, `u` = čas změny, smazání `{ x: 1 }`). Koše: `cfg` (složky `f:…`) a `s0`–`sf` (písně podle otisku id). Vestavěné písně (`BASE` = `CAT` + `LIB`) mají id `k:autor--nazev`, vlastní `u:…`; záznam uživatele vestavěnou píseň překrývá a `{ x: 1 }` u ní znamená „skrytá“.
 
 Offline režim: `projects/zpevnik-sw.js` (scope `./zpevnik`), ikony a manifest v `projects/zpevnik-icons/`. Při změně seznamu souborů nebo knihoven zvyš `VERSION`.
+
+## Rok v aplikacích (`projects/rok.html`)
+
+Roční shrnutí ve stylu stories (klepnutí vpravo/vlevo, šipky). Jen čte: commity z veřejného GitHub API, deck a `index.json` knihovny Engramu z raw.githubusercontent.com, a místní data aplikací v tomhle zařízení – Engram (IndexedDB `engram`, otevírá se bez verze a neexistující databázi nezakládá), Daily (`daily:v1`), Zpěvník (`zpevnik:v1`). Nic neodesílá. Posilovna v něm není (data jsou šifrovaná / ve Firebase). Slide se ukáže jen, když pro něj jsou data. Do 14. ledna ukazuje uplynulý rok.
+
+Vzkaz do dalšího roku: `localStorage` `rok:vzkazy` = `{ rok: { t, at } }`, jen v zařízení; od 1. ledna toho roku je první slide. `?demo` = ukázková data jen v paměti.
