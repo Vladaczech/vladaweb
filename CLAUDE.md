@@ -2,6 +2,10 @@
 
 Osobní rozcestník projektů na GitHub Pages, běží na vlastní doméně `vladacech.cz` (soubor `CNAME`; DNS je u Wedosu – záznamy A na GitHub Pages a `www` jako CNAME na `vladaczech.github.io`). Stará adresa `vladaczech.github.io/vladaweb` na doménu přesměruje. Odkazy v repu drž relativní. `index.html` je hlavní stránka (krátký popis webu + dlaždice sekcí), `aplikace.html` je deck za heslem, `deck-data.json` jeho data, `projects/` jednotlivé stránky.
 
+## Vzhled aplikací
+
+Posilovna, Daily, Teď, Engram a Zpěvník mají jednotný „liquid glass“ vzhled: samostatný blok `<style id="glass">` hned za základními styly (průsvitné panely s rozmazáním, barevné pozadí `body::before`, systémové písmo, kapslová tlačítka, plovoucí spodní lišta). Barvy, světlý/tmavý režim a funkce řídí původní styly – nové komponenty stylovat stejně a sklo doplnit do bloku `glass`.
+
 ## Hlavní stránka a zámek sekce Aplikace
 
 Dlaždice „Aplikace“ na `index.html` se ptá na heslo; po správném zadání uloží otisk do `localStorage` (nebo `sessionStorage`, když se nemá pamatovat) pod klíčem `vw:apps` a pustí na `aplikace.html`. Ta má hned na začátku `<head>` zámek, který bez otisku vrátí na `./#aplikace` (hlavní stránka pak rovnou otevře okno s heslem).

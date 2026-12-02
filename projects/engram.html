@@ -383,6 +383,86 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 :root[data-theme="dark"] #toast{background:#2a2c33}
 @media (min-width:700px){.app{padding-top:8px}.st-q,.st-a{font-size:26px}}
 </style>
+<style id="glass">
+/* ═══ Liquid glass – stejný vzhled jako Posilovna: průsvitné vrstvy nad barevným pozadím, systémové písmo,
+   kapslová tlačítka, plovoucí lišta. Překrývá styly výše; světlý i tmavý režim i barvy aplikace zůstávají. ═══ */
+:root{
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif;--glass2:var(--new);
+  --g1:rgba(255,255,255,.55);--g2:rgba(255,255,255,.7);--g3:rgba(255,255,255,.92);
+  --gl:rgba(25,30,40,.07);--gh:rgba(255,255,255,.95);
+  --blur:saturate(180%) blur(26px);
+  --glass-sh:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--gl),0 8px 28px rgba(25,30,45,.08);
+  --tabbg:rgba(255,255,255,.55);--r:22px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --g1:rgba(255,255,255,.06);--g2:rgba(255,255,255,.1);--g3:rgba(255,255,255,.17);
+  --gl:rgba(255,255,255,.1);--gh:rgba(255,255,255,.16);
+  --glass-sh:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--gl),0 10px 30px rgba(0,0,0,.3);--tabbg:rgba(20,20,22,.45);
+}}
+:root[data-theme="dark"]{
+  --g1:rgba(255,255,255,.06);--g2:rgba(255,255,255,.1);--g3:rgba(255,255,255,.17);
+  --gl:rgba(255,255,255,.1);--gh:rgba(255,255,255,.16);
+  --glass-sh:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--gl),0 10px 30px rgba(0,0,0,.3);--tabbg:rgba(20,20,22,.45);
+}
+html{background:var(--bg)}
+body{background:transparent;letter-spacing:-.005em}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(60vmax 50vmax at 100% -10%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 62%),
+  radial-gradient(55vmax 45vmax at -15% 40%,color-mix(in srgb,var(--glass2) 18%,transparent),transparent 60%),
+  radial-gradient(50vmax 40vmax at 85% 110%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 60%)}
+/* typografie */
+h1.page{font-weight:700;letter-spacing:-.035em;font-size:32px}
+h2.sec{font-size:20px;font-weight:700;color:var(--text);letter-spacing:-.02em;margin:28px 4px 10px}
+.pv-h,.diff .lb{text-transform:none;letter-spacing:0}
+/* hlavička a lepicí pruhy: sklo místo plné barvy */
+header.top{background:none}
+header.top::before,.searchbar::before{content:"";position:absolute;inset:0 -16px;z-index:-1;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);background:color-mix(in srgb,var(--bg) 45%,transparent);mask:linear-gradient(#000 65%,transparent)}
+.searchbar{background:none}
+.hbtn{border-radius:50%;background:var(--g2);box-shadow:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--gl);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.hbtn.acc{background:var(--accent);box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 35%,transparent)}
+/* sklo */
+.card,.st-card,.tq,.cinfo{background:var(--g1);border-color:transparent;box-shadow:var(--glass-sh);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.card{border-radius:22px}
+.st-card.tint{background:color-mix(in srgb,var(--tint) 12%,var(--g1))}
+.deck,.nitem,.srow,.trow,.fold.open .fhd{border-color:var(--gl)}
+.banner{border-radius:18px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent)}
+/* tlačítka – kapsle */
+.btn{border-radius:99px;background:var(--g2);box-shadow:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--gl)}
+.btn.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 85%,#fff),var(--accent));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 18px color-mix(in srgb,var(--accent) 30%,transparent)}
+.btn.ghost{background:none;box-shadow:none}
+.btn.outline{background:none;border-color:transparent;box-shadow:inset 0 0 0 1px var(--gl)}
+.btn.lg,.btn.sm{border-radius:99px}
+.chip,.pill{box-shadow:inset 0 0 0 1px var(--gl)}
+.chip{background:var(--g1)}
+.seg{background:var(--g1);box-shadow:inset 0 0 0 1px var(--gl);border-radius:99px}
+.seg button{border-radius:99px}
+.seg button.on{background:var(--g3);box-shadow:inset 0 1px 0 var(--gh),0 2px 8px rgba(0,0,0,.1)}
+.toolbar button{border-radius:99px;background:var(--g1);box-shadow:inset 0 0 0 1px var(--gl)}
+.rate{border-radius:20px;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.opt{border-radius:18px;background:var(--g1);border-color:var(--gl)}
+.opt.ok{background:color-mix(in srgb,var(--good) 14%,var(--g1))}.opt.bad{background:color-mix(in srgb,var(--again) 14%,var(--g1))}
+.tx{background:var(--g1);box-shadow:inset 0 0 0 1px var(--gl)}
+input,select,textarea{border-color:transparent;background:color-mix(in srgb,var(--text) 5%,transparent);box-shadow:inset 0 0 0 1px var(--gl);border-radius:14px}
+input:focus,select:focus,textarea:focus{box-shadow:inset 0 0 0 1.5px var(--accent),0 0 0 4px var(--accent-soft)}
+.search input{background:var(--g1);border-radius:99px;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.search .i{z-index:2;pointer-events:none}
+input[type=range],.sw{background:transparent;box-shadow:none}
+.sw{background:var(--surface-3)}.sw:checked{background:var(--good)}
+/* plovoucí lišta */
+nav.tabs{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:600px;margin:0 auto;padding:0 6px;border:0;border-radius:30px;background:var(--tabbg);box-shadow:var(--glass-sh),0 18px 40px rgba(0,0,0,.14);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.tab{margin:5px 0;border-radius:24px;font-weight:600}
+.tab.on{background:var(--g2);box-shadow:inset 0 1px 0 var(--gh)}
+.app{padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 56px)}
+#toast{bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 24px);border-radius:99px}
+/* list a studium */
+.backdrop{background:rgba(0,0,0,.22)}
+.sheet{left:8px;right:8px;bottom:8px;border-radius:32px;background:color-mix(in srgb,var(--bg) 72%,transparent);box-shadow:var(--glass-sh),0 -10px 50px rgba(0,0,0,.25);-webkit-backdrop-filter:saturate(180%) blur(36px);backdrop-filter:saturate(180%) blur(36px)}
+.sh-head,.toolbar{background:transparent}
+.sh-head{border-color:var(--gl)}
+.study{background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.st-card,.tq,.sheet,nav.tabs{background:var(--surface)}.study{background:var(--bg)}}
+@media (prefers-reduced-transparency:reduce){.card,.st-card,.tq,.sheet,nav.tabs{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}.study{background:var(--bg)}}
+</style>
 </head>
 <body>
 <div class="app">
