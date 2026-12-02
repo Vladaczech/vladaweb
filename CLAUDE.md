@@ -33,13 +33,13 @@ Správce (přehled uživatelů, ikona vedle nastavení) = účet, který má dok
 
 **Doporučení:** `S.set.style` = `'pyr'` (výchozí, pyramida po sériích, `recommend` vrací `sets`) nebo `'straight'` (`recommendStraight`). Rozcvičovací série má `wu: 1` – je v tréninku i historii (`loggedSets`), ale `doneSets` ji vynechává, takže se nepočítá do objemu, rekordů ani doporučení. `s.p` = plánovaná váha; při odškrtnutí se rozdíl proti plánu přenese do dalších sérií.
 
+**Hledání cviků** (`exSearch`, `searchInput`): pole se při psaní nepřekresluje, mění se jen seznam (`#lib-list`, `#pick-list`) – jinak na telefonu přeskakuje klávesnice.
+
 **Vzhled:** „liquid glass“ vrstva je samostatný `<style id="glass">` za základními styly – barvy dál řídí `THEMES`.
 
 Offline režim: `projects/posilovna-sw.js` (scope `./posilovna`, jiné stránky v `projects/` neovlivní). Stránka jde přes síť s 3,5s limitem a pak z mezipaměti, takže změny v `posilovna.html` se projeví bez zásahu do SW. Při přidání/změně ikon, manifestů nebo knihoven z CDN uprav seznam v SW a zvyš `VERSION`. Manifesty a ikony (180/192/512) pro každou barevnou variantu jsou v `projects/posilovna-icons/`.
 
-Motivace (ikona blesku při tréninku a v pauze): fotky sportovců jsou z Wikimedia Commons jen s volnou licencí (public domain / CC) a u každé je uvedený autor, licence a odkaz – konstanta `MOT_PEOPLE`. Nové fotky přidávej jen se stejným ověřením licence; motivační texty (`MOT_TEXTS`) jsou vlastní, nepřisuzuj je skutečným lidem.
-
-Hlášení (zatřesení telefonem / Nastavení → Zpětná vazba) se ukládají do `reports/{id}` (text, náhledy) a `reportPhotos/{id}_{i}` (plné fotky); číst je smí jen správce (Přehled → Hlášení). Hlášení zůstávají jen v aplikaci, nikam se neposílají (žádný e-mail ani jiná služba).
+Hlášení (jen Nastavení → Nahlásit problém nebo nápad; zatřesení telefonem a motivační sekce byly na přání zrušeny – nevracet) se ukládají do `reports/{id}` (text, náhledy) a `reportPhotos/{id}_{i}` (plné fotky); číst je smí jen správce (Přehled → Hlášení). Hlášení zůstávají jen v aplikaci, nikam se neposílají (žádný e-mail ani jiná služba).
 
 ## Daily (`projects/daily.html`)
 

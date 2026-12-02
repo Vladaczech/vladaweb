@@ -270,7 +270,9 @@ label.btn{cursor:pointer}
 .lib-it b{font-family:var(--display);font-weight:500;font-size:14.5px;line-height:1.2;padding:0 4px}
 .lib-it span{font-family:var(--mono);font-size:10px;color:var(--muted2);padding:0 4px;letter-spacing:.06em}
 .search{position:relative;margin-bottom:10px}
-.search input{padding-left:36px}
+.search input{padding-left:36px;padding-right:40px;-webkit-appearance:none;appearance:none}
+.search input::-webkit-search-cancel-button,.search input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.search-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--muted);background:rgba(255,255,255,.08)}
 .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted2)}
 
 /* figures */
@@ -413,12 +415,11 @@ html.tour-on,html.tour-on body{overflow:hidden}
 .t-st img{width:46px;height:46px;border-radius:11px}
 .t-st.hl{border-color:var(--neon);color:var(--neon);transform:translateY(-4px);box-shadow:0 8px 24px rgba(var(--neon-rgb),.18)}
 .t-ar{color:var(--muted2);font-family:var(--mono)}
-.t-phone{align-self:center;width:200px;height:300px;border-radius:30px;border:2px solid var(--line2);background:var(--bg);padding:14px 12px;display:flex;align-items:flex-end;animation:tshake 3s ease-in-out infinite}
+.t-phone{align-self:center;width:200px;height:300px;border-radius:30px;border:2px solid var(--line2);background:var(--bg);padding:14px 12px;display:flex;align-items:flex-end}
 .t-ph-in{width:100%;background:#090909;border:1px solid var(--line2);border-radius:16px;padding:12px;font-size:12px}
 .t-ph-in b{font-family:var(--display);font-size:15px;display:block;margin-top:3px}
 .t-ph-in .chip{font-size:10px;padding:4px 9px}
 .t-ta{border:1px solid var(--line2);border-radius:9px;padding:8px;color:var(--muted);font-size:11.5px;min-height:46px}
-@keyframes tshake{0%,55%,100%{transform:none}60%{transform:rotate(-7deg)}65%{transform:rotate(7deg)}70%{transform:rotate(-6deg)}75%{transform:rotate(5deg)}80%{transform:rotate(-2deg)}85%{transform:none}}
 .t-banner{display:flex;align-items:center;gap:12px;margin-bottom:14px;border-color:var(--neon-d);background:rgba(var(--neon-rgb),.05)}
 .t-banner .grow{flex:1;min-width:0}.t-banner b{display:block;font-size:14.5px}.t-banner span{font-size:12px;color:var(--muted)}
 @media (prefers-reduced-motion: reduce){.tv,.t-in,.tour-txt,.t-ca,.t-cl,.t-phone{animation:none!important;opacity:1}}
@@ -518,38 +519,7 @@ html[data-vt="back"]{--vtd:-1}
 .wo-tools{margin-left:auto;display:flex;align-items:center;gap:8px;min-width:0}
 .wo-head .wo-dt{flex:0 1 auto;width:154px;min-width:0;height:38px;padding:6px 8px;font-size:11.5px;font-family:var(--mono);color:var(--muted);border-radius:10px}
 .wo-head .wo-dt::-webkit-date-and-time-value{text-align:center}
-.mot-btn{color:var(--neon);border-color:var(--neon-d);box-shadow:0 0 14px rgba(var(--neon-rgb),.18)}
 .wo-date{display:flex;gap:8px;margin:-4px 0 14px;animation:tin .25s ease-out}.wo-date input{flex:1;font-family:var(--mono);font-size:14px}
-.mot-rb{color:var(--neon);padding:0 10px}
-/* ── Motivace ── */
-.mot{position:fixed;inset:0;z-index:65;background:#000;animation:tin .25s ease-out}
-.mot-feed{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
-.mot-feed::-webkit-scrollbar{display:none}
-.mot-s{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:radial-gradient(500px 400px at 70% 20%,rgba(var(--neon-rgb),.25),transparent 70%),#050505}
-.mot-s img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.mot-s.noimg img{display:none}
-.mot-s::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 45%,rgba(0,0,0,.88) 78%,#000);pointer-events:none}
-.mot-c{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 22px calc(env(safe-area-inset-bottom) + 110px)}
-.mot-n{font-family:var(--display);font-size:30px;font-weight:700;letter-spacing:-.02em;color:#fff;line-height:1.05}
-.mot-t{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--on-neon);background:var(--neon);padding:4px 9px;border-radius:7px}
-.mot-c>.mot-q:first-child{margin-top:0}
-.mot-q{margin-top:16px;font-family:var(--display);font-size:25px;font-weight:600;line-height:1.25;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.6)}
-.mot-cr{display:block;margin-top:14px;font-family:var(--mono);font-size:9.5px;color:rgba(255,255,255,.55);text-decoration:none}
-.mot-hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 70px);z-index:2;text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6);animation:motb 1.6s ease-in-out infinite}
-@keyframes motb{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.mot-top{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 0}
-.mot-x{margin-left:auto;background:rgba(0,0,0,.45);border-color:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.mot-rest{display:none;position:relative;overflow:hidden;align-items:baseline;gap:10px;padding:9px 16px 11px;border-radius:14px;background:rgba(0,0,0,.55);border:1px solid var(--neon-d);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.mot-rest.on{display:flex}
-.mot-rl{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.7)}
-.mot-rest b{font-family:var(--display);font-size:26px;font-weight:600;color:var(--neon);text-shadow:0 0 14px rgba(var(--neon-rgb),.6)}
-.mot-rest i{position:absolute;left:0;bottom:0;height:3px;background:var(--neon);box-shadow:0 0 8px var(--neon);transition:width 1s linear}
-.mot-go{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 22px);z-index:5;display:flex;justify-content:center}
-.mot-go .btn{min-height:52px;padding:0 24px}
-.mot-back{background:rgba(0,0,0,.5);border-color:rgba(255,255,255,.25);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.mot-go.on .mot-gob{width:100%;font-size:17px;min-height:60px;animation:motp 1.1s ease-in-out infinite;box-shadow:0 0 30px rgba(var(--neon-rgb),.55)}
-@keyframes motp{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
-@media (prefers-reduced-motion: reduce){.mot-hint,.mot-go.on .mot-gob{animation:none}}
 .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .th{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--tb);text-align:left;transition:border-color .2s,box-shadow .2s}
 .th.on{border-color:var(--ta);box-shadow:0 0 0 1px var(--ta),0 0 18px rgba(var(--tr),.25)}
@@ -689,7 +659,6 @@ header.top{background:none;margin:0 -16px;padding-left:16px;padding-right:16px}
 header.top::before{content:"";position:absolute;inset:0;z-index:-1;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);background:color-mix(in srgb,var(--bg) 45%,transparent);mask:linear-gradient(#000 60%,transparent)}
 .icon-btn{border:0;border-radius:50%;background:var(--g2);box-shadow:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--gb);color:var(--text);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 .icon-btn.on,.icon-btn:active{color:var(--neon);border:0}
-.mot-btn{color:var(--neon);box-shadow:inset 0 1px 0 var(--gh),inset 0 0 0 1px rgba(var(--neon-rgb),.35)}
 /* tlačítka – kapsle */
 .btn{border:0;border-radius:999px;background:var(--g2);box-shadow:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--gb);font-size:15px;font-weight:600;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);transition:transform .15s,filter .15s}
 .btn:active{transform:scale(.97);color:var(--text)}
@@ -819,7 +788,6 @@ svg.fig .glow{filter:none}
   <div class="bar" id="rest-bar"></div>
   <div class="t" id="rest-t">0:00</div>
   <div class="l" id="rest-l">Pauza</div>
-  <button class="btn sm mot-rb" data-act="mot" aria-label="Motivace během pauzy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button>
   <button class="btn sm" data-rest="-15">−15</button>
   <button class="btn sm" data-rest="15">+15</button>
   <button class="btn sm ghost" data-rest="x" aria-label="Zavřít">✕</button>
@@ -1202,7 +1170,30 @@ function blank() { return { v: 1, w: [], cx: [], notes: [], photos: [], body: []
 const getNote = id => ((S.notes || []).find(n => n.id === id) || {}).t || '';
 function setNote(id, t) { S.notes = S.notes || []; let n = S.notes.find(x => x.id === id); if (!n) { n = { id }; S.notes.push(n); } n.t = t; n.u = now(); dirty.notes.add(id); commit(); }
 const norm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const exMatch = (e, q) => !q || norm(`${e.n} ${e.al || ''} ${e.g}`).includes(norm(q).trim());
+/* ── Hledání cviků ──
+   Každé slovo dotazu musí sedět na název, synonyma, partii, svaly nebo vybavení (bez diakritiky, i část slova).
+   Řazení: název začíná dotazem > slovo názvu začíná slovem dotazu > shoda v názvu > hlavní svaly, partie, vybavení > vedlejší svaly. */
+const MUSCLE_AL = { chest: 'hrudnik prsni', abs: 'brucho sixpack core stred tela', obliques: 'boky sikme', quads: 'stehna predni stehno', hamstrings: 'zadni stehno', glutes: 'zadek hyzde', lats: 'zada siroky', traps: 'trapez sije', lowerback: 'bedra kriz', delts: 'ramena deltovy', adductors: 'vnitrni stehna' };
+function exHay(e) {
+  if (e._hay && e._hayN === e.n) return e._hay;
+  const mu = ms => ms.flatMap(m => [MUSCLE[m], MUSCLE_AL[m]]);
+  e._hayN = e.n;
+  const n = norm(e.n), p = norm([e.al, e.g, EQ[e.eq]?.n, ...mu(e.m || [])].filter(Boolean).join(' '));
+  return e._hay = { n, p, all: n + ' ' + p + ' ' + norm(mu(e.m2 || []).filter(Boolean).join(' ')) };
+}
+function exScore(e, q) {
+  const qs = norm(q).trim(); if (!qs) return 1;
+  const h = exHay(e), toks = qs.split(/\s+/);
+  let sc = h.n.startsWith(qs) ? 100 : h.n.includes(qs) ? 40 : 0;
+  for (const t of toks) {
+    if (!h.all.includes(t)) return 0;
+    sc += new RegExp('(^|[^a-z0-9])' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(h.n) ? 12 : h.n.includes(t) ? 6 : h.p.includes(t) ? 3 : 1;   // název > synonyma, partie, hlavní svaly, vybavení > vedlejší svaly
+  }
+  return sc;
+}
+const exMatch = (e, q) => exScore(e, q) > 0;
+const exSearch = (list, q) => { if (!norm(q).trim()) return list; return list.map((e, i) => [e, exScore(e, q), i]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(x => x[0]); };
+const searchBox = (f, ph, v) => `<div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" data-f="${f}" placeholder="${ph}" value="${esc(v)}" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="${ph}"><button class="search-x${v ? '' : ' hidden'}" data-act="qclear" data-q="${f}" aria-label="Smazat hledání">✕</button></div>`;
 function allEx() { return [...EX, ...(S ? S.cx.filter(c => !c.del) : [])]; }
 function getEx(id) { return allEx().find(e => e.id === id) || (S && S.cx.find(c => c.id === id)) || { id, n: 'Neznámý cvik', g: 'Core', eq: 'bw', lo: 8, hi: 12, m: [], m2: [] }; }
 /* ── Zápis váhy ──
@@ -2047,7 +2038,7 @@ function mountAdmin() {
 
 
 /* ═══════════════════════════════════════════════════════════════
-   HLÁŠENÍ – zatřesení telefonem (nebo tlačítko v nastavení) otevře okno pro připomínku s fotkami.
+   HLÁŠENÍ – tlačítko v Nastavení otevře okno pro připomínku s fotkami.
    Uloží se do Firestore reports/{id} + reportPhotos/{id}_{i}; čte je jen správce v Přehledu → Hlášení.
    ═══════════════════════════════════════════════════════════════ */
 // Dobrovolný dar – QR platba (SPAYD) je v posilovna-icons/dar-qr.jpg, částku si dárce zvolí sám
@@ -2060,8 +2051,6 @@ function donateSheet() {
 }
 const REP_KINDS = { bug: 'Chyba', idea: 'Nápad', other: 'Jiné' };
 const REP = { kind: 'bug', text: '', photos: [], ctx: true, sending: false };
-const needsMotionPerm = () => typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
-const shakeOn = () => !!(S && S.set.shake !== false) && typeof DeviceMotionEvent !== 'undefined' && (!needsMotionPerm() || ls.get('posilovna-motion') === '1');
 function repCtx() {
   return {
     obrazovka: ({ train: 'Trénink', lib: 'Cviky', hist: 'Historie', prog: 'Progres', body: 'Tělo', set: 'Nastavení', admin: 'Přehled' })[view] || view, vzhled: S && S.set.theme, verze: document.lastModified,
@@ -2079,7 +2068,7 @@ function reportSheet() {
     ${REP.photos.length < 3 ? `<div class="row" style="margin-top:10px"><label class="btn wide"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Vyfotit<input type="file" accept="image/*" capture="environment" data-repphoto hidden></label><label class="btn wide">Z galerie<input type="file" accept="image/*" data-repphoto hidden></label></div>` : ''}
     <label class="check" style="margin-top:12px"><input type="checkbox" id="rep-ctx" ${REP.ctx ? 'checked' : ''}> Přiložit technické údaje (obrazovka, zařízení, verze)</label>
     <button class="btn p big wide" data-act="repsend" style="margin-top:14px" ${REP.sending ? 'disabled' : ''}>${REP.sending ? 'Odesílám…' : 'Odeslat'}</button>
-    <p class="note" style="margin-top:8px">Dostane to správce aplikace, i s tvým jménem.${shakeOn() ? ' Okno otevřeš kdykoli zatřesením telefonu.' : ''}</p>`, 'report');
+    <p class="note" style="margin-top:8px">Dostane to správce aplikace, i s tvým jménem.</p>`, 'report');
 }
 async function addRepPhoto(file) {
   try {
@@ -2110,27 +2099,6 @@ async function sendReport() {
   closeSheet(); vib([10, 40, 10]);
   toast(saved === 'queued' ? 'Uloženo – odešle se, až budeš online.' : 'Díky! Hlášení odesláno.', 3200);
 }
-// Zatřesení: 3 prudké změny zrychlení během ~1 s; po otevření 3 s pauza
-let lastAcc = null, shakeHits = [], shakeAt = 0, motionAsked = false;
-addEventListener('devicemotion', e => {
-  if (!USER || !shakeOn() || sheetKind || document.hidden) { lastAcc = null; return; }
-  const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
-  if (lastAcc) {
-    const d = Math.abs(a.x - lastAcc.x) + Math.abs(a.y - lastAcc.y) + Math.abs(a.z - lastAcc.z), t = e.timeStamp;
-    if (d > 26) {
-      shakeHits = shakeHits.filter(x => t - x < 1000); shakeHits.push(t);
-      if (shakeHits.length >= 3 && t - shakeAt > 3000) { shakeAt = t; shakeHits = []; vib([15, 30, 15]); reportSheet(); }
-    }
-  }
-  lastAcc = { x: a.x, y: a.y, z: a.z };
-});
-// iOS: povolení pohybu jde vyžádat jen z klepnutí – při zapnutí v nastavení a pak při prvním klepnutí po spuštění
-async function askMotion() {
-  if (!needsMotionPerm()) return true;
-  try { const ok = (await DeviceMotionEvent.requestPermission()) === 'granted'; ls.set('posilovna-motion', ok ? '1' : '0'); return ok; } catch { return false; }
-}
-document.addEventListener('touchend', () => { if (!motionAsked && S && S.set.shake !== false && ls.get('posilovna-motion') === '1' && needsMotionPerm()) { motionAsked = true; askMotion(); } }, { passive: true });
-
 /* Hlášení v Přehledu správce */
 function admReports() {
   const rs = ADM.reports || [], open = rs.filter(r => !r.done);
@@ -2294,7 +2262,7 @@ const TOUR_SLIDES = [
       <div class="t-st" data-s="1">${svgIco('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>')}<b>Přidat na plochu</b></div><span class="t-ar">→</span>
       <div class="t-st" data-s="2"><img src="./posilovna-icons/posilovna-${themeNow || 'neon'}-180.png" alt=""><b>Posilovna</b></div></div>`,
     play: el => { let k = 0; const st = el.querySelectorAll('.t-st'); tLoop(1100, () => { st.forEach(x => x.classList.remove('hl')); st[k++ % st.length].classList.add('hl'); }); } },
-  { b: 'Tipy', t: 'Zatřes a napiš', p: 'Něco nefunguje, nebo máš nápad? Zatřes telefonem (nebo Nastavení → Zpětná vazba), napiš pár slov a klidně přidej fotku. Dostane to správce aplikace.',
+  { b: 'Tipy', t: 'Napiš nám', p: 'Něco nefunguje, nebo máš nápad? V Nastavení → Nahlásit problém nebo nápad napiš pár slov a klidně přidej fotku. Dostane to správce aplikace.',
     v: () => `<div class="t-phone"><div class="t-ph-in"><div class="kicker">Zpětná vazba</div><b>Nahlásit problém nebo nápad</b><div class="row" style="gap:6px;margin:8px 0"><span class="chip on">Chyba</span><span class="chip">Nápad</span></div><div class="t-ta">Při dvojitém klepnutí se to přiblíží…</div><div class="btn p wide sm" style="margin-top:8px">Odeslat</div></div></div>` },
   { b: 'Tipy', t: 'Jsi připraven.', p: 'Průvodce kdykoli znovu spustíš v Nastavení. Teď hurá na první trénink – a nezapomeň série hodnotit, čím víc dat, tím přesnější doporučení.', last: true,
     v: () => `<div class="t-hero">${figSvg(getEx('deadlift'))}</div><div class="t-tag">Hodně štěstí ✦</div>` },
@@ -2872,7 +2840,7 @@ function kgModeUI(ex) {
   if (dbN(ex) === 1) return '<p class="note" style="margin-bottom:10px">Cvičíš s jednou jednoručkou → zapisuj <b>váhu jedné</b>.</p>';
   return '';
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#dlg.on')) closeDlg(); else if (e.key === 'Escape' && MOT.open) closeMot(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#dlg.on')) closeDlg(); });
 
 
 /* ── Odebrání vyplněné série / úseku: potvrzovací okno ── */
@@ -2921,111 +2889,6 @@ function finishDlg(step) {
     <div class="dlg-btns"><button class="btn p wide big" data-act="fingo">Ano, dokončit trénink</button><button class="btn wide" data-act="dlgx">Ne, pokračovat</button></div>`, 'ok');
 }
 
-
-/* ═══════════════════════════════════════════════════════════════
-   MOTIVACE – svislý „feed“ jako na TikToku: fotky slavných sportovců (Wikimedia Commons, volné licence
-   s uvedením autora), vlastní motivační texty, během pauzy odpočet a po ní „Jde se makat!“.
-   ═══════════════════════════════════════════════════════════════ */
-const MOT_PEOPLE = [{"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/CARLOS_BLANCO_SANJURJO.jpg/960px-CARLOS_BLANCO_SANJURJO.jpg", "page": "https://commons.wikimedia.org/wiki/File:CARLOS_BLANCO_SANJURJO.jpg", "a": "Bea.santos21", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Kevin_Levrone_at_2016_Arnold_Classic_Europe.jpg/960px-Kevin_Levrone_at_2016_Arnold_Classic_Europe.jpg", "page": "https://commons.wikimedia.org/wiki/File:Kevin_Levrone_at_2016_Arnold_Classic_Europe.jpg", "a": "EastLabs Video", "l": "CC BY 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Anna_Kushkian_IFBB.jpg/960px-Anna_Kushkian_IFBB.jpg", "page": "https://commons.wikimedia.org/wiki/File:Anna_Kushkian_IFBB.jpg", "a": "Karenkushkyan", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Dexter_Jackson_IFBB_2008_Australia_3.jpg/960px-Dexter_Jackson_IFBB_2008_Australia_3.jpg", "page": "https://commons.wikimedia.org/wiki/File:Dexter_Jackson_IFBB_2008_Australia_3.jpg", "a": "www.localfitness.com.au, Jahn Schiller", "l": "CC BY-SA 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/GW_IFBB_CALI_PRO_FR.jpg/960px-GW_IFBB_CALI_PRO_FR.jpg", "page": "https://commons.wikimedia.org/wiki/File:GW_IFBB_CALI_PRO_FR.jpg", "a": "TBCUP", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Melvin_Anthony_IFBB_2008_Australia.jpg/960px-Melvin_Anthony_IFBB_2008_Australia.jpg", "page": "https://commons.wikimedia.org/wiki/File:Melvin_Anthony_IFBB_2008_Australia.jpg", "a": "www.localfitness.com.au", "l": "CC BY-SA 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Ronny_Rockel_IFBB_Pro.jpg/960px-Ronny_Rockel_IFBB_Pro.jpg", "page": "https://commons.wikimedia.org/wiki/File:Ronny_Rockel_IFBB_Pro.jpg", "a": "Goldkehlchen111", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Troy_Alves_IFBB_2008_Australia.jpg/960px-Troy_Alves_IFBB_2008_Australia.jpg", "page": "https://commons.wikimedia.org/wiki/File:Troy_Alves_IFBB_2008_Australia.jpg", "a": "www.localfitness.com.au", "l": "CC BY-SA 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/%22A_New_Sandow_Pose_%28VII%29%22%2C_Eugen_Sandow_Wellcome_L0035269_%28cropped%29.jpg/960px-%22A_New_Sandow_Pose_%28VII%29%22%2C_Eugen_Sandow_Wellcome_L0035269_%28cropped%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:%22A_New_Sandow_Pose_(VII)%22,_Eugen_Sandow_Wellcome_L0035269_(cropped).jpg", "a": "D. Bernard & Co, Melbourne", "l": "CC BY 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/%22A_New_Sandow_Pose_%28VIII%29%22%2C_Eugen_Sandow_Wellcome_L0035270_-_restoration_%28cropped%29.jpg/960px-%22A_New_Sandow_Pose_%28VIII%29%22%2C_Eugen_Sandow_Wellcome_L0035270_-_restoration_%28cropped%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:%22A_New_Sandow_Pose_(VIII)%22,_Eugen_Sandow_Wellcome_L0035270_-_restoration_(cropped).jpg", "a": "D. Bernard & Co, Melbourne (photographer) Ad", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Clasic_pose_2023.jpg/960px-Clasic_pose_2023.jpg", "page": "https://commons.wikimedia.org/wiki/File:Clasic_pose_2023.jpg", "a": "Farshid Esmaeili Bazardeh", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Colker_gym.jpg/960px-Colker_gym.jpg", "page": "https://commons.wikimedia.org/wiki/File:Colker_gym.jpg", "a": "Jenfit001", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Dr.VishalSinha_posing_after_winning_Maharashtra_Shree.jpg/960px-Dr.VishalSinha_posing_after_winning_Maharashtra_Shree.jpg", "page": "https://commons.wikimedia.org/wiki/File:Dr.VishalSinha_posing_after_winning_Maharashtra_Shree.jpg", "a": "Rjsinha619", "l": "CC0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Elite_American_bodybuilder_posing_in_yellow_shorts.png/960px-Elite_American_bodybuilder_posing_in_yellow_shorts.png", "page": "https://commons.wikimedia.org/wiki/File:Elite_American_bodybuilder_posing_in_yellow_shorts.png", "a": "Yko91", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Female_bodybuilder_Aleesha_Young_biceps_flex.jpg/960px-Female_bodybuilder_Aleesha_Young_biceps_flex.jpg", "page": "https://commons.wikimedia.org/wiki/File:Female_bodybuilder_Aleesha_Young_biceps_flex.jpg", "a": "Fbbcraze", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Fisicoculturismo_argentino_.AFCA_._HORACIO_PATRONE_1%C2%AA_lugar_MR._GIMNASIO_ROMA_1966_en_categoria_Mayor_altura_1%2C85_mts_%2Cpeso_77_kilos%2C-_edad_17_a%C3%B1os.jpg/960px-Fisicoculturismo_argentino_.AFCA_._HORACIO_PATRONE_1%C2%AA_lugar_MR._GIMNASIO_ROMA_1966_en_categoria_Mayor_altura_1%2C85_mts_%2Cpeso_77_kilos%2C-_edad_17_a%C3%B1os.jpg", "page": "https://commons.wikimedia.org/wiki/File:Fisicoculturismo_argentino_.AFCA_._HORACIO_PATRONE_1%C2%AA_lugar_MR._GIMNASIO_ROMA_1966_en_categoria_Mayor_altura_1,85_mts_,peso_77_kilos,-_edad_17_a%C3%B1os.jpg", "a": "Horacio patrone", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Fisicoculturismo_argentino_AFCA_1%C2%AA_lugar_Torneo_Horacio_Patrone_Mr_CULTURA_FISICA_1968_categoria_junior_._altura_1%2C85_mts_peso_83_kilos%2CPose_Triceps_de_Rodillas_._-_edad_19_a%C3%B1os.jpg/960px-Fisicoculturismo_argentino_AFCA_1%C2%AA_lugar_Torneo_Horacio_Patrone_Mr_CULTURA_FISICA_1968_categoria_junior_._altura_1%2C85_mts_peso_83_kilos%2CPose_Triceps_de_Rodillas_._-_edad_19_a%C3%B1os.jpg", "page": "https://commons.wikimedia.org/wiki/File:Fisicoculturismo_argentino_AFCA_1%C2%AA_lugar_Torneo_Horacio_Patrone_Mr_CULTURA_FISICA_1968_categoria_junior_._altura_1,85_mts_peso_83_kilos,Pose_Triceps_de_Rodillas_._-_edad_19_a%C3%B1os.jpg", "a": "Horacio patrone", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Fisicoculturismo_argentino_AFCA_1%C2%AA_lugar_Torneo_Horacio_Patrone_Mr_CULTURA_FISICA_1968_categoria_junior_.jpg_altura_1%2C85_mts_peso_83_kilos%2CPose_de_Mas_Musculado.jpg/960px-Fisicoculturismo_argentino_AFCA_1%C2%AA_lugar_Torneo_Horacio_Patrone_Mr_CULTURA_FISICA_1968_categoria_junior_.jpg_altura_1%2C85_mts_peso_83_kilos%2CPose_de_Mas_Musculado.jpg", "page": "https://commons.wikimedia.org/wiki/File:Fisicoculturismo_argentino_AFCA_1%C2%AA_lugar_Torneo_Horacio_Patrone_Mr_CULTURA_FISICA_1968_categoria_junior_.jpg_altura_1,85_mts_peso_83_kilos,Pose_de_Mas_Musculado.jpg", "a": "Horacio patrone", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Fisicoculturismo_argentino_AFCA_1%C2%AA_lugar_Torneo_Mr_Valentin_Alsina_1970_categoria_Novicios.jpg_altura_1%2C85_mts_peso_89_kilos%2Cpose_de_espalda.jpg/960px-Fisicoculturismo_argentino_AFCA_1%C2%AA_lugar_Torneo_Mr_Valentin_Alsina_1970_categoria_Novicios.jpg_altura_1%2C85_mts_peso_89_kilos%2Cpose_de_espalda.jpg", "page": "https://commons.wikimedia.org/wiki/File:Fisicoculturismo_argentino_AFCA_1%C2%AA_lugar_Torneo_Mr_Valentin_Alsina_1970_categoria_Novicios.jpg_altura_1,85_mts_peso_89_kilos,pose_de_espalda.jpg", "a": "Horacio patrone", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Josef_Barto%C5%A1%2C_podolsk%C3%BD_baz%C3%A9n%2C_1967.jpg/960px-Josef_Barto%C5%A1%2C_podolsk%C3%BD_baz%C3%A9n%2C_1967.jpg", "page": "https://commons.wikimedia.org/wiki/File:Josef_Barto%C5%A1,_podolsk%C3%BD_baz%C3%A9n,_1967.jpg", "a": "Časopis Štart", "l": "CC0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Serhii_Dukhota_posing_in_a_gym.jpg/960px-Serhii_Dukhota_posing_in_a_gym.jpg", "page": "https://commons.wikimedia.org/wiki/File:Serhii_Dukhota_posing_in_a_gym.jpg", "a": "Олександр Єрмоленко", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Shawn_ray.jpg/960px-Shawn_ray.jpg", "page": "https://commons.wikimedia.org/wiki/File:Shawn_ray.jpg", "a": "Scousegunz69", "l": "CC0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/US_Army_51252_U.S._Forces_Europe_bodybuilding_champions_crowned_at_Wiesbaden_competition.jpg/960px-US_Army_51252_U.S._Forces_Europe_bodybuilding_champions_crowned_at_Wiesbaden_competition.jpg", "page": "https://commons.wikimedia.org/wiki/File:US_Army_51252_U.S._Forces_Europe_bodybuilding_champions_crowned_at_Wiesbaden_competition.jpg", "a": "Chrystal Smith (USAG Wiesbaden)", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/US_Navy_021105-N-1288N-016_Darrell_A._Lewis_strikes_one_of_the_poses_he_used_in_competition.jpg/960px-US_Navy_021105-N-1288N-016_Darrell_A._Lewis_strikes_one_of_the_poses_he_used_in_competition.jpg", "page": "https://commons.wikimedia.org/wiki/File:US_Navy_021105-N-1288N-016_Darrell_A._Lewis_strikes_one_of_the_poses_he_used_in_competition.jpg", "a": "U.S. Navy photo by Journalist 2nd Class Jeffrey", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_02.jpg/960px-%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_02.jpg", "page": "https://commons.wikimedia.org/wiki/File:%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_02.jpg", "a": "Александр Подгорчук / \"Клопс\"", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_13.jpg/960px-%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_13.jpg", "page": "https://commons.wikimedia.org/wiki/File:%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_13.jpg", "a": "Александр Подгорчук / \"Клопс\"", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_15.jpg/960px-%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_15.jpg", "page": "https://commons.wikimedia.org/wiki/File:%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_15.jpg", "a": "Александр Подгорчук / \"Клопс\"", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_16.jpg/960px-%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_16.jpg", "page": "https://commons.wikimedia.org/wiki/File:%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_16.jpg", "a": "Александр Подгорчук / \"Клопс\"", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Unidentified_female_bodybuilder_at_the_2006_NPC_Jr._Nationals%2C_Day_1_%28170311121%29.jpg/960px-Unidentified_female_bodybuilder_at_the_2006_NPC_Jr._Nationals%2C_Day_1_%28170311121%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:Unidentified_female_bodybuilder_at_the_2006_NPC_Jr._Nationals,_Day_1_(170311121).jpg", "a": "petechons", "l": "CC BY-SA 2.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Iris_Kyle_posing_at_2008_Ms._Olympia_%28cropped%29.jpg/960px-Iris_Kyle_posing_at_2008_Ms._Olympia_%28cropped%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:Iris_Kyle_posing_at_2008_Ms._Olympia_(cropped).jpg", "a": "Eddie Maloney from North Las Vegas, USA", "l": "CC BY-SA 2.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Rajesh_John_Mr_Olympia_2025_medal.jpg/960px-Rajesh_John_Mr_Olympia_2025_medal.jpg", "page": "https://commons.wikimedia.org/wiki/File:Rajesh_John_Mr_Olympia_2025_medal.jpg", "a": "VishnuPattazhi", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Rajesh_John_Mr_Olympia_2025_performing.jpg/960px-Rajesh_John_Mr_Olympia_2025_performing.jpg", "page": "https://commons.wikimedia.org/wiki/File:Rajesh_John_Mr_Olympia_2025_performing.jpg", "a": "VishnuPattazhi", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Ronnie_Coleman_8_x_Mr_Olympia_-_2009_-_5.png/960px-Ronnie_Coleman_8_x_Mr_Olympia_-_2009_-_5.png", "page": "https://commons.wikimedia.org/wiki/File:Ronnie_Coleman_8_x_Mr_Olympia_-_2009_-_5.png", "a": "www.localfitness.com.au", "l": "CC BY-SA 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Yahya_Butt_Mr_Pakistan_Olympia_2001.jpg/960px-Yahya_Butt_Mr_Pakistan_Olympia_2001.jpg", "page": "https://commons.wikimedia.org/wiki/File:Yahya_Butt_Mr_Pakistan_Olympia_2001.jpg", "a": "Butt1763", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/2006_NPC_NE_2.jpg/960px-2006_NPC_NE_2.jpg", "page": "https://commons.wikimedia.org/wiki/File:2006_NPC_NE_2.jpg", "a": "Gerry Blais", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/BODYBUILDING-NPC-NATIONALS-2017-1.jpg/960px-BODYBUILDING-NPC-NATIONALS-2017-1.jpg", "page": "https://commons.wikimedia.org/wiki/File:BODYBUILDING-NPC-NATIONALS-2017-1.jpg", "a": "DIDOMG1203", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Dorothy_Trojanowicz_at_the_2006_NPC_Jr._Nationals%2C_Day_2_%28184214396%29.jpg/960px-Dorothy_Trojanowicz_at_the_2006_NPC_Jr._Nationals%2C_Day_2_%28184214396%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:Dorothy_Trojanowicz_at_the_2006_NPC_Jr._Nationals,_Day_2_(184214396).jpg", "a": "petechons", "l": "CC BY-SA 2.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Dorothy_Trojanowicz_at_the_2006_NPC_Jr._Nationals%2C_Day_2_%28184214396%29_%28cropped%29.jpg/960px-Dorothy_Trojanowicz_at_the_2006_NPC_Jr._Nationals%2C_Day_2_%28184214396%29_%28cropped%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:Dorothy_Trojanowicz_at_the_2006_NPC_Jr._Nationals,_Day_2_(184214396)_(cropped).jpg", "a": "petechons", "l": "CC BY-SA 2.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Julia_Stamper_at_the_2006_NPC_Jr._Nationals%2C_Day_2_%28204604597%29.jpg/960px-Julia_Stamper_at_the_2006_NPC_Jr._Nationals%2C_Day_2_%28204604597%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:Julia_Stamper_at_the_2006_NPC_Jr._Nationals,_Day_2_(204604597).jpg", "a": "petechons", "l": "CC BY-SA 2.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/NPC_Wayne_NJ.jpg/960px-NPC_Wayne_NJ.jpg", "page": "https://commons.wikimedia.org/wiki/File:NPC_Wayne_NJ.jpg", "a": "Dskhara1", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Tom_Terwilliger%2C_NPC_National_Champion.jpg/960px-Tom_Terwilliger%2C_NPC_National_Champion.jpg", "page": "https://commons.wikimedia.org/wiki/File:Tom_Terwilliger,_NPC_National_Champion.jpg", "a": "TomTerwilliger", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/US_Navy_060318-N-9869B-074_Engineman_2nd_Class_Andrew_Frazier_flexes_his_muscles_during_the_GNC_-_NPC_World_Gym_Classic_San_Diego_Bodybuilding_%5E_Figure_Championships.jpg/960px-US_Navy_060318-N-9869B-074_Engineman_2nd_Class_Andrew_Frazier_flexes_his_muscles_during_the_GNC_-_NPC_World_Gym_Classic_San_Diego_Bodybuilding_%5E_Figure_Championships.jpg", "page": "https://commons.wikimedia.org/wiki/File:US_Navy_060318-N-9869B-074_Engineman_2nd_Class_Andrew_Frazier_flexes_his_muscles_during_the_GNC_-_NPC_World_Gym_Classic_San_Diego_Bodybuilding_%5E_Figure_Championships.jpg", "a": "U.S. Navy Photo by Journalist 2nd Class Alexis R", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Andy_Howarth%2C_Mr_Universe_Junior_Finalist_16_58_51_775000.jpeg/960px-Andy_Howarth%2C_Mr_Universe_Junior_Finalist_16_58_51_775000.jpeg", "page": "https://commons.wikimedia.org/wiki/File:Andy_Howarth,_Mr_Universe_Junior_Finalist_16_58_51_775000.jpeg", "a": "Andrew James Robert Howarth", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/BodybuildingWoman.jpg/960px-BodybuildingWoman.jpg", "page": "https://commons.wikimedia.org/wiki/File:BodybuildingWoman.jpg", "a": "roonb", "l": "CC BY 2.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Ferenci_Marek%2C_p%C3%B3za_%C4%8D._11.jpg/960px-Ferenci_Marek%2C_p%C3%B3za_%C4%8D._11.jpg", "page": "https://commons.wikimedia.org/wiki/File:Ferenci_Marek,_p%C3%B3za_%C4%8D._11.jpg", "a": "Ladislav Ferenci", "l": "CC BY-SA 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Ferenci_Marek%2C_p%C3%B3za_%C4%8D._6.jpg/960px-Ferenci_Marek%2C_p%C3%B3za_%C4%8D._6.jpg", "page": "https://commons.wikimedia.org/wiki/File:Ferenci_Marek,_p%C3%B3za_%C4%8D._6.jpg", "a": "Ladislav Ferenci", "l": "CC BY-SA 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Todd_Joseph_Smith.jpg/960px-Todd_Joseph_Smith.jpg", "page": "https://commons.wikimedia.org/wiki/File:Todd_Joseph_Smith.jpg", "a": "Todd Smith", "l": "CC BY-SA 2.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Basra_bodybuilding_competition_DVIDS288960.jpg/960px-Basra_bodybuilding_competition_DVIDS288960.jpg", "page": "https://commons.wikimedia.org/wiki/File:Basra_bodybuilding_competition_DVIDS288960.jpg", "a": "Staff Sgt. Adelita Mead", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Male_body_builder%2C_Maurice_Deriaz%2C_c._1906_Wellcome_L0039137.jpg/960px-Male_body_builder%2C_Maurice_Deriaz%2C_c._1906_Wellcome_L0039137.jpg", "page": "https://commons.wikimedia.org/wiki/File:Male_body_builder,_Maurice_Deriaz,_c._1906_Wellcome_L0039137.jpg", "a": "neznámý autor", "l": "CC BY 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Strongman_posed_with_muscles_flexed_LCCN90713156.jpg/960px-Strongman_posed_with_muscles_flexed_LCCN90713156.jpg", "page": "https://commons.wikimedia.org/wiki/File:Strongman_posed_with_muscles_flexed_LCCN90713156.jpg", "a": "Miscellaneous Items in High Demand, PPOC, Librar", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/2015_NABBA_Korea_%288%29.jpg/960px-2015_NABBA_Korea_%288%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:2015_NABBA_Korea_(8).jpg", "a": "알면 보인다", "l": "CC BY 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Joan_Pradells_3.jpg/960px-Joan_Pradells_3.jpg", "page": "https://commons.wikimedia.org/wiki/File:Joan_Pradells_3.jpg", "a": "patjock2002", "l": "CC0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/2012_NPC_Men%27s_Master%27s_National_Physique_Competitor_John_Quinlan.JPG/960px-2012_NPC_Men%27s_Master%27s_National_Physique_Competitor_John_Quinlan.JPG", "page": "https://commons.wikimedia.org/wiki/File:2012_NPC_Men%27s_Master%27s_National_Physique_Competitor_John_Quinlan.JPG", "a": "Bbpics", "l": "CC BY-SA 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/2012_NPC_Men%27s_Physique_Competitor_John_Quinlan.jpg/960px-2012_NPC_Men%27s_Physique_Competitor_John_Quinlan.jpg", "page": "https://commons.wikimedia.org/wiki/File:2012_NPC_Men%27s_Physique_Competitor_John_Quinlan.jpg", "a": "Bbpics", "l": "CC BY-SA 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/2013_NPC_Vermont_Men%27s_Physique_Overall_Winner_John_Quinlan.jpg/960px-2013_NPC_Vermont_Men%27s_Physique_Overall_Winner_John_Quinlan.jpg", "page": "https://commons.wikimedia.org/wiki/File:2013_NPC_Vermont_Men%27s_Physique_Overall_Winner_John_Quinlan.jpg", "a": "2ballpaul", "l": "CC BY-SA 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Mido_Elgold_men%E2%80%99s_physique_pro_athlete.png/960px-Mido_Elgold_men%E2%80%99s_physique_pro_athlete.png", "page": "https://commons.wikimedia.org/wiki/File:Mido_Elgold_men%E2%80%99s_physique_pro_athlete.png", "a": "Goldmidofit", "l": "CC0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mr._India_men_physique_championship_2022_FBBA_%28winner%29.jpg/960px-Mr._India_men_physique_championship_2022_FBBA_%28winner%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:Mr._India_men_physique_championship_2022_FBBA_(winner).jpg", "a": "Shubhamsahu1702", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Arnold_Schwarzenegger_1974.jpg/960px-Arnold_Schwarzenegger_1974.jpg", "page": "https://commons.wikimedia.org/wiki/File:Arnold_Schwarzenegger_1974.jpg", "a": "Madison Square Garden Center", "l": "Public domain", "n": "Arnold Schwarzenegger", "f": "7× Mr. Olympia"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Franco_Columbu_Sardegna_anni_70.jpg/960px-Franco_Columbu_Sardegna_anni_70.jpg", "page": "https://commons.wikimedia.org/wiki/File:Franco_Columbu_Sardegna_anni_70.jpg", "a": "neznámý autor", "l": "Public domain", "n": "Franco Columbu", "f": "2× Mr. Olympia"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Ronnie_Coleman_8_x_Mr_Olympia_-_2009_-_3.png/960px-Ronnie_Coleman_8_x_Mr_Olympia_-_2009_-_3.png", "page": "https://commons.wikimedia.org/wiki/File:Ronnie_Coleman_8_x_Mr_Olympia_-_2009_-_3.png", "a": "www.localfitness.com.au", "l": "CC BY-SA 3.0", "n": "Ronnie Coleman", "f": "8× Mr. Olympia"}];
-const MOT_TEXTS = [
-  "Nikdo nezačínal jako mistr. Začínal tím, že přišel – stejně jako ty dnes.",
-  "Tahle série je ta, která tě posune. Ne ta pohodlná.",
-  "Unavené svaly rostou. Pohodlí ne.",
-  "Disciplína je dělat, co máš, i když se ti zrovna nechce.",
-  "Každé opakování je hlas pro člověka, kterým chceš být.",
-  "Pauza je na nádech. Pak zase do toho.",
-  "Za rok budeš rád, že jsi dneska nepřestal.",
-  "Výsledky nedělá motivace, ale zvyk. Ty ho právě stavíš.",
-  "Ještě jedna série. Ta se počítá nejvíc.",
-  "Bolí to teď, nebo to budeš litovat potom. Vyber si.",
-  "Silné tělo, klidná hlava. Obojí se trénuje.",
-  "Malý krok každý týden je za rok obrovský skok.",
-  "Nesrovnávej se s ostatními. Stačí porazit včerejší verzi sebe.",
-  "Těžká váha neříká „ne“. Říká „zatím“.",
-  "Šampioni nejsou ti, kdo nepadají. Jsou to ti, kdo pokaždé vstanou.",
-  "Tvoje budoucí já ti za tuhle sérii poděkuje.",
-  "Konzistence porazí talent, když talent nepřijde trénovat.",
-  "Dýchej. Soustřeď se. Zvedni to.",
-  "Nejtěžší bylo přijít. To už máš za sebou.",
-  "Nečekej na formu. Forma přijde, když budeš chodit.",
-  "Každý z nich jednou zvedal prázdnou osu.",
-  "Svaly se nepostaví za den. Ale stavějí se každý den, kdy přijdeš.",
-  "Pot dnes, sebevědomí zítra.",
-  "Lehké dny tě nezmění. Tenhle může.",
-  "Neptej se, jestli na to máš. Ukaž to.",
-  "Tělo zvládne víc, než si hlava myslí.",
-  "Tohle je tvoje hodina. Nikdo ti ji nevezme.",
-  "Ne dokonale. Ale poctivě. A znovu.",
-  "Kde končí pohodlí, začíná růst.",
-  "Každé „ještě jedno“ se sčítá.",
-  "Jsi silnější než tvoje výmluvy.",
-  "Postava je jen vedlejší efekt. Hlavní je, kým se tady stáváš.",
-  "Rozdíl mezi snem a cílem je plán. Ten právě držíš v ruce.",
-  "Dneska přidej. Opakování, kilo, nebo aspoň úsměv.",
-  "Disciplína vydrží, i když motivace odejde.",
-  "Mluví výsledky, ne slova. Tak ať mluví.",
-  "Ten pocit po tréninku stojí za každou sérii.",
-  "Neporovnávej svou první kapitolu s cizí dvacátou.",
-  "Síla roste z toho, co jsi kdysi nezvládl.",
-  "Ještě nejsi tam, kde chceš být. Ale už nejsi tam, kde jsi začal.",
-  "Zvedni to pro sebe. Ne pro zrcadlo.",
-  "Každá kapka potu je investice.",
-  "Těžké série dělají lehčí život.",
-  "Udělej dnes to, co tvoje včerejší já vzdalo.",
-  "Únava je jen signál, že to funguje.",
-  "Hlava rozhoduje. Tělo poslechne.",
-  "Chceš výsledky, které ostatní nemají? Dělej, co ostatní nedělají.",
-  "Velké věci se skládají z malých opakování.",
-  "Nevzdávej sérii v půlce. Tam teprve začíná.",
-  "Přišel jsi. Tak to odcvič pořádně.",
-  "Tvoje jediná konkurence je ten v zrcadle.",
-  "Lepší pomalý pokrok než žádný.",
-  "Neodcházej s pocitem, že jsi mohl víc.",
-  "Tady se nesoudí. Tady se maká.",
-  "Kde je vůle, je i další opakování.",
-  "Dnes zaseješ sílu, kterou za měsíc sklidíš.",
-  "Kdo vydrží, vyhraje.",
-  "Dobrá technika, plné soustředění, žádné výmluvy.",
-  "Silný není ten, kdo nepadá, ale ten, kdo se zvedne a jde zpátky k čince.",
-  "Každý trénink je cihla. Postav si to.",
-  "Jeden trénink nic nezmění. Sto tréninků změní všechno.",
-  "Až budeš chtít skončit, vzpomeň si, proč jsi začal.",
-  "Teď ne telefon. Teď další série."
- ];
-const MOT = { open: false, rest: false };
-function motShuffle(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function openMot() {
-  let el = $('#mot'); if (!el) { el = document.createElement('div'); el.id = 'mot'; el.className = 'mot'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Motivace'); document.body.appendChild(el); }
-  const people = motShuffle(MOT_PEOPLE), texts = motShuffle(MOT_TEXTS);
-  MOT.open = true; MOT.rest = !!restEnd && !restDone;
-  document.documentElement.classList.add('tour-on');
-  el.innerHTML = `<div class="mot-top"><div class="mot-rest" id="mot-rest"></div><button class="icon-btn mot-x" data-act="motx" aria-label="Zavřít motivaci">✕</button></div>
-    <div class="mot-feed" id="mot-feed">${people.map((p, i) => `<section class="mot-s">
-      <img src="${p.img}" alt="${esc(p.n || 'Kulturista v póze')}" style="object-position:${p.pos || '50% 28%'}" ${i > 1 ? 'loading="lazy"' : ''} referrerpolicy="no-referrer" onerror="this.closest('.mot-s').classList.add('noimg')">
-      <div class="mot-c">
-        ${p.n ? `<div class="mot-n">${esc(p.n)}</div>` : ''}${p.f ? `<div class="mot-t">${esc(p.f)}</div>` : ''}
-        <p class="mot-q">${esc(texts[i % texts.length])}</p>
-        <a class="mot-cr" href="${p.page}" target="_blank" rel="noopener">Foto: ${esc(p.a)} · ${esc(p.l)} · Wikimedia Commons</a>
-      </div>${i === 0 ? '<div class="mot-hint">přejeď nahoru ↑</div>' : ''}</section>`).join('')}</div>
-    <div class="mot-go" id="mot-go"></div>`;
-  motTick();
-}
-function closeMot(toWork) {
-  $('#mot')?.remove(); MOT.open = false; document.documentElement.classList.remove('tour-on');
-  if (toWork) { restEnd = 0; restDone = false; $('#rest').classList.add('hidden'); const nx = $('.exc .set:not(.ok)') || $('.exc .cd-clock'); nx?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-}
-// voláno z tickTimers: odpočet pauzy nahoře, po jejím konci velké „Jde se makat!“
-function motTick() {
-  if (!MOT.open) return;
-  const r = $('#mot-rest'), go = $('#mot-go'); if (!r || !go) return;
-  const running = !!restEnd && !restDone, left = running ? Math.max(0, (restEnd - now()) / 1000) : 0;
-  if (running) MOT.rest = true;
-  r.innerHTML = running ? `<span class="mot-rl">Pauza</span><b>${mmss(Math.ceil(left))}</b><i style="width:${(100 * left / (restTotal || 1)).toFixed(1)}%"></i>` : '';
-  r.classList.toggle('on', running);
-  const showGo = MOT.rest && !running;
-  if (showGo && !go.classList.contains('on')) { go.innerHTML = '<button class="btn p big mot-gob" data-act="motgo">Jde se makat! →</button>'; go.classList.add('on'); vib([60, 40, 60]); }
-  if (!showGo && !MOT.rest && !go.innerHTML) go.innerHTML = '<button class="btn mot-back" data-act="motgo">Zpět k tréninku</button>';
-}
 
 function weekStats() {
   const ws = startOfWeek(now());
@@ -3078,7 +2941,7 @@ function vTrain() {
   }
   const items = w.it.map((it, i) => exCard(w, it, i)).join('');
   return `<div class="wo-head"><div><div class="kicker">Trénink běží</div><div class="timer" id="wo-timer">0:00</div></div>
-      <div class="wo-tools"><input type="datetime-local" class="wo-dt" data-f="wdate" value="${esc(w.d)}" aria-label="Datum a čas začátku tréninku"><button class="icon-btn mot-btn" data-act="mot" aria-label="Motivace"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button></div></div>
+      <div class="wo-tools"><input type="datetime-local" class="wo-dt" data-f="wdate" value="${esc(w.d)}" aria-label="Datum a čas začátku tréninku"></div></div>
     ${items || '<div class="empty">Přidej první cvik.</div>'}
     <button class="btn wide big" data-act="pick" style="margin-bottom:10px">＋ Přidat cvik</button>
     <div class="row"><button class="btn p wide big" data-act="finish">✓ Dokončit trénink</button></div>
@@ -3309,13 +3172,15 @@ function startPlan() {
 }
 
 /* ── Knihovna cviků ── */
+function libList() {
+  const list = exSearch(allEx().filter(e => ui.libGroup === 'Vše' || e.g === ui.libGroup), ui.libQ);
+  return list.map(e => `<button class="lib-it" data-act="detail" data-ex="${e.id}">${figSvg(e)}<b>${esc(e.n)}</b><span>${e.g} · ${rangeTxt(e)}</span></button>`).join('') || `<div class="empty">Nic nenalezeno${ui.libGroup !== 'Vše' ? ` v partii ${esc(ui.libGroup)}` : ''}.</div>`;
+}
 function vLib() {
-  const q = ui.libQ.toLowerCase();
-  const list = allEx().filter(e => (ui.libGroup === 'Vše' || e.g === ui.libGroup) && exMatch(e, q));
   return `<div class="kicker">${allEx().length} cviků</div><h1 class="title">Cviky<span class="d">.</span></h1>
-    <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input data-f="libq" placeholder="Hledat cvik…" value="${esc(ui.libQ)}"></div>
+    ${searchBox('libq', 'Hledat cvik, sval, stroj…', ui.libQ)}
     <div class="chips" style="margin-bottom:14px">${['Vše', ...GROUPS].map(g => `<button class="chip ${ui.libGroup === g ? 'on' : ''}" data-act="libg" data-g="${g}">${g}</button>`).join('')}</div>
-    <div class="lib">${list.map(e => `<button class="lib-it" data-act="detail" data-ex="${e.id}">${figSvg(e)}<b>${esc(e.n)}</b><span>${e.g} · ${rangeTxt(e)}</span></button>`).join('') || '<div class="empty">Nic nenalezeno.</div>'}</div>`;
+    <div class="lib" id="lib-list">${libList()}</div>`;
 }
 function detailSheet(id) {
   const ex = getEx(id), w = openWorkout();
@@ -3348,16 +3213,21 @@ function detailSheet(id) {
       ${ex.custom ? `<button class="btn danger wide sm" data-act="delcx" data-ex="${ex.id}">Smazat vlastní cvik</button>` : ''}
     </div>`, 'detail');
 }
-function pickSheet() {
-  const w = openWorkout(); if (!w) return;
-  const q = ui.pickQ.toLowerCase();
+// doporučení v seznamu se počítá jen jednou za otevření (při psaní by se jinak přepočítávalo u všech cviků)
+const pickRc = (e, w) => { const m = ui.pickRc || (ui.pickRc = new Map()); if (!m.has(e.id)) m.set(e.id, recommend(e, w.id)); return m.get(e.id); };
+function pickList() {
+  const w = openWorkout(); if (!w) return '';
   const used = new Set(w.it.map(i => i.ex));
-  const list = allEx().filter(e => !used.has(e.id) && (ui.pickGroup === 'Vše' || e.g === ui.pickGroup) && exMatch(e, q));
-  const html = `<h3>Přidat cvik</h3>
-    <div class="search" style="margin-top:12px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input data-f="pickq" placeholder="Hledat…" value="${esc(ui.pickQ)}"></div>
+  const list = exSearch(allEx().filter(e => !used.has(e.id) && (ui.pickGroup === 'Vše' || e.g === ui.pickGroup)), ui.pickQ);
+  return list.map(e => { const rc = pickRc(e, w); return `<button class="pick" data-act="addex" data-ex="${e.id}">${figSvg(e, 'static')}<div><b>${esc(e.n)}</b><span>${e.g}${rc.kind !== 'new' ? ' · příště ' + esc(rc.head) : ''}</span></div></button>`; }).join('') || '<div class="empty">Nic dalšího.</div>';
+}
+function pickSheet(keepRc) {
+  const w = openWorkout(); if (!w) return;
+  if (!keepRc) ui.pickRc = null;
+  openSheet(`<h3>Přidat cvik</h3>
+    <div style="margin-top:12px">${searchBox('pickq', 'Hledat cvik, sval, stroj…', ui.pickQ)}</div>
     <div class="chips">${['Vše', ...GROUPS].map(g => `<button class="chip ${ui.pickGroup === g ? 'on' : ''}" data-act="pickg" data-g="${g}">${g}</button>`).join('')}</div>
-    <div class="pick-list">${list.map(e => { const rc = recommend(e, w.id); return `<button class="pick" data-act="addex" data-ex="${e.id}">${figSvg(e, 'static')}<div><b>${esc(e.n)}</b><span>${e.g.toUpperCase()}${rc.kind !== 'new' ? ' · příště ' + esc(rc.head) : ''}</span></div></button>`; }).join('') || '<div class="empty">Nic dalšího.</div>'}</div>`;
-    openSheet(html);
+    <div class="pick-list" id="pick-list">${pickList()}</div>`);
 }
 
 /* ── Historie ── */
@@ -3571,8 +3441,6 @@ function vSet() {
     <div class="card stack">
       <button class="btn p wide" data-act="tour">▶ Spustit průvodce aplikací</button>
       <button class="btn wide" data-act="report">Nahlásit problém nebo nápad</button>
-      ${typeof DeviceMotionEvent !== 'undefined' ? `<label class="check" style="margin:0"><input type="checkbox" data-f="shake" ${shakeOn() ? 'checked' : ''}> Otevřít hlášení zatřesením telefonu</label>
-      <p class="note">Zatřes telefonem kdekoli v aplikaci, napiš, co se stalo, a klidně přidej fotku. ${needsMotionPerm() ? 'iPhone se při zapnutí zeptá na povolení pohybu a může se ptát i po novém spuštění aplikace.' : ''}</p>` : ''}
     </div>
     <h2 class="sec">Podpořit aplikaci</h2>
     <div class="card stack don">
@@ -3627,7 +3495,6 @@ function tickTimers() {
   if (!S) return;
   const w = openWorkout(), el = $('#wo-timer');
   if (w && el) { const st = new Date(w.d).getTime(); el.textContent = mmss(Math.max(0, (now() - st) / 1000)); }
-  motTick();
   if (w) $$('.cd-t[data-cdi]').forEach(c => { const it = w.it[+c.dataset.cdi]; if (it && it.t0) c.textContent = mmss(cdElapsed(it) / 1000); });
   if (restEnd) {
     const left = Math.max(0, (restEnd - now()) / 1000);
@@ -3726,7 +3593,7 @@ document.addEventListener('click', async e => {
     case 'planback': planSheet(); break;
     case 'startwith': closeSheet(); startWorkout(b.dataset.ex); break;
     case 'pick': ui.pickQ = ''; pickSheet(); break;
-    case 'pickg': ui.pickGroup = b.dataset.g; pickSheet(); break;
+    case 'pickg': ui.pickGroup = b.dataset.g; pickSheet(true); break;
     case 'addex': {
       if (!w) return;
       const ex = getEx(b.dataset.ex);
@@ -3779,6 +3646,7 @@ document.addEventListener('click', async e => {
       cdDelGo(w, ci, j); break;
     }
     case 'cddelgo': { closeDlg(); if (w) cdDelGo(w, +b.dataset.i, +b.dataset.j); break; }
+    case 'qclear': { const el = $(`input[data-f=${b.dataset.q}]`); if (el) { el.value = ''; searchInput(el); el.focus(); } break; }
     case 'style': { S.set.style = b.dataset.v; S.setU = now(); dirty.set = true; commit(true); break; }
     case 'side': { if (sheetKind !== 'detail') closeSheet(); sideDlg(b.dataset.ex, b.dataset.v); break; }
     case 'sidego': { closeDlg(); sideGo(b.dataset.ex, b.dataset.fix); break; }
@@ -3871,9 +3739,6 @@ document.addEventListener('click', async e => {
     case 'admwtog': ADM.open = ADM.open === b.dataset.id ? null : b.dataset.id; render(); break;
     case 'theme': { const id = b.dataset.id; if (!THEMES[id] || S.set.theme === id) break; S.set.theme = id; S.setU = now(); dirty.set = true; commit(); render(); vib(8); toast(`Vzhled: ${THEMES[id].n}`); break; }
     case 'report': reportSheet(); break;
-    case 'mot': openMot(); break;
-    case 'motx': closeMot(false); break;
-    case 'motgo': closeMot(true); break;
     case 'gentog': ui.genOpen = !ui.genOpen; render(); if (ui.genOpen) $('.gen-box')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); break;
     case 'mmr': ui.mmRange = b.dataset.k; render(); break;
     case 'mmsel': mmInfo(b.dataset.m); break;
@@ -3948,6 +3813,20 @@ document.addEventListener('click', async e => {
     case 'logout': if (confirm('Odhlásit se z tohoto zařízení?')) { await flush(); await auth.signOut(); } break;
   }
 });
+// Hledání: pole se při psaní nepřekresluje (klávesnice zůstává nativní), mění se jen seznam – jednou za snímek
+let searchRaf = 0;
+function searchInput(el) {
+  const f = el.dataset.f;
+  if (f === 'libq') ui.libQ = el.value; else ui.pickQ = el.value;
+  el.parentNode.querySelector('.search-x')?.classList.toggle('hidden', !el.value);
+  if (searchRaf) return;
+  searchRaf = requestAnimationFrame(() => {
+    searchRaf = 0;
+    const box = $(f === 'libq' ? '#lib-list' : '#pick-list'); if (!box) return;
+    box.innerHTML = f === 'libq' ? libList() : pickList();
+    box.scrollTop = 0;
+  });
+}
 document.addEventListener('input', e => {
   const f = e.target.dataset.f; if (!f) return;
   const w = openWorkout();
@@ -3974,19 +3853,13 @@ document.addEventListener('input', e => {
   else if (f === 'wnote') { const x = S.w.find(o => o.id === e.target.dataset.id); if (x) { x.note = e.target.value; touch(x); commit(); } }
   else if (f === 'pnote') { const x = (S.photos || []).find(o => o.id === e.target.dataset.id); if (x) { x.note = e.target.value; x.u = now(); dirty.photos.add(x.id); commit(); } }
   else if (f === 'cmpr') setCmp(+e.target.value);
-  else if (f === 'libq') { ui.libQ = e.target.value; const pos = e.target.selectionStart; render(); const i = $('[data-f=libq]'); i.focus(); i.setSelectionRange(pos, pos); }
-  else if (f === 'pickq') { ui.pickQ = e.target.value; const pos = e.target.selectionStart; pickSheet(); const i = $('[data-f=pickq]'); i.focus(); i.setSelectionRange(pos, pos); }
+  else if (f === 'libq' || f === 'pickq') searchInput(e.target);
 });
 document.addEventListener('change', e => {
   const f = e.target.dataset.f; if (!f) return;
   if (f === 'wdate') { const w = openWorkout(); if (w && e.target.value) { w.d = e.target.value; touch(w); commit(); } }
   else if (f === 'progex') { ui.progEx = e.target.value; render(); }
   else if (f === 'cdt') { const card = e.target.closest('.exc'); if (card) renderCard(+card.dataset.i); }
-  else if (f === 'shake') {
-    const on = e.target.checked;
-    const done = ok => { S.set.shake = ok; S.setU = now(); dirty.set = true; commit(); render(); toast(ok ? 'Zatřesením otevřeš hlášení' : on ? 'Bez povolení pohybu zatřesení nefunguje' : 'Zatřesení vypnuto'); };
-    if (on && needsMotionPerm()) askMotion().then(done); else done(on);
-  }
   else if (f === 'wu') { S.set.wu = e.target.checked; S.setU = now(); dirty.set = true; commit(); toast(e.target.checked ? 'Rozcvička se bude navrhovat' : 'Bez rozcvičovací série'); }
   else if (['rest', 'restiso', 'goal', 'bar', 'sound'].includes(f)) {
     const v = num(e.target.value);
