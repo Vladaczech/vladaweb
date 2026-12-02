@@ -115,6 +115,19 @@ nav button.on svg{filter:drop-shadow(0 0 6px rgba(var(--neon-rgb),.8))}
 .reco.down .rt .k{color:var(--warn)}
 .reco.new{background:var(--panel2);border-color:var(--line2)}
 .reco.new .rt .k{color:var(--muted)}
+.lad{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:8px}
+.lad-c{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 9px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);min-width:0}
+.lad-c span{font-size:10.5px;color:var(--muted2);white-space:nowrap}
+.lad-c b{font-family:var(--display);font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
+.lad-c b small{font-size:11px;font-weight:500;color:var(--muted)}
+.lad-c em{font-style:normal;font-size:12.5px;color:var(--muted)}
+.lad-c.wu{opacity:.75;border-style:dashed}
+.lad-c.up b{color:var(--neon)}
+.set.wu .n{font-size:11px;color:var(--warn)}
+.set.wu input{border-style:dashed}
+.wu-mark{display:inline-block;font-size:9px;font-weight:700;color:var(--warn);border:1px solid currentColor;border-radius:4px;padding:0 3px;margin-right:3px;vertical-align:1px}
+.linkb{color:var(--neon);text-decoration:underline;text-underline-offset:2px;font-size:inherit}
+.seg.kgmode{margin-bottom:2px}
 .last{font-family:var(--mono);font-size:11px;color:var(--muted2);margin-top:8px}
 .sets{margin-top:10px;display:grid;gap:6px}
 .set-h,.set{display:grid;grid-template-columns:20px minmax(54px,1fr) minmax(46px,.8fr) auto 42px;gap:6px;align-items:center}
@@ -257,7 +270,9 @@ label.btn{cursor:pointer}
 .lib-it b{font-family:var(--display);font-weight:500;font-size:14.5px;line-height:1.2;padding:0 4px}
 .lib-it span{font-family:var(--mono);font-size:10px;color:var(--muted2);padding:0 4px;letter-spacing:.06em}
 .search{position:relative;margin-bottom:10px}
-.search input{padding-left:36px}
+.search input{padding-left:36px;padding-right:40px;-webkit-appearance:none;appearance:none}
+.search input::-webkit-search-cancel-button,.search input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.search-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--muted);background:rgba(255,255,255,.08)}
 .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted2)}
 
 /* figures */
@@ -400,12 +415,11 @@ html.tour-on,html.tour-on body{overflow:hidden}
 .t-st img{width:46px;height:46px;border-radius:11px}
 .t-st.hl{border-color:var(--neon);color:var(--neon);transform:translateY(-4px);box-shadow:0 8px 24px rgba(var(--neon-rgb),.18)}
 .t-ar{color:var(--muted2);font-family:var(--mono)}
-.t-phone{align-self:center;width:200px;height:300px;border-radius:30px;border:2px solid var(--line2);background:var(--bg);padding:14px 12px;display:flex;align-items:flex-end;animation:tshake 3s ease-in-out infinite}
+.t-phone{align-self:center;width:200px;height:300px;border-radius:30px;border:2px solid var(--line2);background:var(--bg);padding:14px 12px;display:flex;align-items:flex-end}
 .t-ph-in{width:100%;background:#090909;border:1px solid var(--line2);border-radius:16px;padding:12px;font-size:12px}
 .t-ph-in b{font-family:var(--display);font-size:15px;display:block;margin-top:3px}
 .t-ph-in .chip{font-size:10px;padding:4px 9px}
 .t-ta{border:1px solid var(--line2);border-radius:9px;padding:8px;color:var(--muted);font-size:11.5px;min-height:46px}
-@keyframes tshake{0%,55%,100%{transform:none}60%{transform:rotate(-7deg)}65%{transform:rotate(7deg)}70%{transform:rotate(-6deg)}75%{transform:rotate(5deg)}80%{transform:rotate(-2deg)}85%{transform:none}}
 .t-banner{display:flex;align-items:center;gap:12px;margin-bottom:14px;border-color:var(--neon-d);background:rgba(var(--neon-rgb),.05)}
 .t-banner .grow{flex:1;min-width:0}.t-banner b{display:block;font-size:14.5px}.t-banner span{font-size:12px;color:var(--muted)}
 @media (prefers-reduced-motion: reduce){.tv,.t-in,.tour-txt,.t-ca,.t-cl,.t-phone{animation:none!important;opacity:1}}
@@ -505,38 +519,7 @@ html[data-vt="back"]{--vtd:-1}
 .wo-tools{margin-left:auto;display:flex;align-items:center;gap:8px;min-width:0}
 .wo-head .wo-dt{flex:0 1 auto;width:154px;min-width:0;height:38px;padding:6px 8px;font-size:11.5px;font-family:var(--mono);color:var(--muted);border-radius:10px}
 .wo-head .wo-dt::-webkit-date-and-time-value{text-align:center}
-.mot-btn{color:var(--neon);border-color:var(--neon-d);box-shadow:0 0 14px rgba(var(--neon-rgb),.18)}
 .wo-date{display:flex;gap:8px;margin:-4px 0 14px;animation:tin .25s ease-out}.wo-date input{flex:1;font-family:var(--mono);font-size:14px}
-.mot-rb{color:var(--neon);padding:0 10px}
-/* ── Motivace ── */
-.mot{position:fixed;inset:0;z-index:65;background:#000;animation:tin .25s ease-out}
-.mot-feed{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
-.mot-feed::-webkit-scrollbar{display:none}
-.mot-s{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:radial-gradient(500px 400px at 70% 20%,rgba(var(--neon-rgb),.25),transparent 70%),#050505}
-.mot-s img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.mot-s.noimg img{display:none}
-.mot-s::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 45%,rgba(0,0,0,.88) 78%,#000);pointer-events:none}
-.mot-c{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 22px calc(env(safe-area-inset-bottom) + 110px)}
-.mot-n{font-family:var(--display);font-size:30px;font-weight:700;letter-spacing:-.02em;color:#fff;line-height:1.05}
-.mot-t{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--on-neon);background:var(--neon);padding:4px 9px;border-radius:7px}
-.mot-c>.mot-q:first-child{margin-top:0}
-.mot-q{margin-top:16px;font-family:var(--display);font-size:25px;font-weight:600;line-height:1.25;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.6)}
-.mot-cr{display:block;margin-top:14px;font-family:var(--mono);font-size:9.5px;color:rgba(255,255,255,.55);text-decoration:none}
-.mot-hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 70px);z-index:2;text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6);animation:motb 1.6s ease-in-out infinite}
-@keyframes motb{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.mot-top{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 0}
-.mot-x{margin-left:auto;background:rgba(0,0,0,.45);border-color:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.mot-rest{display:none;position:relative;overflow:hidden;align-items:baseline;gap:10px;padding:9px 16px 11px;border-radius:14px;background:rgba(0,0,0,.55);border:1px solid var(--neon-d);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.mot-rest.on{display:flex}
-.mot-rl{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.7)}
-.mot-rest b{font-family:var(--display);font-size:26px;font-weight:600;color:var(--neon);text-shadow:0 0 14px rgba(var(--neon-rgb),.6)}
-.mot-rest i{position:absolute;left:0;bottom:0;height:3px;background:var(--neon);box-shadow:0 0 8px var(--neon);transition:width 1s linear}
-.mot-go{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 22px);z-index:5;display:flex;justify-content:center}
-.mot-go .btn{min-height:52px;padding:0 24px}
-.mot-back{background:rgba(0,0,0,.5);border-color:rgba(255,255,255,.25);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.mot-go.on .mot-gob{width:100%;font-size:17px;min-height:60px;animation:motp 1.1s ease-in-out infinite;box-shadow:0 0 30px rgba(var(--neon-rgb),.55)}
-@keyframes motp{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
-@media (prefers-reduced-motion: reduce){.mot-hint,.mot-go.on .mot-gob{animation:none}}
 .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .th{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--tb);text-align:left;transition:border-color .2s,box-shadow .2s}
 .th.on{border-color:var(--ta);box-shadow:0 0 0 1px var(--ta),0 0 18px rgba(var(--tr),.25)}
@@ -640,6 +623,135 @@ pre.code{font-variant-ligatures:none;background:var(--panel2);border:1px solid v
 textarea{min-height:120px;font-family:var(--mono);font-size:12px}
 #rest-l{text-transform:none;letter-spacing:.02em;font-size:11.5px;color:var(--text)}
 </style>
+<style id="glass">
+/* ═══ Liquid glass – průsvitné vrstvy nad barevným pozadím, systémové písmo, méně ozdob ═══
+   Překrývá základní styly výše; barvy akcentu a pozadí dál řídí THEMES (applyTheme). */
+:root{
+  --sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;
+  --mono:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif;
+  --g1:rgba(255,255,255,.065);--g2:rgba(255,255,255,.1);--g3:rgba(255,255,255,.16);
+  --gb:rgba(255,255,255,.11);--gh:rgba(255,255,255,.2);
+  --blur:saturate(170%) blur(26px);
+  --glass-sh:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--gb),0 10px 30px rgba(0,0,0,.28);
+  --muted:#a1a1aa;--muted2:#71717a;--r:22px;
+}
+body{font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+body::before{background:
+  radial-gradient(60vmax 50vmax at 100% -10%,rgba(var(--neon-rgb),.22),transparent 60%),
+  radial-gradient(55vmax 45vmax at -15% 35%,color-mix(in srgb,var(--acc2) 22%,transparent),transparent 60%),
+  radial-gradient(50vmax 40vmax at 90% 105%,rgba(var(--neon-rgb),.12),transparent 60%);filter:saturate(120%)}
+/* typografie: věcné popisky místo terminálových */
+.kicker,h2.sec,.brand,.stat .l,.set-h,.field label,nav button,.reco .rt .k,.xnote span,.rest .l,.hist-it .dt span,.ctabs button,.chip,.seg button,.btn,.mtag,.sync,.exc-h .nm span,.xh-m,.hist-it .sm span,.legend-rir,.chg,.diff,.lad-c span{letter-spacing:0;text-transform:none}
+.kicker{font-size:13px;font-weight:600;color:var(--neon)}
+h1.title{font-weight:700;letter-spacing:-.035em;font-size:36px}
+h1.title .d,.lock h1 .d,.brand b,.wo-head .timer,nav button.on svg,.dot.ok{text-shadow:none;filter:none;box-shadow:none}
+h2.sec{font-size:20px;font-weight:700;color:var(--text);letter-spacing:-.02em;margin:28px 0 10px}
+h2.sec::after{display:none}
+.brand{font-size:17px;font-weight:700;color:var(--text)}.brand b{color:var(--text)}.cursor{display:none}
+.note{color:var(--muted2);font-size:12.5px}
+/* sklo */
+.card,.exc,.stat,.hist-it,.lib-it,.pick,.menu button,.rec,.t-banner,.goal-card,.adm-u,.adm-p{background:var(--g1);border:0;box-shadow:var(--glass-sh);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.card,.exc{border-radius:var(--r);padding:16px}
+.stat{border-radius:18px}
+.rec{border-radius:16px}.rec.due{box-shadow:inset 0 0 0 1px rgba(var(--neon-rgb),.45),inset 0 1px 0 var(--gh)}
+header.top{background:none;margin:0 -16px;padding-left:16px;padding-right:16px}
+header.top::before{content:"";position:absolute;inset:0;z-index:-1;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);background:color-mix(in srgb,var(--bg) 45%,transparent);mask:linear-gradient(#000 60%,transparent)}
+.icon-btn{border:0;border-radius:50%;background:var(--g2);box-shadow:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--gb);color:var(--text);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.icon-btn.on,.icon-btn:active{color:var(--neon);border:0}
+/* tlačítka – kapsle */
+.btn{border:0;border-radius:999px;background:var(--g2);box-shadow:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--gb);font-size:15px;font-weight:600;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);transition:transform .15s,filter .15s}
+.btn:active{transform:scale(.97);color:var(--text)}
+.btn.p{background:linear-gradient(180deg,color-mix(in srgb,var(--neon) 88%,#fff),var(--neon));color:var(--on-neon);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 24px rgba(var(--neon-rgb),.28)}
+.btn.ghost{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-weight:500}
+.btn.danger{color:var(--bad);box-shadow:inset 0 0 0 1px rgba(255,77,109,.35)}
+.btn.big{min-height:54px;font-size:16px;border-radius:999px}
+.btn.sm{min-height:36px;font-size:13.5px;border-radius:999px}
+.chip{border:0;background:var(--g1);box-shadow:inset 0 0 0 1px var(--gb);font-size:13.5px;font-weight:500;padding:8px 14px}
+.chip.on{background:var(--neon);color:var(--on-neon);box-shadow:none}
+.seg{border:0;background:var(--g1);box-shadow:inset 0 0 0 1px var(--gb);border-radius:999px;padding:3px}
+.seg button{border-radius:999px;font-size:13.5px;font-weight:500;padding:8px 8px}
+.seg button.on{background:var(--g3);color:var(--text);box-shadow:inset 0 1px 0 var(--gh),0 2px 8px rgba(0,0,0,.25)}
+input,select,textarea{border:0;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--gb);border-radius:14px}
+input:focus,select:focus,textarea:focus{box-shadow:inset 0 0 0 1.5px var(--neon),0 0 0 4px var(--neon-g)}
+.field label{font-size:13px;font-weight:600;color:var(--text)}
+/* plovoucí lišta */
+nav.bottom{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:520px;margin:0 auto;border:0;border-radius:30px;padding:0 6px;background:color-mix(in srgb,var(--bg) 35%,transparent);box-shadow:var(--glass-sh),0 18px 40px rgba(0,0,0,.4);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+nav .in{height:var(--nav)}
+nav button{font-size:10.5px;font-weight:600;color:var(--muted);border-radius:24px;margin:5px 0}
+nav button.on{color:var(--neon);background:var(--g2);box-shadow:inset 0 1px 0 var(--gh)}
+.wrap{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 110px)}
+/* statistiky */
+.stat .v{font-weight:700;letter-spacing:-.03em}
+.stat .l{font-size:12px;color:var(--muted)}
+.rec b{font-weight:600}.rec span{font-size:12px}
+/* trénink */
+.wo-head .timer{font-weight:700;letter-spacing:-.04em;font-size:44px}
+.wo-head input{border-radius:999px;font-size:13px}
+.exc-h .fig-mini{border:0;border-radius:14px;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px var(--gb)}
+.exc-h .nm b{font-weight:650;font-size:17.5px;letter-spacing:-.02em}
+.exc-h .nm span{font-size:12px;color:var(--muted2)}
+.reco{border:0;border-radius:16px;background:rgba(var(--neon-rgb),.08);box-shadow:inset 0 0 0 1px rgba(var(--neon-rgb),.16)}
+.reco.down{background:rgba(255,166,48,.08);box-shadow:inset 0 0 0 1px rgba(255,166,48,.2)}
+.reco.new{background:var(--g1);box-shadow:inset 0 0 0 1px var(--gb)}
+.reco .rt .k{font-size:12.5px;font-weight:600}
+.reco .rt b{font-weight:700;font-size:16px;letter-spacing:-.02em}
+.reco p{font-size:12.5px;color:var(--muted2);line-height:1.4}
+.reco.compact{padding:9px 12px}
+.chg{font-size:12.5px}.chg b{font-weight:600}
+.lad-c{border:0;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--gb)}
+.lad-c.wu{border:0;box-shadow:inset 0 0 0 1px rgba(255,166,48,.35)}
+.xnote{border:0;border-radius:14px;background:var(--g1);color:var(--text)}
+.xnote span{font-size:11.5px;font-weight:600}
+.ctabs button{border:0;background:none;border-radius:999px;font-size:13px;font-weight:500}
+.ctabs button.on{background:var(--g2);color:var(--text);box-shadow:inset 0 1px 0 var(--gh)}
+.cpanel{border:0;border-radius:16px;background:rgba(0,0,0,.2);box-shadow:inset 0 0 0 1px var(--gb)}
+.set-h{font-size:11.5px;font-weight:500}
+.set input{border-radius:12px;font-size:17px;font-weight:600;background:rgba(255,255,255,.06);box-shadow:none}
+.set:not(.ok) input{color:var(--muted)}
+.set.ok input{color:var(--text)}
+.set.wu input{box-shadow:inset 0 0 0 1px rgba(255,166,48,.3);border:0}
+.chk{border:0;border-radius:50%;width:40px;height:40px;background:var(--g2);box-shadow:inset 0 0 0 1px var(--gb)}
+.set.ok .chk{box-shadow:0 4px 14px rgba(var(--neon-rgb),.35)}
+.diff{border:0;border-radius:12px;background:rgba(255,255,255,.04);font-size:11.5px}
+.rate button{border:0;background:var(--g1);box-shadow:inset 0 0 0 1px var(--gb);border-radius:14px}
+.legend-rir{font-size:12px}
+.warm{border-radius:14px}
+.plates{font-size:12px}
+.menu button{border-radius:18px}
+/* listy a karty knihovny */
+.lib-it,.pick{border-radius:18px}
+.hist-it{border-radius:20px}.hist-body,.hist-ex{border-color:var(--gb)}
+.xh{border-color:var(--gb)}
+.mtag{border:0;background:var(--g1);box-shadow:inset 0 0 0 1px var(--gb);font-size:12px}
+.big-fig{border:0;border-radius:22px;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px var(--gb)}
+/* list, okna, oznámení */
+.sheet-bg{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sheet{left:8px;right:8px;bottom:8px;border:0;border-radius:32px;background:color-mix(in srgb,var(--bg) 62%,transparent);box-shadow:var(--glass-sh),0 -10px 50px rgba(0,0,0,.5);-webkit-backdrop-filter:saturate(170%) blur(36px);backdrop-filter:saturate(170%) blur(36px);max-height:calc(94dvh - 8px)}
+.sheet h3{font-weight:700;letter-spacing:-.03em}
+.grab{background:var(--g3)!important}
+.dlg{border:0;border-radius:30px;background:color-mix(in srgb,var(--bg) 60%,transparent);box-shadow:var(--glass-sh),0 30px 70px rgba(0,0,0,.6);-webkit-backdrop-filter:saturate(170%) blur(36px);backdrop-filter:saturate(170%) blur(36px)}
+.dlg.ok{border:0;box-shadow:var(--glass-sh),0 30px 70px rgba(0,0,0,.6)}
+.dlg h3{font-weight:700}
+.dlg-bg{background:rgba(0,0,0,.4)}
+.rest{border:0;border-radius:26px;background:color-mix(in srgb,var(--bg) 50%,transparent);box-shadow:var(--glass-sh),0 14px 40px rgba(0,0,0,.45);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 20px)}
+.rest .bar{box-shadow:none;border-radius:2px}
+.rest .t{font-weight:700}
+.toast{opacity:0;transition:transform .25s,opacity .25s}.toast.on{opacity:1}
+.toast{border:0;border-radius:18px;background:color-mix(in srgb,var(--bg) 55%,transparent);box-shadow:var(--glass-sh);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+svg.fig .glow{filter:none}
+.lib-it svg.fig,.pick svg.fig{background:rgba(0,0,0,.22);border-radius:14px}
+.th{border:0;box-shadow:inset 0 0 0 1px var(--gb)}.th-n{letter-spacing:0;font-size:12.5px}
+.mmap text,.mm-lab{letter-spacing:0}
+.lock h1{font-weight:700}
+/* bez podpory rozmazání: neprůhledné panely */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .card,.exc,.stat,.hist-it,.lib-it,.pick,.menu button,.sheet,.dlg,.rest,.toast,nav.bottom{background:var(--panel)}
+}
+@media (prefers-reduced-transparency:reduce){
+  .card,.exc,.stat,.hist-it,.lib-it,.pick,.menu button,.sheet,.dlg,.rest,.toast,nav.bottom{background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+</style>
 </head>
 <body>
 
@@ -656,7 +768,7 @@ textarea{min-height:120px;font-family:var(--mono);font-size:12px}
 <!-- APLIKACE -->
 <div class="wrap hidden" id="app">
   <header class="top">
-    <div class="brand"><b>POSILOVNA</b><span class="cursor">_</span></div>
+    <div class="brand"><b>Posilovna</b><span class="cursor">_</span></div>
     <div class="sync" id="sync"><span class="dot" id="sync-dot"></span><span id="sync-t">—</span></div>
     <button class="icon-btn hidden" id="btn-adm" aria-label="Přehled uživatelů"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button>
     <button class="icon-btn" id="btn-set" aria-label="Nastavení"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -676,7 +788,6 @@ textarea{min-height:120px;font-family:var(--mono);font-size:12px}
   <div class="bar" id="rest-bar"></div>
   <div class="t" id="rest-t">0:00</div>
   <div class="l" id="rest-l">Pauza</div>
-  <button class="btn sm mot-rb" data-act="mot" aria-label="Motivace během pauzy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button>
   <button class="btn sm" data-rest="-15">−15</button>
   <button class="btn sm" data-rest="15">+15</button>
   <button class="btn sm ghost" data-rest="x" aria-label="Zavřít">✕</button>
@@ -865,6 +976,43 @@ const EX = [
   { id: 'cablecrunch', n: 'Zkracovačky na kladce vkleče', g: 'Core', eq: 'cable', lo: 10, hi: 15, m: ['abs'], m2: ['obliques'],
     tips: ['Lano drž u hlavy, kyčle se nehýbou.', 'Stáčej se v páteři – lokty ke kolenům.', 'Nahoru pomalu, drž napětí.'],
     a: { cable: [112, -30], A: { H: [80, 104], t: 168, hand: 'head', foot: [30, 146], ft: -100 }, B: { t: 100 } } },
+  /* ── Břicho a střed těla ── */
+  { id: 'sideplank', n: 'Boční plank', al: 'bocni plank side plank sikme', g: 'Core', eq: 'bw', unit: 's', inc: 10, lo: 20, hi: 60, m: ['obliques', 'abs'], m2: ['glutes', 'delts'],
+    tips: ['Loket přesně pod ramenem, chodidla na sobě (lehčí: spodní koleno na zemi).', 'Boky vytlač nahoru – tělo v jedné linii od hlavy k patám.', 'Výdrž dej na obě strany; zapisuj čas jedné strany.'],
+    a: { A: { H: [100, 124], t: 100, hand: [166, 148], foot: [30, 145], ft: 60 }, B: { H: [100, 116], t: 96 } } },
+  { id: 'deadbug', n: 'Dead bug', al: 'mrtvy brouk', g: 'Core', eq: 'bw', lo: 8, hi: 16, m: ['abs'], m2: ['obliques'],
+    tips: ['Vleže na zádech, paže ke stropu, kolena nad kyčlemi, bérce vodorovně.', 'Bedra přitiskni k zemi a drž je tam celou dobu.', 'Pomalu natahuj protilehlou ruku a nohu nad zem – počítej opakování obou stran dohromady.'],
+    a: { A: { H: [116, 143], t: -90, ua: 180, fa: 180, th: 180, sh: 90, ft: 160 }, B: { ua: 240, fa: 248, th: 108, sh: 100, ft: 120 } } },
+  { id: 'hollow', n: 'Hollow hold', al: 'lodicka banan', g: 'Core', eq: 'bw', unit: 's', inc: 5, lo: 20, hi: 45, m: ['abs'], m2: ['obliques'],
+    tips: ['Bedra přitiskni k zemi, lopatky a nohy zvedni nad zem.', 'Paže natažené za hlavou (lehčí: podél těla nebo pokrčená kolena).', 'Jakmile se bedra odlepí, skonči – výdrž počítej jen v dobré pozici.'],
+    a: { A: { H: [104, 142], t: -103, ua: -106, fa: -102, th: 103, sh: 98, ft: 120 }, B: { t: -100, th: 100, sh: 96, ua: -102, fa: -98 } } },
+  { id: 'russian', n: 'Ruský twist', al: 'rusky twist rotace', g: 'Core', eq: 'bw', lo: 12, hi: 24, m: ['obliques', 'abs'], m2: [],
+    tips: ['Sedni si, zakloň trup asi o 45° s rovnými zády, chodidla klidně na zemi.', 'Rotuj z hrudníku, ne jen rukama – dotkni se země vedle boku.', 'Počítej obě strany dohromady; zátěž = kotouč nebo jednoručka (+kg).'],
+    a: { A: { H: [96, 141], t: -150, hand: [126, 116], foot: [150, 140], ft: 110 }, B: { t: -146, hand: [104, 128] } } },
+  { id: 'legraise', n: 'Zvedání nohou vleže', al: 'zvedani nohou na zemi lavici', g: 'Core', eq: 'bw', lo: 10, hi: 20, m: ['abs'], m2: ['obliques'],
+    tips: ['Ruce podél těla nebo pod hýždě, bedra na zemi.', 'Nohy zvedni do svislice, nahoře lehce podsaď pánev.', 'Dolů pomalu, těsně nad zem – nepokládej je.'],
+    a: { ab: -1, A: { H: [110, 143], t: -90, hand: [114, 149], th: 96, sh: 96, ft: 175 }, B: { th: 178, sh: 178, ft: 95 } } },
+  { id: 'revcrunch', n: 'Obrácené zkracovačky', al: 'obracene zkracovacky reverse crunch', g: 'Core', eq: 'bw', lo: 10, hi: 20, m: ['abs'], m2: ['obliques'],
+    tips: ['Vleže, kolena pokrčená nad kyčlemi, ruce podél těla.', 'Přitáhni kolena k hrudníku a odlep pánev od země – pohyb jde z břicha.', 'Zpátky pomalu, nohama nehoupej.'],
+    a: { ab: -1, A: { H: [110, 143], t: -90, hand: [114, 149], th: 176, sh: 92, ft: 170 }, B: { H: [112, 136], t: -82, th: 212, sh: 112, ft: 200 } } },
+  { id: 'bicycle', n: 'Bicykl', al: 'bicykl kolo zkracovacky s rotaci', g: 'Core', eq: 'bw', lo: 12, hi: 24, m: ['obliques', 'abs'], m2: [],
+    tips: ['Ruce lehce u hlavy, lopatky nad zemí.', 'Loket veď k protějšímu koleni, druhou nohu natáhni nad zem.', 'Pomalu a s rotací trupu – počítej obě strany dohromady.'],
+    a: { A: { H: [104, 143], t: -112, hand: 'head', foot: [154, 132], foot2: [120, 104], ft: 120, ft2: 140 }, B: { foot: [120, 104], foot2: [154, 132], ft: 140, ft2: 120 } } },
+  { id: 'mountain', n: 'Horolezec', al: 'horolezec mountain climbers', g: 'Core', eq: 'bw', unit: 's', inc: 5, lo: 20, hi: 45, m: ['abs'], m2: ['quads', 'delts', 'obliques'],
+    tips: ['Opora na dlaních pod rameny, tělo v linii jako u kliku.', 'Střídavě přitahuj kolena k hrudníku, boky drž dole.', 'Svižně, ale ramena zůstávají nad rukama.'],
+    a: { A: { H: [108, 114], t: 112, hand: [150, 150], foot: [40, 145], foot2: [92, 132], ft: 60, ft2: 70 }, B: { foot: [92, 132], foot2: [40, 145], ft: 70, ft2: 60 } } },
+  { id: 'kneeraise', n: 'Přitahování kolen v opoře', al: 'kapitanske kreslo captains chair zvedani kolen bradla', g: 'Core', eq: 'bw', lo: 10, hi: 20, m: ['abs'], m2: ['obliques'],
+    tips: ['Předloktí na opěrkách, záda opřená, ramena dole.', 'Přitáhni kolena k hrudníku a nahoře podsaď pánev.', 'Dolů pomalu, bez houpání (těžší: natažené nohy).'],
+    a: { props: [['line', 76, -4, 76, 150], ['line', 76, 50, 126, 50]], A: { H: [88, 70], t: 180, hand: [120, 50], th: 4, sh: 2, ft: 70 }, B: { H: [88, 66], hand: [120, 48], th: 95, sh: 8, ft: 100 } } },
+  { id: 'abmachine', n: 'Zkracovačky na stroji', al: 'stroj na brucho ab crunch', g: 'Core', eq: 'machine', lo: 10, hi: 15, m: ['abs'], m2: ['obliques'],
+    tips: ['Sedák nastav tak, aby osa stroje byla zhruba v úrovni pupku.', 'Stáčej se v páteři – hrudník k pánvi, ne jen předklon v kyčlích.', 'Dole vydechni a zatni, nahoru pomalu.'],
+    a: { eq: 'handle', props: [['bench', 50, 112, 40], ['line', 54, 112, 48, 50]], A: { H: [70, 106], t: 176, hand: 'head', foot: [110, 146] }, B: { t: 126 } } },
+  { id: 'pallof', n: 'Pallof press', al: 'pallof anti rotace kladka', g: 'Core', eq: 'cable', lo: 8, hi: 15, m: ['obliques', 'abs'], m2: ['glutes'],
+    tips: ['Postav se bokem ke kladce ve výšce hrudníku, madlo u hrudní kosti.', 'Natáhni ruce před sebe a nenech se kladkou pootočit.', 'Vpředu 2 s podrž, pak zpět. Udělej obě strany.'],
+    a: { eq: 'handle', cable: [200, 52], A: { H: [92, 72], t: 180, hand: [114, 54], foot: [95, 146] }, B: { hand: [146, 54] } } },
+  { id: 'woodchop', n: 'Dřevorubec na kladce', al: 'drevorubec woodchopper rotace kladka', g: 'Core', eq: 'cable', lo: 10, hi: 15, m: ['obliques', 'abs'], m2: ['delts'],
+    tips: ['Horní kladka, postav se bokem, madlo oběma rukama.', 'Táhni šikmo dolů přes tělo, rotuj trupem a pivotuj zadní nohou.', 'Paže zůstávají natažené, zpátky pod kontrolou. Udělej obě strany.'],
+    a: { eq: 'handle', cable: [-4, -26], A: { H: [96, 72], t: 182, hand: [64, 8], foot: [104, 146], foot2: [74, 146] }, B: { t: 168, hand: [136, 110] } } },
 
   { id: 'kbswing', n: 'Kettlebell swing', g: 'Kondice', eq: 'kettlebell', lo: 12, hi: 20, m: ['glutes', 'hamstrings'], m2: ['lowerback', 'delts', 'forearms'],
     tips: ['Pohyb jde z kyčlí – zadek dozadu, ne dřep.', 'Nahoře prudce propni kyčle a zatni hýždě.', 'Paže jen vedou, zvon do výšky hrudníku.'],
@@ -1022,13 +1170,47 @@ function blank() { return { v: 1, w: [], cx: [], notes: [], photos: [], body: []
 const getNote = id => ((S.notes || []).find(n => n.id === id) || {}).t || '';
 function setNote(id, t) { S.notes = S.notes || []; let n = S.notes.find(x => x.id === id); if (!n) { n = { id }; S.notes.push(n); } n.t = t; n.u = now(); dirty.notes.add(id); commit(); }
 const norm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const exMatch = (e, q) => !q || norm(`${e.n} ${e.al || ''} ${e.g}`).includes(norm(q).trim());
+/* ── Hledání cviků ──
+   Každé slovo dotazu musí sedět na název, synonyma, partii, svaly nebo vybavení (bez diakritiky, i část slova).
+   Řazení: název začíná dotazem > slovo názvu začíná slovem dotazu > shoda v názvu > hlavní svaly, partie, vybavení > vedlejší svaly. */
+const MUSCLE_AL = { chest: 'hrudnik prsni', abs: 'brucho sixpack core stred tela', obliques: 'boky sikme', quads: 'stehna predni stehno', hamstrings: 'zadni stehno', glutes: 'zadek hyzde', lats: 'zada siroky', traps: 'trapez sije', lowerback: 'bedra kriz', delts: 'ramena deltovy', adductors: 'vnitrni stehna' };
+function exHay(e) {
+  if (e._hay && e._hayN === e.n) return e._hay;
+  const mu = ms => ms.flatMap(m => [MUSCLE[m], MUSCLE_AL[m]]);
+  e._hayN = e.n;
+  const n = norm(e.n), p = norm([e.al, e.g, EQ[e.eq]?.n, ...mu(e.m || [])].filter(Boolean).join(' '));
+  return e._hay = { n, p, all: n + ' ' + p + ' ' + norm(mu(e.m2 || []).filter(Boolean).join(' ')) };
+}
+function exScore(e, q) {
+  const qs = norm(q).trim(); if (!qs) return 1;
+  const h = exHay(e), toks = qs.split(/\s+/);
+  let sc = h.n.startsWith(qs) ? 100 : h.n.includes(qs) ? 40 : 0;
+  for (const t of toks) {
+    if (!h.all.includes(t)) return 0;
+    sc += new RegExp('(^|[^a-z0-9])' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(h.n) ? 12 : h.n.includes(t) ? 6 : h.p.includes(t) ? 3 : 1;   // název > synonyma, partie, hlavní svaly, vybavení > vedlejší svaly
+  }
+  return sc;
+}
+const exMatch = (e, q) => exScore(e, q) > 0;
+const exSearch = (list, q) => { if (!norm(q).trim()) return list; return list.map((e, i) => [e, exScore(e, q), i]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(x => x[0]); };
+const searchBox = (f, ph, v) => `<div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" data-f="${f}" placeholder="${ph}" value="${esc(v)}" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="${ph}"><button class="search-x${v ? '' : ' hidden'}" data-act="qclear" data-q="${f}" aria-label="Smazat hledání">✕</button></div>`;
 function allEx() { return [...EX, ...(S ? S.cx.filter(c => !c.del) : [])]; }
 function getEx(id) { return allEx().find(e => e.id === id) || (S && S.cx.find(c => c.id === id)) || { id, n: 'Neznámý cvik', g: 'Core', eq: 'bw', lo: 8, hi: 12, m: [], m2: [] }; }
-// Jednoručky: u cviků se dvěma jednoručkami se píše součet obou → krok je dvojnásobný
+/* ── Zápis váhy ──
+   Uložená váha série (s.w) je vždy CELKOVÁ zátěž – z ní se počítá objem, 1RM i doporučení.
+   Zapisuje se ale tak, jak se nakládá:
+   – dvě jednoručky: váha jedné (30 kg) → uloží se 2 × 30 = 60 kg,
+   – stroj / kladka s nezávislými rameny: podle volby u cviku buď jedna strana (× 2), nebo součet (S.set.side[id] = 'one' | 'sum').
+   kf = kolikrát se zapsaná váha násobí; krok (incOf) je celkový. */
 const dbN = ex => ex.eq === 'dumbbell' ? (ex.dbn || 2) : 0;
+const canSide = ex => ex.eq === 'machine' || ex.eq === 'cable';
+const sideOne = (ex, st = S && S.set) => canSide(ex) && !!(st && st.side && st.side[ex.id] === 'one');
+const kf = (ex, st) => dbN(ex) === 2 || sideOne(ex, st) ? 2 : 1;
+const inW = (ex, w, st) => w == null ? w : w / kf(ex, st);          // celková → zápis
+const kgOf = (ex, w, st) => fmt(w / kf(ex, st), 2);                   // celková → text
+const kgUnit = (ex, st) => dbN(ex) === 2 ? 'kg / 1 ks' : sideOne(ex, st) ? 'kg / strana' : 'kg';
 function incOf(ex) { const b = ex.inc ?? (S.set.inc && S.set.inc[ex.eq]) ?? EQ[ex.eq]?.inc ?? 2.5; return dbN(ex) === 2 ? b * 2 : b; }
-const eqLabel = ex => dbN(ex) === 1 ? 'Jednoručka · váha 1 ks' : dbN(ex) === 2 ? 'Jednoručky · součet obou' : (EQ[ex.eq]?.n || '');
+const eqLabel = ex => dbN(ex) === 1 ? 'Jednoručka · váha 1 ks' : dbN(ex) === 2 ? 'Jednoručky · zapisuješ 1 ks' : sideOne(ex) ? `${EQ[ex.eq]?.n || ''} · zapisuješ 1 stranu` : (EQ[ex.eq]?.n || '');
 const isCardio = ex => ex.unit === 't';
 // Název tréninku = 2 partie s nejvíce cviky (při shodě víc sérií, pak ta, která byla v tréninku dřív)
 function wGroups(w, gx = getEx, n = 2) {
@@ -1057,7 +1239,8 @@ const DIFF = [
 const diffOf = q => DIFF.find(d => d.q === q);
 const vib = p => { try { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; navigator.vibrate && navigator.vibrate(p); } catch {} };
 const e1rm = s => s.w > 0 ? s.w * (1 + (s.r + rirOf(s)) / 30) : 0;
-const doneSets = it => it.s.filter(s => s.ok && s.r > 0);
+const loggedSets = it => it.s.filter(s => s.ok && s.r > 0);          // včetně rozcvičovacích
+const doneSets = it => it.s.filter(s => s.ok && s.r > 0 && !s.wu);   // pracovní série – objem, 1RM, rekordy, doporučení
 
 /* ═══════════════════════════════════════════════════════════════
    FIREBASE – účet (jméno + heslo, obnova e-mailem) a ukládání do Firestore
@@ -1246,7 +1429,7 @@ const maskEmail = e => e.replace(/^(.)(.*)(@.*)$/, (_, a, b, c) => a + '•'.rep
 function sessions(exId, excludeId) {
   return doneWorkouts().filter(w => w.id !== excludeId).map(w => {
     const its = w.it.filter(i => i.ex === exId), sets = its.flatMap(doneSets);
-    return sets.length ? { d: w.d, sets, wid: w.id, note: its.map(i => i.note).filter(Boolean).join(' · ') } : null;
+    return sets.length ? { d: w.d, sets, wus: its.flatMap(loggedSets).filter(s => s.wu), wid: w.id, note: its.map(i => i.note).filter(Boolean).join(' · ') } : null;
   }).filter(Boolean);
 }
 const bestE1 = sets => Math.max(0, ...sets.map(e1rm));
@@ -1258,7 +1441,7 @@ function roundTo(v, inc, mode = 'round') { return Math[mode](v / inc - 1e-9 * (m
    – horní hranice dosažená až v selhání se musí potvrdit dalším tréninkem
    – selhání není nutné: hypertrofie roste blíž k selhání, síla skoro nezávisle (Refalo 2023, Robinson 2024)
    – slabší den = nepřidávat; stagnace = lehčí týden se sníženou zátěží, ne pauza (Bell 2023, Coleman 2024) */
-function recommend(ex, excludeId) {
+function recommendStraight(ex, excludeId) {
   if (isCardio(ex)) {
     const h = sessions(ex.id, excludeId)[0], tot = h ? h.sets.reduce((a, x) => a + x.r, 0) : 0;
     return h ? { kind: 'hold', w: 0, r: 0, n: 0, head: `Minule ${mmss(tot)}`, txt: 'Pro zlepšení vydrž o 1–2 minuty déle, nebo přidej trochu rychlosti či sklonu – vždy jen jedno.' }
@@ -1276,14 +1459,14 @@ function recommend(ex, excludeId) {
   const fails = top.filter(s => s.q === 0).length;
   const avgQ = top.reduce((a, s) => a + rirOf(s), 0) / top.length;
   let n = Math.max(2, Math.min(6, last.length));
-  const out = (kind, w, r, txt) => ({ kind, w, r: Math.round(r), n, head: (w > 0 ? `${fmt(w, 2)} kg × ` : (ex.eq === 'bw' ? 'vlastní váha × ' : '')) + `${Math.round(r)} ${u}`, txt: (txt + (kind !== 'down' ? ' ' + rirNote : '')).replace(/\.\./g, '.'), last: H[0] });
+  const out = (kind, w, r, txt) => ({ kind, w, r: Math.round(r), n, head: (w > 0 ? `${kgOf(ex, w)} kg × ` : (ex.eq === 'bw' ? 'vlastní váha × ' : '')) + `${Math.round(r)} ${u}`, txt: (txt + (kind !== 'down' ? ' ' + rirNote : '')).replace(/\.\./g, '.'), last: H[0] });
   const prevTop = H[1] ? H[1].sets.filter(s => s.w === W) : [];
   const prevHit = prevTop.length > 0 && Math.min(...prevTop.map(s => s.r)) >= hi;
 
   // Vlastní váha / trenažér bez zátěže – progrese přes opakování / čas
   if (W === 0) {
     if (timed) return minR >= hi && !fails ? out('up', 0, maxR + inc, `Zvládáš ${hi} s – prodluž o ${inc} s nebo zvol těžší variantu.`) : out('reps', 0, Math.min(hi, maxR + (avgQ >= 2 ? 10 : 5)), 'Prodluž výdrž.');
-    if (minR >= hi && (!fails || prevHit)) return out('up', inc, lo, `Všechny série na ${hi}+ ${u} → přidej zátěž ${fmt(inc, 2)} kg (opasek, vesta, jednoručka).`);
+    if (minR >= hi && (!fails || prevHit)) return out('up', inc, lo, `Všechny série na ${hi}+ ${u} → přidej zátěž ${kgOf(ex, inc)} kg (opasek, vesta, jednoručka).`);
     if (minR >= hi) return out('hold', 0, hi, `${hi} ${u} jsi dal, ale do selhání – potvrď to ještě jednou s rezervou, pak přidáme zátěž.`);
     if (fails && minR < lo) return out('hold', 0, lo, `Pod rozsahem a do selhání – drž a cíl ${lo} ${u}.`);
     return out('reps', 0, Math.min(hi, minR + 1), 'Přidej 1 opakování v nejslabší sérii.');
@@ -1295,7 +1478,7 @@ function recommend(ex, excludeId) {
     if (a <= Math.max(b, c) * 1.005 && b <= c * 1.01) {
       const w = Math.max(inc, roundTo(W * 0.9, inc, 'floor'));
       n = Math.max(2, n - 1);
-      return out('down', w, Math.min(hi, lo + 2), `Tři tréninky bez zlepšení a končíš v selhání → lehčí týden: ~90 % (${fmt(w, 2)} kg), o sérii méně a 2–3 opakování v rezervě. Pauza úplně se nevyplácí – trénuj dál, jen lehčeji. Pak zase nahoru.`);
+      return out('down', w, Math.min(hi, lo + 2), `Tři tréninky bez zlepšení a končíš v selhání → lehčí týden: ~90 % (${kgOf(ex, w)} kg), o sérii méně a 2–3 opakování v rezervě. Pauza úplně se nevyplácí – trénuj dál, jen lehčeji. Pak zase nahoru.`);
     }
   }
   // Slabší den (únava, spánek…) – nic nepřidávat
@@ -1308,31 +1491,124 @@ function recommend(ex, excludeId) {
   const need = hi + (big ? 2 : 0);
   if (minR >= need) {
     if (fails && !prevHit) return out('hold', W, hi, `${hi} ${u} jsi dal, ale na selhání. Potvrď to ještě jednou s rezervou aspoň 1 opakování – pak přidáme váhu.`);
-    return out('up', W + inc, lo, `Horní hranici jsi zvládl${fails ? ' už podruhé' : ' s rezervou'} → přidej ${fmt(inc, 2)} kg (+${Math.round(inc / W * 100)} %) a začni od ${lo} ${u}.`);
+    return out('up', W + inc, lo, `Horní hranici jsi zvládl${fails ? ' už podruhé' : ' s rezervou'} → přidej ${kgOf(ex, inc)} kg (+${Math.round(inc / W * 100)} %) a začni od ${lo} ${u}.`);
   }
-  if (minR >= hi && big) return out('reps', W, need, `Krok ${fmt(inc, 2)} kg by byl skok o ${Math.round(inc / W * 100)} % (doporučuje se 2–10 %) → nejdřív dotáhni na ${need} ${u}, pak přidej.`);
+  if (minR >= hi && big) return out('reps', W, need, `Krok ${kgOf(ex, inc)} kg by byl skok o ${Math.round(inc / W * 100)} % (doporučuje se 2–10 %) → nejdřív dotáhni na ${need} ${u}, pak přidej.`);
   // Pod rozsahem
   if (minR < lo) {
     if (fails) {
       const prevBad = prevTop.length && Math.min(...prevTop.map(s => s.r)) < lo && prevTop.some(s => s.q === 0);
       if (lo - minR >= 2 || prevBad) {
         const w = Math.max(inc, Math.min(W - inc, roundTo(W * 0.92, inc, 'floor')));
-        return out('down', w, lo, `Pod rozsahem (${minR} < ${lo}) a do selhání${prevBad ? ' už podruhé' : ''} → váha je zatím moc. Uber na ${fmt(w, 2)} kg a dej ${lo}–${hi} ${u} s rezervou 1–2.`);
+        return out('down', w, lo, `Pod rozsahem (${minR} < ${lo}) a do selhání${prevBad ? ' už podruhé' : ''} → váha je zatím moc. Uber na ${kgOf(ex, w)} kg a dej ${lo}–${hi} ${u} s rezervou 1–2.`);
       }
-      return out('hold', W, lo, `Těsně pod rozsahem se selháním → drž ${fmt(W, 2)} kg a zkus dotáhnout všechny série na ${lo} ${u}.`);
+      return out('hold', W, lo, `Těsně pod rozsahem se selháním → drž ${kgOf(ex, W)} kg a zkus dotáhnout všechny série na ${lo} ${u}.`);
     }
     return out('hold', W, lo, 'Pod rozsahem, ale s rezervou → stejná váha, víc se zaber.');
   }
   // V rozsahu
-  if (avgQ >= 3.5 && !fails && maxR >= Math.round((lo + hi) / 2) && !big) return out('up', W + inc, lo, `Série byly lehké (4+ opakování v rezervě) – efektivní podnět je blíž selhání, takže přidej ${fmt(inc, 2)} kg.`);
+  if (avgQ >= 3.5 && !fails && maxR >= Math.round((lo + hi) / 2) && !big) return out('up', W + inc, lo, `Série byly lehké (4+ opakování v rezervě) – efektivní podnět je blíž selhání, takže přidej ${kgOf(ex, inc)} kg.`);
   if (avgQ >= 3 && !fails) {
-    if (H.length <= 2 && maxR >= Math.round((lo + hi) / 2) && !big) return out('up', W + inc, lo, `Šlo to moc snadno (rezerva 3+) a jsi teprve v začátcích → přidej ${fmt(inc, 2)} kg, ať najdeš pracovní váhu.`);
+    if (H.length <= 2 && maxR >= Math.round((lo + hi) / 2) && !big) return out('up', W + inc, lo, `Šlo to moc snadno (rezerva 3+) a jsi teprve v začátcích → přidej ${kgOf(ex, inc)} kg, ať najdeš pracovní váhu.`);
     return out('reps', W, Math.min(hi, minR + 2), 'Velká rezerva → +2 opakování v každé sérii.');
   }
   if (fails >= Math.ceil(top.length / 2) || top[0].q === 0) {
-    return out('hold', W, Math.min(hi, minR + 1), `Většina sérií do selhání → drž ${fmt(W, 2)} kg, cíl ${Math.min(hi, minR + 1)} ${u} v nejslabší sérii a nech 1 v rezervě.`);
+    return out('hold', W, Math.min(hi, minR + 1), `Většina sérií do selhání → drž ${kgOf(ex, W)} kg, cíl ${Math.min(hi, minR + 1)} ${u} v nejslabší sérii a nech 1 v rezervě.`);
   }
   return out('reps', W, Math.min(hi, minR + 1), `Přidej 1 opakování. Až dáš ${need} ${u} ve všech sériích, přidá se váha.`);
+}
+
+
+/* ── Pyramida: rozcvička + rostoucí váha s klesajícím počtem opakování ──
+   Každá pracovní série má vlastní cíl opakování: rozsah cviku rozložený od horní hranice k dolní
+   (8–12 ve 3 sériích = 12 / 10 / 8). Progrese běží po sériích (dvojitá progrese):
+   – cíl série splněn a ne do selhání → přidat váhu; kolik, určí odhad 1RM z té série (min. 1 krok, max. +10 %),
+     opakování se pak dopočítají tak, aby se daly zvednout s rezervou (poslední série 1, ostatní 2);
+     když by s novou váhou spadla víc než o 1 pod cíl, nejdřív se přidá opakování se stejnou váhou,
+   – cíl splněn do selhání → stejná váha, potvrdit s rezervou,
+   – cíl nesplněn → stejná váha, +1 opakování; hluboko pod cílem a do selhání → ubrat ~8 %.
+   Krok větší než 10 % (lehké jednoručky, stroje) se přidá až po 2 opakováních navíc.
+   Váhy v pyramidě nikdy neklesají. Rozcvička: poměr a opakování z minula, jinak ~50 % první série × (horní hranice + 3).
+   Stagnace a slabší den jako u stejné váhy (lehčí týden ~90 %, resp. nepřidávat). */
+const pyrOn = ex => (S.set.style || 'pyr') === 'pyr' && !isCardio(ex) && !ex.unit;
+const repLadder = (lo, hi, n) => n <= 1 ? [Math.round((lo + hi) / 2)] : Array.from({ length: n }, (_, i) => Math.round(hi - (hi - lo) * i / (n - 1)));
+const repsAt = (e, w, rir) => Math.floor(30 * (e / w - 1) - rir + 1e-9);      // kolik opakování dáš s váhou w při rezervě rir
+const wantWu = (ex, H) => S.set.wu !== false && !isBW(ex) && (!isIso(ex) || !!(H[0] && H[0].wus && H[0].wus.length));
+function wuSet(ex, H, w0) {
+  if (!(w0 > 0)) return null;
+  const inc = incOf(ex), bar = ex.eq === 'barbell' && ex.bar !== false ? (S.set.bar || 20) : 0;
+  const lw = H[0] && H[0].wus && H[0].wus[0], f0 = H[0] && H[0].sets[0];
+  const ratio = lw && f0 && f0.w > 0 ? Math.min(.8, Math.max(.3, lw.w / f0.w)) : .5;
+  const w = Math.max(bar, inc, roundTo(w0 * ratio, inc));
+  if (w >= w0) return null;
+  return { wu: 1, w, r: lw ? lw.r : Math.min(20, ex.hi + 3) };
+}
+function recommend(ex, excludeId, nWant) {
+  const H = sessions(ex.id, excludeId);
+  if (!pyrOn(ex) || (H.length && Math.max(...H[0].sets.map(s => s.w)) === 0)) {
+    const rc = recommendStraight(ex, excludeId);
+    if (nWant) rc.n = nWant;
+    return rc;
+  }
+  const inc = incOf(ex), lo = ex.lo, hi = ex.hi, u = unitOf(ex);
+  const n = Math.max(1, Math.min(6, nWant || (H.length ? Math.max(2, Math.min(5, H[0].sets.length)) : (ex.lo <= 6 && !isIso(ex) ? 4 : 3))));
+  const T = repLadder(lo, hi, n), rirT = i => i === n - 1 ? 1 : 2;
+  const kg = w => kgOf(ex, w);
+  const fin = (kind, sets, txt) => {
+    const work = sets.filter(x => !x.wu), top = work[work.length - 1];
+    const ws = work.map(x => x.w).filter(w => w > 0);
+    const head = ws.length ? (ws[0] === ws[ws.length - 1] ? `${kg(ws[0])} kg` : `${kg(ws[0])} → ${kg(ws[ws.length - 1])} kg`) + ` · ${work.map(x => x.r).join('/')} ${u}` : `${work.map(x => x.r).join('/')} ${u}`;
+    return { kind, pyr: true, sets, w: top ? top.w : null, r: top ? top.r : lo, n, head, txt, last: H[0] };
+  };
+  if (!H.length) {
+    const sets = T.map(r => ({ w: null, r }));
+    if (wantWu(ex, H)) sets.unshift({ wu: 1, w: null, r: Math.min(20, hi + 3) });
+    return fin('new', sets, `První záznam. Začni lehčí rozcvičkou, pak v každé sérii přidej váhu a uber opakování (${T.join(' / ')}). Poslední série ať je těžká, ale s 1 opakováním v rezervě.`);
+  }
+  const L = H[0].sets, P = i => L[Math.min(i, L.length - 1)];
+  const fails = L.filter(s => s.q === 0).length;
+  const mono = sets => { for (let i = 1; i < sets.length; i++) if (sets[i].w < sets[i - 1].w) { sets[i].w = sets[i - 1].w; } return sets; };
+  const withWu = (sets, txt, kind) => { const w = wantWu(ex, H) ? wuSet(ex, H, sets[0].w) : null; return fin(kind, w ? [w, ...sets] : sets, txt); };
+  // stagnace → lehčí týden
+  if (H.length >= 3 && fails) {
+    const [a, b, c] = H.slice(0, 3).map(h => bestE1(h.sets));
+    if (a <= Math.max(b, c) * 1.005 && b <= c * 1.01) {
+      const sets = mono(T.map((r, i) => ({ w: Math.max(inc, roundTo(P(i).w * .9, inc, 'floor')), r })));
+      return withWu(sets, 'Tři tréninky bez zlepšení a končíš v selhání → lehčí týden: všechny série ~90 % a 2–3 opakování v rezervě. Pak zase nahoru.', 'down');
+    }
+  }
+  // slabší den → zopakovat váhy
+  if (H[1]) {
+    const e0 = bestE1(L), e1 = bestE1(H[1].sets);
+    if (e1 > 0 && e0 < e1 * .95) {
+      const sets = mono(T.map((t, i) => ({ w: P(i).w, r: Math.max(1, Math.min(t, P(i).r + 1)) })));
+      return withWu(sets, `Minule o ${Math.round((1 - e0 / e1) * 100)} % slabší než předtím – to se stává. Zopakuj stejné váhy.`, 'hold');
+    }
+  }
+  let up = 0, down = 0, more = 0;
+  const sets = T.map((t, i) => {
+    const p = P(i), W = p.w, fail = p.q === 0, e = e1rm(p), big = W > 0 && inc / W > .10;
+    if (!(W > 0)) return { w: W, r: t };
+    if (p.r >= t && !fail) {
+      if (big && p.r < t + 2) { more++; return { w: W, r: Math.min(p.r + 1, t + 2) }; }
+      const cand = roundTo(e / (1 + (t + rirT(i)) / 30), inc, 'floor');
+      const w = Math.max(W + inc, Math.min(cand, roundTo(W * 1.10, inc, 'floor'))), rw = repsAt(e, w, rirT(i));
+      // s vyšší váhou by opakování spadla víc než o 1 pod cíl → nejdřív přidej opakování se stejnou váhou
+      if (rw < t - 1) { more++; return { w: W, r: Math.min(p.r + 1, t + 3) }; }
+      up++; return { w, r: Math.max(1, Math.min(t, rw)), up: 1 };
+    }
+    if (p.r >= t) return { w: W, r: t };                                        // splněno do selhání → potvrdit
+    if (fail && p.r <= t - 3) { down++; return { w: Math.max(inc, Math.min(W - inc, roundTo(W * .92, inc, 'floor'))), r: t }; }
+    more++; return { w: W, r: Math.min(t, p.r + 1) };
+  });
+  // váhy v pyramidě neklesají; když série převezme vyšší váhu, dopočítej opakování z jejího odhadu 1RM
+  for (let i = 1; i < sets.length; i++) if (sets[i].w < sets[i - 1].w) { const e = e1rm(P(i)); sets[i].w = sets[i - 1].w; sets[i].r = Math.max(1, Math.min(T[i], repsAt(e, sets[i].w, rirT(i)))); }
+  const kind = down ? 'down' : up ? 'up' : more ? 'reps' : 'hold';
+  const txt = kind === 'up' ? `${up === n ? 'Všechny série' : pl(up, 'série', 'série', 'sérií')} splnily cíl s rezervou → víc kg${up < n ? ', u ostatních nejdřív dotáhni opakování' : ''}. Váhy jsou spočítané tak, abys je zvedl${' '}s rezervou.`
+    : kind === 'down' ? 'Hluboko pod cílem a do selhání → uber, ať dáš cíl s rezervou 1–2 opakování.'
+    : kind === 'reps' ? 'Stejné váhy, dotáhni opakování na cíl série. Až ho dáš s rezervou, přidá se váha.'
+    : 'Cíl jsi dal na selhání → zopakuj stejné váhy a nech si aspoň 1 opakování v rezervě.';
+  return withWu(sets, txt, kind);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -1714,7 +1990,7 @@ function vAdminUser(u) {
     const l = ses[ses.length - 1], w8 = ses.filter(x => tOf(x) >= now() - 56 * DAY), f = w8[0] || ses[0];
     const ch = f.e1 > 0 && l.e1 > 0 && ses.length > 1 ? (l.e1 / f.e1 - 1) * 100 : null;
     const best = l.best, u2 = ex.unit === 's' ? ' s' : ex.unit === 'm' ? ' m' : '';
-    return `<div class="adm-p"><span class="adm-n"><b>${esc(ex.n)}</b><span>${pl(ses.length, 'trénink', 'tréninky', 'tréninků')} · naposledy ${best.w > 0 ? fmt(best.w, 2) + ' kg × ' : ''}${best.r}${u2}</span></span>
+    return `<div class="adm-p"><span class="adm-n"><b>${esc(ex.n)}</b><span>${pl(ses.length, 'trénink', 'tréninky', 'tréninků')} · naposledy ${best.w > 0 ? kgOf(ex, best.w, {}) + ' kg × ' : ''}${best.r}${u2}</span></span>
       ${sparkLine(ses.slice(-10).map(x => x.e1 || x.best.r))}
       <span class="adm-ch ${ch == null ? '' : ch >= 0.5 ? 'up' : ch <= -0.5 ? 'down' : ''}">${ch == null ? '–' : (ch > 0 ? '+' : '') + fmt(ch, 1) + ' %'}</span></div>`;
   }).join('');
@@ -1726,7 +2002,7 @@ function vAdminUser(u) {
       <div class="dt"><b>${t.getDate()}</b><span>${t.toLocaleDateString('cs-CZ', { month: 'short' })}</span></div>
       <div class="sm"><b>${esc(groups || 'Bez cviků')}</b><span>${pl(exs.length, 'cvik', 'cviky', 'cviků')} · ${pl(wSets(w), 'série', 'série', 'sérií')} · ${fmtInt(wVol(w))} kg${dur && dur > 0 && dur < 600 ? ` · ${dur} min` : ''}${w.rpe ? ` · <span style="color:${rpeColor(w.rpe)}">RPE ${w.rpe}</span>` : ''}</span></div>
       <span class="mono muted" style="font-size:12px">${open ? '−' : '+'}</span></button>
-      ${open ? `<div class="hist-body">${exs.map(i => { const ex = admEx(u, i.ex); return `<div class="hist-ex"><b>${esc(ex.n)}</b><div>${doneSets(i).map(s => isCardio(ex) ? cdTxt(s, ex) : `${s.w > 0 ? fmt(s.w, 2) + ' kg × ' : ''}${s.r}${ex.unit ? ' ' + ex.unit : ''}${s.q != null && diffOf(s.q) ? ` <span class="dq" style="--dc:${diffOf(s.q).c}">${diffOf(s.q).l}</span>` : ''}`).join('<br>')}</div></div>`; }).join('')}</div>` : ''}</div>`;
+      ${open ? `<div class="hist-body">${exs.map(i => { const ex = admEx(u, i.ex); return `<div class="hist-ex"><b>${esc(ex.n)}</b><div>${doneSets(i).map(s => isCardio(ex) ? cdTxt(s, ex) : `${s.w > 0 ? kgOf(ex, s.w, {}) + ' kg × ' : ''}${s.r}${ex.unit ? ' ' + ex.unit : ''}${s.q != null && diffOf(s.q) ? ` <span class="dq" style="--dc:${diffOf(s.q).c}">${diffOf(s.q).l}</span>` : ''}`).join('<br>')}</div></div>`; }).join('')}</div>` : ''}</div>`;
   }).join('');
   return `<button class="btn ghost sm" data-act="admback" style="margin-bottom:10px">← Všichni uživatelé</button>
     <div class="kicker">${st.live ? 'Právě cvičí' : 'Uživatel'}</div><h1 class="title">${esc(u.name)}<span class="d">.</span></h1>
@@ -1762,7 +2038,7 @@ function mountAdmin() {
 
 
 /* ═══════════════════════════════════════════════════════════════
-   HLÁŠENÍ – zatřesení telefonem (nebo tlačítko v nastavení) otevře okno pro připomínku s fotkami.
+   HLÁŠENÍ – tlačítko v Nastavení otevře okno pro připomínku s fotkami.
    Uloží se do Firestore reports/{id} + reportPhotos/{id}_{i}; čte je jen správce v Přehledu → Hlášení.
    ═══════════════════════════════════════════════════════════════ */
 // Dobrovolný dar – QR platba (SPAYD) je v posilovna-icons/dar-qr.jpg, částku si dárce zvolí sám
@@ -1775,8 +2051,6 @@ function donateSheet() {
 }
 const REP_KINDS = { bug: 'Chyba', idea: 'Nápad', other: 'Jiné' };
 const REP = { kind: 'bug', text: '', photos: [], ctx: true, sending: false };
-const needsMotionPerm = () => typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
-const shakeOn = () => !!(S && S.set.shake !== false) && typeof DeviceMotionEvent !== 'undefined' && (!needsMotionPerm() || ls.get('posilovna-motion') === '1');
 function repCtx() {
   return {
     obrazovka: ({ train: 'Trénink', lib: 'Cviky', hist: 'Historie', prog: 'Progres', body: 'Tělo', set: 'Nastavení', admin: 'Přehled' })[view] || view, vzhled: S && S.set.theme, verze: document.lastModified,
@@ -1794,7 +2068,7 @@ function reportSheet() {
     ${REP.photos.length < 3 ? `<div class="row" style="margin-top:10px"><label class="btn wide"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Vyfotit<input type="file" accept="image/*" capture="environment" data-repphoto hidden></label><label class="btn wide">Z galerie<input type="file" accept="image/*" data-repphoto hidden></label></div>` : ''}
     <label class="check" style="margin-top:12px"><input type="checkbox" id="rep-ctx" ${REP.ctx ? 'checked' : ''}> Přiložit technické údaje (obrazovka, zařízení, verze)</label>
     <button class="btn p big wide" data-act="repsend" style="margin-top:14px" ${REP.sending ? 'disabled' : ''}>${REP.sending ? 'Odesílám…' : 'Odeslat'}</button>
-    <p class="note" style="margin-top:8px">Dostane to správce aplikace, i s tvým jménem.${shakeOn() ? ' Okno otevřeš kdykoli zatřesením telefonu.' : ''}</p>`, 'report');
+    <p class="note" style="margin-top:8px">Dostane to správce aplikace, i s tvým jménem.</p>`, 'report');
 }
 async function addRepPhoto(file) {
   try {
@@ -1825,27 +2099,6 @@ async function sendReport() {
   closeSheet(); vib([10, 40, 10]);
   toast(saved === 'queued' ? 'Uloženo – odešle se, až budeš online.' : 'Díky! Hlášení odesláno.', 3200);
 }
-// Zatřesení: 3 prudké změny zrychlení během ~1 s; po otevření 3 s pauza
-let lastAcc = null, shakeHits = [], shakeAt = 0, motionAsked = false;
-addEventListener('devicemotion', e => {
-  if (!USER || !shakeOn() || sheetKind || document.hidden) { lastAcc = null; return; }
-  const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
-  if (lastAcc) {
-    const d = Math.abs(a.x - lastAcc.x) + Math.abs(a.y - lastAcc.y) + Math.abs(a.z - lastAcc.z), t = e.timeStamp;
-    if (d > 26) {
-      shakeHits = shakeHits.filter(x => t - x < 1000); shakeHits.push(t);
-      if (shakeHits.length >= 3 && t - shakeAt > 3000) { shakeAt = t; shakeHits = []; vib([15, 30, 15]); reportSheet(); }
-    }
-  }
-  lastAcc = { x: a.x, y: a.y, z: a.z };
-});
-// iOS: povolení pohybu jde vyžádat jen z klepnutí – při zapnutí v nastavení a pak při prvním klepnutí po spuštění
-async function askMotion() {
-  if (!needsMotionPerm()) return true;
-  try { const ok = (await DeviceMotionEvent.requestPermission()) === 'granted'; ls.set('posilovna-motion', ok ? '1' : '0'); return ok; } catch { return false; }
-}
-document.addEventListener('touchend', () => { if (!motionAsked && S && S.set.shake !== false && ls.get('posilovna-motion') === '1' && needsMotionPerm()) { motionAsked = true; askMotion(); } }, { passive: true });
-
 /* Hlášení v Přehledu správce */
 function admReports() {
   const rs = ADM.reports || [], open = rs.filter(r => !r.done);
@@ -2009,7 +2262,7 @@ const TOUR_SLIDES = [
       <div class="t-st" data-s="1">${svgIco('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>')}<b>Přidat na plochu</b></div><span class="t-ar">→</span>
       <div class="t-st" data-s="2"><img src="./posilovna-icons/posilovna-${themeNow || 'neon'}-180.png" alt=""><b>Posilovna</b></div></div>`,
     play: el => { let k = 0; const st = el.querySelectorAll('.t-st'); tLoop(1100, () => { st.forEach(x => x.classList.remove('hl')); st[k++ % st.length].classList.add('hl'); }); } },
-  { b: 'Tipy', t: 'Zatřes a napiš', p: 'Něco nefunguje, nebo máš nápad? Zatřes telefonem (nebo Nastavení → Zpětná vazba), napiš pár slov a klidně přidej fotku. Dostane to správce aplikace.',
+  { b: 'Tipy', t: 'Napiš nám', p: 'Něco nefunguje, nebo máš nápad? V Nastavení → Nahlásit problém nebo nápad napiš pár slov a klidně přidej fotku. Dostane to správce aplikace.',
     v: () => `<div class="t-phone"><div class="t-ph-in"><div class="kicker">Zpětná vazba</div><b>Nahlásit problém nebo nápad</b><div class="row" style="gap:6px;margin:8px 0"><span class="chip on">Chyba</span><span class="chip">Nápad</span></div><div class="t-ta">Při dvojitém klepnutí se to přiblíží…</div><div class="btn p wide sm" style="margin-top:8px">Odeslat</div></div></div>` },
   { b: 'Tipy', t: 'Jsi připraven.', p: 'Průvodce kdykoli znovu spustíš v Nastavení. Teď hurá na první trénink – a nezapomeň série hodnotit, čím víc dat, tím přesnější doporučení.', last: true,
     v: () => `<div class="t-hero">${figSvg(getEx('deadlift'))}</div><div class="t-tag">Hodně štěstí ✦</div>` },
@@ -2223,7 +2476,7 @@ async function renderShareCard(w, o = {}) {
     txt('NOVÝ REKORD', M, y, `600 26px ${MONO}`, A, 'left', 14);
     for (const ln of wrap(p.ex.n, TW, F)) { y += 70; txt(ln, M, y, F, '#ececec'); }
     y = ST ? y + 150 : Math.max(y + 150, 640);
-    txt(`${p.s.w > 0 ? fmt(p.s.w, 2) + ' kg × ' : ''}${p.s.r}${!(p.s.w > 0) && p.ex.unit ? ' ' + p.ex.unit : ''}`, M, y, `600 128px ${DISP}`, A, 'left', 40);
+    txt(`${p.s.w > 0 ? kgOf(p.ex, p.s.w) + ' kg × ' : ''}${p.s.r}${!(p.s.w > 0) && p.ex.unit ? ' ' + p.ex.unit : ''}`, M, y, `600 128px ${DISP}`, A, 'left', 40);
     y += 64; txt(`odhad 1RM ${fmt(p.e, 1)} kg · +${fmt(pct, 1)} % oproti maximu`, M, y, `500 28px ${MONO}`, '#bdbdbd');
   } else {
     const F = `600 76px ${DISP}`, groups = wGroups(w);
@@ -2246,7 +2499,7 @@ async function renderShareCard(w, o = {}) {
     const ex = getEx(it.ex), t = topSet(doneSets(it)), isPr = prIds.has(ex.id);
     txt(fit(ex.n, 560, `500 34px ${SANS}`), M, y, `500 34px ${SANS}`, '#d9d9d9');
     if (isPr) { g.font = `500 34px ${SANS}`; const nw = Math.min(560, g.measureText(fit(ex.n, 560, `500 34px ${SANS}`)).width); rr(M + nw + 16, y - 30, 66, 38, 9, A); txt('PR', M + nw + 49, y - 2, `700 22px ${MONO}`, cssVar('--on-neon') || '#03170a', 'center'); }
-    txt(isCardio(ex) ? cdTxt({ ...t, r: doneSets(it).reduce((a, x) => a + x.r, 0) }, ex) : `${doneSets(it).length}× · ${t.w > 0 ? fmt(t.w, 2) + ' × ' : ''}${t.r}${ex.unit && !(t.w > 0) ? ' ' + ex.unit : ''}`, W - M, y, `500 30px ${MONO}`, isPr ? A : '#8d8d8d', 'right');
+    txt(isCardio(ex) ? cdTxt({ ...t, r: doneSets(it).reduce((a, x) => a + x.r, 0) }, ex) : `${doneSets(it).length}× · ${t.w > 0 ? kgOf(ex, t.w) + ' × ' : ''}${t.r}${ex.unit && !(t.w > 0) ? ' ' + ex.unit : ''}`, W - M, y, `500 30px ${MONO}`, isPr ? A : '#8d8d8d', 'right');
     y += 62;
   }
   if (exs.length > list.length) txt(`+ ${pl(exs.length - list.length, 'další cvik', 'další cviky', 'dalších cviků')}`, M, y, `500 26px ${MONO}`, '#5c5c5c');
@@ -2283,7 +2536,7 @@ function setsLine(ex, sets) {
   if (isCardio(ex)) return cdTxt({ ...sets[0], r: sets.reduce((a, x) => a + x.r, 0) }, ex);
   const parts = []; let cur = null;
   for (const x of sets) { const wk = x.w > 0 ? x.w : 0; if (!cur || cur.w !== wk) parts.push(cur = { w: wk, r: [] }); cur.r.push(x.r); }
-  return parts.map(p => p.w > 0 ? `${fmt(p.w, 2)} kg × ${p.r.join(', ')}` : `${p.r.join(', ')} ${unitOf(ex)}`).join(' · ');
+  return parts.map(p => p.w > 0 ? `${kgOf(ex, p.w)} kg × ${p.r.join(', ')}` : `${p.r.join(', ')} ${unitOf(ex)}`).join(' · ');
 }
 function shDraw(g, w, edit) {
   const W = SH_W, H = SH_H, E = SHR.ed, A0 = cssVar('--neon') || '#39ff88', BG = cssVar('--bg') || '#050505', RGB = cssVar('--neon-rgb') || '57,255,136';
@@ -2321,7 +2574,7 @@ function shDraw(g, w, edit) {
     name: c => { const s = fit((wName(w) || 'Trénink').toUpperCase(), 920, `500 30px ${MONO}`); txt(s, 0, 30, `500 30px ${MONO}`, c); g.font = `500 30px ${MONO}`; return [Math.max(80, g.measureText(s).width), 38]; },
     pr: c => {
       if (!prs.length) return [0, 0];
-      const p = prs[0], lab = fit(`NOVÝ REKORD · ${p.ex.n} ${p.s.w > 0 ? fmt(p.s.w, 2) + ' kg × ' : ''}${p.s.r}`, 920 - 48, `600 26px ${MONO}`);
+      const p = prs[0], lab = fit(`NOVÝ REKORD · ${p.ex.n} ${p.s.w > 0 ? kgOf(p.ex, p.s.w) + ' kg × ' : ''}${p.s.r}`, 920 - 48, `600 26px ${MONO}`);
       g.font = `600 26px ${MONO}`; const lw = g.measureText(lab).width + 48; rr(0, 0, lw, 60, 30, c);
       const on = (c === '#ffffff' || c === '#ffd23a' || c === A0 || c === '#39ff88' || c === '#38c6ff' || c === '#b98cff') ? '#0b0b0b' : '#fff';
       txt(lab, 24, 40, `600 26px ${MONO}`, on); return [lw, 60];
@@ -2484,7 +2737,7 @@ function cardioCard(w, it, i) {
   const tot = done.reduce((a, s) => a + s.r, 0), km = cdKm(done, ex), showV = it.sp || it.s.some(s => s.v != null || s.i != null);
   return `<div class="exc cd" data-i="${i}">
     <div class="exc-h"><button data-act="detail" data-ex="${ex.id}" aria-label="Ukázka cviku">${figSvg(ex, 'fig-mini')}</button>
-      <div class="nm"><b>${esc(ex.n)}</b><span>${ex.g.toUpperCase()} · ${rangeTxt(ex)} · STOPKY</span></div>
+      <div class="nm"><b>${esc(ex.n)}</b><span>${ex.g} · ${rangeTxt(ex)} · stopky</span></div>
       <button class="icon-btn" data-act="cardmenu" aria-label="Možnosti cviku">⋯</button></div>
     ${last ? `<div class="cd-last"><span>Minule</span> ${last.sets.map(s => cdTxt(s, ex)).join(' + ')}${cdKm(last.sets, ex) > 0 ? ` <i>≈ ${fmt(cdKm(last.sets, ex), 2)} km</i>` : ''}</div>` : ''}
     <div class="cd-clock${run ? ' run' : ''}">
@@ -2547,7 +2800,47 @@ function delDlg(id, step) {
   else { openDlg(`${dlgIco}<h3 id="dlg-t">Opravdu smazat?</h3><p>Poslední krok – trénink z ${esc(dLong(w.d))} se smaže.</p>
     <div class="dlg-btns"><button class="btn danger-f wide big" data-act="delwgo" data-id="${esc(id)}" data-countdown="Smazat trénink">…</button><button class="btn wide" data-act="dlgx">Ne, nechat</button></div>`); dlgCountdown(3); }
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#dlg.on')) closeDlg(); else if (e.key === 'Escape' && MOT.open) closeMot(false); });
+/* ── Zápis váhy u cviku: jedna strana / součet; oprava starších záznamů ── */
+const kgIco = `<div class="dlg-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></div>`;
+// série cviku ve všech trénincích (i rozdělaném), které mají váhu
+const exSetsAll = (exId, f = () => true) => liveWorkouts().flatMap(w => w.it.filter(i => i.ex === exId).flatMap(i => i.s.filter(s => s.w > 0 && f(s)).map(s => ({ w, s }))));
+function setSide(exId, v) { S.set.side = { ...(S.set.side || {}) }; if (v === 'one') S.set.side[exId] = 'one'; else delete S.set.side[exId]; S.setU = now(); dirty.set = true; }
+function sideDlg(exId, v) {
+  const ex = getEx(exId); if (!canSide(ex) || sideOne(ex) === (v === 'one')) return;
+  const n = new Set(exSetsAll(exId).map(x => x.w.id)).size;
+  if (v !== 'one' || !n) { setSide(exId, v); commit(true); refreshSheet(exId); toast(v === 'one' ? 'Zapisuješ 1 stranu – počítá se dvojnásobek' : 'Zapisuješ součet obou stran'); return; }
+  openDlg(`${kgIco}<h3 id="dlg-t">Zápis za jednu stranu</h3>
+    <p><b>${esc(ex.n)}</b> – odteď zapíšeš váhu jedné strany a do objemu i doporučení se počítá dvojnásobek.<br><br>Jak jsou zapsané dosavadní záznamy (${pl(n, 'trénink', 'tréninky', 'tréninků')})?</p>
+    <div class="dlg-btns"><button class="btn p wide big" data-act="sidego" data-ex="${esc(exId)}">Jako součet – nechat</button>
+      <button class="btn wide" data-act="sidego" data-ex="${esc(exId)}" data-fix="1">Za jednu stranu – zdvojnásobit</button>
+      <button class="btn ghost wide" data-act="dlgx">Zrušit</button></div>`, 'ok');
+}
+function dbFixDlg(exId) {
+  const ex = getEx(exId), xs = exSetsAll(exId, s => !s.e), n = new Set(xs.map(x => x.w.id)).size; if (!n) return;
+  openDlg(`${kgIco}<h3 id="dlg-t">Starší záznamy za 1 ks?</h3>
+    <p><b>${esc(ex.n)}</b> – dřív se zapisoval součet obou jednoruček. Pokud je v ${pl(n, 'tréninku', 'trénincích', 'trénincích')} zapsaná jen váha jedné, zdvojnásobím ${pl(xs.length, 'sérii', 'série', 'sérií')}, aby seděl objem i doporučení.</p>
+    <div class="dlg-btns"><button class="btn p wide big" data-act="sidego" data-ex="${esc(exId)}" data-fix="2">Ano, zdvojnásobit</button>
+      <button class="btn ghost wide" data-act="dlgx">Ne, byly to součty</button></div>`, 'ok');
+}
+// fix: '1' = všechny série cviku, '2' = jen série zapsané před zápisem za 1 ks (bez příznaku e)
+function sideGo(exId, fix) {
+  const ex = getEx(exId), xs = fix ? exSetsAll(exId, s => fix === '1' || !s.e) : [];
+  if (canSide(ex) && fix !== '2') setSide(exId, 'one');
+  const back = xs.map(x => [x.s, x.s.w]);
+  xs.forEach(x => { x.s.w *= 2; x.s.e = 1; touch(x.w); });
+  commit(true); refreshSheet(exId);
+  if (xs.length) toast(`Opraveno ${pl(xs.length, 'série', 'série', 'sérií')}`, 6000, () => { back.forEach(([s, w]) => { s.w = w; }); xs.forEach(x => touch(x.w)); commit(true); refreshSheet(exId); });
+  else toast('Zapisuješ 1 stranu – počítá se dvojnásobek');
+}
+const refreshSheet = exId => { if (sheetKind === 'detail' && $('#sheet.on')) detailSheet(exId); };
+function kgModeUI(ex) {
+  if (canSide(ex)) return `<div class="seg kgmode" role="group" aria-label="Zápis váhy"><button class="${sideOne(ex) ? '' : 'on'}" data-act="side" data-ex="${ex.id}" data-v="sum">Součet stran</button><button class="${sideOne(ex) ? 'on' : ''}" data-act="side" data-ex="${ex.id}" data-v="one">Jedna strana × 2</button></div>
+    <p class="note" style="margin:6px 0 10px">Do objemu a doporučení se vždy počítá celková zátěž obou stran.</p>`;
+  if (dbN(ex) === 2) return `<p class="note" style="margin-bottom:10px">Zapisuj váhu <b>jedné jednoručky</b> (30 kg) – do objemu a doporučení se počítá obě (2 × 30 = 60 kg).${exSetsAll(ex.id, s => !s.e).length ? ' <button class="linkb" data-act="dbfix" data-ex="' + ex.id + '">Starší záznamy jsou za 1 ks?</button>' : ''}</p>`;
+  if (dbN(ex) === 1) return '<p class="note" style="margin-bottom:10px">Cvičíš s jednou jednoručkou → zapisuj <b>váhu jedné</b>.</p>';
+  return '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#dlg.on')) closeDlg(); });
 
 
 /* ── Odebrání vyplněné série / úseku: potvrzovací okno ── */
@@ -2555,7 +2848,7 @@ const rmIco = `<div class="dlg-ico" aria-hidden="true"><svg width="26" height="2
 function rmSetDlg(i) {
   const w = openWorkout(); if (!w || !w.it[i]) return;
   const it = w.it[i], ex = getEx(it.ex), n = it.s.length, x = it.s[n - 1], d = diffOf(x.q);
-  const what = `${x.w > 0 ? fmt(x.w, 2) + ' kg × ' : ''}${x.r ?? '–'} ${unitOf(ex)}`;
+  const what = `${x.w > 0 ? kgOf(ex, x.w) + ' kg × ' : ''}${x.r ?? '–'} ${unitOf(ex)}`;
   openDlg(`${rmIco}<h3 id="dlg-t">Odebrat ${n}. sérii?</h3>
     <p><b>${esc(ex.n)}</b><br>${what}${x.ok ? ' · odškrtnutá' : ''}${d ? ` · <span style="color:${d.c}">${d.l}</span>` : ''}</p>
     <div class="dlg-btns"><button class="btn danger-f wide big" data-act="rmsetgo" data-i="${i}">Odebrat sérii</button><button class="btn wide" data-act="dlgx">Nechat</button></div>`);
@@ -2596,111 +2889,6 @@ function finishDlg(step) {
     <div class="dlg-btns"><button class="btn p wide big" data-act="fingo">Ano, dokončit trénink</button><button class="btn wide" data-act="dlgx">Ne, pokračovat</button></div>`, 'ok');
 }
 
-
-/* ═══════════════════════════════════════════════════════════════
-   MOTIVACE – svislý „feed“ jako na TikToku: fotky slavných sportovců (Wikimedia Commons, volné licence
-   s uvedením autora), vlastní motivační texty, během pauzy odpočet a po ní „Jde se makat!“.
-   ═══════════════════════════════════════════════════════════════ */
-const MOT_PEOPLE = [{"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/CARLOS_BLANCO_SANJURJO.jpg/960px-CARLOS_BLANCO_SANJURJO.jpg", "page": "https://commons.wikimedia.org/wiki/File:CARLOS_BLANCO_SANJURJO.jpg", "a": "Bea.santos21", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Kevin_Levrone_at_2016_Arnold_Classic_Europe.jpg/960px-Kevin_Levrone_at_2016_Arnold_Classic_Europe.jpg", "page": "https://commons.wikimedia.org/wiki/File:Kevin_Levrone_at_2016_Arnold_Classic_Europe.jpg", "a": "EastLabs Video", "l": "CC BY 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Anna_Kushkian_IFBB.jpg/960px-Anna_Kushkian_IFBB.jpg", "page": "https://commons.wikimedia.org/wiki/File:Anna_Kushkian_IFBB.jpg", "a": "Karenkushkyan", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Dexter_Jackson_IFBB_2008_Australia_3.jpg/960px-Dexter_Jackson_IFBB_2008_Australia_3.jpg", "page": "https://commons.wikimedia.org/wiki/File:Dexter_Jackson_IFBB_2008_Australia_3.jpg", "a": "www.localfitness.com.au, Jahn Schiller", "l": "CC BY-SA 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/GW_IFBB_CALI_PRO_FR.jpg/960px-GW_IFBB_CALI_PRO_FR.jpg", "page": "https://commons.wikimedia.org/wiki/File:GW_IFBB_CALI_PRO_FR.jpg", "a": "TBCUP", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Melvin_Anthony_IFBB_2008_Australia.jpg/960px-Melvin_Anthony_IFBB_2008_Australia.jpg", "page": "https://commons.wikimedia.org/wiki/File:Melvin_Anthony_IFBB_2008_Australia.jpg", "a": "www.localfitness.com.au", "l": "CC BY-SA 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Ronny_Rockel_IFBB_Pro.jpg/960px-Ronny_Rockel_IFBB_Pro.jpg", "page": "https://commons.wikimedia.org/wiki/File:Ronny_Rockel_IFBB_Pro.jpg", "a": "Goldkehlchen111", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Troy_Alves_IFBB_2008_Australia.jpg/960px-Troy_Alves_IFBB_2008_Australia.jpg", "page": "https://commons.wikimedia.org/wiki/File:Troy_Alves_IFBB_2008_Australia.jpg", "a": "www.localfitness.com.au", "l": "CC BY-SA 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/%22A_New_Sandow_Pose_%28VII%29%22%2C_Eugen_Sandow_Wellcome_L0035269_%28cropped%29.jpg/960px-%22A_New_Sandow_Pose_%28VII%29%22%2C_Eugen_Sandow_Wellcome_L0035269_%28cropped%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:%22A_New_Sandow_Pose_(VII)%22,_Eugen_Sandow_Wellcome_L0035269_(cropped).jpg", "a": "D. Bernard & Co, Melbourne", "l": "CC BY 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/%22A_New_Sandow_Pose_%28VIII%29%22%2C_Eugen_Sandow_Wellcome_L0035270_-_restoration_%28cropped%29.jpg/960px-%22A_New_Sandow_Pose_%28VIII%29%22%2C_Eugen_Sandow_Wellcome_L0035270_-_restoration_%28cropped%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:%22A_New_Sandow_Pose_(VIII)%22,_Eugen_Sandow_Wellcome_L0035270_-_restoration_(cropped).jpg", "a": "D. Bernard & Co, Melbourne (photographer) Ad", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Clasic_pose_2023.jpg/960px-Clasic_pose_2023.jpg", "page": "https://commons.wikimedia.org/wiki/File:Clasic_pose_2023.jpg", "a": "Farshid Esmaeili Bazardeh", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Colker_gym.jpg/960px-Colker_gym.jpg", "page": "https://commons.wikimedia.org/wiki/File:Colker_gym.jpg", "a": "Jenfit001", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Dr.VishalSinha_posing_after_winning_Maharashtra_Shree.jpg/960px-Dr.VishalSinha_posing_after_winning_Maharashtra_Shree.jpg", "page": "https://commons.wikimedia.org/wiki/File:Dr.VishalSinha_posing_after_winning_Maharashtra_Shree.jpg", "a": "Rjsinha619", "l": "CC0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Elite_American_bodybuilder_posing_in_yellow_shorts.png/960px-Elite_American_bodybuilder_posing_in_yellow_shorts.png", "page": "https://commons.wikimedia.org/wiki/File:Elite_American_bodybuilder_posing_in_yellow_shorts.png", "a": "Yko91", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Female_bodybuilder_Aleesha_Young_biceps_flex.jpg/960px-Female_bodybuilder_Aleesha_Young_biceps_flex.jpg", "page": "https://commons.wikimedia.org/wiki/File:Female_bodybuilder_Aleesha_Young_biceps_flex.jpg", "a": "Fbbcraze", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Fisicoculturismo_argentino_.AFCA_._HORACIO_PATRONE_1%C2%AA_lugar_MR._GIMNASIO_ROMA_1966_en_categoria_Mayor_altura_1%2C85_mts_%2Cpeso_77_kilos%2C-_edad_17_a%C3%B1os.jpg/960px-Fisicoculturismo_argentino_.AFCA_._HORACIO_PATRONE_1%C2%AA_lugar_MR._GIMNASIO_ROMA_1966_en_categoria_Mayor_altura_1%2C85_mts_%2Cpeso_77_kilos%2C-_edad_17_a%C3%B1os.jpg", "page": "https://commons.wikimedia.org/wiki/File:Fisicoculturismo_argentino_.AFCA_._HORACIO_PATRONE_1%C2%AA_lugar_MR._GIMNASIO_ROMA_1966_en_categoria_Mayor_altura_1,85_mts_,peso_77_kilos,-_edad_17_a%C3%B1os.jpg", "a": "Horacio patrone", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Fisicoculturismo_argentino_AFCA_1%C2%AA_lugar_Torneo_Horacio_Patrone_Mr_CULTURA_FISICA_1968_categoria_junior_._altura_1%2C85_mts_peso_83_kilos%2CPose_Triceps_de_Rodillas_._-_edad_19_a%C3%B1os.jpg/960px-Fisicoculturismo_argentino_AFCA_1%C2%AA_lugar_Torneo_Horacio_Patrone_Mr_CULTURA_FISICA_1968_categoria_junior_._altura_1%2C85_mts_peso_83_kilos%2CPose_Triceps_de_Rodillas_._-_edad_19_a%C3%B1os.jpg", "page": "https://commons.wikimedia.org/wiki/File:Fisicoculturismo_argentino_AFCA_1%C2%AA_lugar_Torneo_Horacio_Patrone_Mr_CULTURA_FISICA_1968_categoria_junior_._altura_1,85_mts_peso_83_kilos,Pose_Triceps_de_Rodillas_._-_edad_19_a%C3%B1os.jpg", "a": "Horacio patrone", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Fisicoculturismo_argentino_AFCA_1%C2%AA_lugar_Torneo_Horacio_Patrone_Mr_CULTURA_FISICA_1968_categoria_junior_.jpg_altura_1%2C85_mts_peso_83_kilos%2CPose_de_Mas_Musculado.jpg/960px-Fisicoculturismo_argentino_AFCA_1%C2%AA_lugar_Torneo_Horacio_Patrone_Mr_CULTURA_FISICA_1968_categoria_junior_.jpg_altura_1%2C85_mts_peso_83_kilos%2CPose_de_Mas_Musculado.jpg", "page": "https://commons.wikimedia.org/wiki/File:Fisicoculturismo_argentino_AFCA_1%C2%AA_lugar_Torneo_Horacio_Patrone_Mr_CULTURA_FISICA_1968_categoria_junior_.jpg_altura_1,85_mts_peso_83_kilos,Pose_de_Mas_Musculado.jpg", "a": "Horacio patrone", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Fisicoculturismo_argentino_AFCA_1%C2%AA_lugar_Torneo_Mr_Valentin_Alsina_1970_categoria_Novicios.jpg_altura_1%2C85_mts_peso_89_kilos%2Cpose_de_espalda.jpg/960px-Fisicoculturismo_argentino_AFCA_1%C2%AA_lugar_Torneo_Mr_Valentin_Alsina_1970_categoria_Novicios.jpg_altura_1%2C85_mts_peso_89_kilos%2Cpose_de_espalda.jpg", "page": "https://commons.wikimedia.org/wiki/File:Fisicoculturismo_argentino_AFCA_1%C2%AA_lugar_Torneo_Mr_Valentin_Alsina_1970_categoria_Novicios.jpg_altura_1,85_mts_peso_89_kilos,pose_de_espalda.jpg", "a": "Horacio patrone", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Josef_Barto%C5%A1%2C_podolsk%C3%BD_baz%C3%A9n%2C_1967.jpg/960px-Josef_Barto%C5%A1%2C_podolsk%C3%BD_baz%C3%A9n%2C_1967.jpg", "page": "https://commons.wikimedia.org/wiki/File:Josef_Barto%C5%A1,_podolsk%C3%BD_baz%C3%A9n,_1967.jpg", "a": "Časopis Štart", "l": "CC0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Serhii_Dukhota_posing_in_a_gym.jpg/960px-Serhii_Dukhota_posing_in_a_gym.jpg", "page": "https://commons.wikimedia.org/wiki/File:Serhii_Dukhota_posing_in_a_gym.jpg", "a": "Олександр Єрмоленко", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Shawn_ray.jpg/960px-Shawn_ray.jpg", "page": "https://commons.wikimedia.org/wiki/File:Shawn_ray.jpg", "a": "Scousegunz69", "l": "CC0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/US_Army_51252_U.S._Forces_Europe_bodybuilding_champions_crowned_at_Wiesbaden_competition.jpg/960px-US_Army_51252_U.S._Forces_Europe_bodybuilding_champions_crowned_at_Wiesbaden_competition.jpg", "page": "https://commons.wikimedia.org/wiki/File:US_Army_51252_U.S._Forces_Europe_bodybuilding_champions_crowned_at_Wiesbaden_competition.jpg", "a": "Chrystal Smith (USAG Wiesbaden)", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/US_Navy_021105-N-1288N-016_Darrell_A._Lewis_strikes_one_of_the_poses_he_used_in_competition.jpg/960px-US_Navy_021105-N-1288N-016_Darrell_A._Lewis_strikes_one_of_the_poses_he_used_in_competition.jpg", "page": "https://commons.wikimedia.org/wiki/File:US_Navy_021105-N-1288N-016_Darrell_A._Lewis_strikes_one_of_the_poses_he_used_in_competition.jpg", "a": "U.S. Navy photo by Journalist 2nd Class Jeffrey", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_02.jpg/960px-%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_02.jpg", "page": "https://commons.wikimedia.org/wiki/File:%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_02.jpg", "a": "Александр Подгорчук / \"Клопс\"", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_13.jpg/960px-%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_13.jpg", "page": "https://commons.wikimedia.org/wiki/File:%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_13.jpg", "a": "Александр Подгорчук / \"Клопс\"", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_15.jpg/960px-%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_15.jpg", "page": "https://commons.wikimedia.org/wiki/File:%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_15.jpg", "a": "Александр Подгорчук / \"Клопс\"", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_16.jpg/960px-%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_16.jpg", "page": "https://commons.wikimedia.org/wiki/File:%D0%A1hampionship_of_the_Kaliningrad_area_on_bodybuilding_16.jpg", "a": "Александр Подгорчук / \"Клопс\"", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Unidentified_female_bodybuilder_at_the_2006_NPC_Jr._Nationals%2C_Day_1_%28170311121%29.jpg/960px-Unidentified_female_bodybuilder_at_the_2006_NPC_Jr._Nationals%2C_Day_1_%28170311121%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:Unidentified_female_bodybuilder_at_the_2006_NPC_Jr._Nationals,_Day_1_(170311121).jpg", "a": "petechons", "l": "CC BY-SA 2.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Iris_Kyle_posing_at_2008_Ms._Olympia_%28cropped%29.jpg/960px-Iris_Kyle_posing_at_2008_Ms._Olympia_%28cropped%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:Iris_Kyle_posing_at_2008_Ms._Olympia_(cropped).jpg", "a": "Eddie Maloney from North Las Vegas, USA", "l": "CC BY-SA 2.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Rajesh_John_Mr_Olympia_2025_medal.jpg/960px-Rajesh_John_Mr_Olympia_2025_medal.jpg", "page": "https://commons.wikimedia.org/wiki/File:Rajesh_John_Mr_Olympia_2025_medal.jpg", "a": "VishnuPattazhi", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Rajesh_John_Mr_Olympia_2025_performing.jpg/960px-Rajesh_John_Mr_Olympia_2025_performing.jpg", "page": "https://commons.wikimedia.org/wiki/File:Rajesh_John_Mr_Olympia_2025_performing.jpg", "a": "VishnuPattazhi", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Ronnie_Coleman_8_x_Mr_Olympia_-_2009_-_5.png/960px-Ronnie_Coleman_8_x_Mr_Olympia_-_2009_-_5.png", "page": "https://commons.wikimedia.org/wiki/File:Ronnie_Coleman_8_x_Mr_Olympia_-_2009_-_5.png", "a": "www.localfitness.com.au", "l": "CC BY-SA 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Yahya_Butt_Mr_Pakistan_Olympia_2001.jpg/960px-Yahya_Butt_Mr_Pakistan_Olympia_2001.jpg", "page": "https://commons.wikimedia.org/wiki/File:Yahya_Butt_Mr_Pakistan_Olympia_2001.jpg", "a": "Butt1763", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/2006_NPC_NE_2.jpg/960px-2006_NPC_NE_2.jpg", "page": "https://commons.wikimedia.org/wiki/File:2006_NPC_NE_2.jpg", "a": "Gerry Blais", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/BODYBUILDING-NPC-NATIONALS-2017-1.jpg/960px-BODYBUILDING-NPC-NATIONALS-2017-1.jpg", "page": "https://commons.wikimedia.org/wiki/File:BODYBUILDING-NPC-NATIONALS-2017-1.jpg", "a": "DIDOMG1203", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Dorothy_Trojanowicz_at_the_2006_NPC_Jr._Nationals%2C_Day_2_%28184214396%29.jpg/960px-Dorothy_Trojanowicz_at_the_2006_NPC_Jr._Nationals%2C_Day_2_%28184214396%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:Dorothy_Trojanowicz_at_the_2006_NPC_Jr._Nationals,_Day_2_(184214396).jpg", "a": "petechons", "l": "CC BY-SA 2.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Dorothy_Trojanowicz_at_the_2006_NPC_Jr._Nationals%2C_Day_2_%28184214396%29_%28cropped%29.jpg/960px-Dorothy_Trojanowicz_at_the_2006_NPC_Jr._Nationals%2C_Day_2_%28184214396%29_%28cropped%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:Dorothy_Trojanowicz_at_the_2006_NPC_Jr._Nationals,_Day_2_(184214396)_(cropped).jpg", "a": "petechons", "l": "CC BY-SA 2.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Julia_Stamper_at_the_2006_NPC_Jr._Nationals%2C_Day_2_%28204604597%29.jpg/960px-Julia_Stamper_at_the_2006_NPC_Jr._Nationals%2C_Day_2_%28204604597%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:Julia_Stamper_at_the_2006_NPC_Jr._Nationals,_Day_2_(204604597).jpg", "a": "petechons", "l": "CC BY-SA 2.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/NPC_Wayne_NJ.jpg/960px-NPC_Wayne_NJ.jpg", "page": "https://commons.wikimedia.org/wiki/File:NPC_Wayne_NJ.jpg", "a": "Dskhara1", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Tom_Terwilliger%2C_NPC_National_Champion.jpg/960px-Tom_Terwilliger%2C_NPC_National_Champion.jpg", "page": "https://commons.wikimedia.org/wiki/File:Tom_Terwilliger,_NPC_National_Champion.jpg", "a": "TomTerwilliger", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/US_Navy_060318-N-9869B-074_Engineman_2nd_Class_Andrew_Frazier_flexes_his_muscles_during_the_GNC_-_NPC_World_Gym_Classic_San_Diego_Bodybuilding_%5E_Figure_Championships.jpg/960px-US_Navy_060318-N-9869B-074_Engineman_2nd_Class_Andrew_Frazier_flexes_his_muscles_during_the_GNC_-_NPC_World_Gym_Classic_San_Diego_Bodybuilding_%5E_Figure_Championships.jpg", "page": "https://commons.wikimedia.org/wiki/File:US_Navy_060318-N-9869B-074_Engineman_2nd_Class_Andrew_Frazier_flexes_his_muscles_during_the_GNC_-_NPC_World_Gym_Classic_San_Diego_Bodybuilding_%5E_Figure_Championships.jpg", "a": "U.S. Navy Photo by Journalist 2nd Class Alexis R", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Andy_Howarth%2C_Mr_Universe_Junior_Finalist_16_58_51_775000.jpeg/960px-Andy_Howarth%2C_Mr_Universe_Junior_Finalist_16_58_51_775000.jpeg", "page": "https://commons.wikimedia.org/wiki/File:Andy_Howarth,_Mr_Universe_Junior_Finalist_16_58_51_775000.jpeg", "a": "Andrew James Robert Howarth", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/BodybuildingWoman.jpg/960px-BodybuildingWoman.jpg", "page": "https://commons.wikimedia.org/wiki/File:BodybuildingWoman.jpg", "a": "roonb", "l": "CC BY 2.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Ferenci_Marek%2C_p%C3%B3za_%C4%8D._11.jpg/960px-Ferenci_Marek%2C_p%C3%B3za_%C4%8D._11.jpg", "page": "https://commons.wikimedia.org/wiki/File:Ferenci_Marek,_p%C3%B3za_%C4%8D._11.jpg", "a": "Ladislav Ferenci", "l": "CC BY-SA 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Ferenci_Marek%2C_p%C3%B3za_%C4%8D._6.jpg/960px-Ferenci_Marek%2C_p%C3%B3za_%C4%8D._6.jpg", "page": "https://commons.wikimedia.org/wiki/File:Ferenci_Marek,_p%C3%B3za_%C4%8D._6.jpg", "a": "Ladislav Ferenci", "l": "CC BY-SA 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Todd_Joseph_Smith.jpg/960px-Todd_Joseph_Smith.jpg", "page": "https://commons.wikimedia.org/wiki/File:Todd_Joseph_Smith.jpg", "a": "Todd Smith", "l": "CC BY-SA 2.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Basra_bodybuilding_competition_DVIDS288960.jpg/960px-Basra_bodybuilding_competition_DVIDS288960.jpg", "page": "https://commons.wikimedia.org/wiki/File:Basra_bodybuilding_competition_DVIDS288960.jpg", "a": "Staff Sgt. Adelita Mead", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Male_body_builder%2C_Maurice_Deriaz%2C_c._1906_Wellcome_L0039137.jpg/960px-Male_body_builder%2C_Maurice_Deriaz%2C_c._1906_Wellcome_L0039137.jpg", "page": "https://commons.wikimedia.org/wiki/File:Male_body_builder,_Maurice_Deriaz,_c._1906_Wellcome_L0039137.jpg", "a": "neznámý autor", "l": "CC BY 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Strongman_posed_with_muscles_flexed_LCCN90713156.jpg/960px-Strongman_posed_with_muscles_flexed_LCCN90713156.jpg", "page": "https://commons.wikimedia.org/wiki/File:Strongman_posed_with_muscles_flexed_LCCN90713156.jpg", "a": "Miscellaneous Items in High Demand, PPOC, Librar", "l": "Public domain"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/2015_NABBA_Korea_%288%29.jpg/960px-2015_NABBA_Korea_%288%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:2015_NABBA_Korea_(8).jpg", "a": "알면 보인다", "l": "CC BY 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Joan_Pradells_3.jpg/960px-Joan_Pradells_3.jpg", "page": "https://commons.wikimedia.org/wiki/File:Joan_Pradells_3.jpg", "a": "patjock2002", "l": "CC0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/2012_NPC_Men%27s_Master%27s_National_Physique_Competitor_John_Quinlan.JPG/960px-2012_NPC_Men%27s_Master%27s_National_Physique_Competitor_John_Quinlan.JPG", "page": "https://commons.wikimedia.org/wiki/File:2012_NPC_Men%27s_Master%27s_National_Physique_Competitor_John_Quinlan.JPG", "a": "Bbpics", "l": "CC BY-SA 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/2012_NPC_Men%27s_Physique_Competitor_John_Quinlan.jpg/960px-2012_NPC_Men%27s_Physique_Competitor_John_Quinlan.jpg", "page": "https://commons.wikimedia.org/wiki/File:2012_NPC_Men%27s_Physique_Competitor_John_Quinlan.jpg", "a": "Bbpics", "l": "CC BY-SA 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/2013_NPC_Vermont_Men%27s_Physique_Overall_Winner_John_Quinlan.jpg/960px-2013_NPC_Vermont_Men%27s_Physique_Overall_Winner_John_Quinlan.jpg", "page": "https://commons.wikimedia.org/wiki/File:2013_NPC_Vermont_Men%27s_Physique_Overall_Winner_John_Quinlan.jpg", "a": "2ballpaul", "l": "CC BY-SA 3.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Mido_Elgold_men%E2%80%99s_physique_pro_athlete.png/960px-Mido_Elgold_men%E2%80%99s_physique_pro_athlete.png", "page": "https://commons.wikimedia.org/wiki/File:Mido_Elgold_men%E2%80%99s_physique_pro_athlete.png", "a": "Goldmidofit", "l": "CC0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mr._India_men_physique_championship_2022_FBBA_%28winner%29.jpg/960px-Mr._India_men_physique_championship_2022_FBBA_%28winner%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:Mr._India_men_physique_championship_2022_FBBA_(winner).jpg", "a": "Shubhamsahu1702", "l": "CC BY-SA 4.0"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Arnold_Schwarzenegger_1974.jpg/960px-Arnold_Schwarzenegger_1974.jpg", "page": "https://commons.wikimedia.org/wiki/File:Arnold_Schwarzenegger_1974.jpg", "a": "Madison Square Garden Center", "l": "Public domain", "n": "Arnold Schwarzenegger", "f": "7× Mr. Olympia"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Franco_Columbu_Sardegna_anni_70.jpg/960px-Franco_Columbu_Sardegna_anni_70.jpg", "page": "https://commons.wikimedia.org/wiki/File:Franco_Columbu_Sardegna_anni_70.jpg", "a": "neznámý autor", "l": "Public domain", "n": "Franco Columbu", "f": "2× Mr. Olympia"}, {"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Ronnie_Coleman_8_x_Mr_Olympia_-_2009_-_3.png/960px-Ronnie_Coleman_8_x_Mr_Olympia_-_2009_-_3.png", "page": "https://commons.wikimedia.org/wiki/File:Ronnie_Coleman_8_x_Mr_Olympia_-_2009_-_3.png", "a": "www.localfitness.com.au", "l": "CC BY-SA 3.0", "n": "Ronnie Coleman", "f": "8× Mr. Olympia"}];
-const MOT_TEXTS = [
-  "Nikdo nezačínal jako mistr. Začínal tím, že přišel – stejně jako ty dnes.",
-  "Tahle série je ta, která tě posune. Ne ta pohodlná.",
-  "Unavené svaly rostou. Pohodlí ne.",
-  "Disciplína je dělat, co máš, i když se ti zrovna nechce.",
-  "Každé opakování je hlas pro člověka, kterým chceš být.",
-  "Pauza je na nádech. Pak zase do toho.",
-  "Za rok budeš rád, že jsi dneska nepřestal.",
-  "Výsledky nedělá motivace, ale zvyk. Ty ho právě stavíš.",
-  "Ještě jedna série. Ta se počítá nejvíc.",
-  "Bolí to teď, nebo to budeš litovat potom. Vyber si.",
-  "Silné tělo, klidná hlava. Obojí se trénuje.",
-  "Malý krok každý týden je za rok obrovský skok.",
-  "Nesrovnávej se s ostatními. Stačí porazit včerejší verzi sebe.",
-  "Těžká váha neříká „ne“. Říká „zatím“.",
-  "Šampioni nejsou ti, kdo nepadají. Jsou to ti, kdo pokaždé vstanou.",
-  "Tvoje budoucí já ti za tuhle sérii poděkuje.",
-  "Konzistence porazí talent, když talent nepřijde trénovat.",
-  "Dýchej. Soustřeď se. Zvedni to.",
-  "Nejtěžší bylo přijít. To už máš za sebou.",
-  "Nečekej na formu. Forma přijde, když budeš chodit.",
-  "Každý z nich jednou zvedal prázdnou osu.",
-  "Svaly se nepostaví za den. Ale stavějí se každý den, kdy přijdeš.",
-  "Pot dnes, sebevědomí zítra.",
-  "Lehké dny tě nezmění. Tenhle může.",
-  "Neptej se, jestli na to máš. Ukaž to.",
-  "Tělo zvládne víc, než si hlava myslí.",
-  "Tohle je tvoje hodina. Nikdo ti ji nevezme.",
-  "Ne dokonale. Ale poctivě. A znovu.",
-  "Kde končí pohodlí, začíná růst.",
-  "Každé „ještě jedno“ se sčítá.",
-  "Jsi silnější než tvoje výmluvy.",
-  "Postava je jen vedlejší efekt. Hlavní je, kým se tady stáváš.",
-  "Rozdíl mezi snem a cílem je plán. Ten právě držíš v ruce.",
-  "Dneska přidej. Opakování, kilo, nebo aspoň úsměv.",
-  "Disciplína vydrží, i když motivace odejde.",
-  "Mluví výsledky, ne slova. Tak ať mluví.",
-  "Ten pocit po tréninku stojí za každou sérii.",
-  "Neporovnávej svou první kapitolu s cizí dvacátou.",
-  "Síla roste z toho, co jsi kdysi nezvládl.",
-  "Ještě nejsi tam, kde chceš být. Ale už nejsi tam, kde jsi začal.",
-  "Zvedni to pro sebe. Ne pro zrcadlo.",
-  "Každá kapka potu je investice.",
-  "Těžké série dělají lehčí život.",
-  "Udělej dnes to, co tvoje včerejší já vzdalo.",
-  "Únava je jen signál, že to funguje.",
-  "Hlava rozhoduje. Tělo poslechne.",
-  "Chceš výsledky, které ostatní nemají? Dělej, co ostatní nedělají.",
-  "Velké věci se skládají z malých opakování.",
-  "Nevzdávej sérii v půlce. Tam teprve začíná.",
-  "Přišel jsi. Tak to odcvič pořádně.",
-  "Tvoje jediná konkurence je ten v zrcadle.",
-  "Lepší pomalý pokrok než žádný.",
-  "Neodcházej s pocitem, že jsi mohl víc.",
-  "Tady se nesoudí. Tady se maká.",
-  "Kde je vůle, je i další opakování.",
-  "Dnes zaseješ sílu, kterou za měsíc sklidíš.",
-  "Kdo vydrží, vyhraje.",
-  "Dobrá technika, plné soustředění, žádné výmluvy.",
-  "Silný není ten, kdo nepadá, ale ten, kdo se zvedne a jde zpátky k čince.",
-  "Každý trénink je cihla. Postav si to.",
-  "Jeden trénink nic nezmění. Sto tréninků změní všechno.",
-  "Až budeš chtít skončit, vzpomeň si, proč jsi začal.",
-  "Teď ne telefon. Teď další série."
- ];
-const MOT = { open: false, rest: false };
-function motShuffle(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function openMot() {
-  let el = $('#mot'); if (!el) { el = document.createElement('div'); el.id = 'mot'; el.className = 'mot'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Motivace'); document.body.appendChild(el); }
-  const people = motShuffle(MOT_PEOPLE), texts = motShuffle(MOT_TEXTS);
-  MOT.open = true; MOT.rest = !!restEnd && !restDone;
-  document.documentElement.classList.add('tour-on');
-  el.innerHTML = `<div class="mot-top"><div class="mot-rest" id="mot-rest"></div><button class="icon-btn mot-x" data-act="motx" aria-label="Zavřít motivaci">✕</button></div>
-    <div class="mot-feed" id="mot-feed">${people.map((p, i) => `<section class="mot-s">
-      <img src="${p.img}" alt="${esc(p.n || 'Kulturista v póze')}" style="object-position:${p.pos || '50% 28%'}" ${i > 1 ? 'loading="lazy"' : ''} referrerpolicy="no-referrer" onerror="this.closest('.mot-s').classList.add('noimg')">
-      <div class="mot-c">
-        ${p.n ? `<div class="mot-n">${esc(p.n)}</div>` : ''}${p.f ? `<div class="mot-t">${esc(p.f)}</div>` : ''}
-        <p class="mot-q">${esc(texts[i % texts.length])}</p>
-        <a class="mot-cr" href="${p.page}" target="_blank" rel="noopener">Foto: ${esc(p.a)} · ${esc(p.l)} · Wikimedia Commons</a>
-      </div>${i === 0 ? '<div class="mot-hint">přejeď nahoru ↑</div>' : ''}</section>`).join('')}</div>
-    <div class="mot-go" id="mot-go"></div>`;
-  motTick();
-}
-function closeMot(toWork) {
-  $('#mot')?.remove(); MOT.open = false; document.documentElement.classList.remove('tour-on');
-  if (toWork) { restEnd = 0; restDone = false; $('#rest').classList.add('hidden'); const nx = $('.exc .set:not(.ok)') || $('.exc .cd-clock'); nx?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-}
-// voláno z tickTimers: odpočet pauzy nahoře, po jejím konci velké „Jde se makat!“
-function motTick() {
-  if (!MOT.open) return;
-  const r = $('#mot-rest'), go = $('#mot-go'); if (!r || !go) return;
-  const running = !!restEnd && !restDone, left = running ? Math.max(0, (restEnd - now()) / 1000) : 0;
-  if (running) MOT.rest = true;
-  r.innerHTML = running ? `<span class="mot-rl">Pauza</span><b>${mmss(Math.ceil(left))}</b><i style="width:${(100 * left / (restTotal || 1)).toFixed(1)}%"></i>` : '';
-  r.classList.toggle('on', running);
-  const showGo = MOT.rest && !running;
-  if (showGo && !go.classList.contains('on')) { go.innerHTML = '<button class="btn p big mot-gob" data-act="motgo">Jde se makat! →</button>'; go.classList.add('on'); vib([60, 40, 60]); }
-  if (!showGo && !MOT.rest && !go.innerHTML) go.innerHTML = '<button class="btn mot-back" data-act="motgo">Zpět k tréninku</button>';
-}
 
 function weekStats() {
   const ws = startOfWeek(now());
@@ -2753,25 +2941,35 @@ function vTrain() {
   }
   const items = w.it.map((it, i) => exCard(w, it, i)).join('');
   return `<div class="wo-head"><div><div class="kicker">Trénink běží</div><div class="timer" id="wo-timer">0:00</div></div>
-      <div class="wo-tools"><input type="datetime-local" class="wo-dt" data-f="wdate" value="${esc(w.d)}" aria-label="Datum a čas začátku tréninku"><button class="icon-btn mot-btn" data-act="mot" aria-label="Motivace"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button></div></div>
+      <div class="wo-tools"><input type="datetime-local" class="wo-dt" data-f="wdate" value="${esc(w.d)}" aria-label="Datum a čas začátku tréninku"></div></div>
     ${items || '<div class="empty">Přidej první cvik.</div>'}
     <button class="btn wide big" data-act="pick" style="margin-bottom:10px">＋ Přidat cvik</button>
     <div class="row"><button class="btn p wide big" data-act="finish">✓ Dokončit trénink</button></div>
     <div class="row" style="margin-top:8px"><button class="btn ghost wide sm" data-act="discard">Zahodit trénink</button></div>`;
 }
-const setTxt = (s, ex) => isCardio(ex) ? cdTxt(s, ex) : `${s.w > 0 ? fmt(s.w, 2) + '×' : ''}${s.r}${ex.unit && !(s.w > 0) ? ' ' + ex.unit : ''}${s.q === 0 ? '<span class="f-mark">S</span>' : s.q != null ? `<i class="qd" style="--dc:${diffOf(s.q).c}" title="${diffOf(s.q).l}"></i>` : ''}`;
+const setTxt = (s, ex) => isCardio(ex) ? cdTxt(s, ex) : `${s.wu ? '<span class="wu-mark">R</span>' : ''}${s.w > 0 ? kgOf(ex, s.w) + '×' : ''}${s.r}${ex.unit && !(s.w > 0) ? ' ' + ex.unit : ''}${s.q === 0 ? '<span class="f-mark">S</span>' : s.q != null ? `<i class="qd" style="--dc:${diffOf(s.q).c}" title="${diffOf(s.q).l}"></i>` : ''}`;
 const topSet = sets => sets.reduce((a, s) => s.w > a.w || (s.w === a.w && s.r > a.r) ? s : a, sets[0]);
-function recoBox(rc, ex, kicker) {
+function recoBox(rc, ex, kicker, compact) {
   const timed = ex.unit === 's';
   const lab = kicker || { up: rc.w > 0 && rc.last && Math.max(...rc.last.sets.map(s => s.w)) === 0 ? '↑ Přidej zátěž' : timed ? '↑ Prodluž' : '↑ Přidej kg', reps: timed ? '↗ Prodluž čas' : '↗ Přidej opakování', hold: '→ Drž a zopakuj', down: '↓ Uber kg', new: 'Start' }[rc.kind];
+  const cls = `reco ${rc.kind === 'down' ? 'down' : rc.kind === 'new' ? 'new' : ''}`;
+  if (rc.pyr) {
+    let k = 0;
+    const cell = x => `<div class="lad-c${x.wu ? ' wu' : ''}${x.up ? ' up' : ''}"><span>${x.wu ? 'Rozcvička' : `${++k}. série`}</span><b>${x.w > 0 ? kgOf(ex, x.w) : '–'}<small>${x.w > 0 ? ' kg' : ''}</small></b><em>× ${x.r}</em></div>`;
+    const last = rc.last ? `<div class="chg"><span>Minule</span> ${rc.last.sets.map(s => setTxt(s, ex)).join(' · ')}</div>` : '';
+    // v kartě cviku jsou čísla rovnou v sériích → jen stručně směr, minule a proč
+    if (compact) return `<div class="${cls} compact"><div class="rt"><span class="k">${lab}</span><b>${esc(rc.head)}</b></div>${last}<p>${esc(rc.txt)}</p></div>`;
+    return `<div class="${cls}"><div class="rt"><span class="k">${lab}</span>${rc.kind === 'new' ? `<b>${esc(rc.head)}</b>` : ''}</div>
+      <div class="lad">${rc.sets.map(cell).join('')}</div>${last}<p>${esc(rc.txt)}</p></div>`;
+  }
   let chg = '';
   if (rc.last) {
     const t = topSet(rc.last.sets), minR = Math.min(...rc.last.sets.filter(s => s.w === t.w).map(s => s.r));
     const dw = (rc.w ?? t.w) - t.w, dr = rc.r - minR;
-    const what = rc.kind === 'up' || rc.kind === 'down' ? `${dw > 0 ? '+' : '−'}${fmt(Math.abs(dw), 2)} kg` : dr > 0 ? `+${dr} ${unitOf(ex)} v nejslabší sérii` : 'stejná váha i opakování';
-    chg = `<div class="chg"><span>Minule</span> ${t.w > 0 ? fmt(t.w, 2) + ' kg × ' : ''}${minR}–${Math.max(...rc.last.sets.filter(s => s.w === t.w).map(s => s.r))} <span>→ Teď</span> <b>${what}</b></div>`;
+    const what = rc.kind === 'up' || rc.kind === 'down' ? `${dw > 0 ? '+' : '−'}${kgOf(ex, Math.abs(dw))} kg` : dr > 0 ? `+${dr} ${unitOf(ex)} v nejslabší sérii` : 'stejná váha i opakování';
+    chg = `<div class="chg"><span>Minule</span> ${t.w > 0 ? kgOf(ex, t.w) + ' kg × ' : ''}${minR}–${Math.max(...rc.last.sets.filter(s => s.w === t.w).map(s => s.r))} <span>→ Teď</span> <b>${what}</b></div>`;
   }
-  return `<div class="reco ${rc.kind === 'down' ? 'down' : rc.kind === 'new' ? 'new' : ''}"><div class="rt"><span class="k">${lab}</span><b>${esc(rc.head)}</b>${rc.n ? `<span class="mono muted" style="font-size:11px">${rc.n} série</span>` : ''}</div>${chg}<p>${esc(rc.txt)}</p></div>`;
+  return `<div class="${cls}"><div class="rt"><span class="k">${lab}</span><b>${esc(rc.head)}</b>${rc.n ? `<span class="mono muted" style="font-size:11px">${rc.n} série</span>` : ''}</div>${chg}<p>${esc(rc.txt)}</p></div>`;
 }
 function exHistory(ex, excludeId, limit = 8) {
   const H = sessions(ex.id, excludeId);
@@ -2797,14 +2995,16 @@ function exCard(w, it, i) {
   const rateJ = ui.rate && ui.rate.i === i ? ui.rate.j : -1;
   // vlastní váha: jen opakování, zátěž (vesta, kotouč) se přidá tlačítkem „+ kg“
   const noKg = ex.eq === 'bw' && !it.xw && !it.s.some(x => x.w > 0);
+  let k = 0;
   const rows = it.s.map((s, j) => {
     let pr = false;
-    if (s.ok && s.r > 0 && s.w > 0) { const e = e1rm(s); if (prevBest > 0 && e > run + 0.01) pr = true; run = Math.max(run, e); }
+    const no = s.wu ? 'R' : ++k;
+    if (s.ok && s.r > 0 && s.w > 0 && !s.wu) { const e = e1rm(s); if (prevBest > 0 && e > run + 0.01) pr = true; run = Math.max(run, e); }
     const d = diffOf(s.q);
-    return `<div class="set ${s.ok ? 'ok' : ''}${pr ? ' is-pr' : ''}" data-i="${i}" data-j="${j}">
-      <span class="n">${pr ? '<b class="prb">PR</b>' : j + 1}</span>
-      ${noKg ? '' : `<input inputmode="decimal" data-f="w" value="${s.w || (ex.eq === 'bw' ? '' : s.w ?? '')}" placeholder="${ex.eq === 'cardio' ? '–' : ex.eq === 'bw' ? '+kg' : 'kg'}" aria-label="Váha série ${j + 1}">`}
-      <input inputmode="numeric" data-f="r" value="${s.r ?? ''}" placeholder="${u === 'opak.' ? 'op.' : u}" aria-label="Opakování série ${j + 1}">
+    return `<div class="set ${s.ok ? 'ok' : ''}${pr ? ' is-pr' : ''}${s.wu ? ' wu' : ''}" data-i="${i}" data-j="${j}">
+      <span class="n"${s.wu ? ' title="Rozcvičovací série – nepočítá se do objemu"' : ''}>${pr ? '<b class="prb">PR</b>' : no}</span>
+      ${noKg ? '' : `<input inputmode="decimal" data-f="w" value="${s.w ? String(+inW(ex, s.w).toFixed(2)).replace('.', ',') : (ex.eq === 'bw' ? '' : s.w ?? '')}" placeholder="${ex.eq === 'cardio' ? '–' : ex.eq === 'bw' ? '+kg' : 'kg'}" aria-label="Váha – ${s.wu ? 'rozcvička' : `${no}. série`}">`}
+      <input inputmode="numeric" data-f="r" value="${s.r ?? ''}" placeholder="${u === 'opak.' ? 'op.' : u}" aria-label="Opakování – ${s.wu ? 'rozcvička' : `${no}. série`}">
       <button class="diff ${d ? 'on' : ''}${rateJ === j ? ' open' : ''}" data-act="rate" ${d ? `style="--dc:${d.c}"` : ''} aria-label="Náročnost série ${j + 1}">${d ? d.l : 'náročnost'}</button>
       <button class="chk" data-act="ok" aria-label="Série hotová"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></button>
     </div>${rateJ === j ? `<div class="rate" data-j="${j}" role="group" aria-label="Jak těžká byla série?">${DIFF.map(x => `<button class="${s.q === x.q ? 'on' : ''}" style="--dc:${x.c}" data-act="q" data-q="${x.q}"><b>${x.l}</b><span>${x.s}</span></button>`).join('')}</div>` : ''}`;
@@ -2813,12 +3013,12 @@ function exCard(w, it, i) {
   const nextSet = it.s.find(x => !x.ok) || it.s[it.s.length - 1];
   const tw = nextSet && nextSet.w > 0 ? nextSet.w : 0;
   const pls = ex.eq === 'barbell' && tw ? platesFor(tw, S.set.bar) : null;
-  const wu = !it.s.some(x => x.ok) ? warmup(ex, tw) : null;
+  const wu = !it.s.some(x => x.ok || x.wu) ? warmup(ex, tw) : null;
   return `<div class="exc" data-i="${i}">
     <div class="exc-h"><button data-act="detail" data-ex="${ex.id}" aria-label="Ukázka cviku">${figSvg(ex, 'fig-mini')}</button>
-      <div class="nm"><b>${esc(ex.n)}</b><span>${ex.g.toUpperCase()} · ${ex.lo}–${ex.hi} ${u} · ${eqLabel(ex)}</span></div>
+      <div class="nm"><b>${esc(ex.n)}</b><span>${ex.g} · ${ex.lo}–${ex.hi} ${u} · ${eqLabel(ex)}</span></div>
       <button class="icon-btn" data-act="cardmenu" aria-label="Možnosti cviku">⋯</button></div>
-    ${recoBox(rc, ex)}
+    ${recoBox(rc, ex, null, true)}
     ${pin ? `<div class="xnote"><span>Poznámka</span>${esc(pin)}</div>` : ''}
     <div class="ctabs"><button class="${open === 'hist' ? 'on' : ''}" data-act="ctab" data-t="hist">Historie${nH ? ` (${nH})` : ''}</button><button class="${open === 'note' ? 'on' : ''}" data-act="ctab" data-t="note">Poznámky${it.note ? ' •' : ''}</button></div>
     ${open === 'hist' ? `<div class="cpanel">${exHistory(ex, w.id, 5)}</div>` : ''}
@@ -2827,8 +3027,8 @@ function exCard(w, it, i) {
       <label class="field" style="margin:0"><span class="help">K dnešnímu tréninku – uloží se do historie</span><textarea data-f="itnote" rows="2" placeholder="např. bolelo rameno, šlo to lehce…">${esc(it.note || '')}</textarea></label>
       ${photoStrip(exPh, ex.id)}</div>` : ''}
     ${exPh.length && open !== 'note' ? `<div class="thumbs mini">${exPh.slice(0, 4).map(p => `<button class="ph" data-act="photo" data-id="${p.id}"><img src="${p.thumb}" alt="Fotka ke cviku"></button>`).join('')}</div>` : ''}
-    ${wu && wu.length ? `<details class="warm"><summary>Rozcvičení · ${pl(wu.length, 'série', 'série', 'sérií')}</summary><div>${wu.map(([x, r]) => `${fmt(x, 2)} kg × ${r}`).join(' · ')}</div><p>Rozcvičovací série neodškrtávej – do objemu se nepočítají.</p></details>` : ''}
-    <div class="sets${noKg ? ' nokg' : ''}"><div class="set-h"><span>#</span>${noKg ? '' : `<span>${ex.eq === 'bw' ? '+kg' : 'kg'}</span>`}<span>${unitHead(ex)}</span><span>náročnost</span><span></span></div>${rows}</div>
+    ${wu && wu.length ? `<details class="warm"><summary>Rozcvičení · ${pl(wu.length, 'série', 'série', 'sérií')}</summary><div>${wu.map(([x, r]) => `${kgOf(ex, x)} kg × ${r}`).join(' · ')}</div><p>Rozcvičovací série neodškrtávej – do objemu se nepočítají.</p></details>` : ''}
+    <div class="sets${noKg ? ' nokg' : ''}"><div class="set-h"><span>#</span>${noKg ? '' : `<span>${ex.eq === 'bw' ? '+kg' : kgUnit(ex)}</span>`}<span>${unitHead(ex)}</span><span>náročnost</span><span></span></div>${rows}</div>
     ${pls ? `<div class="plates" title="Kotouče na každou stranu osy"><span>${fmt(tw, 2)} kg →</span>${pls.out.length ? pls.out.map(x => `<i class="pl p${String(x).replace('.', '_')}">${fmt(x, 2)}</i>`).join('') : '<em>jen osa</em>'}<i class="bar"></i><em>osa ${fmt(S.set.bar, 1)} kg${pls.rest > 0.01 ? ' · přesně nejde' : ''}</em></div>` : ''}
     <div class="set-actions"><button class="btn sm" data-act="addset">＋ Série</button><button class="btn sm ghost" data-act="rmset">− Série</button>${ex.eq === 'bw' && !it.s.some(x => x.w > 0) ? `<button class="btn sm ghost kgb" data-act="xw" title="${noKg ? 'Přidat zátěž – vesta, kotouč, opasek' : 'Skrýt zátěž'}">${noKg ? '＋ kg' : '− kg'}</button>` : ''}</div>
     ${i === 0 && !it.s.some(x => x.q != null) ? '<div class="legend-rir">Po odškrtnutí série vyber, jak byla těžká – podle toho se plánuje další přetížení.</div>' : ''}
@@ -2863,7 +3063,9 @@ function cardMenu(i) {
       <button data-act="swapex" data-i="${i}"><b>⇄ Vyměnit cvik</b><span>Stroj je obsazený? Vyber náhradu na stejné svaly.</span></button>
       ${i > 0 ? `<button data-act="mvex" data-i="${i}" data-d="-1"><b>↑ Posunout výš</b></button>` : ''}
       ${i < w.it.length - 1 ? `<button data-act="mvex" data-i="${i}" data-d="1"><b>↓ Posunout níž</b></button>` : ''}
+      ${!isBW(ex) && !isCardio(ex) && !it.s.some(x => x.wu) ? `<button data-act="addwu" data-i="${i}"><b>＋ Rozcvičovací série</b><span>Lehčí série na začátek – do objemu ani doporučení se nepočítá.</span></button>` : ''}
       <button data-act="detail" data-ex="${ex.id}"><b>Technika a historie</b><span>Animace, svaly, poznámky a fotky.</span></button>
+      ${canSide(ex) ? `<button data-act="side" data-ex="${ex.id}" data-v="${sideOne(ex) ? 'sum' : 'one'}"><b>Zápis váhy: ${sideOne(ex) ? 'jedna strana' : 'součet stran'}</b><span>Přepnout na ${sideOne(ex) ? 'součet obou stran' : 'jednu stranu (počítá se × 2)'} – stroj s nezávislými rameny.</span></button>` : ''}
       <button class="danger" data-act="rmex" data-i="${i}"><b>✕ Odebrat z tréninku</b></button>
     </div>`);
 }
@@ -2877,9 +3079,10 @@ function swapSheet(i) {
 }
 function newSetsFor(ex, w, n) {
   if (isCardio(ex)) return [];
-  const rc = recommend(ex, w.id);
+  const rc = recommend(ex, w.id, n);
+  if (rc.pyr) return rc.sets.map(x => ({ w: x.w, r: x.r, q: null, ok: false, p: x.w, e: 1, ...(x.wu ? { wu: 1 } : {}) }));
   const sw = rc.w ?? (isBW(ex) ? 0 : null);
-  return Array.from({ length: n || rc.n }, () => ({ w: sw, r: rc.r, q: null, ok: false }));
+  return Array.from({ length: n || rc.n }, () => ({ w: sw, r: rc.r, q: null, ok: false, e: 1 }));
 }
 
 /* ── Generátor tréninku ──
@@ -2969,13 +3172,15 @@ function startPlan() {
 }
 
 /* ── Knihovna cviků ── */
+function libList() {
+  const list = exSearch(allEx().filter(e => ui.libGroup === 'Vše' || e.g === ui.libGroup), ui.libQ);
+  return list.map(e => `<button class="lib-it" data-act="detail" data-ex="${e.id}">${figSvg(e)}<b>${esc(e.n)}</b><span>${e.g} · ${rangeTxt(e)}</span></button>`).join('') || `<div class="empty">Nic nenalezeno${ui.libGroup !== 'Vše' ? ` v partii ${esc(ui.libGroup)}` : ''}.</div>`;
+}
 function vLib() {
-  const q = ui.libQ.toLowerCase();
-  const list = allEx().filter(e => (ui.libGroup === 'Vše' || e.g === ui.libGroup) && exMatch(e, q));
   return `<div class="kicker">${allEx().length} cviků</div><h1 class="title">Cviky<span class="d">.</span></h1>
-    <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input data-f="libq" placeholder="Hledat cvik…" value="${esc(ui.libQ)}"></div>
+    ${searchBox('libq', 'Hledat cvik, sval, stroj…', ui.libQ)}
     <div class="chips" style="margin-bottom:14px">${['Vše', ...GROUPS].map(g => `<button class="chip ${ui.libGroup === g ? 'on' : ''}" data-act="libg" data-g="${g}">${g}</button>`).join('')}</div>
-    <div class="lib">${list.map(e => `<button class="lib-it" data-act="detail" data-ex="${e.id}">${figSvg(e)}<b>${esc(e.n)}</b><span>${e.g.toUpperCase()} · ${rangeTxt(e)}</span></button>`).join('') || '<div class="empty">Nic nenalezeno.</div>'}</div>`;
+    <div class="lib" id="lib-list">${libList()}</div>`;
 }
 function detailSheet(id) {
   const ex = getEx(id), w = openWorkout();
@@ -2989,7 +3194,7 @@ function detailSheet(id) {
     <div class="mtags">${ex.m.map(m => `<span class="mtag p">${MUSCLE[m]}</span>`).join('')}${(ex.m2 || []).map(m => `<span class="mtag">${MUSCLE[m]}</span>`).join('')}</div>
     ${ex.tips ? `<h2 class="sec">Technika</h2><ul class="tips">${ex.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
     <h2 class="sec">Tvoje data</h2>
-    ${dbN(ex) ? `<p class="note" style="margin-bottom:10px">${dbN(ex) === 2 ? 'Cvičíš se dvěma jednoručkami → zapisuj <b>součet obou</b> (2 × 12 kg = 24 kg).' : 'Cvičíš s jednou jednoručkou → zapisuj <b>váhu jedné</b>.'}</p>` : ''}
+    ${kgModeUI(ex)}
     <div class="kv"><div class="stat"><div class="v">${isCardio(ex) ? rangeTxt(ex).replace(' min', '') : ex.lo + '–' + ex.hi}</div><div class="l">rozsah ${unitOf(ex)}</div></div>
       <div class="stat"><div class="v">${best.v ? fmt(best.v, 1) : '–'}</div><div class="l">${isBW(ex) ? 'rekord' : 'odhad 1RM'}</div></div>
       <div class="stat"><div class="v">${H.length}</div><div class="l">tréninků</div></div></div>
@@ -3006,18 +3211,23 @@ function detailSheet(id) {
       ${w ? (inW ? '<button class="btn wide" disabled style="opacity:.5">Už je v tréninku</button>' : `<button class="btn p wide big" data-act="addex" data-ex="${ex.id}">＋ Přidat do tréninku</button>`) : `<button class="btn p wide big" data-act="startwith" data-ex="${ex.id}">▶ Začít trénink s tímto cvikem</button>`}
       ${H.length ? `<button class="btn wide" data-act="toprog" data-ex="${ex.id}">Graf progresu</button>` : ''}
       ${ex.custom ? `<button class="btn danger wide sm" data-act="delcx" data-ex="${ex.id}">Smazat vlastní cvik</button>` : ''}
-    </div>`);
+    </div>`, 'detail');
 }
-function pickSheet() {
-  const w = openWorkout(); if (!w) return;
-  const q = ui.pickQ.toLowerCase();
+// doporučení v seznamu se počítá jen jednou za otevření (při psaní by se jinak přepočítávalo u všech cviků)
+const pickRc = (e, w) => { const m = ui.pickRc || (ui.pickRc = new Map()); if (!m.has(e.id)) m.set(e.id, recommend(e, w.id)); return m.get(e.id); };
+function pickList() {
+  const w = openWorkout(); if (!w) return '';
   const used = new Set(w.it.map(i => i.ex));
-  const list = allEx().filter(e => !used.has(e.id) && (ui.pickGroup === 'Vše' || e.g === ui.pickGroup) && exMatch(e, q));
-  const html = `<h3>Přidat cvik</h3>
-    <div class="search" style="margin-top:12px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input data-f="pickq" placeholder="Hledat…" value="${esc(ui.pickQ)}"></div>
+  const list = exSearch(allEx().filter(e => !used.has(e.id) && (ui.pickGroup === 'Vše' || e.g === ui.pickGroup)), ui.pickQ);
+  return list.map(e => { const rc = pickRc(e, w); return `<button class="pick" data-act="addex" data-ex="${e.id}">${figSvg(e, 'static')}<div><b>${esc(e.n)}</b><span>${e.g}${rc.kind !== 'new' ? ' · příště ' + esc(rc.head) : ''}</span></div></button>`; }).join('') || '<div class="empty">Nic dalšího.</div>';
+}
+function pickSheet(keepRc) {
+  const w = openWorkout(); if (!w) return;
+  if (!keepRc) ui.pickRc = null;
+  openSheet(`<h3>Přidat cvik</h3>
+    <div style="margin-top:12px">${searchBox('pickq', 'Hledat cvik, sval, stroj…', ui.pickQ)}</div>
     <div class="chips">${['Vše', ...GROUPS].map(g => `<button class="chip ${ui.pickGroup === g ? 'on' : ''}" data-act="pickg" data-g="${g}">${g}</button>`).join('')}</div>
-    <div class="pick-list">${list.map(e => { const rc = recommend(e, w.id); return `<button class="pick" data-act="addex" data-ex="${e.id}">${figSvg(e, 'static')}<div><b>${esc(e.n)}</b><span>${e.g.toUpperCase()}${rc.kind !== 'new' ? ' · příště ' + esc(rc.head) : ''}</span></div></button>`; }).join('') || '<div class="empty">Nic dalšího.</div>'}</div>`;
-    openSheet(html);
+    <div class="pick-list" id="pick-list">${pickList()}</div>`);
 }
 
 /* ── Historie ── */
@@ -3033,7 +3243,7 @@ function histItem(w, expandable = true) {
       <div class="dt"><b>${t.getDate()}</b><span>${t.toLocaleDateString('cs-CZ', { month: 'short' })}</span></div>
       <div class="sm"><b>${esc(groups || 'Bez cviků')}</b><span>${pl(exs.length, 'cvik', 'cviky', 'cviků')} · ${pl(sets, 'série', 'série', 'sérií')} · ${fmtInt(vol)} kg${dur && dur > 0 && dur < 600 ? ` · ${dur} min` : ''}${w.rpe ? ` · <span style="color:${rpeColor(w.rpe)}">RPE ${w.rpe}</span>` : ''}</span></div>
       <span class="mono muted" style="font-size:12px">${open ? '−' : '+'}</span></button>
-    ${open ? `<div class="hist-body">${exs.map(i => { const ex = getEx(i.ex); return `<div class="hist-ex"><b>${esc(ex.n)}</b><div>${doneSets(i).map(s => isCardio(ex) ? cdTxt(s, ex) : `${s.w > 0 ? fmt(s.w, 2) + ' kg × ' : ''}${s.r}${ex.unit ? ' ' + ex.unit : ''}${s.q != null ? ` <span class="dq" style="--dc:${diffOf(s.q).c}">${diffOf(s.q).l}</span>` : ''}`).join('<br>')}${i.note ? `<br><i class="muted">„${esc(i.note)}“</i>` : ''}</div></div>`; }).join('')}
+    ${open ? `<div class="hist-body">${exs.map(i => { const ex = getEx(i.ex); return `<div class="hist-ex"><b>${esc(ex.n)}</b><div>${doneSets(i).map(s => isCardio(ex) ? cdTxt(s, ex) : `${s.w > 0 ? kgOf(ex, s.w) + ' kg × ' : ''}${s.r}${ex.unit ? ' ' + ex.unit : ''}${s.q != null ? ` <span class="dq" style="--dc:${diffOf(s.q).c}">${diffOf(s.q).l}</span>` : ''}`).join('<br>')}${i.note ? `<br><i class="muted">„${esc(i.note)}“</i>` : ''}</div></div>`; }).join('')}
       ${w.note ? `<p class="note" style="margin-top:8px">${esc(w.note)}</p>` : ''}
       <div class="row" style="margin-top:12px"><button class="btn sm wide" data-act="share" data-id="${w.id}">Sdílet obrázek</button><button class="btn sm wide" data-act="repeat" data-id="${w.id}">↻ Zopakovat</button></div>
       <div class="row" style="margin-top:8px"><button class="btn sm wide" data-act="editw" data-id="${w.id}">Upravit</button><button class="btn sm danger wide" data-act="delw" data-id="${w.id}">Smazat</button></div></div>` : ''}</div>`;
@@ -3090,7 +3300,7 @@ function vProg() {
     <div style="margin-top:12px">${recoBox(rc, ex)}</div>
     <h2 class="sec">Tabulka</h2>
     <div class="card" style="padding:4px 12px"><table class="tbl"><thead><tr><th>Datum</th><th>Série</th><th class="r">${bw ? 'Max' : '1RM'}</th></tr></thead><tbody>
-      ${H.map(h => `<tr><td class="mono">${dShort(h.d)}</td><td>${h.sets.map(s => `${s.w > 0 ? fmt(s.w, 2) + '×' : ''}${s.r}${s.q === 0 ? '<span class="f-mark">S</span>' : ''}`).join(' ')}</td><td class="r">${bw ? Math.max(...h.sets.map(s => s.r)) : fmt(bestE1(h.sets), 1)}</td></tr>`).join('')}
+      ${H.map(h => `<tr><td class="mono">${dShort(h.d)}</td><td>${h.sets.map(s => `${s.w > 0 ? kgOf(ex, s.w) + '×' : ''}${s.r}${s.q === 0 ? '<span class="f-mark">S</span>' : ''}`).join(' ')}</td><td class="r">${bw ? Math.max(...h.sets.map(s => s.r)) : fmt(bestE1(h.sets), 1)}</td></tr>`).join('')}
     </tbody></table></div>
     <h2 class="sec">Série týdně podle partie</h2>
     <p class="note" style="margin:-4px 0 10px">Pás = doporučených 10–20 pracovních sérií na partii za týden.</p>
@@ -3108,7 +3318,7 @@ function mountProg() {
     const f = h.sets.some(s => s.q === 0);
     const x = new Date(h.d).getTime();
     if (m === 'e1') return { x, y: bestE1(h.sets), f, tip: h.sets.length + ' sérií' };
-    if (m === 'top') { const t = h.sets.reduce((a, s) => s.w > a.w || (s.w === a.w && s.r > a.r) ? s : a, h.sets[0]); return { x, y: t.w, f, tip: `× ${t.r}` }; }
+    if (m === 'top') { const t = h.sets.reduce((a, s) => s.w > a.w || (s.w === a.w && s.r > a.r) ? s : a, h.sets[0]); return { x, y: inW(ex, t.w), f, tip: `× ${t.r}` }; }
     if (m === 'vol') return { x, y: h.sets.reduce((a, s) => a + s.w * s.r, 0), f, tip: h.sets.length + ' sérií' };
     if (m === 'reps') return { x, y: Math.max(...h.sets.map(s => s.r)), f };
     return { x, y: h.sets.reduce((a, s) => a + s.r, 0), f, tip: h.sets.length + ' sérií' };
@@ -3119,12 +3329,13 @@ function mountProg() {
 
 const HOWTO = `<div class="card how">
   <p><b>Dvojitá progrese.</b> V rozsahu opakování nejdřív přidáváš opakování, váhu až nad horní hranicí. Přidávat opakování i váhu vede k podobnému růstu svalů (Plotkin a kol., 2022).</p>
+  <p><b>Pyramida (výchozí).</b> Po lehčí rozcvičovací sérii jde váha v každé sérii nahoru a opakování dolů – rozsah cviku se rozloží od horní hranice k dolní (8–12 ve 3 sériích = 12 / 10 / 8). Každá série má vlastní progresi: jakmile dáš její cíl s rezervou, přidá se jí váha; kolik, spočítá aplikace z odhadu 1RM té série tak, aby opakování nespadla víc než o 1 pod cíl. Rozcvička se do objemu ani doporučení nepočítá. Styl jde přepnout v Nastavení na stejnou váhu ve všech sériích – pak platí odstavce níž.</p>
   <p><b>Kdy přidat váhu.</b> Až všechny série zvládneš na horní hranici s rezervou – zhruba 1–2 opakování navíc. Krok 2–10 % (ACSM, 2009). Když by krok byl víc než 10 % (malé jednoručky), aplikace chce nejdřív o 2 opakování víc.</p>
   <p><b>Ne každý trénink.</b> Když horní hranici dáš až v selhání, musíš ji potvrdit ještě jednou. Po slabším dni (−5 % a víc) se nepřidává. U pokročilých jsou přírůstky pomalejší – to je normální.</p>
   <p><b>Náročnost série.</b> Po každé sérii vybereš, jak byla těžká: Lehká (4+ opakování v rezervě), Střední (3), Těžká (2), Na hraně (1), Selhání. Z toho se počítá odhad 1RM a plánuje přetížení – lehké série posunou váhu rychleji, série na hraně a v selhání ji drží. Odhad rezervy je u zkušenějších přesnější a nejlepší je těsně u selhání (Zourdos a kol., 2016).</p>
   <p><b>Selhání není nutné.</b> Pro růst svalů pomáhá končit blízko selhání, samotné selhání přidá jen málo; síla na blízkosti k selhání skoro nezávisí (Refalo a kol., 2023; Robinson a kol., 2024). Proto cíl RIR 1–2 u těžkých cviků.</p>
   <p><b>Stagnace.</b> Tři tréninky bez zlepšení a se selháním = lehčí týden (~90 % váhy, o sérii méně), ne pauza – úplná týdenní pauza v jedné studii mírně snížila nárůst síly (Coleman a kol., 2024; Bell a kol., 2023).</p>
-  <p><b>Váha u jednoruček.</b> S jednou jednoručkou (přítah v opoře, výpony) zapisuj její váhu. Se dvěma (tlaky, bicepsový zdvih, upažování) zapisuj součet obou – 2 × 12 kg = 24 kg. Pod názvem cviku vždy vidíš, co se zapisuje.</p>
+  <p><b>Zápis váhy.</b> Zapisuješ tak, jak nakládáš: u dvou jednoruček váhu jedné (30 kg) a do objemu, 1RM i doporučení se počítá obě (60 kg). U strojů a kladek s nezávislými rameny si v detailu cviku (nebo v nabídce ⋯) zvolíš zápis za jednu stranu, nebo součet – počítá se vždy celková zátěž. Pod názvem cviku vidíš, co se zapisuje.</p>
   <p><b>Objem.</b> Víc sérií týdně = víc růstu, s klesajícím přínosem (Pelland a kol., 2024). Orientačně 10–20 sérií na partii týdně.</p>
   <p class="note"><a href="https://peerj.com/articles/14142" target="_blank" rel="noopener">Plotkin 2022</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/19204579/" target="_blank" rel="noopener">ACSM 2009</a> · <a href="https://openrepository.aut.ac.nz/items/78679612-6ff4-4d00-95d1-7920d072a760" target="_blank" rel="noopener">Refalo 2023</a> · <a href="https://doi.org/10.1007/s40279-024-02069-2" target="_blank" rel="noopener">Robinson 2024</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/38274324/" target="_blank" rel="noopener">Coleman 2024</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10511399/" target="_blank" rel="noopener">Bell 2023</a> · <a href="https://sportrxiv.org/index.php/server/preprint/view/460" target="_blank" rel="noopener">Pelland 2024</a></p>
 </div>`;
@@ -3211,6 +3422,10 @@ function vSet() {
     </div>
     <h2 class="sec">Trénink</h2>
     <div class="card stack">
+      <div class="field" style="margin:0"><label>Doporučení vah</label>
+        <div class="seg">${[['pyr', 'Pyramida'], ['straight', 'Stejná váha']].map(([v, l]) => `<button class="${(S.set.style || 'pyr') === v ? 'on' : ''}" data-act="style" data-v="${v}">${l}</button>`).join('')}</div></div>
+      <p class="note">${(S.set.style || 'pyr') === 'pyr' ? 'Každá série má vlastní váhu: od lehčí s víc opakováními po nejtěžší s nejmíň (8–12 → 12 / 10 / 8). Váha se přidává po sériích, jakmile dáš jejich cíl s rezervou.' : 'Všechny pracovní série se stejnou váhou; přidává se, až dáš horní hranici rozsahu ve všech sériích.'}</p>
+      <label class="check" style="margin:0"><input type="checkbox" data-f="wu" ${S.set.wu !== false ? 'checked' : ''}> Rozcvičovací série u vícekloubových cviků</label>
       <div class="kv" style="grid-template-columns:repeat(2,1fr)">
         <label class="field" style="margin:0"><span class="help">Pauza – vícekloubové (s)</span><input inputmode="numeric" data-f="rest" value="${S.set.rest}"></label>
         <label class="field" style="margin:0"><span class="help">Pauza – izolované a kondice (s)</span><input inputmode="numeric" data-f="restiso" value="${S.set.restIso}"></label>
@@ -3226,8 +3441,6 @@ function vSet() {
     <div class="card stack">
       <button class="btn p wide" data-act="tour">▶ Spustit průvodce aplikací</button>
       <button class="btn wide" data-act="report">Nahlásit problém nebo nápad</button>
-      ${typeof DeviceMotionEvent !== 'undefined' ? `<label class="check" style="margin:0"><input type="checkbox" data-f="shake" ${shakeOn() ? 'checked' : ''}> Otevřít hlášení zatřesením telefonu</label>
-      <p class="note">Zatřes telefonem kdekoli v aplikaci, napiš, co se stalo, a klidně přidej fotku. ${needsMotionPerm() ? 'iPhone se při zapnutí zeptá na povolení pohybu a může se ptát i po novém spuštění aplikace.' : ''}</p>` : ''}
     </div>
     <h2 class="sec">Podpořit aplikaci</h2>
     <div class="card stack don">
@@ -3282,7 +3495,6 @@ function tickTimers() {
   if (!S) return;
   const w = openWorkout(), el = $('#wo-timer');
   if (w && el) { const st = new Date(w.d).getTime(); el.textContent = mmss(Math.max(0, (now() - st) / 1000)); }
-  motTick();
   if (w) $$('.cd-t[data-cdi]').forEach(c => { const it = w.it[+c.dataset.cdi]; if (it && it.t0) c.textContent = mmss(cdElapsed(it) / 1000); });
   if (restEnd) {
     const left = Math.max(0, (restEnd - now()) / 1000);
@@ -3308,7 +3520,7 @@ function finishWorkout() {
   const w = openWorkout(); if (!w) return;
   const prev = {};
   w.it.forEach(i => { prev[i.ex] = Math.max(0, ...sessions(i.ex, w.id).map(h => bestE1(h.sets))); });
-  w.it.forEach(i => { if (isCardio(getEx(i.ex))) cdAutoSave(i); delete i.t0; delete i.acc; delete i.sp; i.s = doneSets(i); });
+  w.it.forEach(i => { if (isCardio(getEx(i.ex))) cdAutoSave(i); delete i.t0; delete i.acc; delete i.sp; i.s = loggedSets(i); });
   w.it = w.it.filter(i => i.s.length);
   if (!w.it.length) { if (!confirm('Žádná série není odškrtnutá. Zahodit trénink?')) { return; } w.del = true; touch(w); commit(true); return; }
   w.open = false; w.end = Math.max(now(), new Date(w.d).getTime()); delete w.orig; touch(w);
@@ -3325,7 +3537,7 @@ const rpeLabel = v => v ? `<b style="color:${rpeColor(v)}">${v}/10 · ${RPE_L[v]
 function summarySheet(wid, prs = []) {
   const w = S.w.find(x => x.id === wid); if (!w) return;
   const dur = Math.max(1, Math.round((w.end - new Date(w.d).getTime()) / 60000));
-  const sets = w.it.reduce((a, i) => a + i.s.length, 0), vol = w.it.reduce((a, i) => a + i.s.reduce((b, x) => b + x.w * x.r, 0), 0);
+  const sets = w.it.reduce((a, i) => a + doneSets(i).length, 0), vol = w.it.reduce((a, i) => a + doneSets(i).reduce((b, x) => b + x.w * x.r, 0), 0);
   const rows = w.it.map(it => {
     const ex = getEx(it.ex), e = bestE1(it.s), prev = sessions(ex.id, w.id)[0], pe = prev ? bestE1(prev.sets) : 0;
     const pct = pe && e ? (e / pe - 1) * 100 : null;
@@ -3381,7 +3593,7 @@ document.addEventListener('click', async e => {
     case 'planback': planSheet(); break;
     case 'startwith': closeSheet(); startWorkout(b.dataset.ex); break;
     case 'pick': ui.pickQ = ''; pickSheet(); break;
-    case 'pickg': ui.pickGroup = b.dataset.g; pickSheet(); break;
+    case 'pickg': ui.pickGroup = b.dataset.g; pickSheet(true); break;
     case 'addex': {
       if (!w) return;
       const ex = getEx(b.dataset.ex);
@@ -3404,7 +3616,19 @@ document.addEventListener('click', async e => {
       toast(`Odebráno: <b>${esc(getEx(gone.ex).n)}</b>`, 5000, () => { w.it.splice(i, 0, gone); touch(w); commit(true); });
       break;
     }
-    case 'addset': { const l = it.s[it.s.length - 1]; it.s.push(l ? { w: l.w, r: l.r, q: null, ok: false } : { w: null, r: null, q: null, ok: false }); touch(w); commit(); renderCard(+card.dataset.i); break; }
+    case 'addset': {
+      const ex = getEx(it.ex), l = it.s.filter(x => !x.wu).pop();
+      // pyramida: další série o krok těžší a o 2 opakování méně (nejmíň dolní hranice − 2)
+      if (l && l.p != null && pyrOn(ex) && l.w > 0) { const nw = l.w + incOf(ex); it.s.push({ w: nw, r: Math.max(1, ex.lo - 2, (l.r ?? ex.lo) - 2), q: null, ok: false, p: nw, e: 1 }); }
+      else it.s.push(l ? { w: l.w, r: l.r, q: null, ok: false, e: 1 } : { w: null, r: null, q: null, ok: false });
+      touch(w); commit(); renderCard(+card.dataset.i); break;
+    }
+    case 'addwu': {
+      const i = +b.dataset.i, x = w && w.it[i]; if (!x) break;
+      const ex = getEx(x.ex), f = x.s.find(y => !y.wu), w0 = f && f.w > 0 ? f.w : 0;
+      const ws = wuSet(ex, sessions(ex.id, w.id), w0) || { wu: 1, w: w0 ? Math.max(incOf(ex), roundTo(w0 * .5, incOf(ex))) : null, r: Math.min(20, ex.hi + 3) };
+      x.s.unshift({ ...ws, q: null, ok: false, e: 1 }); touch(w); closeSheet(); commit(true); break;
+    }
     case 'rmset': {
       if (!it.s.length) return;
       const i = +card.dataset.i, last = it.s[it.s.length - 1];
@@ -3422,6 +3646,11 @@ document.addEventListener('click', async e => {
       cdDelGo(w, ci, j); break;
     }
     case 'cddelgo': { closeDlg(); if (w) cdDelGo(w, +b.dataset.i, +b.dataset.j); break; }
+    case 'qclear': { const el = $(`input[data-f=${b.dataset.q}]`); if (el) { el.value = ''; searchInput(el); el.focus(); } break; }
+    case 'style': { S.set.style = b.dataset.v; S.setU = now(); dirty.set = true; commit(true); break; }
+    case 'side': { if (sheetKind !== 'detail') closeSheet(); sideDlg(b.dataset.ex, b.dataset.v); break; }
+    case 'sidego': { closeDlg(); sideGo(b.dataset.ex, b.dataset.fix); break; }
+    case 'dbfix': dbFixDlg(b.dataset.ex); break;
     case 'xw': { it.xw = !it.xw; touch(w); commit(); renderCard(+card.dataset.i); break; }
     case 'rate': { const i = +card.dataset.i, j = +setEl.dataset.j; ui.rate = ui.rate && ui.rate.i === i && ui.rate.j === j ? null : { i, j }; renderCard(i); break; }
     case 'q': {
@@ -3432,20 +3661,25 @@ document.addEventListener('click', async e => {
     case 'ok': {
       audioUnlock();
       const i = +card.dataset.i, j = +setEl.dataset.j, s = it.s[j], ex = getEx(it.ex);
-      const wIn = $('[data-f=w]', setEl); s.w = wIn ? num(wIn.value) : (s.w || 0); s.r = num($('[data-f=r]', setEl).value);
+      const wIn = $('[data-f=w]', setEl); s.w = wIn ? (num(wIn.value) == null ? null : num(wIn.value) * kf(ex)) : (s.w || 0); s.e = 1; s.r = num($('[data-f=r]', setEl).value);
       if (!s.ok && !(s.r > 0)) { toast('Zadej počet opakování.'); $('[data-f=r]', setEl).focus(); return; }
       if (s.w == null) s.w = 0;
       s.ok = !s.ok; touch(w); commit();
       if (s.ok) {
         vib(12);
-        it.s.slice(j + 1).forEach(n => { if (!n.ok) n.w = s.w; });   // propsat váhu do dalších sérií
+        // propsat změnu váhy do dalších sérií: pyramida posune plán o stejný rozdíl, stejná váha ji zkopíruje
+        if (!s.wu) {
+          const d = s.p != null ? s.w - s.p : 0;
+          it.s.slice(j + 1).forEach(n => { if (n.ok || n.wu) return; if (n.p != null) { if (d) n.w = Math.max(0, n.w + d); n.p = n.w; } else n.w = s.w; });
+          if (s.p != null) s.p = s.w;
+        }
         const prev = Math.max(0, ...sessions(ex.id, w.id).map(h => bestE1(h.sets)));
-        const inW = Math.max(0, ...it.s.filter((x, k) => k !== j && x.ok && x.r > 0).map(e1rm));
-        const e = e1rm(s);
+        const inW = Math.max(0, ...it.s.filter((x, k) => k !== j && x.ok && x.r > 0 && !x.wu).map(e1rm));
+        const e = s.wu ? 0 : e1rm(s);
         if (prev > 0 && e > Math.max(prev, inW) + 0.01) { toast(`🔥 Rekord! Odhad 1RM <b>${fmt(e, 1)} kg</b> <span class="muted">(dosud ${fmt(Math.max(prev, inW), 1)})</span>`, 3800); vib([30, 50, 30]); }
         ui.rate = s.q == null ? { i, j } : null;
         const nx = it.s.find(x => !x.ok), nextEx = w.it[i + 1];
-        const label = nx ? `Další: ${nx.w > 0 ? fmt(nx.w, 2) + ' kg × ' + (nx.r ?? '') : (nx.r ?? '') + ' ' + unitOf(ex)}` : nextEx ? `Další: ${getEx(nextEx.ex).n}` : 'Poslední série ✓';
+        const label = nx ? `Další: ${nx.w > 0 ? kgOf(ex, nx.w) + ' kg × ' + (nx.r ?? '') : (nx.r ?? '') + ' ' + unitOf(ex)}` : nextEx ? `Další: ${getEx(nextEx.ex).n}` : 'Poslední série ✓';
         const sec = restFor(ex); if (sec > 0) startRest(sec, label);
       } else if (ui.rate && ui.rate.i === i && ui.rate.j === j) ui.rate = null;
       renderCard(i);
@@ -3505,9 +3739,6 @@ document.addEventListener('click', async e => {
     case 'admwtog': ADM.open = ADM.open === b.dataset.id ? null : b.dataset.id; render(); break;
     case 'theme': { const id = b.dataset.id; if (!THEMES[id] || S.set.theme === id) break; S.set.theme = id; S.setU = now(); dirty.set = true; commit(); render(); vib(8); toast(`Vzhled: ${THEMES[id].n}`); break; }
     case 'report': reportSheet(); break;
-    case 'mot': openMot(); break;
-    case 'motx': closeMot(false); break;
-    case 'motgo': closeMot(true); break;
     case 'gentog': ui.genOpen = !ui.genOpen; render(); if (ui.genOpen) $('.gen-box')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); break;
     case 'mmr': ui.mmRange = b.dataset.k; render(); break;
     case 'mmsel': mmInfo(b.dataset.m); break;
@@ -3582,13 +3813,27 @@ document.addEventListener('click', async e => {
     case 'logout': if (confirm('Odhlásit se z tohoto zařízení?')) { await flush(); await auth.signOut(); } break;
   }
 });
+// Hledání: pole se při psaní nepřekresluje (klávesnice zůstává nativní), mění se jen seznam – jednou za snímek
+let searchRaf = 0;
+function searchInput(el) {
+  const f = el.dataset.f;
+  if (f === 'libq') ui.libQ = el.value; else ui.pickQ = el.value;
+  el.parentNode.querySelector('.search-x')?.classList.toggle('hidden', !el.value);
+  if (searchRaf) return;
+  searchRaf = requestAnimationFrame(() => {
+    searchRaf = 0;
+    const box = $(f === 'libq' ? '#lib-list' : '#pick-list'); if (!box) return;
+    box.innerHTML = f === 'libq' ? libList() : pickList();
+    box.scrollTop = 0;
+  });
+}
 document.addEventListener('input', e => {
   const f = e.target.dataset.f; if (!f) return;
   const w = openWorkout();
   if (f === 'w' || f === 'r') {
     const setEl = e.target.closest('.set'), card = e.target.closest('.exc'); if (!w || !setEl) return;
-    const s = w.it[+card.dataset.i].s[+setEl.dataset.j];
-    s[f] = num(e.target.value);
+    const it = w.it[+card.dataset.i], s = it.s[+setEl.dataset.j], v = num(e.target.value);
+    s[f] = f === 'w' && v != null ? v * kf(getEx(it.ex)) : v; if (f === 'w') s.e = 1;
     if (s.ok && !(s.r > 0)) { s.ok = false; setEl.classList.remove('ok'); }
     touch(w); commit();
   } else if (f === 'cdt' || f === 'cdv' || f === 'cdi') {
@@ -3608,19 +3853,14 @@ document.addEventListener('input', e => {
   else if (f === 'wnote') { const x = S.w.find(o => o.id === e.target.dataset.id); if (x) { x.note = e.target.value; touch(x); commit(); } }
   else if (f === 'pnote') { const x = (S.photos || []).find(o => o.id === e.target.dataset.id); if (x) { x.note = e.target.value; x.u = now(); dirty.photos.add(x.id); commit(); } }
   else if (f === 'cmpr') setCmp(+e.target.value);
-  else if (f === 'libq') { ui.libQ = e.target.value; const pos = e.target.selectionStart; render(); const i = $('[data-f=libq]'); i.focus(); i.setSelectionRange(pos, pos); }
-  else if (f === 'pickq') { ui.pickQ = e.target.value; const pos = e.target.selectionStart; pickSheet(); const i = $('[data-f=pickq]'); i.focus(); i.setSelectionRange(pos, pos); }
+  else if (f === 'libq' || f === 'pickq') searchInput(e.target);
 });
 document.addEventListener('change', e => {
   const f = e.target.dataset.f; if (!f) return;
   if (f === 'wdate') { const w = openWorkout(); if (w && e.target.value) { w.d = e.target.value; touch(w); commit(); } }
   else if (f === 'progex') { ui.progEx = e.target.value; render(); }
   else if (f === 'cdt') { const card = e.target.closest('.exc'); if (card) renderCard(+card.dataset.i); }
-  else if (f === 'shake') {
-    const on = e.target.checked;
-    const done = ok => { S.set.shake = ok; S.setU = now(); dirty.set = true; commit(); render(); toast(ok ? 'Zatřesením otevřeš hlášení' : on ? 'Bez povolení pohybu zatřesení nefunguje' : 'Zatřesení vypnuto'); };
-    if (on && needsMotionPerm()) askMotion().then(done); else done(on);
-  }
+  else if (f === 'wu') { S.set.wu = e.target.checked; S.setU = now(); dirty.set = true; commit(); toast(e.target.checked ? 'Rozcvička se bude navrhovat' : 'Bez rozcvičovací série'); }
   else if (['rest', 'restiso', 'goal', 'bar', 'sound'].includes(f)) {
     const v = num(e.target.value);
     if (f === 'rest') S.set.rest = Math.max(0, Math.round(v || 0));
