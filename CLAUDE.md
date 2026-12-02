@@ -29,6 +29,12 @@ Přihlášení (jméno + heslo, obnova hesla e-mailem) a data tréninků běží
 
 Správce (přehled uživatelů, ikona vedle nastavení) = účet, který má dokument `admins/{uid}` založený ručně ve Firebase konzoli. Pravidla mu dovolí číst jen `users/{uid}`, `workouts` a `cx` ostatních – fotky, poznámky a tělesnou váhu ne.
 
+**Zápis váhy:** `s.w` je vždy celková zátěž (z ní objem, 1RM, doporučení). Zapisuje se tak, jak se nakládá – u dvou jednoruček váha jedné, u strojů/kladek podle `S.set.side[id]` (`'one'` = jedna strana, jinak součet). Převod přes `kf`, `inW`, `kgOf`; nové zobrazení váhy vždy přes `kgOf`, ne `fmt(s.w)`. Série zapsané po této změně mají `e: 1` (oprava starších záznamů jednoruček je bere jako hotové).
+
+**Doporučení:** `S.set.style` = `'pyr'` (výchozí, pyramida po sériích, `recommend` vrací `sets`) nebo `'straight'` (`recommendStraight`). Rozcvičovací série má `wu: 1` – je v tréninku i historii (`loggedSets`), ale `doneSets` ji vynechává, takže se nepočítá do objemu, rekordů ani doporučení. `s.p` = plánovaná váha; při odškrtnutí se rozdíl proti plánu přenese do dalších sérií.
+
+**Vzhled:** „liquid glass“ vrstva je samostatný `<style id="glass">` za základními styly – barvy dál řídí `THEMES`.
+
 Offline režim: `projects/posilovna-sw.js` (scope `./posilovna`, jiné stránky v `projects/` neovlivní). Stránka jde přes síť s 3,5s limitem a pak z mezipaměti, takže změny v `posilovna.html` se projeví bez zásahu do SW. Při přidání/změně ikon, manifestů nebo knihoven z CDN uprav seznam v SW a zvyš `VERSION`. Manifesty a ikony (180/192/512) pro každou barevnou variantu jsou v `projects/posilovna-icons/`.
 
 Motivace (ikona blesku při tréninku a v pauze): fotky sportovců jsou z Wikimedia Commons jen s volnou licencí (public domain / CC) a u každé je uvedený autor, licence a odkaz – konstanta `MOT_PEOPLE`. Nové fotky přidávej jen se stejným ověřením licence; motivační texty (`MOT_TEXTS`) jsou vlastní, nepřisuzuj je skutečným lidem.
