@@ -3,9 +3,10 @@
    • Ikony, manifesty, Firebase SDK, fonty a knihovny z CDN: uložená kopie, jinak síť (adresy mají v sobě verzi).
    • Firestore a přihlášení jdou mimo – jejich offline režim řeší samotné Firebase.
    Při změně seznamu souborů zvyš VERSION. */
-const VERSION = 'posilovna-v2';
+const VERSION = 'posilovna-v4';
 const THEMES = ['neon', 'ocel', 'lava', 'titan', 'ruze', 'levandule', 'broskev'];
 const SHELL = [
+  './ai-access.js',
   './posilovna.html',
   './posilovna-icons/dar-qr.jpg',
   ...THEMES.flatMap(t => [`./posilovna-icons/posilovna-${t}-180.png`, `./posilovna-icons/posilovna-${t}-192.png`, `./posilovna-icons/posilovna-${t}.webmanifest`]),

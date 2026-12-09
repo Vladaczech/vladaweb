@@ -3,8 +3,8 @@
    • Ikony, manifest, fonty a Firebase SDK: uložená kopie, jinak síť.
    • Firestore a přihlášení jdou mimo – neodeslané změny si drží aplikace sama v localStorage.
    Při změně seznamu souborů zvyš VERSION. */
-const VERSION = 'ted-v1';
-const SHELL = ['./ted.html', './ted-icons/ted-180.png', './ted-icons/ted-192.png', './ted-icons/ted.webmanifest'];
+const VERSION = 'ted-v3';
+const SHELL = ['./ai-access.js', './ted.html', './ted-icons/ted-180.png', './ted-icons/ted-192.png', './ted-icons/ted.webmanifest'];
 const CDN = [
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',

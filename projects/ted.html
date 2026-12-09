@@ -342,6 +342,7 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 0 0 1.5px var(--c,var
 <div id="over"></div>
 <div id="modal"></div>
 
+<script src="./ai-access.js"></script>
 <script>
 'use strict';
 /* ═══ Teď – osobní systém pozornosti ═════════════════════════════════════
@@ -762,10 +763,86 @@ function fTask(t) {
     <div class="chips"><button type="button" class="chip" data-a="t-day" data-d="${T}">Dnes</button><button type="button" class="chip" data-a="t-day" data-d="${addD(T, 1)}">Zítra</button><button type="button" class="chip" data-a="t-day" data-d="">Bez dne</button></div>
     <label>Plán „když–pak“ <input name="ii" value="${esc(t.ii || '')}" placeholder="Když v 9:00 sednu ke stolu, tak otevřu jen tenhle dokument."></label>
     <label>Poznámka<textarea name="note" rows="3">${esc(t.note || '')}</textarea></label>
+    <div data-ted-steps${t.steps?.length?'':' hidden'}>${tedChecklist(t)}</div>
+    ${t.s !== 'done' && TED_AI_URL && !DEMO && USER ? `<template data-private-ai><section class="form" aria-label="AI kroky úkolu"><button type="button" class="btn soft wide" data-a="ai-prepare">Navrhni první kroky</button><div class="form" data-ted-ai></div></section></template>` : ''}
     ${sp || (t.est && cal.n >= 3) ? `<p class="note">${sp ? `Odpracováno v blocích: <b>${fmin(sp)}</b>. ` : ''}${t.est && cal.n >= 3 ? `Podle tvé historie to reálně zabere ~${fmin(Math.round(t.est * cal.f / 5) * 5)}.` : ''}</p>` : ''}
     <p class="ferr"></p><div class="sheet-b"><button type="button" class="btn danger" data-a="t-del" data-id="${t.id}">Smazat</button>${t.s !== 'done' ? `<button type="button" class="btn" data-a="t-go" data-id="${t.id}">${ic('play', 14)}Blok</button>` : ''}<button class="btn p">Uložit</button></div></form>`);
+  if (!DEMO) window.VladaAI?.reveal($('#modal'), USER, TED_AI_URL, ()=>DEMO ? null : USER);
 }
 
+/* ─── AI: vždy pouze název a odhad jednoho úkolu ─── */
+const TED_AI_URL = 'https://ted-ai-kroky.vladimircech03.workers.dev/steps'; // Před zveřejněním vlož ověřenou HTTPS adresu vlastního Workeru včetně /steps.
+const tedChecklist = t => Array.isArray(t?.steps) && t.steps.length ? `<div class="form"><b>Kroky</b>${t.steps.map((x, i) => `<label class="tog"><input type="checkbox" data-a="ai-toggle" data-i="${i}"${x.done ? ' checked' : ''}>${esc(x.text)}</label>`).join('')}</div>` : '';
+const aiPanel = b => b.closest('form[data-f="task"]')?.querySelector('[data-ted-ai]');
+function prepareAi(b) {
+  const panel = aiPanel(b);
+  if (!panel) return;
+  if (panel.innerHTML) { panel.replaceChildren(); return; }
+  const fm = b.form;
+  const title = fm.elements.n.value.trim();
+  if (!title || title.length > 200) { toast('Název musí mít 1 až 200 znaků.'); return; }
+  const demo = DEMO;
+  const minutes = clamp(parseInt(fm.elements.est.value, 10) || 0, 0, 600);
+  panel.innerHTML = `<div class="why"><b>${esc(title)}</b><br>${demo ? 'Ukázka bez odesílání dat.' : 'Cloudflare dostane jen tento název a případný odhad, ne poznámky. Neposílej důvěrné názvy.'}</div>
+    <button type="button" class="btn" data-a="ai-generate">${demo ? 'Ukázat vzor' : 'Odeslat a navrhnout'}</button>
+    <p class="note" role="status" data-ai-status></p>`;
+  panel.querySelector('[data-a="ai-generate"]').focus();
+  panel.aiInput = { title, ...(minutes ? { minutes } : {}) };
+}
+async function generateAi(b) {
+  const panel = aiPanel(b), input = panel?.aiInput;
+  if (!input || b.disabled) return;
+  const demo = DEMO, status = panel.querySelector('[data-ai-status]');
+  const actor = demo ? null : USER;
+  if (b.form.elements.n.value.trim() !== input.title) { status.textContent = 'Název se změnil. Otevři návrh znovu.'; return; }
+  b.disabled = true; status.textContent = 'Připravuji návrh…';
+  let timer;
+  try {
+    let steps;
+    if (demo) {
+      steps = ['Napiš jednou větou, jak má vypadat výsledek.', 'Připrav si jednu věc, kterou potřebuješ k rozjezdu.', 'Začni nejmenší částí a po deseti minutách se zastav.'];
+    } else {
+      if (!TED_AI_URL) throw new Error('AI návrhy zatím nejsou zapnuté.');
+      if (!navigator.onLine) throw new Error('Zkus to, až budeš online.');
+      if (!actor) throw new Error('Pro AI návrhy se nejdřív přihlas v Nastavení.');
+      const controller = new AbortController();
+      timer = setTimeout(() => controller.abort(), 25000);
+      const token = await actor.getIdToken();
+      if (!panel.isConnected || DEMO !== demo || USER?.uid !== actor.uid || !panel.contains(b)) return;
+      const res = await fetch(TED_AI_URL, {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer ' + token}, body:JSON.stringify(input), signal:controller.signal});
+      if (!res.ok) throw new Error(({401:'Přihlášení vypršelo.',403:'AI návrhy zatím nejsou povolené pro tento účet.',429:'Limit návrhů je vyčerpaný. Zkus to později.'})[res.status] || 'AI návrhy teď nejsou dostupné.');
+      ({steps} = await res.json());
+    }
+    if (!panel.isConnected || DEMO !== demo || (!demo && USER?.uid !== actor.uid) || !panel.contains(b)) return;
+    if (!Array.isArray(steps) || steps.length !== 3 || !steps.every(x => typeof x === 'string' && x.trim() && x.length <= 160)) throw new Error('Návrh nepřišel ve správném formátu.');
+    panel.innerHTML = `<p class="note">${demo ? 'Ukázkové kroky' : 'Návrh AI'}. Označ, co chceš uložit. Text můžeš upravit.</p>${steps.map((x,i) => `<div style="display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;gap:8px"><input type="checkbox" data-ai-pick aria-label="Vybrat krok ${i+1}"><input type="text" data-ai-text value="${esc(x)}" maxlength="160" aria-label="Text kroku ${i+1}"></div>`).join('')}
+      <button type="button" class="btn p" data-a="ai-save">Přidat vybrané kroky</button><p class="note" role="status" data-ai-status></p>`;
+    panel.aiActor = { demo, uid:actor?.uid };
+    panel.querySelector('[data-ai-pick]').focus();
+  } catch (e) {
+    status.textContent = e.name === 'AbortError' ? 'AI odpovídá příliš dlouho. Zkus to znovu.' : (e instanceof TypeError ? 'AI návrhy teď nejsou dostupné.' : e.message);
+  } finally { clearTimeout(timer); b.disabled = false; }
+}
+function saveAi(b) {
+  const panel = aiPanel(b), fm = b.form, t = cx().byId[fm.dataset.id];
+  if (!t || t.s === 'done') return;
+  const status = panel.querySelector('[data-ai-status]');
+  if (panel.aiActor?.demo !== DEMO || (!DEMO && panel.aiActor?.uid !== USER?.uid)) { status.textContent = 'Přihlášení se změnilo. Otevři návrh znovu.'; return; }
+  if (fm.elements.n.value.trim() !== panel.aiInput?.title || t.n !== panel.aiInput?.title) { status.textContent = 'Nejdřív ulož změněný název a znovu otevři návrh.'; return; }
+  const inputs = [...panel.querySelectorAll('[data-ai-text]')];
+  const chosen = [...panel.querySelectorAll('[data-ai-pick]')].flatMap((x,i) => x.checked && inputs[i].value.trim() ? [inputs[i].value.trim().slice(0,160)] : []);
+  if (!chosen.length) { status.textContent = 'Vyber alespoň jeden krok.'; return; }
+  const old = Array.isArray(t.steps) ? t.steps : [], limit = 12;
+  const keys = new Set(old.map(x => x.text.toLocaleLowerCase('cs')));
+  const add = chosen.filter(x => { const key = x.toLocaleLowerCase('cs'); if (keys.has(key)) return false; keys.add(key); return true; });
+  if (!add.length) { status.textContent = 'Vybrané kroky už jsou uložené.'; return; }
+  if (old.length + add.length > limit) { status.textContent = 'K úkolu se vejde nejvýš 12 kroků.'; return; }
+  editTask(t.id, r => { r.steps = [...old, ...add.map(text => ({text, done:false}))]; });
+  const list = fm.querySelector('[data-ted-steps]');
+  list.innerHTML = tedChecklist(cx().byId[t.id]); list.hidden = false;
+  panel.replaceChildren(); fm.querySelector('[data-a="ai-prepare"]').focus();
+  toast('Kroky přidány');
+}
 /* ─── zpracování schránky (GTD: ujasnit) ─── */
 function fProcess() {
   const L = cx().tasks.filter(t => t.s === 'in'); if (!L.length) { closeSheet(); toast('Schránka je prázdná 🎉'); render(); return; }
@@ -1023,6 +1100,14 @@ const ACT = {
   per(b) { UI.per = +b.dataset.n; render(); },
   sci() { fSci(); },
   't-done'(b) { const t = cx().byId[b.dataset.id]; if (!t) return; editTask(t.id, r => { if (r.s === 'done') { r.s = 'next'; delete r.d; } else { r.s = 'done'; r.d = Date.now(); } }); if (t.s !== 'done') { navigator.vibrate?.(12); toast('Hotovo ✓'); } render(); },
+  'ai-prepare': prepareAi,
+  'ai-generate': generateAi,
+  'ai-save': saveAi,
+  'ai-toggle'(b) {
+    const t = cx().byId[b.form.dataset.id], i = Number(b.dataset.i);
+    if (!t?.steps?.[i]) return;
+    editTask(t.id, r => { r.steps[i].done = b.checked; });
+  },
   't-edit'(b) { const t = cx().byId[b.dataset.id]; if (t) fTask(t); },
   't-day'(b) { const f = $('#modal form[data-f="task"]'); if (!f) return; f.day.value = b.dataset.d; if (b.dataset.d && f.s.value === 'in') f.s.value = 'next'; },
   't-del'(b) { const t = cx().byId[b.dataset.id]; if (!t) return; put(TB(t.c), t.id, { x: 1 }); closeSheet(); render(); toast('Smazáno'); },
@@ -1121,7 +1206,7 @@ function fSci() {
   sheet('Věda za Teď', `<div class="sci"><p style="margin-bottom:8px">Teď je smyčka dne: <b>vyprázdnit hlavu → vybrat jednu věc → soustředit se → obnovit pozornost → být přítomný → uzavřít den</b>. Každý krok má oporu ve výzkumu. U každého je poctivě, jak silné jsou důkazy:</p>
     <p class="ref" style="margin-bottom:6px"><span class="ev s" style="margin:0">silné</span> opakovaně potvrzené, metaanalýzy · <span class="ev m">střední</span> dobré studie, méně replikací · <span class="ev p">praxe</span> osvědčený princip, málo přímých studií</p>
     ${S.map(([h, e, p, r]) => `<h3>${h}<span class="ev ${e}">${{ s: 'silné', m: 'střední', p: 'praxe' }[e]}</span></h3><p>${p}</p><p class="ref">${r}</p>`).join('')}
-    <h3>Co Teď neslibuje</h3><p>Žádná aplikace z tebe neudělá nadčlověka. Rozdíl dělá opakování jednoduché smyčky každý den. Data zůstávají u tebe – v zařízení, případně ve tvém účtu – a nikdo jiný je nečte.</p></div>`);
+    <h3>Co Teď neslibuje</h3><p>Žádná aplikace z tebe neudělá nadčlověka. Rozdíl dělá opakování jednoduché smyčky každý den. Data se ukládají v zařízení nebo v tvém účtu. Jen když si vyžádáš AI návrh, odešle se službě Cloudflare název vybraného úkolu a případný časový odhad.</p></div>`);
 }
 
 /* ═══ SYNCHRONIZACE (Firebase, účet z Posilovny) ═══ */
@@ -1136,7 +1221,7 @@ function fbErr(e) {
   return ({ 'auth/invalid-credential': 'Špatné jméno nebo heslo.', 'auth/wrong-password': 'Špatné jméno nebo heslo.', 'auth/invalid-login-credentials': 'Špatné jméno nebo heslo.', 'auth/user-not-found': 'Účet s tímto e-mailem neexistuje.', 'auth/too-many-requests': 'Moc pokusů – chvíli počkej.', 'auth/network-request-failed': 'Nejsi online.', 'auth/invalid-email': 'Neplatný e-mail.', 'auth/unauthorized-domain': 'Tahle doména není ve Firebase povolená.', 'permission-denied': 'Databáze odmítla přístup.', 'unavailable': 'Nejsi online – uloží se, až bude signál.' })[c] || (e && e.message) || 'Něco se pokazilo.';
 }
 function setSync(st, msg = '') { SYNC = { st, msg }; const el = $('#sync'); el.firstElementChild.className = 'dot ' + (st === 'local' ? '' : st); el.lastElementChild.textContent = { local: 'V zařízení', ok: 'Synchronizováno', pend: 'Ukládám…', err: 'Nesynchronizováno' }[st]; el.title = msg; }
-function bindAuth() { return authReady ||= new Promise(res => firebase.auth().onAuthStateChanged(u => { USER = u; detach(); if (u && LS.get(KS)) attach(); else if (LS.get(KS)) setSync('err', 'Přihlášení vypršelo – přihlas se znovu.'); res(); if (UI.tab === 'set' && !typing() && !UI.sheet) render(); })); }
+function bindAuth() { return authReady ||= new Promise(res => firebase.auth().onAuthStateChanged(u => { if (USER?.uid !== u?.uid) window.VladaAI?.hide(document); USER = u; detach(); if (u && LS.get(KS)) attach(); else if (LS.get(KS)) setSync('err', 'Přihlášení vypršelo – přihlas se znovu.'); res(); if (UI.tab === 'set' && !typing() && !UI.sheet) render(); })); }
 const coll = () => firebase.firestore().collection('users').doc(USER.uid).collection('ted');
 function detach() { if (unsub) { unsub(); unsub = null; } }
 function attach() {
