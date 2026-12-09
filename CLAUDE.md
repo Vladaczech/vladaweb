@@ -115,3 +115,12 @@ Osobní systém pozornosti – smyčka dne: schránka (vyprázdnit hlavu) → ra
 Roční shrnutí ve stylu stories (klepnutí vpravo/vlevo, šipky). Jen čte: commity z veřejného GitHub API, deck a `index.json` knihovny Engramu z raw.githubusercontent.com, a místní data aplikací v tomhle zařízení – Engram (IndexedDB `engram`, otevírá se bez verze a neexistující databázi nezakládá), Daily (`daily:v1`), Zpěvník (`zpevnik:v1`). Nic neodesílá. Posilovna v něm není (data jsou šifrovaná / ve Firebase). Slide se ukáže jen, když pro něj jsou data. Do 14. ledna ukazuje uplynulý rok.
 
 Vzkaz do dalšího roku: `localStorage` `rok:vzkazy` = `{ rok: { t, at } }`, jen v zařízení; od 1. ledna toho roku je první slide. `?demo` = ukázková data jen v paměti.
+
+
+## Soukromé AI v Teď a Posilovně
+
+- Klienti: `projects/ted.html` (`TED_AI_URL`, `/steps`) a `projects/posilovna.html` (`GYM_AI_URL`, `/weight`). Společné zobrazení hlídá `projects/ai-access.js`. Ostatní účty nesmí vidět tlačítka ani prázdné místo po nich.
+- Server: Cloudflare Worker `ted-ai-kroky` na tarifu Workers Free, model Gemma 4. Firebase Spark zajišťuje přihlášení a synchronizaci; Worker do Firestore nezapisuje. Oprávnění vyhodnocuje na serveru podle Firebase tokenu a neveřejného nastavení `TED_AI_ALLOWED_UID`.
+- Před odhalením tlačítek pošli prázdný požadavek na `/steps`; jen autorizovaný účet dostane `400` s `error: input`. Tato kontrola nespotřebuje volání modelu. Neukládej žádné tokeny, klíče ani UID do GitHubu.
+- Teď posílá až po potvrzení pouze vybraný název a odhad. Posilovna posílá dvě předpočítané váhy a související volby, nepovolí váhu nad výpočet a nic sama nezapisuje.
+- Zdroj Workeru, testy a postup nasazení jsou také v předaném patchi. Při změnách zachovej Free, model otestuj pod povoleným účtem a ověř, že běžný účet žádnou AI nabídku neuvidí.
