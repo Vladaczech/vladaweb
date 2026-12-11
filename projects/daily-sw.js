@@ -3,13 +3,13 @@
    • Ikony, manifest, fonty a Firebase SDK: uložená kopie, jinak síť.
    • Firestore a přihlášení jdou mimo – neodeslané změny si drží aplikace sama v localStorage.
    Při změně seznamu souborů zvyš VERSION. */
-const VERSION = 'daily-v3';
+const VERSION = 'daily-v2';
 const SHELL = ['./daily.html', './daily-icons/daily-180.png', './daily-icons/daily-192.png', './daily-icons/daily.webmanifest'];
 const CDN = [
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js',
-  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
+  'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap',
 ];
 const STATIC_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com']);
 

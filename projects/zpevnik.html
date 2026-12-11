@@ -205,6 +205,79 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(30px,8.5vw,40px);lin
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{header.top,.bar,.fab,.notec,.web,.fol{display:none!important}.app{max-width:none;padding:0}body{background:#fff}}
 </style>
+<style id="glass">
+/* ═══ Liquid glass – stejný vzhled jako Posilovna: průsvitné vrstvy nad barevným pozadím, systémové písmo,
+   kapslová tlačítka, plovoucí lišta. Překrývá styly výše; světlý i tmavý režim i barvy aplikace zůstávají. ═══ */
+:root{
+  --sans:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;
+  --serif:-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;
+  --glass2:var(--ok);
+  --g1:rgba(255,255,255,.55);--g2:rgba(255,255,255,.7);--g3:rgba(255,255,255,.92);
+  --gl:rgba(25,30,40,.07);--gh:rgba(255,255,255,.95);
+  --blur:saturate(180%) blur(26px);
+  --glass-sh:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--gl),0 8px 28px rgba(25,30,45,.08);
+  --tabbg:rgba(255,255,255,.55);--r:22px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --g1:rgba(255,255,255,.06);--g2:rgba(255,255,255,.1);--g3:rgba(255,255,255,.17);
+  --gl:rgba(255,255,255,.1);--gh:rgba(255,255,255,.16);
+  --glass-sh:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--gl),0 10px 30px rgba(0,0,0,.3);--tabbg:rgba(20,20,22,.45);
+}}
+:root[data-theme="dark"]{
+  --g1:rgba(255,255,255,.06);--g2:rgba(255,255,255,.1);--g3:rgba(255,255,255,.17);
+  --gl:rgba(255,255,255,.1);--gh:rgba(255,255,255,.16);
+  --glass-sh:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--gl),0 10px 30px rgba(0,0,0,.3);--tabbg:rgba(20,20,22,.45);
+}
+body{background:transparent;letter-spacing:-.005em}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(60vmax 50vmax at 100% -10%,color-mix(in srgb,var(--acc2) 22%,transparent),transparent 62%),
+  radial-gradient(55vmax 45vmax at -15% 40%,color-mix(in srgb,var(--glass2) 14%,transparent),transparent 60%),
+  radial-gradient(50vmax 40vmax at 85% 110%,color-mix(in srgb,var(--acc2) 12%,transparent),transparent 60%)}
+/* typografie */
+h1{font-weight:700;letter-spacing:-.035em}
+.row.big .rt{font-weight:600;letter-spacing:-.02em;font-size:19px}
+.letter,.nosong h2,.sheet h2{text-transform:none;letter-spacing:0;font-size:13px}
+.sheet-h b,.tun-note .nm b{font-weight:700;letter-spacing:-.03em}
+.strings button{font-weight:600}
+/* hlavička, hledání, karty */
+.ib{border-radius:50%}
+.search input{border-color:transparent;border-radius:99px;background:var(--g1);box-shadow:var(--glass-sh);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.search svg{z-index:2}
+.tabs{border-color:var(--gl)}
+.row,.check,.links a,.web{border-color:var(--gl)}
+.chip{border-color:transparent;background:var(--g1);box-shadow:inset 0 0 0 1px var(--gl)}
+.chip.on{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc2) 50%,transparent)}
+.chips a{background:var(--g1);box-shadow:inset 0 0 0 1px var(--gl)}
+.intro,.nosong,.notec,.tun-cv,.pv{background:var(--g1);border-color:transparent;box-shadow:var(--glass-sh);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.intro,.nosong,.tun-cv{border-radius:22px}
+.notec{border-left:3px solid var(--acc2);background:color-mix(in srgb,var(--acc2) 12%,var(--g1))}
+.tun-off{border-radius:22px}
+.strings button{border-color:transparent;background:var(--g1);box-shadow:var(--glass-sh)}
+.strings button.cur{box-shadow:inset 0 0 0 1.5px var(--acc2)}
+.strings button.done:not(.lock){box-shadow:inset 0 0 0 1.5px var(--ok)}
+.strings button.lock{box-shadow:none}
+/* tlačítka – kapsle */
+.btn{border-color:transparent;border-radius:99px;background:var(--g2);box-shadow:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--gl)}
+.btn.p{background:linear-gradient(180deg,color-mix(in srgb,var(--acc2) 85%,#fff),var(--acc2));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 18px color-mix(in srgb,var(--acc2) 30%,transparent)}
+.btn.ghost{background:none;box-shadow:none}
+.btn.sm{border-radius:99px}
+.fab{background:linear-gradient(180deg,color-mix(in srgb,var(--acc2) 85%,#fff),var(--acc2));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 28px color-mix(in srgb,var(--acc2) 35%,transparent)}
+input,textarea{border-color:transparent;background:color-mix(in srgb,var(--ink) 5%,transparent);box-shadow:inset 0 0 0 1px var(--gl);border-radius:14px}
+input:focus,textarea:focus{box-shadow:inset 0 0 0 1.5px var(--acc2),0 0 0 4px var(--acc-soft)}
+.seg{background:var(--g1);box-shadow:inset 0 0 0 1px var(--gl);border-radius:99px}
+.seg button{border-radius:99px}
+.seg button.on{background:var(--g3);box-shadow:inset 0 1px 0 var(--gh),0 2px 8px rgba(0,0,0,.1)}
+/* plovoucí ovládání u písně */
+.grp,.fol{border-color:transparent;background:var(--tabbg);box-shadow:var(--glass-sh),0 12px 32px rgba(0,0,0,.16);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.grp button:active{background:var(--g2)}
+/* okna */
+.shade{background:rgba(0,0,0,.22);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sheet{width:calc(100% - 16px);margin-bottom:8px;border-radius:32px;background:color-mix(in srgb,var(--bg) 74%,transparent);box-shadow:var(--glass-sh),0 -10px 50px rgba(0,0,0,.25);-webkit-backdrop-filter:saturate(180%) blur(36px);backdrop-filter:saturate(180%) blur(36px)}
+.sheet.full{height:calc(96dvh - 8px)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sheet,.grp,.fol,.intro,.nosong{background:var(--card)}}
+@media (prefers-reduced-transparency:reduce){.sheet,.grp,.fol,.intro,.nosong,.search input{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media print{body::before{display:none}}
+</style>
 </head>
 <body>
 <div class="app" id="app"></div>

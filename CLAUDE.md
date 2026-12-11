@@ -2,6 +2,10 @@
 
 Osobní rozcestník projektů na GitHub Pages, běží na vlastní doméně `vladacech.cz` (soubor `CNAME`; DNS je u Wedosu – záznamy A na GitHub Pages a `www` jako CNAME na `vladaczech.github.io`). Stará adresa `vladaczech.github.io/vladaweb` na doménu přesměruje. Odkazy v repu drž relativní. `index.html` je hlavní stránka (krátký popis webu + dlaždice sekcí), `aplikace.html` je deck za heslem, `deck-data.json` jeho data, `projects/` jednotlivé stránky.
 
+## Vzhled aplikací
+
+Posilovna, Daily, Teď, Engram a Zpěvník mají jednotný „liquid glass“ vzhled: samostatný blok `<style id="glass">` hned za základními styly (průsvitné panely s rozmazáním, barevné pozadí `body::before`, systémové písmo, kapslová tlačítka, plovoucí spodní lišta). Barvy, světlý/tmavý režim a funkce řídí původní styly – nové komponenty stylovat stejně a sklo doplnit do bloku `glass`.
+
 ## Hlavní stránka a zámek sekce Aplikace
 
 Dlaždice „Aplikace“ na `index.html` se ptá na heslo; po správném zadání uloží otisk do `localStorage` (nebo `sessionStorage`, když se nemá pamatovat) pod klíčem `vw:apps` a pustí na `aplikace.html`. Ta má hned na začátku `<head>` zámek, který bez otisku vrátí na `./#aplikace` (hlavní stránka pak rovnou otevře okno s heslem).
@@ -29,11 +33,17 @@ Přihlášení (jméno + heslo, obnova hesla e-mailem) a data tréninků běží
 
 Správce (přehled uživatelů, ikona vedle nastavení) = účet, který má dokument `admins/{uid}` založený ručně ve Firebase konzoli. Pravidla mu dovolí číst jen `users/{uid}`, `workouts` a `cx` ostatních – fotky, poznámky a tělesnou váhu ne.
 
+**Zápis váhy:** `s.w` je vždy celková zátěž (z ní objem, 1RM, doporučení). Zapisuje se tak, jak se nakládá – u dvou jednoruček váha jedné, u strojů/kladek podle `S.set.side[id]` (`'one'` = jedna strana, jinak součet). Převod přes `kf`, `inW`, `kgOf`; nové zobrazení váhy vždy přes `kgOf`, ne `fmt(s.w)`. Série zapsané po této změně mají `e: 1` (oprava starších záznamů jednoruček je bere jako hotové).
+
+**Doporučení:** `S.set.style` = `'pyr'` (výchozí, pyramida po sériích, `recommend` vrací `sets`) nebo `'straight'` (`recommendStraight`). Rozcvičovací série má `wu: 1` – je v tréninku i historii (`loggedSets`), ale `doneSets` ji vynechává, takže se nepočítá do objemu, rekordů ani doporučení. `s.p` = plánovaná váha; při odškrtnutí se rozdíl proti plánu přenese do dalších sérií.
+
+**Hledání cviků** (`exSearch`, `searchInput`): pole se při psaní nepřekresluje, mění se jen seznam (`#lib-list`, `#pick-list`) – jinak na telefonu přeskakuje klávesnice.
+
+**Vzhled:** „liquid glass“ vrstva je samostatný `<style id="glass">` za základními styly – barvy dál řídí `THEMES`.
+
 Offline režim: `projects/posilovna-sw.js` (scope `./posilovna`, jiné stránky v `projects/` neovlivní). Stránka jde přes síť s 3,5s limitem a pak z mezipaměti, takže změny v `posilovna.html` se projeví bez zásahu do SW. Při přidání/změně ikon, manifestů nebo knihoven z CDN uprav seznam v SW a zvyš `VERSION`. Manifesty a ikony (180/192/512) pro každou barevnou variantu jsou v `projects/posilovna-icons/`.
 
-Motivace (ikona blesku při tréninku a v pauze): fotky sportovců jsou z Wikimedia Commons jen s volnou licencí (public domain / CC) a u každé je uvedený autor, licence a odkaz – konstanta `MOT_PEOPLE`. Nové fotky přidávej jen se stejným ověřením licence; motivační texty (`MOT_TEXTS`) jsou vlastní, nepřisuzuj je skutečným lidem.
-
-Hlášení (zatřesení telefonem / Nastavení → Zpětná vazba) se ukládají do `reports/{id}` (text, náhledy) a `reportPhotos/{id}_{i}` (plné fotky); číst je smí jen správce (Přehled → Hlášení). Hlášení zůstávají jen v aplikaci, nikam se neposílají (žádný e-mail ani jiná služba).
+Hlášení (jen Nastavení → Nahlásit problém nebo nápad; zatřesení telefonem a motivační sekce byly na přání zrušeny – nevracet) se ukládají do `reports/{id}` (text, náhledy) a `reportPhotos/{id}_{i}` (plné fotky); číst je smí jen správce (Přehled → Hlášení). Hlášení zůstávají jen v aplikaci, nikam se neposílají (žádný e-mail ani jiná služba).
 
 ## Daily (`projects/daily.html`)
 
@@ -105,3 +115,12 @@ Osobní systém pozornosti – smyčka dne: schránka (vyprázdnit hlavu) → ra
 Roční shrnutí ve stylu stories (klepnutí vpravo/vlevo, šipky). Jen čte: commity z veřejného GitHub API, deck a `index.json` knihovny Engramu z raw.githubusercontent.com, a místní data aplikací v tomhle zařízení – Engram (IndexedDB `engram`, otevírá se bez verze a neexistující databázi nezakládá), Daily (`daily:v1`), Zpěvník (`zpevnik:v1`). Nic neodesílá. Posilovna v něm není (data jsou šifrovaná / ve Firebase). Slide se ukáže jen, když pro něj jsou data. Do 14. ledna ukazuje uplynulý rok.
 
 Vzkaz do dalšího roku: `localStorage` `rok:vzkazy` = `{ rok: { t, at } }`, jen v zařízení; od 1. ledna toho roku je první slide. `?demo` = ukázková data jen v paměti.
+
+
+## Soukromé AI v Teď a Posilovně
+
+- Klienti: `projects/ted.html` (`TED_AI_URL`, `/steps`) a `projects/posilovna.html` (`GYM_AI_URL`, `/weight`). Společné zobrazení hlídá `projects/ai-access.js`. Ostatní účty nesmí vidět tlačítka ani prázdné místo po nich.
+- Server: Cloudflare Worker `ted-ai-kroky` na tarifu Workers Free, model Gemma 4. Firebase Spark zajišťuje přihlášení a synchronizaci; Worker do Firestore nezapisuje. Oprávnění vyhodnocuje na serveru podle Firebase tokenu a neveřejného nastavení `TED_AI_ALLOWED_UID`.
+- Před odhalením tlačítek pošli prázdný požadavek na `/steps`; jen autorizovaný účet dostane `400` s `error: input`. Tato kontrola nespotřebuje volání modelu. Neukládej žádné tokeny, klíče ani UID do GitHubu.
+- Teď posílá až po potvrzení pouze vybraný název a odhad. Posilovna posílá dvě předpočítané váhy a související volby, nepovolí váhu nad výpočet a nic sama nezapisuje.
+- Zdroj Workeru, testy a postup nasazení jsou také v předaném patchi. Při změnách zachovej Free, model otestuj pod povoleným účtem a ověř, že běžný účet žádnou AI nabídku neuvidí.
