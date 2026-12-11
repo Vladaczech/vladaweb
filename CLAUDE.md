@@ -6,6 +6,8 @@ Osobní rozcestník projektů na GitHub Pages, běží na vlastní doméně `vla
 
 Posilovna, Daily, Teď, Engram a Zpěvník mají jednotný „liquid glass“ vzhled: samostatný blok `<style id="glass">` hned za základními styly (průsvitné panely s rozmazáním, barevné pozadí `body::before`, systémové písmo, kapslová tlačítka, plovoucí spodní lišta). Barvy, světlý/tmavý režim a funkce řídí původní styly – nové komponenty stylovat stejně a sklo doplnit do bloku `glass`.
 
+Posilovna, Daily, Teď a Engram mají nad sklem ještě vrstvu „Klid“ (`<style id="calm">` hned za `glass`): písmo Inter (jediné načítané), neutrální plochy (tmavá #0e0f0f / světlá #f4f4f1), tlumený akcent každé aplikace, klidnější nadpisy (sekce malým šedým písmem, bez kapitálek) a **jemná záře akcentu** (hlavní tlačítko, aktivní ikona lišty, stavové tečky, průběhy, odškrtnutí) – záři zachovat, ale mírnou. V Posilovně jsou barvy v `THEMES` (výchozí varianta „Klid“, id `neon` kvůli uloženým nastavením a ikonám).
+
 ## Hlavní stránka a zámek sekce Aplikace
 
 Dlaždice „Aplikace“ na `index.html` se ptá na heslo; po správném zadání uloží otisk do `localStorage` (nebo `sessionStorage`, když se nemá pamatovat) pod klíčem `vw:apps` a pustí na `aplikace.html`. Ta má hned na začátku `<head>` zámek, který bez otisku vrátí na `./#aplikace` (hlavní stránka pak rovnou otevře okno s heslem).

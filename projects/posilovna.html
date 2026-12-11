@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#050505">
+<meta name="theme-color" content="#0e0f0f">
 <link rel="apple-touch-icon" id="ico-apple" href="./posilovna-icons/posilovna-neon-180.png">
 <link rel="icon" id="ico-png" type="image/png" sizes="192x192" href="./posilovna-icons/posilovna-neon-192.png">
 <link rel="manifest" id="ico-mf" href="./posilovna-icons/posilovna-neon.webmanifest">
@@ -14,14 +14,14 @@
 <title>Posilovna</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#050505;--panel:#0b0b0b;--panel2:#111;--line:#1b1b1b;--line2:#292929;
   --text:#ececec;--muted:#8d8d8d;--muted2:#5c5c5c;
   --neon:#39ff88;--neon-rgb:57,255,136;--neon-d:#1d7d46;--neon-dd:#1d3a28;--on-neon:#03170a;--neon-g:rgba(var(--neon-rgb),.12);
   --warn:#ffa630;--bad:#ff4d6d;--cyan:#3ee6ff;--acc2:#3ee6ff;
-  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--sans:'Inter',system-ui,sans-serif;--display:'Space Grotesk','Inter',sans-serif;
+  --mono:'Inter',system-ui,sans-serif;--sans:'Inter',system-ui,sans-serif;--display:'Inter',system-ui,sans-serif;
   --nav:62px;--r:16px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -752,6 +752,46 @@ svg.fig .glow{filter:none}
   .card,.exc,.stat,.hist-it,.lib-it,.pick,.menu button,.sheet,.dlg,.rest,.toast,nav.bottom{background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 </style>
+<style id="calm">
+/* ═══ Klid – minimalistická vrstva nad liquid glass: písmo Inter, neutrální plochy, tlumený akcent,
+   klidnější nadpisy a jemná záře akcentu. Překrývá #glass; barvy a funkce řídí původní styly. ═══ */
+:root{--sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--display:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--muted:#8e8f8c;--muted2:#7d7e7b}
+body::before{background:
+  radial-gradient(60vmax 50vmax at 100% -10%,rgba(var(--neon-rgb),.13),transparent 60%),
+  radial-gradient(55vmax 45vmax at -15% 35%,color-mix(in srgb,var(--acc2) 11%,transparent),transparent 60%),
+  radial-gradient(50vmax 40vmax at 90% 105%,rgba(var(--neon-rgb),.07),transparent 60%);filter:none}
+/* typografie: klidnější */
+.kicker{color:var(--muted);font-weight:500}
+h1.title{font-weight:600;letter-spacing:-.03em;font-size:34px}
+h2.sec{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0;margin:30px 0 12px}
+.brand{font-weight:600}
+.btn{font-weight:500}.btn.p{font-weight:600}
+.stat .v,.wo-head .timer,.rest .t,.sheet h3,.dlg h3,.lock h1{font-weight:600}
+.exc-h .nm b,.reco .rt b{font-weight:600}
+nav button.on{color:var(--text)}
+/* jemná záře akcentu */
+.btn.p{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 20px rgba(var(--neon-rgb),.24)}
+nav button.on svg{color:var(--neon);filter:drop-shadow(0 0 5px rgba(var(--neon-rgb),.5))}
+.wo-head .timer{text-shadow:0 0 18px rgba(var(--neon-rgb),.22)}
+.dot.ok{box-shadow:0 0 6px var(--neon)}.dot.pend{box-shadow:0 0 6px var(--warn)}.dot.err{box-shadow:0 0 6px var(--bad)}
+.ring .prg{filter:drop-shadow(0 0 4px rgba(var(--neon-rgb),.45))}
+.days i.on{box-shadow:0 0 8px rgba(var(--neon-rgb),.3)}
+.rec.due{box-shadow:inset 0 0 0 1px rgba(var(--neon-rgb),.4),inset 0 1px 0 var(--gh),0 0 16px rgba(var(--neon-rgb),.1)}
+.set.ok .chk{box-shadow:0 0 12px rgba(var(--neon-rgb),.3)}
+.chip.on{box-shadow:0 0 12px rgba(var(--neon-rgb),.22)}
+.rate button::before{box-shadow:0 0 6px var(--dc)}
+.qd{box-shadow:0 0 4px var(--dc)}
+.prb{box-shadow:0 0 8px rgba(var(--neon-rgb),.45)}
+.rest .bar{box-shadow:0 0 8px rgba(var(--neon-rgb),.5)}
+svg.fig .glow{filter:drop-shadow(0 0 3px rgba(var(--neon-rgb),.35))}
+.chart .ln{filter:drop-shadow(0 0 3px rgba(var(--neon-rgb),.35))}
+.heat i.l4{box-shadow:0 0 5px rgba(var(--neon-rgb),.4)}
+.mm-r.ok .fill,.mm-r.hi .fill{box-shadow:0 0 5px rgba(var(--neon-rgb),.35)}
+.cmp-line{box-shadow:0 0 8px rgba(var(--neon-rgb),.5)}
+.stats .v small.live-dot,.adm-av.live{box-shadow:0 0 8px rgba(var(--neon-rgb),.45)}
+.dlg.ok{box-shadow:var(--glass-sh),0 30px 70px rgba(0,0,0,.6),0 0 36px rgba(var(--neon-rgb),.08)}
+.tour-prog i.on::after{box-shadow:0 0 6px var(--neon)}
+</style>
 </head>
 <body>
 
@@ -1144,13 +1184,13 @@ const setDefaults = s => ({ rest: 120, restIso: 90, goal: 3, bar: 20, sound: tru
    on = text na akcentu, c2 = doplňková barva (konfety), bg/p/p2/l/l2 = pozadí, panely a linky s nádechem akcentu.
    Škála náročnosti a RPE zůstává ve všech variantách stejná – barvy tam nesou význam. */
 const THEMES = {
-  neon:      { n: 'Neon',      g: 'Výchozí',  a: '#39ff88', rgb: '57,255,136',  d: '#1d7d46', dd: '#1d3a28', on: '#03170a', c2: '#3ee6ff', bg: '#050505', p: '#0b0b0b', p2: '#111111', l: '#1b1b1b', l2: '#292929' },
-  ocel:      { n: 'Ocel',      g: 'Pro muže', a: '#38c6ff', rgb: '56,198,255',  d: '#1a6488', dd: '#173445', on: '#021320', c2: '#9d8cff', bg: '#04070b', p: '#0a0f15', p2: '#0f151c', l: '#18212c', l2: '#26323f' },
-  lava:      { n: 'Láva',      g: 'Pro muže', a: '#ff7b2e', rgb: '255,123,46',  d: '#8f3f13', dd: '#3f2213', on: '#1c0a02', c2: '#ffd23a', bg: '#070504', p: '#0e0b09', p2: '#14100d', l: '#211a15', l2: '#32281f' },
-  titan:     { n: 'Titan',     g: 'Pro muže', a: '#dfe7ee', rgb: '223,231,238', d: '#66707a', dd: '#2c3238', on: '#0b0d0f', c2: '#8fd3ff', bg: '#050607', p: '#0c0d0f', p2: '#121417', l: '#1d2024', l2: '#2c3036' },
-  ruze:      { n: 'Růže',      g: 'Pro ženy', a: '#ff4fa7', rgb: '255,79,167',  d: '#8c2459', dd: '#3d1729', on: '#1f0412', c2: '#ffc1e3', bg: '#080407', p: '#100a0e', p2: '#160e13', l: '#24171f', l2: '#36232e' },
-  levandule: { n: 'Levandule', g: 'Pro ženy', a: '#b98cff', rgb: '185,140,255', d: '#5c4194', dd: '#2b2140', on: '#12062a', c2: '#ff8fd6', bg: '#060509', p: '#0d0b12', p2: '#131019', l: '#201b2a', l2: '#30293e' },
-  broskev:   { n: 'Broskev',   g: 'Pro ženy', a: '#ffad85', rgb: '255,173,133', d: '#8f5a40', dd: '#3d281e', on: '#210d05', c2: '#ffe0a3', bg: '#080605', p: '#100c0b', p2: '#161110', l: '#241c19', l2: '#362a25' },
+  neon:      { n: 'Klid',      g: 'Výchozí',  a: '#7fd69b', rgb: '127,214,155', d: '#3f7a52', dd: '#23382a', on: '#0b1a10', c2: '#8ab4f8', bg: '#0e0f0f', p: '#151616', p2: '#1b1c1c', l: '#1f2020', l2: '#2a2b2b' },
+  ocel:      { n: 'Ocel',      g: 'Pro muže', a: '#38c6ff', rgb: '56,198,255',  d: '#1a6488', dd: '#173445', on: '#021320', c2: '#9d8cff', bg: '#0d1014', p: '#14191f', p2: '#191f26', l: '#1c2530', l2: '#273340' },
+  lava:      { n: 'Láva',      g: 'Pro muže', a: '#ff7b2e', rgb: '255,123,46',  d: '#8f3f13', dd: '#3f2213', on: '#1c0a02', c2: '#ffd23a', bg: '#100e0d', p: '#181513', p2: '#1e1a17', l: '#251e19', l2: '#332920' },
+  titan:     { n: 'Titan',     g: 'Pro muže', a: '#dfe7ee', rgb: '223,231,238', d: '#66707a', dd: '#2c3238', on: '#0b0d0f', c2: '#8fd3ff', bg: '#0e0f10', p: '#161719', p2: '#1c1e21', l: '#212428', l2: '#2d3137' },
+  ruze:      { n: 'Růže',      g: 'Pro ženy', a: '#ff4fa7', rgb: '255,79,167',  d: '#8c2459', dd: '#3d1729', on: '#1f0412', c2: '#ffc1e3', bg: '#110d10', p: '#1a1418', p2: '#20181d', l: '#281b23', l2: '#37242f' },
+  levandule: { n: 'Levandule', g: 'Pro ženy', a: '#b98cff', rgb: '185,140,255', d: '#5c4194', dd: '#2b2140', on: '#12062a', c2: '#ff8fd6', bg: '#0f0e12', p: '#17151c', p2: '#1d1a23', l: '#241f2e', l2: '#312a3f' },
+  broskev:   { n: 'Broskev',   g: 'Pro ženy', a: '#ffad85', rgb: '255,173,133', d: '#8f5a40', dd: '#3d281e', on: '#210d05', c2: '#ffe0a3', bg: '#110f0e', p: '#1a1615', p2: '#201b1a', l: '#28201d', l2: '#372b26' },
 };
 let themeNow = null;
 function applyTheme(id) {
@@ -1693,7 +1733,7 @@ function propSvg(pr) {
 }
 function figSvg(ex, cls = '') {
   const an = ex.a;
-  if (!an) return `<svg class="fig ${cls}" viewBox="-10 -36 220 192"><text x="100" y="70" text-anchor="middle" fill="#3a3a3a" font-family="JetBrains Mono" font-size="14">${esc(ex.g)}</text><line class="floor" x1="0" y1="150" x2="200" y2="150"/></svg>`;
+  if (!an) return `<svg class="fig ${cls}" viewBox="-10 -36 220 192"><text x="100" y="70" text-anchor="middle" fill="#3a3a3a" font-family="Inter" font-size="14">${esc(ex.g)}</text><line class="floor" x1="0" y1="150" x2="200" y2="150"/></svg>`;
   const L = k => `<line class="b" data-k="${k}"/>`;
   const props = (an.props || []).map(propSvg).join('');
   const pul = an.cable ? `<line class="cable" data-k="cab"/><circle class="pul" cx="${an.cable[0]}" cy="${an.cable[1]}" r="5"/>` : '';
@@ -1757,7 +1797,7 @@ function animLoop(t) {
 const MF = [['traps', 42, 26, 5, 2.5, 28], ['delts', 34, 31, 7, 6, 0], ['chest', 42.5, 39, 8, 6, 0], ['biceps', 29, 48, 4, 8, 8], ['forearms', 25.5, 64, 3.5, 9, 12], ['abs', 50, 58, 6.5, 13, 0], ['obliques', 40, 60, 3, 9, 0], ['quads', 43, 92, 6.5, 16, -4], ['adductors', 47.5, 88, 2.2, 10, 0], ['calves', 44, 124, 3.5, 10, 0]];
 const MB = [['traps', 50, 32, 11, 8, 0], ['delts', 34, 31, 7, 6, 0], ['lats', 40.5, 48, 7, 12, 10], ['triceps', 29, 48, 4, 8, 8], ['forearms', 25.5, 64, 3.5, 9, 12], ['lowerback', 50, 64, 6, 7, 0], ['glutes', 44, 78, 7, 7, 0], ['hamstrings', 43, 98, 5.5, 13, -3], ['calves', 44, 124, 4.5, 10, 0]];
 function muscleMap(ex) {
-  const fill = id => ex.m.includes(id) ? 'style="fill:var(--neon);filter:drop-shadow(0 0 4px rgba(var(--neon-rgb),.8))"' : (ex.m2 || []).includes(id) ? 'style="fill:var(--neon-d)"' : 'fill="#1c1c1c"';
+  const fill = id => ex.m.includes(id) ? 'style="fill:var(--neon);filter:drop-shadow(0 0 3px rgba(var(--neon-rgb),.45))"' : (ex.m2 || []).includes(id) ? 'style="fill:var(--neon-d)"' : 'fill="#1c1c1c"';
   const body = (shapes, dx) => {
     let s = `<g transform="translate(${dx} 0)"><circle cx="50" cy="12" r="8" fill="#141414" stroke="#262626"/><rect x="47" y="19" width="6" height="6" fill="#141414"/><ellipse cx="50" cy="74" rx="13" ry="7" fill="#141414"/>`;
     for (const sx of [0, 1]) { s += `<circle cx="${sx ? 77 : 23}" cy="76" r="3" fill="#141414"/><ellipse cx="${sx ? 56 : 44}" cy="141" rx="4" ry="2.5" fill="#141414"/>`; }
@@ -1768,8 +1808,8 @@ function muscleMap(ex) {
     return s + '</g>';
   };
   return `<svg viewBox="0 0 215 162" role="img" aria-label="Zapojené svaly">${body(MF, 0)}${body(MB, 115)}
-    <text x="50" y="160" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#5c5c5c" letter-spacing="1.5">ZEPŘEDU</text>
-    <text x="165" y="160" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#5c5c5c" letter-spacing="1.5">ZEZADU</text></svg>`;
+    <text x="50" y="160" text-anchor="middle" font-family="Inter" font-size="8" fill="#5c5c5c" letter-spacing="1.5">ZEPŘEDU</text>
+    <text x="165" y="160" text-anchor="middle" font-family="Inter" font-size="8" fill="#5c5c5c" letter-spacing="1.5">ZEZADU</text></svg>`;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -1815,7 +1855,7 @@ function weekBars(vals, labels) {
     const x = i * bw + 2, w = bw - 4, y = Y(v), last = i === vals.length - 1;
     if (v > 0) s += `<path d="M${x},${H}V${y + 3}a3,3 0 0 1 3,-3h${w - 6}a3,3 0 0 1 3,3V${H}Z" style="fill:${last ? 'var(--neon)' : 'var(--neon-d)'}"><title>${labels[i]}: ${v} sérií</title></path>`;
   });
-  s += `<text x="0" y="${H + 11}" font-family="JetBrains Mono" font-size="8" fill="#5c5c5c">${labels[0]}</text><text x="${W}" y="${H + 11}" text-anchor="end" font-family="JetBrains Mono" font-size="8" fill="#5c5c5c">tento týden</text></svg>`;
+  s += `<text x="0" y="${H + 11}" font-family="Inter" font-size="8" fill="#5c5c5c">${labels[0]}</text><text x="${W}" y="${H + 11}" text-anchor="end" font-family="Inter" font-size="8" fill="#5c5c5c">tento týden</text></svg>`;
   return s;
 }
 
@@ -2220,7 +2260,7 @@ const TOUR_SLIDES = [
       <details class="warm" open><summary>Rozcvičení · 4 série</summary><div>20 kg × 10 · 30 kg × 8 · 42,5 kg × 5 · 57,5 kg × 3</div></details>`; },
     play: el => { let s = 120; const t = tq(el, '#t-rt'), b = tq(el, '#t-rb'); tLoop(90, () => { s = s <= 0 ? 120 : s - 1; t.textContent = mmss(s); b.style.width = (s / 120 * 100) + '%'; }); } },
   { b: 'Trénink', t: 'Obsazený stroj? Vyměň ho', p: 'Přes ⋯ u cviku ho vyměníš za podobný, posuneš nebo odebereš. V Historii vidíš minulé série na tom stroji a v Poznámkách si uložíš jeho nastavení.', top: true,
-    v: () => withDemo(() => `<div class="exc t-mini"><div class="exc-h"><span>${figSvg(getEx('bench'), 'fig-mini')}</span><div class="nm"><b>Bench press</b><span>HRUDNÍK · 5–8 opak.</span></div><span class="icon-btn on">⋯</span></div>
+    v: () => withDemo(() => `<div class="exc t-mini"><div class="exc-h"><span>${figSvg(getEx('bench'), 'fig-mini')}</span><div class="nm"><b>Bench press</b><span>Hrudník · 5–8 opak.</span></div><span class="icon-btn on">⋯</span></div>
       <div class="t-menu">${['Vyměnit cvik', 'Posunout výš', 'Posunout níž', 'Odebrat z tréninku'].map((x, k) => `<div class="t-mi" style="--i:${k}">${x}</div>`).join('')}</div>
       <div class="xnote"><span>Poznámka</span>${esc(getNote('bench'))}</div>
       <div class="cpanel">${exHistory(getEx('bench'), null, 2)}</div></div>`),
@@ -2251,7 +2291,7 @@ const TOUR_SLIDES = [
     v: () => `<div class="stats"><div class="stat"><div class="v">80,3</div><div class="l">dnes</div></div><div class="stat"><div class="v">80,5</div><div class="l">Ø 7 dní</div></div><div class="stat"><div class="v">−1,1</div><div class="l">30 dní</div></div></div><div class="card"><div class="chart" id="t-bw"></div></div>`,
     play: el => lineChart(tq(el, '#t-bw'), DEMO.body.map(b => ({ x: new Date(b.d).getTime(), y: b.kg })), 'kg') },
   { b: 'Tělo', t: 'Před a po', p: 'Fotky postavy vidíš jen ty. Vybereš dvě a posuvníkem porovnáš, jak se postava mění. Vyfotit si můžeš i nastavení strojů ke cvikům.',
-    v: () => `<div class="cmp t-cmp"><img src="${silhouette(38, 62, '#121212', getComputedStyle(document.documentElement).getPropertyValue('--neon').trim())}" alt=""><div class="ca t-ca"><img src="${silhouette(58, 50, '#0e0e0e')}" alt=""></div><div class="cmp-line t-cl"></div><span class="cl l">PŘED · 1. 9.</span><span class="cl r">PO · 14. 11.</span></div>` },
+    v: () => `<div class="cmp t-cmp"><img src="${silhouette(38, 62, '#121212', getComputedStyle(document.documentElement).getPropertyValue('--neon').trim())}" alt=""><div class="ca t-ca"><img src="${silhouette(58, 50, '#0e0e0e')}" alt=""></div><div class="cmp-line t-cl"></div><span class="cl l">Před · 1. 9.</span><span class="cl r">Po · 14. 11.</span></div>` },
 
   { b: 'Tipy', t: 'Tvoje barvy', p: 'V Nastavení → Vzhled si vybereš barvu aplikace. Uloží se do profilu a ikona na ploše dostane stejnou barvu.',
     v: () => `<div class="t-hero sm">${figSvg(getEx('ohp'))}</div><div class="themes t-th">${Object.entries(THEMES).map(([id, t]) => `<div class="th" data-th="${id}" style="--ta:${t.a};--tr:${t.rgb};--tb:${t.bg};--tp:${t.p};--td:${t.d};--tl:${t.l2}"><span class="th-sw"><i></i><b></b><em></em></span><span class="th-n">${t.n}</span></div>`).join('')}</div>`,
@@ -2418,8 +2458,8 @@ function cssVar(n) { return getComputedStyle(document.documentElement).getProper
 async function renderShareCard(w, o = {}) {
   const W = 1080, H = 1350, CH = o.h || H, c = document.createElement('canvas'); c.width = W; c.height = CH;
   const g = c.getContext('2d'), A = cssVar('--neon') || '#39ff88', RGB = cssVar('--neon-rgb') || '57,255,136', BG = cssVar('--bg') || '#050505', P = cssVar('--panel') || '#0b0b0b';
-  try { await Promise.race([Promise.all(['600 80px "Space Grotesk"', '500 30px "JetBrains Mono"', '400 30px Inter'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]); } catch {}
-  const DISP = '"Space Grotesk", Inter, sans-serif', MONO = '"JetBrains Mono", Menlo, monospace', SANS = 'Inter, system-ui, sans-serif';
+  try { await Promise.race([Promise.all(['600 80px Inter', '500 30px Inter', '400 30px Inter'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]); } catch {}
+  const DISP = 'Inter, system-ui, sans-serif', MONO = 'Inter, system-ui, sans-serif', SANS = 'Inter, system-ui, sans-serif';
   // pozadí se září
   g.fillStyle = BG; g.fillRect(0, 0, W, CH);
   let gr = g.createRadialGradient(W * .85, -60, 0, W * .85, -60, 900 * CH / H); gr.addColorStop(0, `rgba(${RGB},.22)`); gr.addColorStop(1, `rgba(${RGB},0)`); g.fillStyle = gr; g.fillRect(0, 0, W, CH);
@@ -2542,7 +2582,7 @@ function setsLine(ex, sets) {
 }
 function shDraw(g, w, edit) {
   const W = SH_W, H = SH_H, E = SHR.ed, A0 = cssVar('--neon') || '#39ff88', BG = cssVar('--bg') || '#050505', RGB = cssVar('--neon-rgb') || '57,255,136';
-  const DISP = '"Space Grotesk", Inter, sans-serif', MONO = '"JetBrains Mono", Menlo, monospace', SANS = 'Inter, system-ui, sans-serif';
+  const DISP = 'Inter, system-ui, sans-serif', MONO = 'Inter, system-ui, sans-serif', SANS = 'Inter, system-ui, sans-serif';
   const col = c => c === 'A' ? A0 : c;
   const fit = (s, max, font) => { g.font = font; if (g.measureText(s).width <= max) return s; while (s.length > 3 && g.measureText(s + '…').width > max) s = s.slice(0, -1); return s + '…'; };
   const rr = (x, y, w2, h2, r, fill, stroke) => { g.beginPath(); g.roundRect(x, y, w2, h2, r); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 2; g.stroke(); } };
@@ -2610,7 +2650,7 @@ function shDraw(g, w, edit) {
   }
   if (edit && SHR.bb[E.sel]) { const b = SHR.bb[E.sel]; g.save(); g.setLineDash([14, 10]); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.85)'; g.strokeRect(b.x - 12, b.y - 12, b.w + 24, b.h + 24); g.restore(); }
 }
-async function shFonts() { try { await Promise.race([Promise.all(['700 80px "Space Grotesk"', '600 52px "Space Grotesk"', '500 30px "JetBrains Mono"', '600 30px Inter'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]); } catch {} }
+async function shFonts() { try { await Promise.race([Promise.all(['700 80px Inter', '600 52px Inter', '500 30px Inter', '600 30px Inter'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]); } catch {} }
 let shRaf = 0, shExpT = 0;
 function shRedraw() {
   cancelAnimationFrame(shRaf);
@@ -3436,7 +3476,7 @@ async function compareSheet(a, b) {
   const days = Math.round((new Date(B.d) - new Date(A.d)) / DAY), dk = A.bw && B.bw ? B.bw - A.bw : null;
   openSheet(`<div class="kicker">Porovnání · ${pl(days, 'den', 'dny', 'dní')}${dk != null ? ` · ${dk > 0 ? '+' : '−'}${fmt(Math.abs(dk), 1)} kg` : ''}</div><h3>Před a po</h3>
     <div class="cmp" id="cmp"><img id="cmpB" src="${B.thumb}" alt="Po"><div class="ca" id="cmpA"><img id="cmpAi" src="${A.thumb}" alt="Před"></div><div class="cmp-line" id="cmpL"></div>
-      <span class="cl l">PŘED · ${dShort(A.d)}${A.bw ? ' · ' + fmt(A.bw, 1) : ''}</span><span class="cl r">PO · ${dShort(B.d)}${B.bw ? ' · ' + fmt(B.bw, 1) : ''}</span></div>
+      <span class="cl l">Před · ${dShort(A.d)}${A.bw ? ' · ' + fmt(A.bw, 1) : ''}</span><span class="cl r">Po · ${dShort(B.d)}${B.bw ? ' · ' + fmt(B.bw, 1) : ''}</span></div>
     <input type="range" min="0" max="100" value="50" data-f="cmpr" aria-label="Posuvník porovnání" class="cmpr">
     <p class="note">Táhni prstem po fotce nebo posuvníkem.</p>
     <button class="btn wide" style="margin-top:10px" data-act="cmp">Vybrat jiné</button>`, 'photo');

@@ -3,7 +3,7 @@
    • Ikony, manifesty, Firebase SDK, fonty a knihovny z CDN: uložená kopie, jinak síť (adresy mají v sobě verzi).
    • Firestore a přihlášení jdou mimo – jejich offline režim řeší samotné Firebase.
    Při změně seznamu souborů zvyš VERSION. */
-const VERSION = 'posilovna-v4';
+const VERSION = 'posilovna-v5';
 const THEMES = ['neon', 'ocel', 'lava', 'titan', 'ruze', 'levandule', 'broskev'];
 const SHELL = [
   './ai-access.js',
@@ -15,7 +15,7 @@ const CDN = [
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js',
-  'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap',
+  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
   'https://cdn.jsdelivr.net/npm/body-highlighter@3.0.2/dist/body-highlighter.esm.js',
 ];
 // upload.wikimedia.org = fotky v motivaci (ukládají se postupně, jak se prohlížejí)
