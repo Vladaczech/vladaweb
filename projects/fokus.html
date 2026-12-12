@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <!--
   Fokus – sjednocené Daily a Teď: deep sessions, priority dne, dlouhodobé a krátkodobé cíle,
-  voda, deník (poznámky se posílají do Poznámek v iCloudu přes zkratku) a auto (vložené z Daily).
+  voda, deník (poznámky se posílají do Poznámek v iCloudu přes zkratku) a auto (km, tankování, výdaje).
 -->
 <style>
 :root{
@@ -189,8 +189,17 @@ textarea.big{display:block;width:100%;min-height:78px;border:0;background:none;o
 .week .t{color:var(--ink)}
 
 /* auto (vložené Daily) */
-#auto{position:fixed;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top) + 56px);z-index:1}
-#auto iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
+/* auto */
+.big-n{font-size:40px;font-weight:300;letter-spacing:-.04em;line-height:1.1;margin-top:4px;text-shadow:0 0 22px var(--glow)}
+.big-n small{font-size:15px;font-weight:500;letter-spacing:0;color:var(--mute2)}
+.duo{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:12px}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+.kp.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kp small{display:block;font-size:12px;color:var(--mute)}
+.kp b{font-size:21px;font-weight:600;letter-spacing:-.02em}
+.kp span{font-size:12px;color:var(--mute2);margin-left:4px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.calc{font-size:13px;color:var(--acc);margin-top:12px;min-height:18px}
 
 /* lišta */
 .tabs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:30;max-width:540px;margin:0 auto;border-radius:26px;background:color-mix(in srgb,var(--s1) 86%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px var(--line2),0 10px 30px rgba(0,0,0,.35)}
@@ -237,7 +246,6 @@ textarea.big{display:block;width:100%;min-height:78px;border:0;background:none;o
   </header>
   <main id="view"></main>
 </div>
-<div id="auto" class="hidden"></div>
 <nav class="tabs" aria-label="Sekce"><div id="tabs"></div></nav>
 <div id="modal"></div>
 
@@ -248,7 +256,7 @@ textarea.big{display:block;width:100%;min-height:78px;border:0;background:none;o
    users/{uid}/fokus/{koš}, pole r = { id: záznam }, u = čas změny (vyhrává novější), smazání { x:1 }.
    Koše: „cfg“ (set = nastavení, g:<id> = cíle), tRRRR-MM úkoly (podle vzniku), sRRRR-MM deep
    sessions (podle začátku), dRRRR-MM dny (voda w + záznam wl, uzavření dne), nRRRR-MM poznámky.
-   Běžící session (fokus:run) je jen v zařízení. Auto = vložené Daily (daily.html?embed#car).
+   Běžící session (fokus:run) je jen v zařízení. Auto: koše aRRRR (záznamy) a cfg car:<id> (auta).
    Poznámky do iCloudu: zkratka v aplikaci Zkratky spuštěná přes shortcuts://run-shortcut.
    ═════════════════════════════════════════════════════════════════════ */
 const FIREBASE_CONFIG = {
@@ -286,6 +294,7 @@ const ICON = {
   deep: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2.5h6"/>',
   cile: '<path d="M5 21V4h13l-2 4 2 4H5"/>',
   denik: '<path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/>',
+  fuel: '<path d="M4 20V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 20h12M4 10h10"/><path d="M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
   auto: '<path d="M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5L21 13v5h-3v-2H6v2H3z"/><path d="M7 13.5h.01M17 13.5h.01"/>',
   play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>', pause: '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/>',
   ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
@@ -311,7 +320,9 @@ function cx() {
   const notes = live(/^n\d{4}-\d\d$/).sort((a, b) => b.at - a.at);
   const goals = live(/^cfg$/).filter(r => r.id.startsWith('g:')).sort((a, b) => (a.o || 0) - (b.o || 0));
   const byId = Object.fromEntries(tasks.map(t => [t.id, t])), gById = Object.fromEntries(goals.map(g => [g.id, g]));
-  return CX = { tasks, ses, notes, goals, byId, gById };
+  const cars = live(/^cfg$/).filter(r => r.id.startsWith('car:')).sort((a, b) => (a.u || 0) - (b.u || 0) || a.id.localeCompare(b.id));
+  const autos = live(/^a\d{4}$/);
+  return CX = { tasks, ses, notes, goals, byId, gById, cars, autos };
 }
 const DEF = { water: 2500, steps: [250, 500], deep: 180, blk: 50, sc: 0, scn: 'Fokus deník' };
 const setg = () => ({ ...DEF, ...(rec('cfg', 'set') || {}) });
@@ -473,15 +484,12 @@ const VIEWS = {
     if (last) o += '</div>';
     return o;
   },
-  auto() { return ''; },
+  auto() { return vAuto(); },
 };
 
 function render() {
   const T = today(); if (T !== lastToday) { lastToday = T; UI.pick = null; }
-  const auto = UI.tab === 'auto';
-  $('#view').innerHTML = auto ? '' : VIEWS[UI.tab]();
-  $('#auto').classList.toggle('hidden', !auto);
-  if (auto && !$('#auto iframe')) $('#auto').innerHTML = `<iframe src="./daily.html?embed#car" title="Auto"></iframe>`;
+  $('#view').innerHTML = VIEWS[UI.tab]();
   $('#tabs').innerHTML = TABS.map(([k, n]) => `<button data-a="tab" data-tab="${k}" class="${UI.tab === k ? 'on' : ''}"${UI.tab === k ? ' aria-current="page"' : ''}>${ic(k, 22)}${n}</button>`).join('');
   $('#demo').classList.toggle('hidden', !DEMO);
   tick();
@@ -595,7 +603,7 @@ const ACT = {
   more() { UI.more += 40; render(); },
   'sc-test'() { const s = setg(); const name = $('[data-f="set"] input[name="scn"]')?.value.trim() || s.scn; if (DEMO) return toast('V ukázce se zkratka nespouští.'); location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(name) + '&input=text&text=' + encodeURIComponent(`${fds(today())} ${hm(Date.now())}\nFokus: zkouška propojení s Poznámkami ✓`); },
   export() { const blob = new Blob([JSON.stringify({ app: 'fokus', v: 1, at: new Date().toISOString(), b: DB.b })], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `fokus-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); },
-  migrate() { if (DEMO) return toast('V ukázce se nic nepřebírá.'); const r = migrate(); closeSheet(); render(); toast(r); },
+  migrate() { if (DEMO) return toast('V ukázce se nic nepřebírá.'); const r = migrate(), c = migrateCar(); closeSheet(); render(); toast(c ? r + (r.startsWith('Převzato') ? ', ' : ' · ') + pl(c, 'záznam auta', 'záznamy auta', 'záznamů auta') : r); },
   'sync-on'() { closeSheet(); syncOn(); }, 'sync-off'() { LS.del(KS); detach(); setSync('local'); closeSheet(); toast('Synchronizace vypnuta'); },
 };
 const FORMS = {
@@ -663,6 +671,195 @@ function importData(text) {
   CX = null; save(); schedulePush(); closeSheet(); render(); toast(n ? `Obnoveno ${n} záznamů` : 'Záloha neobsahuje nic novějšího');
 }
 function applyTheme() { const t = LS.get(KT); if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+
+/* ═══ AUTO – tachometr, tankování, výdaje ═══════════════════════════════
+   Koše aRRRR (podle roku záznamu): { t: 'f' tankování | 'o' stav tachometru | 'c' výdaj, car, d, odo,
+   p = Kč celkem, ppl = Kč/l, l = litry, full = plná nádrž, cat, n }. Auta v cfg jako car:<id> { n, fuel }.
+   ═════════════════════════════════════════════════════════════════════ */
+const FUEL = { d: ['Nafta', 'l'], b: ['Benzín', 'l'], lpg: ['LPG', 'l'], ev: ['Elektřina', 'kWh'] };
+const CATS = ['Servis', 'Pneumatiky', 'Pojištění', 'Dálniční známka', 'STK', 'Mytí', 'Parkování', 'Ostatní'];
+const nfd = (n, d = 1) => Number(n).toLocaleString('cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d });
+const diffD = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
+const fdd = s => { const d = pd(s); return `${d.getDate()}. ${d.getMonth() + 1}.${d.getFullYear() !== new Date().getFullYear() ? ' ' + String(d.getFullYear()).slice(2) : ''}`; };
+const MSH = ['led', 'úno', 'bře', 'dub', 'kvě', 'čvn', 'čvc', 'srp', 'zář', 'říj', 'lis', 'pro'];
+const KC = 'fokus:car';
+function curCar() { const cs = cx().cars, k = LS.get(KC); return cs.find(c => c.id === k) || cs[0] || null; }
+function ensureCar() { const c = curCar(); if (c) return c.id; const id = 'car:' + uid(); put('cfg', id, { n: 'Moje auto', fuel: 'd' }); LS.set(KC, id); return id; }
+const autoById = id => cx().autos.find(r => r.id === id);
+function saveCarRec(id, r) { const old = id ? autoById(id) : null, b = 'a' + r.d.slice(0, 4); id ||= 'a' + uid(); if (old && old.b !== b) del(old.b, id); put(b, id, r); }
+const pplOf = r => r.ppl || (r.p && r.l ? r.p / r.l : 0);
+
+function carStats(car) {
+  const T = today(), recs = car ? cx().autos.filter(r => r.car === car.id) : [];
+  recs.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : (a.odo || 0) - (b.odo || 0));
+  const pts = recs.filter(r => r.odo > 0), last = pts.at(-1), first = pts[0];
+  const odoAt = ds => {
+    if (!pts.length) return null; if (ds <= first.d) return first.odo; if (ds >= last.d) return last.odo;
+    let i = pts.findIndex(p => p.d > ds); const a = pts[i - 1], b = pts[i], n = diffD(a.d, b.d);
+    return n > 0 ? a.odo + (b.odo - a.odo) * diffD(a.d, ds) / n : a.odo;
+  };
+  // průměrné ježdění z posledního roku záznamů (bez odhadu dopředu)
+  let rate = null;
+  if (pts.length > 1) { const sd = first.d > addD(T, -365) ? first.d : addD(T, -365), days = diffD(sd, last.d); if (days >= 6) rate = Math.max(0, (last.odo - odoAt(sd)) / days); }
+  const ms = T.slice(0, 8) + '01', ys = T.slice(0, 5) + '01-01';
+  const kmMonth = pts.length ? odoAt(T) - odoAt(ms) : 0, kmYear = pts.length ? odoAt(T) - odoAt(ys) : 0;
+  const fuels = recs.filter(r => r.t === 'f'), costs = recs.filter(r => r.t === 'c');
+  const sum = (a, f = r => r.p || 0) => a.reduce((s, r) => s + f(r), 0);
+  // spotřeba z plné do plné nádrže
+  const segs = [], segOf = {}; let lf = null, l = 0, p = 0;
+  for (const f of fuels.filter(f => f.odo > 0).sort((a, b) => a.odo - b.odo)) {
+    if (!lf) { if (f.full) lf = f; continue; }
+    l += f.l || 0; p += f.p || 0;
+    if (f.full) { const dist = f.odo - lf.odo; if (dist > 0 && l > 0) { const s = { dist, l, p, cons: l / dist * 100 }; segs.push(s); segOf[f.id] = s; } lf = f; l = 0; p = 0; }
+  }
+  const sD = sum(segs, s => s.dist), sL = sum(segs, s => s.l), sP = sum(segs, s => s.p);
+  const months = Array.from({ length: 6 }, (_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 5 + i); const k = ymd(d).slice(0, 7), end = addD(k + '-01', 40).slice(0, 8) + '01'; return { k, m: d.getMonth(), kc: sum(fuels.filter(f => f.d.startsWith(k))), km: pts.length ? Math.max(0, odoAt(end > T ? T : addD(end, -1)) - odoAt(k + '-01')) : 0 }; });
+  const lastFuel = fuels.at(-1);
+  return {
+    recs, pts, last, odoAt, rate, kmMonth, kmYear, fuels, segOf, months,
+    fuelAll: sum(fuels), fuelYear: sum(fuels.filter(f => f.d >= ys)), fuelMonth: sum(fuels.filter(f => f.d >= ms)), litres: sum(fuels, f => f.l || 0),
+    costYear: sum(costs.filter(c => c.d >= ys)), costAll: sum(costs),
+    cons: sD ? sL / sD * 100 : null, kckm: sD ? sP / sD : null, lastPpl: lastFuel ? pplOf(lastFuel) : 0,
+  };
+}
+
+function vAuto() {
+  const car = curCar(), st = carStats(car), T = today(), F = FUEL[car?.fuel || 'd'], cars = cx().cars;
+  let o = `<div class="ph"><h1>Auto</h1>${car ? `<button class="pill" data-a="car-set" style="color:var(--ink2)">${esc(car.n)} · ${F[0]}</button>` : ''}</div>`;
+  if (cars.length > 1) o += `<div class="chips" style="margin-top:12px">${cars.map(c => `<button class="chip${c.id === car.id ? ' on' : ''}" data-a="car-pick" data-id="${c.id}">${esc(c.n)}</button>`).join('')}</div>`;
+  const ago = st.last ? (n => n <= 0 ? 'dnes' : n === 1 ? 'včera' : `před ${n} dny`)(diffD(st.last.d, T)) : '';
+  o += `<form class="card" data-f="odoq" style="margin-top:16px"><div class="small muted">Tachometr${ago ? ' · zapsáno ' + ago : ''}</div>
+    <div class="big-n">${st.last ? nf(st.last.odo) : '—'}<small> km</small></div>
+    <div class="cap" style="margin-top:12px;background:var(--s2);box-shadow:none"><input name="odo" inputmode="numeric" placeholder="${st.last ? 'Nový stav, např. ' + nf(st.last.odo + 120) : 'Aktuální stav tachometru'}" autocomplete="off" aria-label="Aktuální stav tachometru" enterkeyhint="done"><button class="btn p sm">Uložit</button></div></form>`;
+  o += `<div class="duo"><button class="btn p lg" data-a="car-fuel">${ic('fuel', 18)}Tankování</button><button class="btn lg" data-a="car-cost">${ic('plus', 16)}Výdaj</button></div>`;
+  if (!st.recs.length) return o + `<div class="empty" style="margin-top:22px">Zapiš stav tachometru nebo první tankování. Z dalších zápisů spočítám, kolik jezdíš a kolik tě stojí ${F[0].toLowerCase()}.</div>`;
+  const r = st.rate, est = v => r == null ? '—' : nf(v);
+  o += `<h2 class="sec">Kolik jezdíš<small>průměr${r == null ? '' : ' za ' + (st.pts[0].d > addD(T, -365) ? diffD(st.pts[0].d, st.last.d) + ' dní' : 'rok')}</small></h2>
+    <div class="card kp"><div><small>Týdně</small><b>${est(r * 7)}</b><span>km</span></div><div><small>Měsíčně</small><b>${est(r * 30.44)}</b><span>km</span></div><div><small>Čtvrtletně</small><b>${est(r * 91.31)}</b><span>km</span></div>
+    <p class="small muted" style="grid-column:1/-1;margin-top:4px">${r == null ? 'Na průměr potřebuju aspoň dva zápisy kilometrů s odstupem týdne. ' : ''}Tento měsíc ${nf(st.kmMonth)} km · letos ${nf(st.kmYear)} km</p></div>`;
+  o += `<h2 class="sec">${F[0]}<small>celkem ${nfd(st.litres, 0)} ${F[1]}</small></h2>
+    <div class="card kp two"><div><small>Celkem</small><b>${nf(st.fuelAll)}</b><span>Kč</span></div><div><small>Letos</small><b>${nf(st.fuelYear)}</b><span>Kč</span></div>
+    <div><small>Tento měsíc</small><b>${nf(st.fuelMonth)}</b><span>Kč</span></div><div><small>Ø spotřeba</small><b>${st.cons ? nfd(st.cons) : '—'}</b><span>${F[1]}/100 km</span></div>
+    <p class="small muted" style="grid-column:1/-1">${st.kckm ? `${nfd(st.kckm, 2)} Kč na kilometr` : 'Kč/km spočítám od dvou tankování do plné se stavem km'}${st.lastPpl ? ` · naposledy ${nfd(st.lastPpl, 2)} Kč/${F[1]}` : ''}${st.costAll ? ` · ostatní výdaje letos ${nf(st.costYear)} Kč` : ''}</p></div>`;
+  const mx = Math.max(1, ...st.months.map(m => m.kc));
+  o += `<h2 class="sec">Za ${F[0].toLowerCase()} po měsících<small>Ø ${nf(st.months.reduce((a, m) => a + m.kc, 0) / 6)} Kč</small></h2><div class="week" style="grid-template-columns:repeat(6,minmax(0,1fr))">${st.months.map((m, i) => `<div class="${i === 5 ? 't' : ''}" title="${nf(m.kc)} Kč · ${nf(m.km)} km"><span class="small" style="font-size:10.5px;color:var(--mute)">${m.kc ? nf(m.kc / 1000 >= 1 ? Math.round(m.kc / 100) / 10 : m.kc) + (m.kc >= 1000 ? ' tis.' : '') : ''}</span><i class="${m.kc ? 'on' : ''}" style="height:${Math.max(4, m.kc / mx * 62)}px"></i>${MSH[m.m]}</div>`).join('')}</div>`;
+  const list = st.recs.slice().reverse();
+  o += `<h2 class="sec">Záznamy<small>klepnutím opravíš</small></h2><div class="card" style="padding-top:2px;padding-bottom:2px">${list.slice(0, UI.carMore || 15).map(x => {
+    const s = st.segOf[x.id], pp = pplOf(x);
+    const [t, sub] = x.t === 'f' ? [`Tankování · ${nf(x.p)} Kč`, [x.l ? `${nfd(x.l, 1)} ${F[1]}` : '', pp ? `${nfd(pp, 2)} Kč/${F[1]}` : '', x.odo ? `${nf(x.odo)} km` : '', s ? `${nfd(s.cons)} ${F[1]}/100` : '', x.full ? '' : 'nedoplněno']]
+      : x.t === 'o' ? ['Stav tachometru', [`${nf(x.odo)} km`]] : [`${esc(x.cat || 'Výdaj')} · ${nf(x.p)} Kč`, [x.odo ? `${nf(x.odo)} km` : '']];
+    return `<button class="nt" data-a="car-edit" data-id="${x.id}"><time style="width:52px">${fdd(x.d)}</time><span style="flex:1;min-width:0"><span class="tx">${t}</span><span class="st">${sub.filter(Boolean).join(' · ')}${x.n ? ' · ' + esc(x.n) : ''}</span></span></button>`;
+  }).join('')}</div>${list.length > (UI.carMore || 15) ? `<button class="btn wide ghost" style="margin-top:8px" data-a="car-more">Starší záznamy</button>` : ''}`;
+  return o;
+}
+
+function fuelSheet(id) {
+  const x = id ? autoById(id) : null, car = curCar(), st = carStats(car), F = FUEL[car?.fuel || 'd'];
+  sheet(x ? 'Upravit tankování' : 'Tankování', `<form data-f="fuel" data-id="${id || ''}">
+    <div class="g2"><label>Zaplaceno (Kč)<input name="p" inputmode="decimal" value="${x ? String(x.p).replace('.', ',') : ''}" ${x ? '' : 'autofocus'} placeholder="např. 1 500" autocomplete="off"></label>
+    <label>Cena za ${F[1] === 'l' ? 'litr' : 'kWh'} (Kč)<input name="ppl" inputmode="decimal" value="${x && pplOf(x) ? nfd(pplOf(x), 2) : st.lastPpl ? '' : ''}" placeholder="${st.lastPpl ? nfd(st.lastPpl, 2) : 'např. 36,90'}" autocomplete="off"></label></div>
+    <div class="g2"><label>Tachometr (km)<input name="odo" inputmode="numeric" value="${x?.odo || ''}" placeholder="${st.last ? 'naposledy ' + nf(st.last.odo) : 'nepovinné'}" autocomplete="off"></label>
+    <label>${F[1] === 'l' ? 'Litry' : 'kWh'} <span style="color:var(--mute2)">· dopočítám</span><input name="l" inputmode="decimal" value="${x?.l && !(x.p && x.ppl && Math.abs(x.p / x.ppl - x.l) < .02) ? String(x.l).replace('.', ',') : ''}" autocomplete="off"></label></div>
+    <label>Datum<input type="date" name="d" value="${x?.d || today()}" max="${today()}" required></label>
+    <label class="chk"><input type="checkbox" name="full" ${!x || x.full ? 'checked' : ''}> Do plné nádrže</label>
+    <label>Poznámka<input name="n" value="${esc(x?.n || '')}" autocomplete="off" placeholder="nepovinné"></label>
+    <p class="calc" id="fcalc"></p><p class="ferr"></p>
+    <div class="sheet-b">${x ? `<button type="button" class="btn ghost danger" data-a="car-del-rec" data-id="${x.id}" style="margin-right:auto">Smazat</button>` : ''}<button class="btn p">${x ? 'Uložit' : 'Přidat tankování'}</button></div></form>`);
+  fuelCalc();
+}
+function fuelVals(f) {
+  const st = carStats(curCar()); let p = num(f.p), ppl = num(f.ppl) || (!num(f.l) ? st.lastPpl : null), l = num(f.l);
+  if (p && ppl && !num(f.l)) l = p / ppl; else if (p && l && !num(f.ppl)) ppl = p / l; else if (!p && l && ppl) p = l * ppl;
+  return { p, ppl, l };
+}
+function fuelCalc() {
+  const fm = $('form[data-f="fuel"]'), el = $('#fcalc'); if (!fm || !el) return;
+  const f = Object.fromEntries(new FormData(fm)), { p, ppl, l } = fuelVals(f), car = curCar(), F = FUEL[car?.fuel || 'd'], st = carStats(car), odo = num(f.odo);
+  const out = [];
+  fm.l.placeholder = !num(f.l) && p && l ? nfd(l, 2) : '';
+  if (p && l) out.push(`${nfd(l, 1)} ${F[1]} za ${nfd(ppl, 2)} Kč/${F[1]}${!num(f.ppl) && !num(f.l) ? ' (poslední cena)' : ''}`);
+  const prev = st.fuels.filter(x => x.id !== fm.dataset.id && x.odo > 0 && (!odo || x.odo < odo)).sort((a, b) => a.odo - b.odo).at(-1);
+  if (odo && prev) { const dist = odo - prev.odo; out.push(`+${nf(dist)} km od minulého tankování`); if (l && f.full && prev.full && dist > 0) out.push(`spotřeba ≈ ${nfd(l / dist * 100)} ${F[1]}/100 km`); }
+  if (odo && !fm.dataset.id && st.last && odo < st.last.odo) out.push(`pozor: méně než poslední stav ${nf(st.last.odo)} km`);
+  el.textContent = out.join(' · ') || 'Stačí zaplacená částka a cena za litr – litry dopočítám.';
+}
+function odoSheet(id) {
+  const x = autoById(id); if (!x) return;
+  sheet('Upravit stav tachometru', `<form data-f="odo" data-id="${id}"><div class="g2"><label>Tachometr (km)<input name="odo" inputmode="numeric" value="${x.odo}" autocomplete="off"></label><label>Datum<input type="date" name="d" value="${x.d}" max="${today()}" required></label></div>
+    <label>Poznámka<input name="n" value="${esc(x.n || '')}" autocomplete="off" placeholder="nepovinné"></label><p class="ferr"></p>
+    <div class="sheet-b"><button type="button" class="btn ghost danger" data-a="car-del-rec" data-id="${id}" style="margin-right:auto">Smazat</button><button class="btn p">Uložit</button></div></form>`);
+}
+function costSheet(id) {
+  const x = id ? autoById(id) : null, st = carStats(curCar());
+  sheet(x ? 'Upravit výdaj' : 'Výdaj za auto', `<form data-f="cost" data-id="${id || ''}">
+    <div class="g2"><label>Částka (Kč)<input name="p" inputmode="decimal" value="${x ? x.p : ''}" ${x ? '' : 'autofocus'} autocomplete="off"></label><label>Za co<select name="cat">${CATS.map(c => `<option${(x?.cat || 'Servis') === c ? ' selected' : ''}>${c}</option>`).join('')}</select></label></div>
+    <div class="g2"><label>Datum<input type="date" name="d" value="${x?.d || today()}" max="${today()}" required></label><label>Tachometr (km)<input name="odo" inputmode="numeric" value="${x?.odo || ''}" placeholder="${st.last ? 'naposledy ' + nf(st.last.odo) : 'nepovinné'}" autocomplete="off"></label></div>
+    <label>Poznámka<input name="n" value="${esc(x?.n || '')}" autocomplete="off" placeholder="nepovinné"></label><p class="ferr"></p>
+    <div class="sheet-b">${x ? `<button type="button" class="btn ghost danger" data-a="car-del-rec" data-id="${x.id}" style="margin-right:auto">Smazat</button>` : ''}<button class="btn p">${x ? 'Uložit' : 'Přidat výdaj'}</button></div></form>`);
+}
+function carSheet(id) {
+  const c = id === 'new' ? null : curCar(), n = c ? cx().autos.filter(r => r.car === c.id).length : 0;
+  sheet(c ? 'Auto' : 'Další auto', `<form data-f="car" data-id="${c?.id || ''}">
+    <label>Název<input name="n" value="${esc(c?.n || '')}" ${c ? '' : 'autofocus'} required autocomplete="off" placeholder="např. Octavia"></label>
+    <label>Palivo<select name="fuel">${Object.entries(FUEL).map(([k, [nm]]) => `<option value="${k}"${(c?.fuel || 'd') === k ? ' selected' : ''}>${nm}</option>`).join('')}</select></label><p class="ferr"></p>
+    <div class="sheet-b">${c ? `<button type="button" class="btn ghost danger" data-a="car-del" style="margin-right:auto">Smazat auto</button><button type="button" class="btn" data-a="car-new">Další auto</button>` : ''}<button class="btn p">${c ? 'Uložit' : 'Přidat auto'}</button></div>
+    ${c && n ? `<p class="small muted" style="margin-top:10px">${pl(n, 'záznam', 'záznamy', 'záznamů')}</p>` : ''}</form>`);
+}
+Object.assign(ACT, {
+  'car-fuel'() { fuelSheet(null); }, 'car-cost'() { costSheet(null); }, 'car-set'() { carSheet(); }, 'car-new'() { carSheet('new'); },
+  'car-edit'(b) { const x = autoById(b.dataset.id); if (x) ({ f: fuelSheet, o: odoSheet, c: costSheet })[x.t](x.id); },
+  'car-del-rec'(b) { const x = autoById(b.dataset.id); if (x && confirm('Smazat záznam?')) { del(x.b, x.id); closeSheet(); render(); } },
+  'car-pick'(b) { LS.set(KC, b.dataset.id); render(); },
+  'car-more'() { UI.carMore = (UI.carMore || 15) + 40; render(); },
+  'car-del'() { const c = curCar(); if (!c) return; const rs = cx().autos.filter(r => r.car === c.id); if (!confirm(`Smazat auto ${c.n}${rs.length ? ' i s ' + pl(rs.length, 'záznamem', 'záznamy', 'záznamy') : ''}? Nejde to vrátit.`)) return; BULK = true; for (const r of rs) del(r.b, r.id); del('cfg', c.id); BULK = false; CX = null; save(); schedulePush(); LS.del(KC); closeSheet(); render(); },
+});
+Object.assign(FORMS, {
+  odoq(f) {
+    const odo = num(f.odo); if (!odo || odo <= 0) return 'Zadej stav tachometru.';
+    const car = ensureCar(), st = carStats(curCar());
+    if (st.last && odo < st.last.odo && !confirm(`Stav ${nf(odo)} km je nižší než poslední zápis ${nf(st.last.odo)} km. Uložit i tak?`)) return false;
+    saveCarRec(null, { t: 'o', car, d: today(), odo: Math.round(odo) }); toast(st.last ? `+${nf(odo - st.last.odo)} km od posledního zápisu` : 'Uloženo');
+  },
+  fuel(f, id) {
+    const { p, ppl, l } = fuelVals(f), odo = num(f.odo);
+    if (!f.d) return 'Vyber datum.'; if (!p || p <= 0) return 'Zadej, kolik jsi zaplatil.'; if (!l || !ppl) return 'Zadej cenu za litr (nebo litry).';
+    const car = autoById(id)?.car || ensureCar();
+    saveCarRec(id, { t: 'f', car, d: f.d, p: Math.round(p * 100) / 100, ppl: Math.round(ppl * 1000) / 1000, l: Math.round(l * 100) / 100, odo: odo ? Math.round(odo) : 0, full: f.full ? 1 : 0, n: (f.n || '').trim() });
+  },
+  odo(f, id) { const odo = num(f.odo), x = autoById(id); if (!x) return; if (!odo || odo <= 0) return 'Zadej stav tachometru.'; if (!f.d) return 'Vyber datum.'; saveCarRec(id, { ...x, d: f.d, odo: Math.round(odo), n: (f.n || '').trim(), id: undefined, b: undefined, u: undefined }); },
+  cost(f, id) { const p = num(f.p), odo = num(f.odo); if (!p || p <= 0) return 'Zadej částku.'; if (!f.d) return 'Vyber datum.'; const car = autoById(id)?.car || ensureCar(); saveCarRec(id, { t: 'c', car, d: f.d, p, cat: f.cat, odo: odo ? Math.round(odo) : 0, n: (f.n || '').trim() }); },
+  car(f, id) { const n = f.n.trim(); if (!n) return 'Zadej název.'; if (id) edit('cfg', id, r => { r.n = n; r.fuel = f.fuel; }); else { const nid = 'car:' + uid(); put('cfg', nid, { n, fuel: f.fuel }); LS.set(KC, nid); } },
+});
+document.addEventListener('input', e => { if (e.target.closest('form[data-f="fuel"]')) fuelCalc(); });
+document.addEventListener('change', e => { if (e.target.closest('form[data-f="fuel"]')) fuelCalc(); });
+
+/* auto z Daily (daily:v1) – jednorázově, i když už bylo převzato zbytek */
+function migrateCar() {
+  let D; try { D = JSON.parse(LS.get('daily:v1') || 'null')?.b; } catch {}
+  LS.set('fokus:migCar', '1'); if (!D) return 0;
+  let n = 0; BULK = true;
+  try {
+    for (const [id, c] of Object.entries(D.cfg || {})) if (id.startsWith('car:') && !c.x && !rec('cfg', id)) put('cfg', id, { n: c.n || 'Auto', fuel: FUEL[c.fuel] ? c.fuel : 'd' });
+    for (const [id, r] of Object.entries(D.car || {})) {
+      if (!r || r.x || !r.d || !['f', 'o', 'c'].includes(r.t)) continue; const nid = 'am' + id, b = 'a' + r.d.slice(0, 4);
+      if (DB.b[b]?.[nid]) continue;
+      const v = { t: r.t, car: r.car, d: r.d, odo: r.odo || 0, n: r.n || '' };
+      if (r.t === 'f') Object.assign(v, { p: r.p || 0, l: r.l || 0, ppl: r.p && r.l ? Math.round(r.p / r.l * 1000) / 1000 : 0, full: r.full ? 1 : 0 });
+      if (r.t === 'c') Object.assign(v, { p: r.p || 0, cat: r.cat || 'Ostatní' });
+      put(b, nid, v); n++;
+    }
+  } finally { BULK = false; CX = null; save(); schedulePush(); }
+  return n;
+}
+function demoCar() {
+  const T = today(), car = 'car:demo'; put('cfg', car, { n: 'Octavia', fuel: 'd' });
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, rn = (a, b) => a + rnd() * (b - a);
+  let odo = 118400, day = -300, i = 0;
+  put('a' + addD(T, day).slice(0, 4), 'ad-start', { t: 'f', car, d: addD(T, day), odo, p: 2050, l: 55, ppl: 37.27, full: 1 });
+  while (day < -4) { day += Math.round(rn(9, 15)); const dist = Math.round(rn(560, 760)), cons = rn(5.3, 6.2), l = Math.round(dist * cons) / 100, ppl = Math.round(rn(35.4, 38.6) * 100) / 100; odo += dist; const d = addD(T, Math.min(day, -1)); put('a' + d.slice(0, 4), 'ad' + i++, { t: 'f', car, d, odo, l, ppl, p: Math.round(l * ppl), full: 1 }); }
+  put('a' + addD(T, -1).slice(0, 4), 'ad-o', { t: 'o', car, d: addD(T, -1), odo: odo + 190 });
+  [[-210, 'Servis', 6890], [-120, 'Dálniční známka', 2440], [-40, 'Pneumatiky', 1200]].forEach(([dd, cat, p], j) => put('a' + addD(T, dd).slice(0, 4), 'ac' + j, { t: 'c', car, d: addD(T, dd), p, cat, odo: 0 }));
+}
 
 /* ═══ PŘEVZETÍ DAT z Daily (daily:v1) a Teď (ted:v1) – jen z tohoto zařízení ═══ */
 function migrate() {
@@ -796,8 +993,9 @@ document.addEventListener('touchend', e => {
 
 /* ═══ START ═══ */
 applyTheme();
-if (DEMO) { BULK = true; demo(); BULK = false; CX = null; }
+if (DEMO) { BULK = true; demo(); demoCar(); BULK = false; CX = null; }
 else if (!LS.get(KM) && (LS.get('daily:v1') || LS.get('ted:v1'))) { const r = migrate(); setTimeout(() => toast(r), 400); }
+if (!DEMO && !LS.get('fokus:migCar') && LS.get('daily:v1')) { const n = migrateCar(); if (n) setTimeout(() => toast('Auto převzato z Daily: ' + pl(n, 'záznam', 'záznamy', 'záznamů')), 3200); }
 render();
 bootSync();
 if (!DEMO && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./fokus-sw.js', { scope: './fokus' }).catch(() => {});

@@ -3,7 +3,7 @@
    • Ikony, manifest, fonty a Firebase SDK: uložená kopie, jinak síť.
    • Firestore a přihlášení jdou mimo – neodeslané změny si drží aplikace sama v localStorage.
    Při změně seznamu souborů zvyš VERSION. */
-const VERSION = 'fokus-v1';
+const VERSION = 'fokus-v2';
 const SHELL = ['./fokus.html', './fokus-icons/fokus-180.png', './fokus-icons/fokus-192.png', './fokus-icons/fokus.webmanifest'];
 const CDN = [
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
