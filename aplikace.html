@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>vladaweb_</title>
+<title>Aplikace · vladacech.cz</title>
+<meta name="theme-color" content="#0e0f0f" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)" />
 <script>
 /* Zámek sekce Aplikace: bez odemčení na hlavní stránce (index.html) se deck nezobrazí.
    Hodnota je otisk hesla (PBKDF2), stejná konstanta je v index.html. */
@@ -17,354 +19,301 @@
 
 <!--
   ╔══════════════════════════════════════════════════════════════╗
-  ║  VIBE CODE DECK — interaktivní rozcestník                     ║
-  ║  • Klikni na „Nové téma" → zadej heslo → vytvoř téma.         ║
-  ║  • Po odemčení můžeš do témat přidávat weby a mazat položky.  ║
-  ║  • Vše se ukládá do tvého prohlížeče (localStorage).          ║
-  ║  • Heslo nastavíš v proměnné PIN ve <script> níže.            ║
+  ║  APLIKACE — dlaždice vybraných aplikací + sekce „Další“       ║
+  ║  • Výběr a pořadí dlaždic: tlačítko Upravit, jen v zařízení   ║
+  ║    (localStorage vw:pins = odkazy aplikací).                  ║
+  ║  • Další → Správa (heslo PIN) = úpravy témat a webů v decku.  ║
+  ║  • Deck se synchronizuje s deck-data.json přes GitHub API.    ║
   ╚══════════════════════════════════════════════════════════════╝
 -->
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
-  /* ══ FOCUS // NEON ════════════════════════════════════
-     Černé pozadí, jedna neonová barva na deck, nic navíc. */
+  /* ══ KLID ═════════════════════════════════════════════
+     Dlaždice vybraných aplikací, ostatní v nenápadné sekci „Další“.
+     Jedno písmo (Inter), neutrální plochy, barva jen v ikonách. */
   :root {
     color-scheme: dark;
-    --bg:       #050505;
-    --panel:    #0c0c0c;
-    --panel-2:  #121212;
-    --line:     #1b1b1b;
-    --line-2:   #2b2b2b;
-    --text:     #ececec;
-    --muted:    #8c8c8c;
-    --muted-2:  #555555;
-    --neon:     #39ff88;
-    --orange:   #ff8a1f;
-    --danger:   #ff4d5e;
-    --accent:   var(--neon);
-    --r:        10px;
-    --mono: "JetBrains Mono", ui-monospace, monospace;
-    --sans: "Inter", system-ui, sans-serif;
-    --display: "Space Grotesk", "Inter", sans-serif;
+    --bg: #0e0f0f; --s1: #151616; --s2: #1b1c1c; --s3: #232424;
+    --line: #1f2020; --line-2: #2a2b2b;
+    --text: #ededea; --muted: #8e8f8c; --muted-2: #5f605d;
+    --acc: #7fd69b; --danger: #f28b82; --warn: #e8c27a;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --bg: #f4f4f1; --s1: #ffffff; --s2: #efefeb; --s3: #e6e6e1;
+      --line: #e7e7e2; --line-2: #d4d4ce;
+      --text: #161716; --muted: #6c6e6a; --muted-2: #a2a39e;
+      --acc: #2f7a5a; --danger: #c4473c; --warn: #9a6b12;
+    }
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
-    font-family: var(--sans); background: var(--bg); color: var(--text);
-    min-height: 100vh; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    font-family: var(--font); background: var(--bg); color: var(--text);
+    min-height: 100vh; min-height: 100dvh; line-height: 1.5; -webkit-font-smoothing: antialiased;
+    overflow-x: hidden; -webkit-tap-highlight-color: transparent;
   }
-  /* jemná záře v barvě aktivního decku */
-  body::before {
-    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
-    background: radial-gradient(900px 520px at 85% -10%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 65%);
-    transition: background 0.5s;
-  }
-  .app { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 0 32px 40px; min-height: 100vh; display: flex; flex-direction: column; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  a { color: inherit; }
+  .app { max-width: 760px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 22px calc(40px + env(safe-area-inset-bottom)); }
 
-  /* ── Horní lišta ──────────────────────────────────── */
-  .topbar {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--muted-2); padding: 22px 0;
+  /* ── Horní lišta ───────────────────────────────────── */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 44px; }
+  .logo { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; color: var(--text); }
+  .logo span { color: var(--muted-2); }
+  .top-actions { display: flex; align-items: center; gap: 6px; }
+  .round {
+    width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
+    background: transparent; border: 0; color: var(--muted); cursor: pointer; transition: background .15s, color .15s;
   }
-  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .logo { text-decoration: none; font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: none; color: var(--text); }
-  .cursor { color: var(--accent); animation: blink 1.1s steps(1) infinite; text-shadow: 0 0 10px var(--accent); }
-  @keyframes blink { 50% { opacity: 0; } }
-  .status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dot-live { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--neon); box-shadow: 0 0 10px var(--neon); }
-  .dot-live.edit { background: var(--orange); box-shadow: 0 0 10px var(--orange); }
-  .meta { display: flex; gap: 20px; white-space: nowrap; }
-  .meta b { color: var(--text); font-weight: 500; }
-
-  /* ── Rozložení: decky vlevo, fokus vpravo ─────────── */
-  .layout { flex: 1; display: grid; grid-template-columns: 240px 1fr; gap: 56px; padding-top: 28px; border-top: 1px solid var(--line); }
-  .side { position: sticky; top: 24px; align-self: start; display: flex; flex-direction: column; gap: 22px; }
-
-  .search { position: relative; }
-  .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted-2); }
-  .search input {
-    width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
-    color: var(--text); font-family: var(--mono); font-size: 12.5px; padding: 10px 34px 10px 34px; outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+  .round:hover, .round:focus-visible { background: var(--s2); color: var(--text); outline: none; }
+  .round svg { width: 18px; height: 18px; }
+  .pill {
+    height: 32px; padding: 0 14px; border-radius: 999px; border: 0; cursor: pointer;
+    background: var(--s2); color: var(--text); font-size: 13.5px; font-weight: 500; transition: background .15s, color .15s, box-shadow .15s;
   }
+  .pill:hover, .pill:focus-visible { background: var(--s3); outline: none; }
+  body.arranging #btn-arrange { background: var(--acc); color: var(--bg); box-shadow: 0 4px 16px color-mix(in srgb, var(--acc) 28%, transparent); }
+
+  /* ── Hlavička ──────────────────────────────────────── */
+  .hello { padding: 30px 0 22px; }
+  .hello .date { font-size: 13.5px; color: var(--muted); }
+  .hello h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; margin-top: 2px; }
+  .hello .hint { font-size: 13.5px; color: var(--muted); margin-top: 6px; display: none; }
+  body.arranging .hello .hint { display: block; }
+
+  /* ── Dlaždice ──────────────────────────────────────── */
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .tile {
+    position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 22px;
+    min-width: 0; min-height: 104px; padding: 16px; border-radius: 20px; background: var(--s1);
+    text-decoration: none; color: var(--text); user-select: none; -webkit-user-select: none;
+    transition: background .15s, transform .15s, box-shadow .15s;
+  }
+  .tile:hover, .tile:focus-visible { background: var(--s2); outline: none; }
+  .tile:active { transform: scale(.98); }
+  .tile .t-name { min-width: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  .ico {
+    --h: var(--muted); width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 13px;
+    background: color-mix(in srgb, var(--h) 14%, var(--s2)); color: var(--h);
+  }
+  @media (prefers-color-scheme: light) { .ico { background: color-mix(in srgb, var(--h) 20%, #fff); color: color-mix(in srgb, var(--h) 55%, #1a1a1a); } }
+  .ico svg { width: 21px; height: 21px; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--h) 35%, transparent)); }
+  .ico b { font-size: 17px; font-weight: 600; }
+  .unpin {
+    position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%; border: 0; cursor: pointer;
+    display: none; place-items: center; background: var(--s3); color: var(--text);
+  }
+  .unpin svg { width: 13px; height: 13px; }
+  body.arranging .unpin { display: grid; }
+  body.arranging .tile { touch-action: none; cursor: grab; -webkit-touch-callout: none; }
+  body.arranging .tile:active { transform: none; }
+  .tile.lifted { background: var(--s2); box-shadow: 0 12px 34px rgba(0,0,0,.35), 0 0 0 1px var(--line-2); transform: scale(1.03); z-index: 2; cursor: grabbing; }
+  .tiles-empty { grid-column: 1 / -1; padding: 28px 18px; border-radius: 20px; border: 1px dashed var(--line-2); color: var(--muted); font-size: 14px; text-align: center; }
+
+  /* ── Další ─────────────────────────────────────────── */
+  .more { margin-top: 34px; }
+  .more-toggle {
+    display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; cursor: pointer;
+    font-size: 14px; color: var(--muted); padding: 6px 0; transition: color .15s;
+  }
+  .more-toggle:hover, .more-toggle:focus-visible { color: var(--text); outline: none; }
+  .more-toggle .n { color: var(--muted-2); }
+  .more-toggle svg { width: 14px; height: 14px; transition: transform .2s; }
+  body.more-open .more-toggle svg { transform: rotate(180deg); }
+  .more-body { display: none; padding-top: 12px; }
+  body.more-open .more-body { display: block; animation: fade .2s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .search {
+    display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px; border-radius: 14px; background: var(--s1);
+    color: var(--muted); margin-bottom: 8px;
+  }
+  .search svg { width: 16px; height: 16px; flex: none; }
+  .search input { flex: 1; min-width: 0; background: none; border: 0; outline: none; font-size: 15px; color: var(--text); }
   .search input::placeholder { color: var(--muted-2); }
-  .search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
-  kbd {
-    font-family: var(--mono); font-size: 10.5px; color: var(--muted); border: 1px solid var(--line-2);
-    border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; line-height: 16px; display: inline-block; background: var(--panel);
-  }
-  .search kbd { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
-  .search input:focus + kbd { opacity: 0; }
 
-  .side-label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted-2); margin-bottom: -12px; }
-  .deck-nav { display: flex; flex-direction: column; }
-  .deck-item {
-    --c: var(--muted-2);
-    display: grid; grid-template-columns: 24px 18px 1fr auto; align-items: center; gap: 10px;
-    width: 100%; text-align: left; background: none; border: 0; border-left: 2px solid transparent;
-    padding: 9px 10px 9px 12px; cursor: pointer; color: var(--muted); font: 500 14px var(--sans);
-    transition: color 0.15s, border-color 0.15s, background 0.15s;
+  .group { margin-top: 18px; }
+  .group-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 2px 6px; }
+  .group-head h2 { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .group-tools { display: none; gap: 4px; }
+  body.editing .group-tools { display: inline-flex; }
+  .list { list-style: none; }
+  .row-wrap { display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--line); }
+  .row-wrap:first-child { border-top: 0; }
+  .row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 4px; text-decoration: none; border-radius: 12px; transition: background .15s; }
+  .row:hover, .row:focus-visible { background: var(--s1); outline: none; }
+  .row .ico { width: 34px; height: 34px; border-radius: 10px; }
+  .row .ico svg { width: 17px; height: 17px; }
+  .row .ico b { font-size: 14px; }
+  .r-body { min-width: 0; flex: 1; }
+  .r-name { display: block; font-size: 14.5px; font-weight: 500; }
+  .r-desc { display: block; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .r-stat { font-size: 11.5px; color: var(--warn); white-space: nowrap; }
+  .row.is-idea .r-name { color: var(--muted); }
+  .r-pin {
+    width: 30px; height: 30px; flex: none; display: none; place-items: center; border-radius: 50%; border: 0; cursor: pointer;
+    background: var(--s2); color: var(--acc);
   }
-  .deck-item .d-num { font-family: var(--mono); font-size: 11px; color: var(--muted-2); }
-  .deck-item svg { width: 16px; height: 16px; color: var(--muted-2); transition: color 0.15s; }
-  .deck-item .d-count { font-family: var(--mono); font-size: 11px; color: var(--muted-2); }
-  .deck-item:hover { color: var(--text); }
-  .deck-item:hover svg { color: var(--c); }
-  .deck-item.active { color: var(--text); border-left-color: var(--c); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 9%, transparent), transparent 80%); }
-  .deck-item.active .d-num, .deck-item.active svg { color: var(--c); }
-  .deck-item.active svg { filter: drop-shadow(0 0 6px var(--c)); }
-  body.searching .deck-item.active { border-left-color: transparent; background: none; color: var(--muted); }
-  body.searching .deck-item.active .d-num, body.searching .deck-item.active svg { color: var(--muted-2); filter: none; }
+  .r-pin svg { width: 14px; height: 14px; }
+  body.arranging .r-pin { display: grid; }
+  body:not(.searching) .row-wrap.pinned { display: none; }
+  body.arranging .row-wrap.pinned { display: none; }
+  body:not(.searching) .group.no-rows { display: none; }
+  body.editing .group.no-rows { display: block; }
+  .row-tools { display: none; gap: 2px; }
+  body.editing .row-tools { display: inline-flex; }
+  .topic-empty { font-size: 13px; color: var(--muted-2); padding: 8px 4px; }
+  .empty { display: none; font-size: 14px; color: var(--muted); padding: 22px 4px; }
+  .empty b { color: var(--text); font-weight: 500; }
 
-  .side-tools { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 18px; border-top: 1px solid var(--line); }
-
-  /* ── Tlačítka ─────────────────────────────────────── */
-  .btn {
-    font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; color: var(--muted);
-    background: transparent; border: 1px solid var(--line-2); border-radius: 7px; padding: 8px 12px;
-    cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
-  }
-  .btn:hover, .btn:focus-visible { color: var(--text); border-color: var(--muted-2); }
-  .btn-primary { background: var(--neon); color: #031a0b; border-color: var(--neon); font-weight: 700; }
-  .btn-primary:hover, .btn-primary:focus-visible { color: #031a0b; border-color: var(--neon); box-shadow: 0 0 18px color-mix(in srgb, var(--neon) 45%, transparent); }
-  .btn-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
-  .btn-danger:hover { color: var(--danger); border-color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, transparent); }
-  .btn-sm { padding: 6px 10px; font-size: 11px; }
   .icon-btn {
-    width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-radius: 7px;
-    background: transparent; border: 1px solid var(--line-2); color: var(--muted); cursor: pointer; transition: all 0.15s;
+    width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 0; cursor: pointer;
+    background: transparent; color: var(--muted); transition: background .15s, color .15s;
   }
-  .icon-btn:hover { color: var(--text); border-color: var(--muted-2); }
-  .icon-btn.del:hover { color: var(--danger); border-color: var(--danger); }
+  .icon-btn:hover { background: var(--s2); color: var(--text); }
+  .icon-btn.del:hover { color: var(--danger); }
 
-  /* ── Upozornění na neplatný token ─────────────────── */
-  .token-alert {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 18px;
-    padding: 14px 18px; border-radius: var(--r); border: 1px solid color-mix(in srgb, var(--orange) 50%, transparent);
-    background: color-mix(in srgb, var(--orange) 7%, transparent); color: var(--text); font-size: 14px; line-height: 1.45;
-  }
-  .token-alert[hidden] { display: none; }
-  .token-alert .ta-text { flex: 1 1 320px; min-width: 0; }
-  .token-alert b { color: var(--orange); }
-  .token-alert .ta-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .token-alert a.btn { text-decoration: none; }
-  .gh-help { font-size: 12px; color: var(--muted); margin: -4px 0 4px; line-height: 1.5; }
-  .gh-help a { color: var(--neon); }
-
-  .edit-tools { display: none; gap: 6px; }
+  /* ── Patička (správa decku) ───────────────────────── */
+  .foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 12.5px; color: var(--muted-2); }
+  .foot .stat { display: inline-flex; align-items: center; gap: 7px; margin-right: auto; }
+  .dot-live { width: 6px; height: 6px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 6px color-mix(in srgb, var(--acc) 55%, transparent); }
+  .dot-live.edit { background: var(--warn); box-shadow: 0 0 6px color-mix(in srgb, var(--warn) 55%, transparent); }
+  .link { background: none; border: 0; cursor: pointer; font-size: 12.5px; color: var(--muted); padding: 4px 0; transition: color .15s; }
+  .link:hover, .link:focus-visible { color: var(--text); outline: none; }
+  .edit-tools { display: none; gap: 14px; }
   body.editing .edit-tools { display: inline-flex; }
 
-  /* ── Fokus: jeden deck naráz ──────────────────────── */
-  .stage { min-width: 0; }
-  .topic { display: none; }
-  .topic.enter { animation: fade 0.35s ease; }
-  .topic.active { display: block; }
-  body.searching .topic { display: none; }
-  body.searching .topic.hit { display: block; margin-bottom: 44px; }
-  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  /* ── Upozornění na token ──────────────────────────── */
+  .token-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--danger) 10%, var(--s1)); font-size: 13px; color: var(--muted); }
+  .token-alert[hidden] { display: none; }
+  .token-alert .ta-text { flex: 1 1 260px; }
+  .token-alert b { color: var(--text); font-weight: 600; }
+  .token-alert .ta-actions { display: flex; gap: 8px; }
 
-  .topic-head { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; margin-bottom: 30px; }
-  .topic-titles { min-width: 0; flex: 1 1 260px; }
-  .topic-kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent); }
-  .topic-titles h2 { font-family: var(--display); font-weight: 600; font-size: clamp(34px, 5vw, 58px); line-height: 1; letter-spacing: -0.03em; margin-top: 10px; word-break: break-word; }
-  .topic-titles h2 .dot { color: var(--accent); text-shadow: 0 0 18px var(--accent); }
-  .topic-titles p { color: var(--muted); font-size: 14.5px; margin-top: 12px; max-width: 520px; }
-  .topic-actions { display: flex; align-items: center; gap: 8px; }
-  .topic-edit { display: none; gap: 6px; }
-  body.editing .topic-edit { display: inline-flex; }
-  body.searching .topic-titles h2 { font-size: 24px; margin-top: 6px; }
-  body.searching .topic-titles p, body.searching .topic-actions { display: none; }
-  body.searching .topic-head { margin-bottom: 12px; }
-
-  /* ── Seznam projektů ──────────────────────────────── */
-  .list { list-style: none; border-top: 1px solid var(--line); }
-  .row-wrap { position: relative; display: flex; align-items: center; border-bottom: 1px solid var(--line); transition: opacity 0.2s; }
-  .list:hover .row-wrap:not(:hover),
-  .list:not(:hover):focus-within .row-wrap:not(:focus-within) { opacity: 0.35; }
-
-  .row {
-    flex: 1; min-width: 0; display: grid; grid-template-columns: 44px 1fr auto 24px; align-items: center; gap: 16px;
-    padding: 20px 14px 20px 0; color: inherit; text-decoration: none; position: relative; outline: none;
+  /* ── Tlačítka a okna ──────────────────────────────── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 16px;
+    border-radius: 999px; border: 0; cursor: pointer; background: var(--s2); color: var(--text);
+    font-size: 14px; font-weight: 500; text-decoration: none; transition: background .15s, box-shadow .15s;
   }
-  .row::before {
-    content: ""; position: absolute; left: -18px; top: 50%; width: 2px; height: 0; background: var(--accent);
-    box-shadow: 0 0 12px var(--accent); transform: translateY(-50%); transition: height 0.2s ease;
-  }
-  .row:hover::before, .row:focus-visible::before { height: 60%; }
-  .r-idx { font-family: var(--mono); font-size: 12px; color: var(--muted-2); transition: color 0.2s; }
-  .r-body { min-width: 0; }
-  .r-name { display: block; font-family: var(--display); font-size: 21px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.25; transition: color 0.2s, text-shadow 0.2s; }
-  .r-desc { display: block; font-size: 13.5px; color: var(--muted); margin-top: 4px; }
-  .r-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-  .r-tags span { font-family: var(--mono); font-size: 10.5px; color: var(--muted-2); }
-  .r-tags span::before { content: "#"; color: var(--accent); opacity: 0.7; }
-  .r-stat { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--line-2); color: var(--muted-2); }
-  .r-stat.wip { color: var(--orange); border-color: color-mix(in srgb, var(--orange) 40%, transparent); }
-  .r-go { color: var(--muted-2); transition: transform 0.2s, color 0.2s; display: grid; place-items: center; }
-  .row:hover .r-name, .row:focus-visible .r-name { color: var(--accent); text-shadow: 0 0 22px color-mix(in srgb, var(--accent) 45%, transparent); }
-  .row:hover .r-idx, .row:focus-visible .r-idx { color: var(--accent); }
-  .row:hover .r-go, .row:focus-visible .r-go { color: var(--accent); transform: translate(3px, -3px); }
-  .row.is-idea .r-name { color: var(--muted); }
+  .btn:hover, .btn:focus-visible { background: var(--s3); outline: none; }
+  .btn-primary { background: var(--acc); color: var(--bg); font-weight: 600; box-shadow: 0 6px 20px color-mix(in srgb, var(--acc) 24%, transparent); }
+  .btn-primary:hover, .btn-primary:focus-visible { background: var(--acc); filter: brightness(1.06); }
+  .btn-danger { color: var(--danger); }
+  .btn-sm { height: 30px; padding: 0 12px; font-size: 12.5px; }
+  .gh-help { font-size: 12.5px; color: var(--muted); margin: -4px 0 14px; }
+  .gh-help a { color: var(--acc); }
 
-  .row-tools { display: none; gap: 6px; padding-left: 8px; }
-  body.editing .row-tools { display: inline-flex; }
-
-  .topic-empty { font-family: var(--mono); font-size: 12.5px; color: var(--muted-2); border: 1px dashed var(--line-2); border-radius: var(--r); padding: 26px; text-align: center; }
-
-  .add-topic { display: none; }
-  body.editing .add-topic { display: block; }
-  .add-topic-btn {
-    width: 100%; font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; color: var(--muted);
-    background: transparent; border: 1px dashed var(--line-2); border-radius: 8px; padding: 10px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.15s;
-  }
-  .add-topic-btn:hover { color: var(--neon); border-color: var(--neon); }
-
-  .empty { display: none; padding: 60px 0; font-family: var(--mono); font-size: 13px; color: var(--muted-2); }
-  .empty b { color: var(--text); }
-
-  footer {
-    margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
-    font-family: var(--mono); font-size: 11px; color: var(--muted-2);
-    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px;
-  }
-  .hints { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-  .hints span { display: inline-flex; align-items: center; gap: 6px; }
-
-  /* ── Modální okna ─────────────────────────────────── */
-  .overlay { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,0.78); backdrop-filter: blur(4px); }
+  .overlay { position: fixed; inset: 0; z-index: 100; display: none; align-items: flex-end; justify-content: center; padding: 16px; background: rgba(0,0,0,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   .overlay.open { display: flex; }
+  @media (min-width: 560px) { .overlay { align-items: center; } }
   .modal {
-    width: 100%; max-width: 460px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 14px; padding: 28px;
-    box-shadow: 0 30px 80px rgba(0,0,0,0.6); animation: pop 0.2s ease; max-height: 90vh; overflow-y: auto;
-    border-top: 2px solid var(--neon);
+    width: 100%; max-width: 440px; max-height: calc(100dvh - 32px); overflow-y: auto;
+    background: var(--s1); border-radius: 22px; padding: 24px; box-shadow: 0 30px 80px rgba(0,0,0,.4); animation: pop .2s ease;
   }
   @keyframes pop { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
-  .modal.shake { animation: shake 0.4s; }
+  .modal.shake { animation: shake .4s; }
   @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-7px)} 40%,80%{transform:translateX(7px)} }
-  .modal h3 { font-family: var(--display); font-size: 22px; font-weight: 600; }
-  .modal .sub { color: var(--muted); font-size: 13.5px; margin-top: 6px; margin-bottom: 22px; }
-  .field { margin-bottom: 16px; }
-  .field label { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; }
+  .modal h3 { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+  .modal .sub { color: var(--muted); font-size: 13.5px; margin: 4px 0 18px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
   .field input, .field textarea, .field select {
-    width: 100%; background: var(--bg); border: 1px solid var(--line-2); border-radius: 8px;
-    color: var(--text); font-family: var(--sans); font-size: 14px; padding: 11px 13px; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+    width: 100%; background: var(--s2); border: 1px solid transparent; border-radius: 12px; color: var(--text);
+    font-size: 15px; padding: 10px 12px; outline: none; transition: border-color .15s;
   }
-  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--neon); box-shadow: 0 0 0 3px color-mix(in srgb, var(--neon) 12%, transparent); }
-  .field textarea { resize: vertical; min-height: 64px; }
-  .field select { appearance: none; cursor: pointer; }
-  .pin-input { text-align: center; letter-spacing: 0.6em; font-family: var(--mono) !important; font-size: 22px !important; }
-  .err { color: var(--danger); font-family: var(--mono); font-size: 12px; min-height: 16px; margin-top: 4px; }
-
-  .icon-picker { display: flex; flex-wrap: wrap; gap: 8px; }
-  .icon-opt { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg); color: var(--muted); cursor: pointer; transition: all 0.15s; }
-  .icon-opt:hover { color: var(--text); border-color: var(--muted-2); }
-  .icon-opt.sel { color: var(--neon); border-color: var(--neon); box-shadow: 0 0 12px color-mix(in srgb, var(--neon) 30%, transparent); }
-
-  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
-
-  .file-zone { display: flex; align-items: center; gap: 12px; background: var(--bg); border: 1px dashed var(--line-2); border-radius: 8px; padding: 10px 13px; cursor: pointer; transition: border-color 0.15s; }
-  .file-zone:hover { border-color: var(--muted-2); }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: color-mix(in srgb, var(--acc) 60%, transparent); }
+  .field textarea { min-height: 76px; resize: vertical; }
+  .pin-input { letter-spacing: .4em; text-align: center; font-size: 20px !important; }
+  .err { color: var(--danger); font-size: 12.5px; min-height: 18px; margin-top: 4px; }
+  .icon-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+  .icon-opt { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; border: 1px solid transparent; background: var(--s2); color: var(--muted); cursor: pointer; }
+  .icon-opt:hover { color: var(--text); }
+  .icon-opt.sel { color: var(--acc); border-color: color-mix(in srgb, var(--acc) 50%, transparent); }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+  .file-zone { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; background: var(--s2); cursor: pointer; }
   .file-zone input[type=file] { display: none; }
-  .file-zone-name { font-size: 13px; color: var(--muted); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .file-zone.has-file { border-color: var(--neon); }
-  .file-zone.has-file .file-zone-name { color: var(--neon); }
+  .file-zone-name { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-zone.has-file .file-zone-name { color: var(--text); }
 
-  ::selection { background: color-mix(in srgb, var(--neon) 30%, transparent); }
-  :focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-  .row:focus-visible { outline: none; }
+  ::selection { background: color-mix(in srgb, var(--acc) 30%, transparent); }
+  :focus-visible { outline: 2px solid color-mix(in srgb, var(--acc) 60%, transparent); outline-offset: 2px; }
 
-  /* ── Mobil ────────────────────────────────────────── */
-  @media (max-width: 820px) {
-    .app { padding: 0 16px 28px; }
-    .meta span:not(#m-clock) { display: none; }
-    .layout { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 28px; padding-top: 18px; }
-    .side { position: static; gap: 14px; min-width: 0; }
-    .status { display: none; }
-    .side-label { display: none; }
-    .deck-nav { flex-direction: row; overflow-x: auto; gap: 6px; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
-    .deck-nav::-webkit-scrollbar { display: none; }
-    .deck-item { width: auto; flex: none; grid-template-columns: auto auto auto; border-left: 0; border: 1px solid var(--line-2); border-radius: 100px; padding: 7px 13px; font-size: 13px; }
-    .deck-item .d-num { display: none; }
-    .deck-item.active { background: color-mix(in srgb, var(--c) 10%, transparent); border-color: var(--c); }
-    .side-tools { padding-top: 0; border-top: 0; }
-    .row { grid-template-columns: 30px 1fr auto 18px; gap: 10px; padding: 16px 4px 16px 0; }
-    .row::before { left: -10px; }
-    .r-name { font-size: 18px; }
-    .hints { display: none; }
+  @media (max-width: 520px) {
+    .app { padding-left: 16px; padding-right: 16px; }
+    .tiles { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tile { min-height: 96px; padding: 14px; border-radius: 18px; }
+    .hello { padding: 22px 0 18px; }
+    .hello h1 { font-size: 27px; }
   }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 
 <body>
   <div class="app">
     <header class="topbar">
-      <div class="brand">
-        <span class="dot-live" id="status-dot"></span>
-        <a class="logo" href="./" title="Hlavní stránka">vladaweb<span class="cursor">_</span></a>
-        <span class="status" id="status-text">Systém online</span>
-      </div>
-      <div class="meta">
-        <span><b id="m-topics">0</b> decků</span>
-        <span><b id="m-projects">0</b> projektů</span>
-        <span id="m-clock">--:--:--</span>
+      <a class="logo" href="./?home" title="Hlavní stránka">vladacech<span>.cz</span></a>
+      <div class="top-actions">
+        <button class="round" id="btn-find" type="button" title="Hledat (/)" aria-label="Hledat aplikaci">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button class="pill" id="btn-arrange" type="button" aria-pressed="false">Upravit</button>
       </div>
     </header>
 
     <div class="token-alert" id="token-alert" role="alert" hidden>
-      <div class="ta-text"><b>Token pro GitHub je neplatný.</b> <span id="ta-detail">Vypršel, byl zrušen, nebo nemá právo zapisovat do repozitáře.</span> Úpravy decku se zatím ukládají jen v tomto prohlížeči a odešlou se, jakmile vložíš nový token.</div>
+      <div class="ta-text"><b>Token pro GitHub je neplatný.</b> <span id="ta-detail">Vypršel, byl zrušen, nebo nemá právo zapisovat do repozitáře.</span> Úpravy se zatím ukládají jen v tomto prohlížeči a odešlou se, jakmile vložíš nový token.</div>
       <div class="ta-actions">
-        <a class="btn btn-sm token-new-link" target="_blank" rel="noopener">Vytvořit nový token ↗</a>
+        <a class="btn btn-sm token-new-link" target="_blank" rel="noopener">Nový token ↗</a>
         <button class="btn btn-primary btn-sm" id="ta-open">Vložit token</button>
       </div>
     </div>
 
-    <div class="layout">
-      <aside class="side">
-        <div class="search">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-          <input id="search" type="text" placeholder="hledat…" aria-label="Hledat projekt" autocomplete="off">
-          <kbd>/</kbd>
-        </div>
-        <div class="side-label">Decky</div>
-        <nav class="deck-nav" id="nav-chips" aria-label="Decky"></nav>
-        <div class="add-topic">
-          <button class="add-topic-btn" id="btn-add-topic">+ nové téma</button>
-        </div>
-        <div class="side-tools">
-          <button class="btn btn-sm" id="btn-settings"><span id="gh-btn-label">GitHub</span></button>
-          <button class="btn btn-sm" id="btn-manage">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 11V7a5 5 0 0 1 10 0v4"/><rect x="4" y="11" width="16" height="10" rx="2"/></svg>
-            <span id="manage-label">Spravovat</span>
-          </button>
-          <span class="edit-tools">
-            <button class="btn btn-sm" id="btn-export">Export</button>
-            <button class="btn btn-sm" id="btn-import">Import</button>
-          </span>
-        </div>
-      </aside>
+    <section class="hello">
+      <div class="date" id="today"></div>
+      <h1>Aplikace</h1>
+      <p class="hint">Křížkem dlaždici odebereš, tažením změníš pořadí, plusem v Dalších přidáš.</p>
+    </section>
 
-      <main class="stage">
-        <div id="deck"></div>
-        <div class="empty" id="empty">Nic neodpovídá „<b id="empty-q"></b>“.</div>
-      </main>
-    </div>
+    <main>
+      <div class="tiles" id="tiles" aria-label="Vybrané aplikace"></div>
 
-    <footer>
-      <div class="hints">
-        <span><kbd>↑</kbd><kbd>↓</kbd> projekt</span>
-        <span><kbd>←</kbd><kbd>→</kbd> deck</span>
-        <span><kbd>↵</kbd> otevřít</span>
-        <span><kbd>/</kbd> hledat</span>
-      </div>
-      <span id="f-stamp"></span>
-    </footer>
+      <section class="more" id="more">
+        <button class="more-toggle" id="more-toggle" type="button" aria-expanded="false" aria-controls="more-body">
+          Další <span class="n" id="more-count"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="more-body" id="more-body">
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="search" type="search" placeholder="Hledat aplikaci" aria-label="Hledat aplikaci" autocomplete="off" enterkeyhint="go">
+          </label>
+          <div id="deck"></div>
+          <div class="empty" id="empty">Nic neodpovídá „<b id="empty-q"></b>“.</div>
+
+          <div class="foot">
+            <span class="stat"><span class="dot-live" id="status-dot"></span><span id="status-text">Načítám…</span> · <span id="m-projects">0</span> aplikací</span>
+            <span class="edit-tools">
+              <button class="link" id="btn-add-topic" type="button">Nové téma</button>
+              <button class="link" id="btn-export" type="button">Export</button>
+              <button class="link" id="btn-import" type="button">Import</button>
+            </span>
+            <button class="link" id="btn-settings" type="button"><span id="gh-btn-label">GitHub</span></button>
+            <button class="link" id="btn-manage" type="button"><span id="manage-label">Správa</span></button>
+            <button class="link" id="btn-lock" type="button" title="Příště bude potřeba znovu zadat heslo">Zamknout</button>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
   <!-- ── HESLO ─────────────────────────────────────── -->
@@ -605,158 +554,269 @@ const uid = () => 't' + Date.now().toString(36) + Math.random().toString(36).sli
 let blobUrls = new Map();
 
 /* ── Render ────────────────────────────────────────── */
-const deckEl = document.getElementById('deck');
-const navEl  = document.getElementById('nav-chips');
+const deckEl  = document.getElementById('deck');
+const tilesEl = document.getElementById('tiles');
 
-// Každý deck má svou neonovou barvu (podle pořadí)
-const ACCENTS = ['#39ff88', '#ff8a1f', '#22e6ff', '#ff3df0', '#e6ff2e', '#ff4d6d'];
-const accentOf = i => ACCENTS[((i % ACCENTS.length) + ACCENTS.length) % ACCENTS.length];
-const ACTIVE_KEY = 'vibe-deck-active';
-let activeId = decodeURIComponent(location.hash.slice(1));
-if (!activeId) { try { activeId = localStorage.getItem(ACTIVE_KEY) || ''; } catch { activeId = ''; } }
+/* Ikony aplikací: podle názvu souboru v odkazu (glyf + tlumený odstín), jinak počáteční písmeno. */
+const G = {
+  dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+  sun:      '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  focus:    '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/>',
+  cards:    '<rect x="3.5" y="6.5" width="13" height="14" rx="2.5"/><path d="M8 3.5h10a2.5 2.5 0 0 1 2.5 2.5v10"/>',
+  music:    '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  wallet:   '<path d="M19 7V5.5A1.5 1.5 0 0 0 17.5 4h-12A2.5 2.5 0 0 0 3 6.5v11A2.5 2.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V9a2 2 0 0 0-2-2H5.5"/><circle cx="16" cy="13.5" r="1"/>',
+  spark:    '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+  archive:  '<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/>',
+  wand:     '<path d="m4 20 11-11M14 4v3M19 9h-3M17.5 5.5 16 7"/>',
+  castle:   '<path d="M4 21V8l2.5 1.5L9 8v4h6V8l2.5 1.5L20 8v13zM10 21v-4a2 2 0 0 1 4 0v4"/>',
+  calc:     '<path d="M5 7h5M7.5 4.5v5M14 7h5M5 16.5h5M14.5 14.5l4 4M18.5 14.5l-4 4"/>',
+  pin:      '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/>',
+  key:      '<circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/>',
+  flame:    '<path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-9-1.5 2-2 3.5-2 5-1-1-2-2-2-3.5C8 9.5 6 12 6 15a6 6 0 0 0 6 6z"/>',
+  pulse:    '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+  leaf:     '<path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15M5 19l7-7"/>',
+  chart:    '<path d="M4 20V4M4 20h16M7.5 15l3.5-4 3 3 5-6"/>',
+  cap:      '<path d="m2.5 9 9.5-4.5L21.5 9 12 13.5zM6.5 11v5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-5"/>'
+};
+const APPICON = [
+  [/posilovna/, 'dumbbell', '#7fd69b'], [/daily/, 'sun', '#8fd0c0'], [/ted\.html/, 'focus', '#f0a07c'],
+  [/engram/, 'cards', '#9aa3f5'], [/zpevnik/, 'music', '#e8c27a'], [/finance-/, 'wallet', '#a8c98f'],
+  [/rok\.html/, 'spark', '#f2a5c0'], [/prompt-storage/, 'archive', '#a9b4c2'], [/prompt-engineer/, 'wand', '#a9b4c2'],
+  [/d-jiny|dejiny/, 'castle', '#d9b38c'], [/rychlopo/, 'calc', '#8ab4f8'], [/spendlik/, 'pin', '#f28b82'],
+  [/sifrovacka/, 'key', '#c5a3f0'], [/vyhen/, 'flame', '#f0a07c'], [/tr-ninkov|zony/, 'pulse', '#f28b82'],
+  [/longevity/, 'leaf', '#8fd0c0'], [/financni-rizeni/, 'chart', '#8ab4f8'], [/rinv/, 'cap', '#c5a3f0']
+];
+const HUES = ['#7fd69b', '#f0a07c', '#8ab4f8', '#c5a3f0', '#e8c27a', '#f2a5c0'];
+function appIcon(p, ti) {
+  const k = String(p.odkaz || '').toLowerCase();
+  const m = APPICON.find(([re]) => re.test(k));
+  const h = m ? m[2] : HUES[((ti % HUES.length) + HUES.length) % HUES.length];
+  const inner = m
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + G[m[1]] + '</svg>'
+    : '<b>' + esc((p.nazev || '?').trim().charAt(0).toUpperCase()) + '</b>';
+  return '<span class="ico" style="--h:' + h + '" aria-hidden="true">' + inner + '</span>';
+}
+
+/* ── Výběr na dlaždicích (jen v tomto zařízení) ────── */
+const PINS_KEY = 'vw:pins';
+const DEFAULT_PINS = ['./projects/posilovna.html', './projects/ted.html', './projects/daily.html',
+  './projects/engram.html', './projects/zpevnik.html', './projects/finance-mqz4k2.html'];
+const pkey = p => (p.odkaz && p.odkaz !== '#') ? p.odkaz : 'n:' + p.nazev;
+let PINS;
+try { PINS = JSON.parse(localStorage.getItem(PINS_KEY)); } catch { PINS = null; }
+if (!Array.isArray(PINS)) PINS = DEFAULT_PINS.slice();
+function savePins() { try { localStorage.setItem(PINS_KEY, JSON.stringify(PINS)); } catch {} }
+const isPinned = p => PINS.includes(pkey(p));
+function togglePin(key, on) {
+  PINS = PINS.filter(k => k !== key);
+  if (on) PINS.push(key);
+  savePins(); render();
+}
+
+let arranging = false;
+function setArranging(on) {
+  arranging = on;
+  document.body.classList.toggle('arranging', on);
+  const b = document.getElementById('btn-arrange');
+  b.textContent = on ? 'Hotovo' : 'Upravit';
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  if (on) setMore(true);
+}
+document.getElementById('btn-arrange').addEventListener('click', () => setArranging(!arranging));
+
+function setMore(on) {
+  document.body.classList.toggle('more-open', on);
+  document.getElementById('more-toggle').setAttribute('aria-expanded', on ? 'true' : 'false');
+}
+document.getElementById('more-toggle').addEventListener('click', () => {
+  const on = !document.body.classList.contains('more-open');
+  setMore(on);
+  if (!on && searchEl.value) { searchEl.value = ''; applySearch(); }
+});
+document.getElementById('btn-find').addEventListener('click', () => { setMore(true); searchEl.focus(); });
 
 function plural(n, one, few, many) { return n === 1 ? one : (n >= 2 && n <= 4 ? few : many); }
-const pad2 = n => String(n).padStart(2, '0');
-const ICO_EDIT = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
-const ICO_DEL  = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
-const ICO_GO   = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+const ICO_EDIT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+const ICO_DEL  = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+const ICO_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+const ICO_ADD  = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+
+function linkOf(p, ti, pi) {
+  let href = p.odkaz || '#';
+  if (p.html) {
+    href = URL.createObjectURL(new Blob([p.html], { type: 'text/html' }));
+    blobUrls.set(ti + '_' + pi, href);
+  }
+  // vlastní stránky v témže okně (mají odkaz zpět sem), cizí weby a nahrané soubory v novém
+  return { href, ext: !!(p.html || /^https?:/i.test(href)) };
+}
+const linkAttrs = l => 'href="' + esc(l.href) + '"' + (l.ext ? ' target="_blank" rel="noopener"' : '');
 
 function render() {
   blobUrls.forEach(u => URL.revokeObjectURL(u));
   blobUrls.clear();
   deckEl.innerHTML = '';
-  navEl.innerHTML = '';
-  let totalProjects = 0;
+  let total = 0, rest = 0;
+  const byKey = new Map();
 
   DECK.forEach((topic, ti) => {
     const n = topic.projekty.length;
-    totalProjects += n;
-    const color = accentOf(ti);
-
-    const item = document.createElement('button');
-    item.className = 'deck-item';
-    item.type = 'button';
-    item.dataset.topic = topic.id;
-    item.style.setProperty('--c', color);
-    item.innerHTML = '<span class="d-num">' + pad2(ti + 1) + '</span>' + icon(topic.ikona) +
-      '<span class="d-name">' + esc(topic.nazev) + '</span><span class="d-count">' + n + '</span>';
-    navEl.appendChild(item);
-
+    total += n;
     const sec = document.createElement('section');
-    sec.className = 'topic';
+    sec.className = 'group';
     sec.id = topic.id;
     sec.dataset.name = topic.nazev.toLowerCase();
-    sec.style.setProperty('--accent', color);
     sec.innerHTML =
-      '<div class="topic-head">' +
-        '<div class="topic-titles">' +
-          '<div class="topic-kicker">' + pad2(ti + 1) + ' / ' + n + ' ' + plural(n, 'projekt', 'projekty', 'projektů') + '</div>' +
-          '<h2>' + esc(topic.nazev) + '<span class="dot">.</span></h2>' +
-          (topic.popis ? '<p>' + esc(topic.popis) + '</p>' : '') +
-        '</div>' +
-        '<div class="topic-actions"><span class="topic-edit">' +
-          '<button class="btn btn-sm" data-add="' + ti + '">+ web</button>' +
+      '<div class="group-head"><h2>' + esc(topic.nazev) + '</h2>' +
+        '<span class="group-tools">' +
+          '<button class="icon-btn" data-add="' + ti + '" title="Přidat web" aria-label="Přidat web">' + ICO_ADD + '</button>' +
           '<button class="icon-btn" data-edittopic="' + ti + '" title="Upravit téma" aria-label="Upravit téma">' + ICO_EDIT + '</button>' +
           '<button class="icon-btn del" data-deltopic="' + ti + '" title="Smazat téma" aria-label="Smazat téma">' + ICO_DEL + '</button>' +
-        '</span></div>' +
-      '</div>';
-
+        '</span></div>';
+    const list = document.createElement('ul');
+    list.className = 'list';
+    let unpinned = 0;
+    topic.projekty.forEach((p, pi) => {
+      const key = pkey(p), pinned = isPinned(p), link = linkOf(p, ti, pi);
+      if (pinned) byKey.set(key, { p, ti, link }); else { unpinned++; rest++; }
+      const li = document.createElement('li');
+      li.className = 'row-wrap' + (pinned ? ' pinned' : '');
+      const stat = p.stav && p.stav !== 'live' ? '<span class="r-stat">' + esc(STAV[p.stav] || p.stav) + '</span>' : '';
+      const tags = (p.tagy || []).join(' ');
+      li.innerHTML =
+        '<a class="row' + (p.stav === 'idea' ? ' is-idea' : '') + '" ' + linkAttrs(link) + '>' +
+          appIcon(p, ti) +
+          '<span class="r-body"><span class="r-name">' + esc(p.nazev) + '</span>' +
+            (p.popis ? '<span class="r-desc">' + esc(p.popis) + '</span>' : '') +
+            (tags ? '<span hidden>' + esc(tags) + '</span>' : '') +
+          '</span>' + stat +
+        '</a>' +
+        '<button class="r-pin" data-pin="' + esc(key) + '" title="Přidat na dlaždice" aria-label="Přidat ' + esc(p.nazev) + ' na dlaždice">' + ICO_PLUS + '</button>' +
+        '<span class="row-tools">' +
+          '<button class="icon-btn" data-editproj="' + ti + ':' + pi + '" title="Upravit web" aria-label="Upravit web">' + ICO_EDIT + '</button>' +
+          '<button class="icon-btn del" data-delproj="' + ti + ':' + pi + '" title="Smazat web" aria-label="Smazat web">' + ICO_DEL + '</button>' +
+        '</span>';
+      list.appendChild(li);
+    });
     if (n === 0) {
       const empty = document.createElement('div');
       empty.className = 'topic-empty';
-      empty.textContent = 'Zatím žádné weby. Odemkni správu a přidej první.';
+      empty.textContent = 'Zatím prázdné.';
       sec.appendChild(empty);
-    } else {
-      const list = document.createElement('ol');
-      list.className = 'list';
-      topic.projekty.forEach((p, pi) => {
-        const li = document.createElement('li');
-        li.className = 'row-wrap';
-        let href = p.odkaz || '#';
-        if (p.html) {
-          href = URL.createObjectURL(new Blob([p.html], { type: 'text/html' }));
-          blobUrls.set(ti + '_' + pi, href);
-        }
-        const ext = href !== '#' ? ' target="_blank" rel="noopener"' : '';
-        const tags = (p.tagy || []).map(t => '<span>' + esc(t) + '</span>').join('');
-        const stat = p.stav && p.stav !== 'live' ? '<span class="r-stat ' + esc(p.stav) + '">' + esc(STAV[p.stav] || p.stav) + '</span>' : '<span></span>';
-        li.innerHTML =
-          '<a class="row' + (p.stav === 'idea' ? ' is-idea' : '') + '" href="' + esc(href) + '"' + ext + '>' +
-            '<span class="r-idx">' + pad2(pi + 1) + '</span>' +
-            '<span class="r-body"><span class="r-name">' + esc(p.nazev) + '</span>' +
-              (p.popis ? '<span class="r-desc">' + esc(p.popis) + '</span>' : '') +
-              (tags ? '<span class="r-tags">' + tags + '</span>' : '') +
-            '</span>' + stat +
-            '<span class="r-go">' + ICO_GO + '</span>' +
-          '</a>' +
-          '<span class="row-tools">' +
-            '<button class="icon-btn" data-editproj="' + ti + ':' + pi + '" title="Upravit web" aria-label="Upravit web">' + ICO_EDIT + '</button>' +
-            '<button class="icon-btn del" data-delproj="' + ti + ':' + pi + '" title="Smazat web" aria-label="Smazat web">' + ICO_DEL + '</button>' +
-          '</span>';
-        list.appendChild(li);
-      });
-      sec.appendChild(list);
     }
+    sec.appendChild(list);
+    if (!unpinned) sec.classList.add('no-rows');
     deckEl.appendChild(sec);
   });
 
-  document.getElementById('m-topics').textContent = DECK.length;
-  document.getElementById('m-projects').textContent = totalProjects;
-  updateActive();
+  // dlaždice v pořadí výběru; odkazy na smazané aplikace se jen přeskočí
+  tilesEl.innerHTML = '';
+  PINS.forEach(key => {
+    const it = byKey.get(key);
+    if (!it) return;
+    const { p, ti, link } = it;
+    const a = document.createElement('a');
+    a.className = 'tile';
+    a.dataset.key = key;
+    a.href = link.href;
+    if (p.popis) a.title = p.popis;
+    if (link.ext) { a.target = '_blank'; a.rel = 'noopener'; }
+    a.innerHTML = appIcon(p, ti) +
+      '<span class="t-name">' + esc(p.nazev) + '</span>' +
+      '<button class="unpin" data-unpin="' + esc(key) + '" title="Odebrat z dlaždic" aria-label="Odebrat ' + esc(p.nazev) + ' z dlaždic">' + ICO_DEL + '</button>';
+    tilesEl.appendChild(a);
+  });
+  if (!tilesEl.children.length) {
+    tilesEl.innerHTML = '<div class="tiles-empty">Žádné dlaždice. Klepni na <b>Upravit</b> a přidej si aplikace, které chceš mít po ruce.</div>';
+  }
+
+  document.getElementById('m-projects').textContent = total;
+  document.getElementById('more-count').textContent = rest ? '· ' + rest : '';
   applySearch();
 }
 
-/* ── Aktivní deck (fokus) ──────────────────────────── */
-function updateActive() {
-  let i = DECK.findIndex(t => t.id === activeId);
-  if (i < 0) { i = 0; activeId = DECK[0] ? DECK[0].id : ''; }
-  deckEl.querySelectorAll('.topic').forEach(s => s.classList.toggle('active', s.id === activeId));
-  navEl.querySelectorAll('.deck-item').forEach(b => {
-    const on = b.dataset.topic === activeId;
-    b.classList.toggle('active', on);
-    if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
-  });
-  document.body.style.setProperty('--accent', accentOf(i));
-  // na mobilu (vodorovná lišta) posunout aktivní deck do zorného pole
-  const item = navEl.querySelector('.deck-item.active');
-  if (item && navEl.scrollWidth > navEl.clientWidth) {
-    navEl.scrollLeft = item.offsetLeft - navEl.offsetLeft - (navEl.clientWidth - item.offsetWidth) / 2;
-  }
-}
-function setActive(id) {
-  activeId = id;
-  try { localStorage.setItem(ACTIVE_KEY, id); } catch {}
-  try { history.replaceState(null, '', '#' + encodeURIComponent(id)); } catch {}
-  updateActive();
-  const sec = document.getElementById(id);
-  if (sec) { sec.classList.remove('enter'); void sec.offsetWidth; sec.classList.add('enter'); }
-}
-navEl.addEventListener('click', e => {
-  const b = e.target.closest('[data-topic]');
-  if (!b) return;
-  if (searchEl.value) { searchEl.value = ''; applySearch(); }
-  setActive(b.dataset.topic);
+/* ── Dlaždice: odebrání, přidání, přesun tažením ─────── */
+tilesEl.addEventListener('click', e => {
+  const un = e.target.closest('[data-unpin]');
+  if (un) { e.preventDefault(); togglePin(un.dataset.unpin, false); return; }
+  if (arranging || dragMoved) { e.preventDefault(); dragMoved = false; }
 });
+deckEl.addEventListener('click', e => {
+  const pin = e.target.closest('[data-pin]');
+  if (pin) { e.preventDefault(); togglePin(pin.dataset.pin, true); }
+});
+
+let drag = null, dragMoved = false;
+tilesEl.addEventListener('pointerdown', e => {
+  if (!arranging || e.button > 0 || e.target.closest('.unpin')) return;
+  const t = e.target.closest('.tile');
+  if (!t) return;
+  drag = { el: t, x: e.clientX, y: e.clientY, id: e.pointerId };
+  dragMoved = false;
+});
+window.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!dragMoved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+  if (!dragMoved) { dragMoved = true; drag.el.classList.add('lifted'); }
+  e.preventDefault();
+  drag.el.style.pointerEvents = 'none';
+  const over = document.elementFromPoint(e.clientX, e.clientY);
+  drag.el.style.pointerEvents = '';
+  const target = over && over.closest('.tile');
+  if (!target || target === drag.el || target.parentNode !== tilesEl) return;
+  const r = target.getBoundingClientRect();
+  const after = (e.clientY > r.bottom - r.height / 3) || (e.clientX > r.left + r.width / 2 && e.clientY > r.top);
+  const tiles = [...tilesEl.children];
+  const before = tiles.indexOf(drag.el) < tiles.indexOf(target);
+  tilesEl.insertBefore(drag.el, before || after ? target.nextSibling : target);
+}, { passive: false });
+function endDrag() {
+  if (!drag) return;
+  drag.el.classList.remove('lifted');
+  if (dragMoved) {
+    const order = [...tilesEl.querySelectorAll('.tile')].map(t => t.dataset.key);
+    PINS = order.concat(PINS.filter(k => !order.includes(k)));
+    savePins();
+    setTimeout(() => { dragMoved = false; }, 0);
+  }
+  drag = null;
+}
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+
+/* ── Zamknout Aplikace v tomto zařízení (zpět na úvodní stranu) ── */
+document.getElementById('btn-lock').addEventListener('click', () => {
+  try { localStorage.removeItem('vw:apps'); } catch {}
+  try { sessionStorage.removeItem('vw:apps'); } catch {}
+  location.replace('./?home');
+});
+
+/* ── Datum ─────────────────────────────────────────── */
+(function () {
+  const s = new Date().toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('today').textContent = s.charAt(0).toUpperCase() + s.slice(1);
+})();
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-/* ── Vyhledávání (napříč všemi decky) ──────────────── */
+/* ── Vyhledávání (napříč všemi aplikacemi) ─────────── */
 const searchEl = document.getElementById('search');
 const emptyEl  = document.getElementById('empty');
 const emptyQ   = document.getElementById('empty-q');
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 function applySearch() {
-  const q = searchEl.value.trim().toLowerCase();
+  const q = norm(searchEl.value.trim());
   document.body.classList.toggle('searching', !!q);
   let anyVisible = false;
-  document.querySelectorAll('.topic').forEach(sec => {
-    const topicMatch = q && sec.dataset.name.includes(q);
+  document.querySelectorAll('.group').forEach(sec => {
+    const topicMatch = q && norm(sec.dataset.name).includes(q);
     let hit = false;
     sec.querySelectorAll('.row-wrap').forEach(w => {
-      const match = !q || topicMatch || w.textContent.toLowerCase().includes(q);
+      const match = !q || topicMatch || norm(w.textContent).includes(q);
       w.style.display = match ? '' : 'none';
-      if (match) hit = true;
+      if (match && (q || !w.classList.contains('pinned'))) hit = true;
     });
-    sec.classList.toggle('hit', !!q && hit);
+    sec.style.display = q && !hit ? 'none' : '';
     if (hit) anyVisible = true;
   });
   emptyEl.style.display = (q && !anyVisible) ? 'block' : 'none';
@@ -783,20 +843,11 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'Enter') { const r = visibleRows()[0]; if (r) r.click(); }
     return;
   }
-  if (e.key === '/') { e.preventDefault(); searchEl.focus(); }
-  else if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); moveRow(1); }
-  else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); moveRow(-1); }
-  else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && DECK.length && !searchEl.value) {
-    e.preventDefault();
-    const i = Math.max(0, DECK.findIndex(x => x.id === activeId));
-    setActive(DECK[(i + (e.key === 'ArrowRight' ? 1 : -1) + DECK.length) % DECK.length].id);
-  }
-  else if (/^[1-9]$/.test(e.key) && DECK[+e.key - 1]) {
-    if (searchEl.value) { searchEl.value = ''; applySearch(); }
-    setActive(DECK[+e.key - 1].id);
-  }
+  if (e.key === '/') { e.preventDefault(); setMore(true); searchEl.focus(); }
+  else if (e.key === 'Escape' && arranging) setArranging(false);
+  else if (document.body.classList.contains('more-open') && (e.key === 'ArrowDown' || e.key === 'j')) { e.preventDefault(); moveRow(1); }
+  else if (document.body.classList.contains('more-open') && (e.key === 'ArrowUp' || e.key === 'k')) { e.preventDefault(); moveRow(-1); }
 });
-
 /* ── Modály ────────────────────────────────────────── */
 function open(id) { document.getElementById(id).classList.add('open'); }
 function close(id) { document.getElementById(id).classList.remove('open'); }
@@ -820,10 +871,11 @@ function tryUnlock() {
   if (pinInput.value === PIN) {
     editMode = true;
     document.body.classList.add('editing');
-    document.getElementById('manage-label').textContent = 'Zamknout';
+    document.getElementById('manage-label').textContent = 'Zamknout správu';
     document.getElementById('status-dot').classList.add('edit');
     document.getElementById('status-text').textContent = 'Režim úprav';
     close('ov-pin');
+    setMore(true);
     const a = pendingAfterUnlock; pendingAfterUnlock = null; if (a) a();
   } else {
     pinErr.textContent = 'Nesprávné heslo.';
@@ -839,9 +891,9 @@ document.getElementById('btn-manage').addEventListener('click', () => {
   if (editMode) {
     editMode = false;
     document.body.classList.remove('editing');
-    document.getElementById('manage-label').textContent = 'Spravovat';
+    document.getElementById('manage-label').textContent = 'Správa';
     document.getElementById('status-dot').classList.remove('edit');
-    document.getElementById('status-text').textContent = 'Systém online';
+    document.getElementById('status-text').textContent = 'Online';
   } else {
     requireUnlock(null);
   }
@@ -1307,12 +1359,6 @@ importFile.addEventListener('change', () => {
   reader.readAsText(f);
 });
 
-/* ── Hodiny + razítko ──────────────────────────────── */
-const clockEl = document.getElementById('m-clock');
-function tick() { const d = new Date(), p = n => String(n).padStart(2, '0'); clockEl.textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }
-tick(); setInterval(tick, 1000);
-document.getElementById('f-stamp').textContent = new Date().toLocaleDateString('cs-CZ', { day:'2-digit', month:'2-digit', year:'numeric' });
-
 async function readDeckFromPages() {
   // Read deck-data.json from GitHub Pages (same-origin, no auth, no CORS issues)
   const r = await fetch('./deck-data.json?_=' + Date.now(), { cache: 'no-store' });
@@ -1367,7 +1413,7 @@ async function init() {
       else if (ghOk()) getFileSha().then(sha => { if (sha) deckSha = sha; });
       applyRemoteDeck(remote.data);
       if (tokenBad) setStatus('Neplatný token GitHubu');
-      else setStatus(isDirty() ? (ghOk() ? 'Ukládám na GitHub…' : 'Uloženo jen v tomto prohlížeči – připoj GitHub') : 'Systém online');
+      else setStatus(isDirty() ? (ghOk() ? 'Ukládám na GitHub…' : 'Uloženo jen v tomto prohlížeči – připoj GitHub') : 'Online');
     } else if (ghOk()) {
       // deck-data.json na GitHubu ještě není — vytvořit ho
       setStatus('Vytvářím zálohu…');

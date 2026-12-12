@@ -12,10 +12,13 @@ Posilovna, Daily, Teď a Engram mají nad sklem ještě vrstvu „Klid“ (`<sty
 
 Dlaždice „Aplikace“ na `index.html` se ptá na heslo; po správném zadání uloží otisk do `localStorage` (nebo `sessionStorage`, když se nemá pamatovat) pod klíčem `vw:apps` a pustí na `aplikace.html`. Ta má hned na začátku `<head>` zámek, který bez otisku vrátí na `./#aplikace` (hlavní stránka pak rovnou otevře okno s heslem).
 
+Odemčené zařízení naopak `index.html` hned na začátku `<head>` přesměruje rovnou na `aplikace.html` (stejný otisk jako v zámku). Úvodní stranu ukáže jen `./?home` (logo v Aplikacích) nebo adresa s `#…`. Tlačítko Zamknout v patičce Dalších otisk smaže a vrátí na `./?home`; při změně hesla je otisk potřeba přepsat i v tomhle přesměrování.
+
 - Heslo v repu není čitelně, jen jeho otisk (PBKDF2-SHA256, sůl `vladacech.cz:aplikace:v1`, 310000 kol) – konstanta `APPS_HASH` v `index.html` a `H` v zámku v `aplikace.html`. Heslo nikdy nepiš do kódu, commitů ani sem. Při změně hesla přepiš obě konstanty:
   `python3 -c "import hashlib,getpass;print(hashlib.pbkdf2_hmac('sha256',getpass.getpass().encode(),b'vladacech.cz:aplikace:v1',310000).hex())"`
 - Je to jen zámek proti náhodným návštěvníkům: repo je veřejné a stránky v `projects/` se dají otevřít přímým odkazem. Záměrně – Posilovnu používají i další lidé a aplikace přidané na plochu telefonu mají vlastní úložiště, takže zámek na jednotlivých projektech by je rozbil. Citlivá data chrání přihlášení (Firebase), ne tenhle zámek.
 - Další sekce = další `<a class="tile">` v `.tiles` na `index.html`.
+- `aplikace.html` ukazuje vybrané aplikace jako dlaždice, ostatní jsou ve sbalené sekci „Další“ (seznam podle témat z decku, hledání). Výběr a pořadí dlaždic (tlačítko Upravit: křížek odebere, plus v Dalších přidá, tažení přesune) je jen v zařízení – `localStorage` `vw:pins` = pole odkazů (`odkaz`), výchozí `DEFAULT_PINS`. Ikona aplikace se bere z `APPICON` podle názvu souboru (nová aplikace = přidat řádek), jinak počáteční písmeno. Správa decku (heslo PIN, GitHub, export/import) je v patičce Dalších. Obě stránky mají vzhled „Klid“ (Inter, neutrální plochy, světlý/tmavý režim podle systému).
 - Odkazy „zpět na rozcestník“ v projektech vedou na `../aplikace.html`.
 
 ## Deck se upravuje ze dvou míst
