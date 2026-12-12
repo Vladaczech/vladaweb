@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Fokus</title>
 <meta name="description" content="Disciplína a soustředění: deep sessions, priority dne, cíle, voda a deník napojený na Poznámky.">
 <meta name="theme-color" content="#0a0b0b" media="(prefers-color-scheme: dark)">
@@ -46,7 +46,7 @@
   --ink:#161716;--ink2:#4a4c49;--mute:#6c6e6a;--mute2:#9c9d98;
   --acc:#1b8a73;--on-acc:#ffffff;--water:#2b7cd3;--warn:#9a6b12;--bad:#c4473c;
 }
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;touch-action:manipulation}
 html{-webkit-text-size-adjust:100%}
 body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.45;min-height:100dvh;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;font-feature-settings:"tnum" 1}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(520px 300px at 90% -60px,var(--glow),transparent 70%)}
@@ -774,6 +774,25 @@ async function syncOn() {
 function bootSync() { if (DEMO) return; if (LS.get(KS) && !authReady) { setSync('pend', 'Připojuji se…'); loadFb().then(bindAuth).catch(e => setSync('err', fbErr(e))); } }
 addEventListener('online', () => { bootSync(); if (USER && !unsub && LS.get(KS)) attach(); push(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { unlock(); return; } if (!typing() && !$('#modal').innerHTML) render(); push(); });
+
+/* ─── bez přibližování (stejně jako Posilovna) ─── */
+// dvěma prsty: Android to řídí viewport (user-scalable=no), iOS ho ignoruje, proto se gesto ruší tady
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+// dvojité klepnutí: iOS občas ignoruje touch-action, tak druhé klepnutí do 350 ms nepustíme k prohlížeči a klik vyvoláme sami
+let lastTap = 0, tapStart = null;
+document.addEventListener('touchstart', e => { const p = e.touches[0]; tapStart = e.touches.length === 1 ? { x: p.clientX, y: p.clientY, t: e.timeStamp } : null; }, { passive: true });
+document.addEventListener('touchend', e => {
+  const p = e.changedTouches[0], st = tapStart; tapStart = null;
+  const isTap = st && p && Math.hypot(p.clientX - st.x, p.clientY - st.y) < 10 && e.timeStamp - st.t < 300;
+  if (!isTap) { lastTap = 0; return; }
+  const el = e.target;
+  if (e.timeStamp - lastTap < 350 && !(el.closest && el.closest('input,textarea,select,[contenteditable]'))) {
+    e.preventDefault();
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: p.clientX, clientY: p.clientY }));
+  }
+  lastTap = e.timeStamp;
+}, { passive: false });
 
 /* ═══ START ═══ */
 applyTheme();

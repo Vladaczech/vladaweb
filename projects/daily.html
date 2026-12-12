@@ -465,7 +465,21 @@ function streak(id, d) { let n = 0, c = dayOf(d)?.v[id] ? d : addD(d, -1); while
 const TABS = [['today', 'Dnes'], ['car', 'Auto'], ['stats', 'Přehled'], ['set', 'Nastavení']];
 // ?embed = jen záložka Auto vložená do Fokusu (fokus.html), bez hlavičky a lišty
 const EMBED = new URLSearchParams(location.search).has('embed');
-if (EMBED) document.documentElement.classList.add('embed');
+if (EMBED) {
+  document.documentElement.classList.add('embed');
+  // ve Fokusu bez přibližování (dvěma prsty i dvojitým klepnutím), stejně jako zbytek Fokusu
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+  let lastTap = 0, tapStart = null;
+  document.addEventListener('touchstart', e => { const p = e.touches[0]; tapStart = e.touches.length === 1 ? { x: p.clientX, y: p.clientY, t: e.timeStamp } : null; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const p = e.changedTouches[0], st = tapStart; tapStart = null;
+    if (!(st && p && Math.hypot(p.clientX - st.x, p.clientY - st.y) < 10 && e.timeStamp - st.t < 300)) { lastTap = 0; return; }
+    const el = e.target;
+    if (e.timeStamp - lastTap < 350 && !(el.closest && el.closest('input,textarea,select,[contenteditable]'))) { e.preventDefault(); el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: p.clientX, clientY: p.clientY })); }
+    lastTap = e.timeStamp;
+  }, { passive: false });
+}
 const UI = { tab: EMBED ? 'car' : TABS.some(t => '#' + t[0] === location.hash) ? location.hash.slice(1) : 'today', day: today(), car: null, per: 30, met: 'score', allRec: false };
 let lastToday = today();
 const PREV = new Map();
