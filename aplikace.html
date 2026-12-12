@@ -581,12 +581,13 @@ const G = {
   key:      '<circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/>',
   flame:    '<path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-9-1.5 2-2 3.5-2 5-1-1-2-2-2-3.5C8 9.5 6 12 6 15a6 6 0 0 0 6 6z"/>',
   pulse:    '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+  orbit:    '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/>',
   leaf:     '<path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15M5 19l7-7"/>',
   chart:    '<path d="M4 20V4M4 20h16M7.5 15l3.5-4 3 3 5-6"/>',
   cap:      '<path d="m2.5 9 9.5-4.5L21.5 9 12 13.5zM6.5 11v5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-5"/>'
 };
 const APPICON = [
-  [/posilovna/, 'dumbbell', '#7fd69b'], [/daily/, 'sun', '#8fd0c0'], [/ted\.html/, 'focus', '#f0a07c'],
+  [/fokus/, 'orbit', '#7fe0c8'], [/posilovna/, 'dumbbell', '#7fd69b'], [/daily/, 'sun', '#8fd0c0'], [/ted\.html/, 'focus', '#f0a07c'],
   [/engram/, 'cards', '#9aa3f5'], [/zpevnik/, 'music', '#e8c27a'], [/finance-/, 'wallet', '#a8c98f'],
   [/rok\.html/, 'spark', '#f2a5c0'], [/prompt-storage/, 'archive', '#a9b4c2'], [/prompt-engineer/, 'wand', '#a9b4c2'],
   [/d-jiny|dejiny/, 'castle', '#d9b38c'], [/rychlopo/, 'calc', '#8ab4f8'], [/spendlik/, 'pin', '#f28b82'],
@@ -606,12 +607,18 @@ function appIcon(p, ti) {
 
 /* ── Výběr na dlaždicích (jen v tomto zařízení) ────── */
 const PINS_KEY = 'vw:pins';
-const DEFAULT_PINS = ['./projects/posilovna.html', './projects/ted.html', './projects/daily.html',
+const DEFAULT_PINS = ['./projects/posilovna.html', './projects/fokus.html',
   './projects/engram.html', './projects/zpevnik.html', './projects/finance-mqz4k2.html'];
 const pkey = p => (p.odkaz && p.odkaz !== '#') ? p.odkaz : 'n:' + p.nazev;
 let PINS;
 try { PINS = JSON.parse(localStorage.getItem(PINS_KEY)); } catch { PINS = null; }
 if (!Array.isArray(PINS)) PINS = DEFAULT_PINS.slice();
+// Fokus nahradil Daily a Teď: jednorázově je na dlaždicích vymění (staré zůstanou v Dalších)
+else if (!localStorage.getItem('vw:pins-fokus')) {
+  const old = ['./projects/ted.html', './projects/daily.html'], at = PINS.findIndex(k => old.includes(k));
+  if (at >= 0 && !PINS.includes('./projects/fokus.html')) { PINS = PINS.filter(k => !old.includes(k)); PINS.splice(at, 0, './projects/fokus.html'); try { localStorage.setItem(PINS_KEY, JSON.stringify(PINS)); } catch {} }
+}
+try { localStorage.setItem('vw:pins-fokus', '1'); } catch {}
 function savePins() { try { localStorage.setItem(PINS_KEY, JSON.stringify(PINS)); } catch {} }
 const isPinned = p => PINS.includes(pkey(p));
 function togglePin(key, on) {

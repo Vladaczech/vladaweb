@@ -341,6 +341,10 @@ h2{font-size:13px;font-weight:500;color:var(--mute);letter-spacing:0;margin:28px
 .habit.on,.oacts button.on{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 30%,transparent),0 0 14px color-mix(in srgb,var(--acc) 14%,transparent)}
 .chart .ln{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--acc) 35%,transparent))}
 .card.acc{box-shadow:var(--glass-sh),0 0 24px color-mix(in srgb,var(--acc) 10%,transparent)}
+html.embed header.top,html.embed .tabs{display:none!important}
+html.embed .app{padding-top:8px}
+html.embed body::before{display:none}
+html.embed,html.embed body{background:transparent}
 </style>
 </head>
 <body>
@@ -459,7 +463,10 @@ function streak(id, d) { let n = 0, c = dayOf(d)?.v[id] ? d : addD(d, -1); while
 
 /* ─── stav UI ─── */
 const TABS = [['today', 'Dnes'], ['car', 'Auto'], ['stats', 'Přehled'], ['set', 'Nastavení']];
-const UI = { tab: TABS.some(t => '#' + t[0] === location.hash) ? location.hash.slice(1) : 'today', day: today(), car: null, per: 30, met: 'score', allRec: false };
+// ?embed = jen záložka Auto vložená do Fokusu (fokus.html), bez hlavičky a lišty
+const EMBED = new URLSearchParams(location.search).has('embed');
+if (EMBED) document.documentElement.classList.add('embed');
+const UI = { tab: EMBED ? 'car' : TABS.some(t => '#' + t[0] === location.hash) ? location.hash.slice(1) : 'today', day: today(), car: null, per: 30, met: 'score', allRec: false };
 let lastToday = today();
 const PREV = new Map();
 function animate() { $$('[data-p]').forEach(el => { const k = el.dataset.k, to = +el.dataset.p, from = PREV.has(k) ? PREV.get(k) : 0; el.style.setProperty('--p', from); PREV.set(k, to); setTimeout(() => el.style.setProperty('--p', to), 30); }); }
@@ -765,7 +772,7 @@ document.addEventListener('submit', e => { const fm = e.target.closest('form[dat
 
 /* ═══ AKCE ═══ */
 const ACT = {
-  tab(b) { UI.tab = b.dataset.tab; history.replaceState(null, '', '#' + UI.tab); window.scrollTo(0, 0); render(); },
+  tab(b) { if (EMBED && b.dataset.tab !== 'car') { window.open('./daily.html#' + b.dataset.tab, '_top'); return; } UI.tab = b.dataset.tab; history.replaceState(null, '', '#' + UI.tab); window.scrollTo(0, 0); render(); },
   day(b) { UI.day = b.dataset.d; render(); },
   close(b, e) { if (e.target === b) closeSheet(); },
   add(b) { const id = b.dataset.m, a = +b.dataset.n, t = nowT(); editDay(UI.day, r => { r.v[id] = Math.round(((r.v[id] || 0) + a) * 100) / 100; r.log.push([t, id, a]); }); render(); },
@@ -822,7 +829,7 @@ function importData(text) {
   for (const b of Object.keys(d.b)) for (const id of Object.keys(d.b[b] || {})) { const r = d.b[b][id], loc = DB.b[b]?.[id]; if (r && typeof r === 'object' && (!loc || (r.u || 0) > (loc.u || 0))) { (DB.b[b] ??= {})[id] = r; (DB.dirty[b] ??= {})[id] = 1; n++; } }
   save(); schedulePush(); render(); toast(n ? `Obnoveno ${n} záznamů` : 'Záloha neobsahuje nic novějšího');
 }
-function applyTheme() { const t = LS.get(KT); if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+function applyTheme() { const t = LS.get(EMBED ? 'fokus:theme' : KT); if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
 
 /* ═══ SYNCHRONIZACE (Firebase, účet z Posilovny) ═══ */
 let USER = null, unsub = null, authReady = null, pushT = null, pushing = false;

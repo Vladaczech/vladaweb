@@ -6,7 +6,7 @@ Osobní rozcestník projektů na GitHub Pages, běží na vlastní doméně `vla
 
 Posilovna, Daily, Teď, Engram a Zpěvník mají jednotný „liquid glass“ vzhled: samostatný blok `<style id="glass">` hned za základními styly (průsvitné panely s rozmazáním, barevné pozadí `body::before`, systémové písmo, kapslová tlačítka, plovoucí spodní lišta). Barvy, světlý/tmavý režim a funkce řídí původní styly – nové komponenty stylovat stejně a sklo doplnit do bloku `glass`.
 
-Posilovna, Daily, Teď a Engram mají nad sklem ještě vrstvu „Klid“ (`<style id="calm">` hned za `glass`): písmo Inter (jediné načítané), neutrální plochy (tmavá #0e0f0f / světlá #f4f4f1), tlumený akcent každé aplikace, klidnější nadpisy (sekce malým šedým písmem, bez kapitálek) a **jemná záře akcentu** (hlavní tlačítko, aktivní ikona lišty, stavové tečky, průběhy, odškrtnutí) – záři zachovat, ale mírnou. V Posilovně jsou barvy v `THEMES` (výchozí varianta „Klid“, id `neon` kvůli uloženým nastavením a ikonám).
+Posilovna, Daily, Teď a Engram mají nad sklem ještě vrstvu „Klid“ (Fokus ji má rovnou v základních stylech) (`<style id="calm">` hned za `glass`): písmo Inter (jediné načítané), neutrální plochy (tmavá #0e0f0f / světlá #f4f4f1), tlumený akcent každé aplikace, klidnější nadpisy (sekce malým šedým písmem, bez kapitálek) a **jemná záře akcentu** (hlavní tlačítko, aktivní ikona lišty, stavové tečky, průběhy, odškrtnutí) – záři zachovat, ale mírnou. V Posilovně jsou barvy v `THEMES` (výchozí varianta „Klid“, id `neon` kvůli uloženým nastavením a ikonám).
 
 ## Hlavní stránka a zámek sekce Aplikace
 
@@ -115,6 +115,16 @@ Osobní systém pozornosti – smyčka dne: schránka (vyprázdnit hlavu) → ra
 - Rychlý zápis (`parseQuick`): `50m`, `1h30`, `#oblast` (prefix názvu bez diakritiky), `!` = dnes, `!zítra`.
 - Oblast s `learn` → po bloku vybavování zpaměti a odkaz na Engram.
 - Offline: `projects/ted-sw.js` (scope `./ted`, i klepnutí na oznámení), ikony a manifest v `projects/ted-icons/`. Při změně seznamu souborů zvyš `VERSION`. `?demo` = ukázková data jen v paměti.
+
+## Fokus (`projects/fokus.html`)
+
+Spojení Daily a Teď do jedné „deep focus“ aplikace (vzhled Klid, téměř černá, akcent #7fe0c8 se září). Záložky: Dnes (kruh deep work dne, nejvýš 3 priority, voda, rychlý zápis), Deep (deep session s odpočtem, odkládání rušivých myšlenek, 7 dní), Cíle (Rok / Čtvrtletí / Týden + týdenní úkoly navázané na cíl), Deník (poznámky, uzavření dne), Auto (vložené Daily `daily.html?embed#car` – v režimu `embed` Daily skryje hlavičku a lištu a bere vzhled z `fokus:theme`). Daily a Teď zůstávají na webu (v sekci Další), na dlaždicích je nahradil Fokus (`vw:pins-fokus` = jednorázová výměna).
+
+- Data v `localStorage` (`fokus:v1`), synchronizace volitelná přes účet z Posilovny (`users/{uid}/fokus/{koš}`, stejný vzor jako Daily – pole `r`, `u`, smazání `{ x: 1 }`). Koše: `cfg` (`set` nastavení, `g:<id>` cíle `{n, h: y|q|w, m, p %, c barva, done}`), `tRRRR-MM` úkoly `{n, g, w: RRRR-Www, day, s, dt, c}`, `sRRRR-MM` sessions `{s, m, pm, n, t, g}`, `dRRRR-MM` dny `{w, wl, close}`, `nRRRR-MM` poznámky `{at, t, k: n|p odložená|c uzavření, ic: odesláno do Poznámek}`.
+- Běžící session (`fokus:run`) je jen v zařízení; během ní drží obrazovku rozsvícenou (Wake Lock) a na konci pípne a zavibruje.
+- **Poznámky do iCloudu:** webová aplikace do Poznámek zapsat nesmí, dělá to zkratka uživatele (Zkratky → „Přidat do poznámky“, vstup Text), spouštěná `shortcuts://run-shortcut?name=…&input=text&text=…` po uložení poznámky. Během session se nic neposílá, odložené myšlenky odejdou najednou po skončení. Návod je v Nastavení aplikace.
+- Převzetí dat (`migrate`, při prvním spuštění, znovu v Nastavení): z Teď oblasti → roční cíle (`g:m<oblast>`), otevřené úkoly (dnešní `mit` → priority), bloky → sessions; z Daily voda po dnech, poznámky dne a dnešní priority. Id s předponou `m`, takže opakování nic nezdvojí.
+- Offline: `projects/fokus-sw.js` (scope `./fokus`), ikony a manifest v `projects/fokus-icons/`. Při změně seznamu souborů zvyš `VERSION`. `?demo` = ukázková data jen v paměti.
 
 ## Rok v aplikacích (`projects/rok.html`)
 
