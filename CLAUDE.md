@@ -20,6 +20,7 @@ Odemčené zařízení naopak `index.html` hned na začátku `<head>` přesměru
 - Další sekce = další `<a class="tile">` v `.tiles` na `index.html`.
 - `aplikace.html` ukazuje vybrané aplikace jako dlaždice, ostatní jsou ve sbalené sekci „Další“ (seznam podle témat z decku, hledání). Výběr a pořadí dlaždic (tlačítko Upravit: křížek odebere, plus v Dalších přidá, tažení přesune) je jen v zařízení – `localStorage` `vw:pins` = pole odkazů (`odkaz`), výchozí `DEFAULT_PINS`. Ikona aplikace se bere z `APPICON` podle názvu souboru (nová aplikace = přidat řádek), jinak počáteční písmeno. Správa decku (heslo PIN, GitHub, export/import) je v patičce Dalších. Obě stránky mají vzhled „Klid“ (Inter, neutrální plochy, světlý/tmavý režim podle systému).
 - Odkazy „zpět na rozcestník“ v projektech vedou na `../aplikace.html`.
+- Celý web je jedna instalovatelná aplikace: `manifest.webmanifest` v kořeni (`scope` a `start_url` = `./`, `display: standalone`), ikony `icons/vladaweb-*.png`, odkazované z `index.html` i `aplikace.html`. Díky rozsahu na celý web se aplikace z `projects/` otevřené z menu na ploše telefonu zobrazí bez lišty prohlížeče. Vlastní manifesty jednotlivých aplikací (`projects/*-icons/`) platí jen pro jejich samostatnou instalaci. Odkazy na vlastní stránky proto otevírat ve stejném okně, ne `target="_blank"`.
 
 ## Deck se upravuje ze dvou míst
 
