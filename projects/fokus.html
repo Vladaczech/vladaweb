@@ -54,7 +54,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
 a{color:inherit}
 .i{flex:none;display:block}
-.hidden{display:none!important}
+.hidden,[hidden]{display:none!important}
 .app{position:relative;max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 20px calc(var(--tab) + 40px + env(safe-area-inset-bottom))}
 
 /* hlavička */
@@ -255,7 +255,7 @@ textarea.big{display:block;width:100%;min-height:78px;border:0;background:none;o
    Data: místně v localStorage (fokus:v1), volitelně synchronizace přes účet z Posilovny →
    users/{uid}/fokus/{koš}, pole r = { id: záznam }, u = čas změny (vyhrává novější), smazání { x:1 }.
    Koše: „cfg“ (set = nastavení, g:<id> = cíle), tRRRR-MM úkoly (podle vzniku), sRRRR-MM deep
-   sessions (podle začátku), dRRRR-MM dny (voda w + záznam wl, uzavření dne), nRRRR-MM poznámky.
+   sessions (podle začátku), dRRRR-MM dny (voda w + záznam wl = [{t: 'hh:mm', m: ml}], uzavření dne), nRRRR-MM poznámky.
    Běžící session (fokus:run) je jen v zařízení. Auto: koše aRRRR (záznamy) a cfg car:<id> (auta).
    Poznámky do iCloudu: zkratka v aplikaci Zkratky spuštěná přes shortcuts://run-shortcut.
    ═════════════════════════════════════════════════════════════════════ */
@@ -543,7 +543,9 @@ function noteSheet(id) {
     <p class="small muted" style="margin-top:8px">${n.ic ? 'Už je v Poznámkách – úprava se tam nepromítne, můžeš ji poslat znovu.' : 'Zatím jen v aplikaci.'}</p>
     <div class="sheet-b"><button type="button" class="btn ghost danger" data-a="n-del" data-id="${id}" style="margin-right:auto">Smazat</button><button type="button" class="btn" data-a="n-send" data-id="${id}">${ic('send', 14)}${n.ic ? 'Poslat znovu' : 'Poslat'}</button><button class="btn p">Uložit</button></div></form>`);
 }
+let WIDGET_SRC = null;
 function settingsSheet() {
+  if (!WIDGET_SRC) fetch('./fokus-widget.js', { cache: 'no-cache' }).then(r => r.ok ? r.text() : null).then(x => { WIDGET_SRC = x; }).catch(() => {});
   const s = setg(), th = LS.get(KT) || '';
   sheet('Nastavení', `<form data-f="set">
     <h3>Denní cíle</h3>
@@ -561,6 +563,11 @@ function settingsSheet() {
     <h3>Synchronizace</h3>
     <p>${DEMO ? 'V ukázce je vypnutá.' : LS.get(KS) ? `Přihlášen${USER?.email ? ' jako ' + esc(USER.email) : ''} – data se synchronizují mezi zařízeními.` : 'Data jsou zatím jen v tomto zařízení. Přihlas se účtem z Posilovny.'}</p>
     <div class="sheet-b" style="justify-content:flex-start">${LS.get(KS) ? '<button type="button" class="btn sm" data-a="sync-off">Vypnout synchronizaci</button>' : '<button type="button" class="btn sm" data-a="sync-on">Přihlásit a synchronizovat</button>'}</div>
+    <h3>Widget s vodou (Scriptable)</h3>
+    <p>Widget na ploše ukáže dnešní vodu a tlačítky ji přidá. Zapisuje přes synchronizaci, takže ji tady musíš mít zapnutou${LS.get(KS) ? ' (máš)' : ''}.</p>
+    <ol><li>Z App Store nainstaluj aplikaci <b>Scriptable</b> (zdarma).</li><li>Klepni na <b>Zkopírovat skript</b>.</li><li>Ve Scriptable dej <b>+</b>, vlož skript a vlevo nahoře ho pojmenuj „Fokus voda“.</li><li>Spusť ho (▶) a přihlas se účtem z Posilovny. Heslo se neukládá.</li><li>Na ploše podrž prst → <b>Upravit</b> → <b>Přidat widget</b> → Scriptable → střední velikost. Podrž widget → Upravit widget → Script: „Fokus voda“.</li></ol>
+    <p class="small muted" style="margin-top:8px">Střední widget má tlačítka +250/+500 a vrácení. Malý přidá vodu klepnutím na celý widget – množství zadáš do pole Parameter (např. 500). Klepnutí na krátko otevře Scriptable, zapíše vodu a nabídne další.</p>
+    <div class="sheet-b" style="justify-content:flex-start"><button type="button" class="btn sm" data-a="widget-copy">Zkopírovat skript</button><a class="btn sm ghost" href="./fokus-widget.js" target="_blank" rel="noopener" style="text-decoration:none">Otevřít skript</a></div>
     <h3>Vzhled</h3>
     <select name="theme" aria-label="Vzhled">${[['', 'Podle systému'], ['dark', 'Tmavý'], ['light', 'Světlý']].map(([k, n]) => `<option value="${k}"${k === th ? ' selected' : ''}>${n}</option>`).join('')}</select>
     <h3>Data</h3>
@@ -576,8 +583,8 @@ const ACT = {
   close() { closeSheet(); }, 'close-shade'(b, e) { if (e.target === b) closeSheet(); },
   settings() { settingsSheet(); },
   'demo-off'() { location.href = location.pathname; },
-  water(b) { const n = +b.dataset.n; editDay(today(), r => { r.w = (r.w || 0) + n; (r.wl ??= []).push([hm(Date.now()), n]); }); render(); },
-  'water-undo'() { editDay(today(), r => { const l = (r.wl || []).pop(); if (l) r.w = Math.max(0, (r.w || 0) - l[1]); }); render(); },
+  water(b) { const n = +b.dataset.n; editDay(today(), r => { r.w = (r.w || 0) + n; (r.wl ??= []).push({ t: hm(Date.now()), m: n }); }); render(); },
+  'water-undo'() { editDay(today(), r => { const l = (r.wl || []).pop(); if (l) r.w = Math.max(0, (r.w || 0) - (Array.isArray(l) ? l[1] : l.m || 0)); }); render(); },
   'go-next'() { const t = prios(today()).find(x => !x.s); if (t) startRun({ n: t.n, t: t.id, g: t.g }); else go('deep'); },
   'prio-add'() { taskSheet(null, { day: 1 }); },
   'prio-pick'(b) { editTask(b.dataset.id, r => { r.day = today(); }); closeSheet(); render(); },
@@ -601,6 +608,10 @@ const ACT = {
   'n-del'(b) { const n = cx().notes.find(x => x.id === b.dataset.id); if (n && confirm('Smazat poznámku? Z Poznámek v iCloudu ji smaž ručně.')) { del(n.b, n.id); closeSheet(); render(); } },
   'n-send'(b) { const n = cx().notes.find(x => x.id === b.dataset.id); closeSheet(); if (n) sendNotes([n]); },
   more() { UI.more += 40; render(); },
+  'widget-copy'() {
+    if (!WIDGET_SRC) return toast('Skript se ještě načítá – zkus to za chvíli (potřebuješ signál).');
+    (navigator.clipboard?.writeText(WIDGET_SRC) || Promise.reject()).then(() => toast('Skript je ve schránce – vlož ho do Scriptable'), () => toast('Kopírování nejde – otevři skript a zkopíruj ho ručně'));
+  },
   'sc-test'() { const s = setg(); const name = $('[data-f="set"] input[name="scn"]')?.value.trim() || s.scn; if (DEMO) return toast('V ukázce se zkratka nespouští.'); location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(name) + '&input=text&text=' + encodeURIComponent(`${fds(today())} ${hm(Date.now())}\nFokus: zkouška propojení s Poznámkami ✓`); },
   export() { const blob = new Blob([JSON.stringify({ app: 'fokus', v: 1, at: new Date().toISOString(), b: DB.b })], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `fokus-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); },
   migrate() { if (DEMO) return toast('V ukázce se nic nepřebírá.'); const r = migrate(), c = migrateCar(); closeSheet(); render(); toast(c ? r + (r.startsWith('Převzato') ? ', ' : ' · ') + pl(c, 'záznam auta', 'záznamy auta', 'záznamů auta') : r); },
@@ -893,7 +904,7 @@ function migrate() {
       for (const b in D) if (/^\d{4}-\d\d$/.test(b)) for (const [d, r] of Object.entries(D[b])) {
         if (!r || r.x || !/^\d{4}-\d\d-\d\d$/.test(d)) continue;
         const w = r.v?.water || 0;
-        if (w > 0 && !dayR(d).w) { editDay(d, x => { x.w = w; x.wl = (r.log || []).filter(l => l[1] === 'water' && l[0]).map(l => [l[0], l[2]]); }); nd++; }
+        if (w > 0 && !dayR(d).w) { editDay(d, x => { x.w = w; x.wl = (r.log || []).filter(l => l[1] === 'water' && l[0]).map(l => ({ t: l[0], m: l[2] })); }); nd++; }
         if (r.note && r.note.trim()) { const nid = 'nm' + d; const at = pd(d).getTime() + 20 * 36e5; if (!DB.b['n' + ym(at)]?.[nid]) { put('n' + ym(at), nid, { at, t: r.note.trim(), k: 'n', ic: 1 }); nn++; } }
         if (d === T) for (const p of r.pri || []) if (p.t && !p.d && prios(T).length < 3 && !prios(T).some(x => x.n === p.t)) { newTask({ n: p.t, day: T }); nt++; }
       }
@@ -914,7 +925,7 @@ function demo() {
   tk.forEach(([n, g, day, s], i) => put('t' + ym(now), 'td' + i, { n, g, w: W, day, s, c: now - (10 - i) * 6e4, dt: s ? now : 0 }));
   for (let i = 6; i >= 0; i--) { const d = addD(T, -i), base = pd(d).getTime(); const k = i ? [1, 2, 3, 2, 4, 1][i - 1] : 2; for (let j = 0; j < k; j++) put('s' + ym(base), `sd${i}_${j}`, { s: base + (8.5 + j * 1.5) * 36e5, m: [50, 45, 25, 50][j % 4], n: ['Příklady ze statistiky', 'Report', 'Kapitola 6'][j % 3], t: '', g: 'g:d0' }); }
   for (let i = 1; i <= 6; i++) put('d' + addD(T, -i).slice(0, 7), addD(T, -i), { w: 1800 + i * 120 });
-  put(dayK(T), T, { w: 1250, wl: [['07:40', 500], ['10:15', 250], ['12:30', 500]] });
+  put(dayK(T), T, { w: 1250, wl: [{ t: '07:40', m: 500 }, { t: '10:15', m: 250 }, { t: '12:30', m: 500 }] });
   [['Ráno bez telefonu první hodinu. Funguje.', 8.2, 1], ['Nápad: kartičky ke kapitole 7 rovnou do Engramu.', 11.5, 1], ['Po druhém bloku jsem měl nejvíc energie – těžké věci dávat na 10–12 h.', 14.1, 0]].forEach(([t, h, ic_], i) => put('n' + ym(now), 'nd' + i, { at: pd(T).getTime() + h * 36e5, t, k: 'n', ic: ic_ }));
   put('n' + ym(now), 'ndy', { at: pd(addD(T, -1)).getTime() + 21 * 36e5, t: 'Deep work 3 h 20 min · priority 3/3 · voda 2 400 ml\nDobré věci:\n– dokončený návrh\n– běh v dešti\nZítra jako první: report', k: 'c', ic: 1 });
 }
@@ -991,8 +1002,16 @@ document.addEventListener('touchend', e => {
   lastTap = e.timeStamp;
 }, { passive: false });
 
+/* Firestore nedovolí pole v poli – starší záznam vody [[čas, ml]] převést na [{t, m}] a poslat znovu */
+function fixWaterLog() {
+  for (const b in DB.b) if (/^d\d{4}-\d\d$/.test(b)) for (const [id, r] of Object.entries(DB.b[b])) if (r && Array.isArray(r.wl) && r.wl.some(Array.isArray)) {
+    r.wl = r.wl.map(l => Array.isArray(l) ? { t: l[0], m: l[1] } : l); (DB.dirty[b] ??= {})[id] = 1;
+  }
+}
+
 /* ═══ START ═══ */
 applyTheme();
+if (!DEMO) { fixWaterLog(); save(); }
 if (DEMO) { BULK = true; demo(); demoCar(); BULK = false; CX = null; }
 else if (!LS.get(KM) && (LS.get('daily:v1') || LS.get('ted:v1'))) { const r = migrate(); setTimeout(() => toast(r), 400); }
 if (!DEMO && !LS.get('fokus:migCar') && LS.get('daily:v1')) { const n = migrateCar(); if (n) setTimeout(() => toast('Auto převzato z Daily: ' + pl(n, 'záznam', 'záznamy', 'záznamů')), 3200); }
