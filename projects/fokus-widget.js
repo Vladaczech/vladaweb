@@ -46,8 +46,10 @@ function toV(x) {
 async function req(url, { method = 'GET', body, token, form } = {}) {
   const r = new Request(url);
   r.method = method; r.timeoutInterval = 15;
-  r.headers = { 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json', Referer: 'https://vladacech.cz/' };
-  if (token) r.headers.Authorization = 'Bearer ' + token;
+  // hlavičky jako celek: Scriptable si je převezme při přiřazení, dodatečná změna r.headers.X se neprojeví
+  const h = { 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json', Referer: 'https://vladacech.cz/' };
+  if (token) h.Authorization = 'Bearer ' + token;
+  r.headers = h;
   if (body !== undefined) r.body = form ? body : JSON.stringify(body);
   let j = null;
   try { j = await r.loadJSON(); } catch (e) { if (!r.response) throw new Error('Nejsi online.'); }
@@ -91,7 +93,7 @@ async function login() {
 async function bucket(a, id) {
   const { st, j } = await req(`${DB}/users/${a.uid}/fokus/${id}`, { token: a.tok });
   if (st === 404) return {};
-  if (st !== 200) throw new Error(st === 403 ? 'Databáze odmítla přístup.' : 'Načtení se nepovedlo (' + st + ').');
+  if (st !== 200) throw new Error((st === 403 ? 'Databáze odmítla přístup' : 'Načtení se nepovedlo') + ' (' + st + (j && j.error && j.error.status ? ', ' + j.error.status : '') + ').');
   return (fromV({ mapValue: { fields: j.fields || {} } }).r) || {};
 }
 const live = r => (r && !r.x ? r : null);
