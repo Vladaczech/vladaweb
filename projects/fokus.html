@@ -543,9 +543,7 @@ function noteSheet(id) {
     <p class="small muted" style="margin-top:8px">${n.ic ? 'Už je v Poznámkách – úprava se tam nepromítne, můžeš ji poslat znovu.' : 'Zatím jen v aplikaci.'}</p>
     <div class="sheet-b"><button type="button" class="btn ghost danger" data-a="n-del" data-id="${id}" style="margin-right:auto">Smazat</button><button type="button" class="btn" data-a="n-send" data-id="${id}">${ic('send', 14)}${n.ic ? 'Poslat znovu' : 'Poslat'}</button><button class="btn p">Uložit</button></div></form>`);
 }
-let WIDGET_SRC = null;
 function settingsSheet() {
-  if (!WIDGET_SRC) fetch('./fokus-widget.js', { cache: 'no-cache' }).then(r => r.ok ? r.text() : null).then(x => { WIDGET_SRC = x; }).catch(() => {});
   const s = setg(), th = LS.get(KT) || '';
   sheet('Nastavení', `<form data-f="set">
     <h3>Denní cíle</h3>
@@ -563,11 +561,6 @@ function settingsSheet() {
     <h3>Synchronizace</h3>
     <p>${DEMO ? 'V ukázce je vypnutá.' : LS.get(KS) ? `Přihlášen${USER?.email ? ' jako ' + esc(USER.email) : ''} – data se synchronizují mezi zařízeními.` : 'Data jsou zatím jen v tomto zařízení. Přihlas se účtem z Posilovny.'}</p>
     <div class="sheet-b" style="justify-content:flex-start">${LS.get(KS) ? '<button type="button" class="btn sm" data-a="sync-off">Vypnout synchronizaci</button>' : '<button type="button" class="btn sm" data-a="sync-on">Přihlásit a synchronizovat</button>'}</div>
-    <h3>Widget s vodou (Scriptable)</h3>
-    <p>Widget na ploše ukáže dnešní vodu a tlačítky ji přidá. Zapisuje přes synchronizaci, takže ji tady musíš mít zapnutou${LS.get(KS) ? ' (máš)' : ''}.</p>
-    <ol><li>Z App Store nainstaluj aplikaci <b>Scriptable</b> (zdarma).</li><li>Klepni na <b>Zkopírovat skript</b>.</li><li>Ve Scriptable dej <b>+</b>, vlož skript a vlevo nahoře ho pojmenuj „Fokus voda“.</li><li>Spusť ho (▶) a přihlas se účtem z Posilovny. Heslo se neukládá.</li><li>Na ploše podrž prst → <b>Upravit</b> → <b>Přidat widget</b> → Scriptable (malý nebo střední). Podrž widget → Upravit widget → Script: „Fokus voda“.</li></ol>
-    <p class="small muted" style="margin-top:8px">Malý widget ukáže kruh s litry; klepnutím otevřeš nabídku +250 / +500 / vrátit (iOS u malých widgetů dovolí jen jedno místo na klepnutí). Střední má tlačítka −, +250 a +500 přímo. Po klepnutí se na krátko otevře Scriptable.</p>
-    <div class="sheet-b" style="justify-content:flex-start"><button type="button" class="btn sm" data-a="widget-copy">Zkopírovat skript</button><a class="btn sm ghost" href="./fokus-widget.js" target="_blank" rel="noopener" style="text-decoration:none">Otevřít skript</a></div>
     <h3>Vzhled</h3>
     <select name="theme" aria-label="Vzhled">${[['', 'Podle systému'], ['dark', 'Tmavý'], ['light', 'Světlý']].map(([k, n]) => `<option value="${k}"${k === th ? ' selected' : ''}>${n}</option>`).join('')}</select>
     <h3>Data</h3>
@@ -608,10 +601,6 @@ const ACT = {
   'n-del'(b) { const n = cx().notes.find(x => x.id === b.dataset.id); if (n && confirm('Smazat poznámku? Z Poznámek v iCloudu ji smaž ručně.')) { del(n.b, n.id); closeSheet(); render(); } },
   'n-send'(b) { const n = cx().notes.find(x => x.id === b.dataset.id); closeSheet(); if (n) sendNotes([n]); },
   more() { UI.more += 40; render(); },
-  'widget-copy'() {
-    if (!WIDGET_SRC) return toast('Skript se ještě načítá – zkus to za chvíli (potřebuješ signál).');
-    (navigator.clipboard?.writeText(WIDGET_SRC) || Promise.reject()).then(() => toast('Skript je ve schránce – vlož ho do Scriptable'), () => toast('Kopírování nejde – otevři skript a zkopíruj ho ručně'));
-  },
   'sc-test'() { const s = setg(); const name = $('[data-f="set"] input[name="scn"]')?.value.trim() || s.scn; if (DEMO) return toast('V ukázce se zkratka nespouští.'); location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(name) + '&input=text&text=' + encodeURIComponent(`${fds(today())} ${hm(Date.now())}\nFokus: zkouška propojení s Poznámkami ✓`); },
   export() { const blob = new Blob([JSON.stringify({ app: 'fokus', v: 1, at: new Date().toISOString(), b: DB.b })], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `fokus-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); },
   migrate() { if (DEMO) return toast('V ukázce se nic nepřebírá.'); const r = migrate(), c = migrateCar(); closeSheet(); render(); toast(c ? r + (r.startsWith('Převzato') ? ', ' : ' · ') + pl(c, 'záznam auta', 'záznamy auta', 'záznamů auta') : r); },

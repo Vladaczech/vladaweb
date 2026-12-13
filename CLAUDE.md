@@ -124,7 +124,6 @@ Spojení Daily a Teď do jedné „deep focus“ aplikace (vzhled Klid, téměř
 - Běžící session (`fokus:run`) je jen v zařízení; během ní drží obrazovku rozsvícenou (Wake Lock) a na konci pípne a zavibruje.
 - **Poznámky do iCloudu:** webová aplikace do Poznámek zapsat nesmí, dělá to zkratka uživatele (Zkratky → „Přidat do poznámky“, vstup Text), spouštěná `shortcuts://run-shortcut?name=…&input=text&text=…` po uložení poznámky. Během session se nic neposílá, odložené myšlenky odejdou najednou po skončení. Návod je v Nastavení aplikace.
 - Převzetí dat (`migrate`, při prvním spuštění, znovu v Nastavení): z Teď oblasti → roční cíle (`g:m<oblast>`), otevřené úkoly (dnešní `mit` → priority), bloky → sessions; z Daily voda po dnech, poznámky dne a dnešní priority. Auto z Daily (`car:` a koš `car`) převezme `migrateCar` jednorázově zvlášť (`fokus:migCar`). Id s předponou `m`, takže opakování nic nezdvojí.
-- **Widget s vodou pro Scriptable** (`projects/fokus-widget.js`, návod a kopírování v Nastavení Fokusu): přes Firebase REST (přihlášení účtem z Posilovny, v Klíčence Scriptable jen refresh token, heslo ne) čte `cfg.set` (cíl, tlačítka) a dnešní záznam v `dRRRR-MM`, zapisuje jen `r.`<datum>`` s novým `u` – Fokus si ho vezme synchronizací. Funguje jen se zapnutou synchronizací. Při změně tvaru denního záznamu uprav i skript.
 - Offline: `projects/fokus-sw.js` (scope `./fokus`), ikony a manifest v `projects/fokus-icons/`. Při změně seznamu souborů zvyš `VERSION`. `?demo` = ukázková data jen v paměti.
 
 ## Rok v aplikacích (`projects/rok.html`)
