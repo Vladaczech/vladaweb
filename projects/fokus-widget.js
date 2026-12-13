@@ -5,8 +5,8 @@
 // takže ve Fokusu musí být zapnutá synchronizace. Heslo se nikam neukládá – v Klíčence Scriptable
 // zůstane jen přihlašovací token. Konfigurace Firebase není tajná, data chrání pravidla Firestore.
 //
-// Malý widget: klepnutí přidá vodu (množství = parametr widgetu, jinak první tlačítko z Fokusu).
-// Střední a velký: tlačítka podle nastavení Fokusu. Spuštění ve Scriptable: nabídka (přidat, vrátit, odhlásit).
+// Malý widget: kruh s litry, klepnutí otevře nabídku (+ ml / vrátit) – iOS u malých widgetů dovolí jen jedno místo na klepnutí.
+// Střední a velký: tlačítka − / +ml fungují přímo. Spuštění ve Scriptable: nabídka (přidat, vrátit, odhlásit).
 
 const API_KEY = 'AIzaSyAsd042qIzIAXKIXHO3VY6JXIuvdyKLRtU';
 const PROJECT = 'posilovna-59716';
@@ -119,59 +119,98 @@ async function water(a, ml) {
 }
 
 /* ─── widget ─── */
-function bar(p, w) {
-  const h = 6, dc = new DrawContext();
-  dc.size = new Size(w, h); dc.opaque = false; dc.respectScreenScale = true;
-  const pth = (x) => { const b = new Path(); b.addRoundedRect(new Rect(0, 0, x, h), h / 2, h / 2); return b; };
-  dc.addPath(pth(w)); dc.setFillColor(C.line); dc.fillPath();
-  if (p > 0) { dc.addPath(pth(Math.max(h, w * Math.min(1, p)))); dc.setFillColor(C.water); dc.fillPath(); }
+// vzhled: modrý přechod, kruh s litry uprostřed, dole − / cíl / +
+const W = {
+  top: new Color('#2b4467'), bottom: new Color('#3a6cc2'), title: new Color('#9fcbf5'), sub: new Color('#a8cdf2'),
+  track: new Color('#1d3560', 0.55), arc: new Color('#3d8cff'), btn: new Color('#ffffff', 0.16), white: Color.white(),
+};
+const litres = ml => (Math.round(ml / 100) / 10).toFixed(1).replace('.', ',');
+const goalL = ml => String(Math.round(ml / 100) / 10).replace('.', ',') + ' l';
+function ring(p, size, ml, small) {
+  const dc = new DrawContext(), lw = Math.round(size * 0.115), r = (size - lw) / 2, c = size / 2;
+  dc.size = new Size(size, size); dc.opaque = false; dc.respectScreenScale = true;
+  dc.setStrokeColor(W.track); dc.setLineWidth(lw);
+  dc.strokeEllipse(new Rect(lw / 2, lw / 2, size - lw, size - lw));
+  // oblouk z teček – kulaté konce jako v předloze (Path v Scriptable neumí oblouk)
+  const a = Math.min(1, Math.max(0, p)) * Math.PI * 2;
+  if (a > 0) {
+    dc.setFillColor(W.arc);
+    const n = Math.max(2, Math.ceil(a / 0.02));
+    for (let i = 0; i <= n; i++) {
+      const t = -Math.PI / 2 + a * i / n, x = c + r * Math.cos(t), y = c + r * Math.sin(t);
+      dc.fillEllipse(new Rect(x - lw / 2, y - lw / 2, lw, lw));
+    }
+  }
+  dc.setTextAlignedCenter();
+  dc.setFont(Font.boldRoundedSystemFont(size * (small ? 0.27 : 0.25))); dc.setTextColor(W.white);
+  const nh = size * 0.32;
+  dc.drawTextInRect(litres(ml), new Rect(0, c - nh * 0.72, size, nh));
+  dc.setFont(Font.mediumRoundedSystemFont(size * 0.105)); dc.setTextColor(W.sub);
+  dc.drawTextInRect('litru', new Rect(0, c + nh * 0.36, size, size * 0.16));
   return dc.getImage();
 }
 const run = q => `scriptable:///run/${encodeURIComponent(Script.name())}${q ? '?' + q : ''}`;
+function circleBtn(parent, sym, url, size = 30) {
+  const b = parent.addStack();
+  b.size = new Size(size, size); b.cornerRadius = size / 2; b.backgroundColor = W.btn; b.centerAlignContent();
+  if (url) b.url = url;
+  const s = SFSymbol.named(sym); s.applySemiboldWeight();
+  const im = b.addImage(s.image); im.imageSize = new Size(size * 0.42, size * 0.42); im.tintColor = W.white;
+  return b;
+}
+function pillBtn(parent, text, url) {
+  const b = parent.addStack();
+  b.size = new Size(0, 30); b.cornerRadius = 15; b.backgroundColor = W.btn; b.setPadding(0, 12, 0, 12); b.centerAlignContent(); b.url = url;
+  const t = b.addText(text); t.font = Font.semiboldRoundedSystemFont(14); t.textColor = W.white;
+  return b;
+}
+function title(parent, txt) { const t = parent.addText(txt); t.font = Font.semiboldRoundedSystemFont(15); t.textColor = W.title; t.lineLimit = 1; return t; }
 function widget(d, err) {
-  const fam = config.widgetFamily || 'medium', small = fam === 'small';
+  const fam = config.widgetFamily || 'small', small = fam === 'small';
   const w = new ListWidget();
-  w.backgroundColor = C.bg; w.setPadding(14, 16, 14, 16);
+  const g = new LinearGradient(); g.colors = [W.top, W.bottom]; g.locations = [0, 1]; g.startPoint = new Point(0, 0); g.endPoint = new Point(0.3, 1);
+  w.backgroundGradient = g;
   w.refreshAfterDate = new Date(Date.now() + 10 * 60000);
-  const head = w.addStack(); head.centerAlignContent();
-  const dot = head.addText('●'); dot.font = Font.systemFont(7); dot.textColor = C.acc; dot.shadowColor = C.acc; dot.shadowRadius = 4;
-  head.addSpacer(6);
-  const tt = head.addText('Voda'); tt.font = Font.mediumSystemFont(12); tt.textColor = C.mute;
-  head.addSpacer();
   if (!d) {
+    w.setPadding(14, 14, 14, 14);
+    const h = w.addStack(); h.addSpacer(); title(h, 'Pitný režim'); h.addSpacer();
     w.addSpacer();
-    const e = w.addText(err || 'Klepni a přihlas se'); e.font = Font.systemFont(12); e.textColor = C.mute;
+    const e = w.addText(err || 'Klepni a přihlas se'); e.font = Font.mediumRoundedSystemFont(13); e.textColor = W.sub; e.centerAlignText();
     w.addSpacer(); w.url = run(''); return w;
   }
-  const ml = d.day.w || 0, p = d.goal ? ml / d.goal : 0;
-  if (!small) { const pc = head.addText(Math.round(p * 100) + ' %'); pc.font = Font.mediumSystemFont(12); pc.textColor = p >= 1 ? C.acc : C.dim; }
-  w.addSpacer(small ? 8 : 6);
-  const v = w.addStack(); v.bottomAlignContent();
-  const big = v.addText(fmt(ml)); big.font = Font.semiboldSystemFont(small ? 26 : 30); big.textColor = C.ink; big.minimumScaleFactor = .7; big.lineLimit = 1;
-  v.addSpacer(4);
-  const of = v.addText('/ ' + fmt(d.goal) + ' ml'); of.font = Font.systemFont(small ? 11 : 12); of.textColor = C.mute; of.lineLimit = 1;
-  w.addSpacer(8);
-  const img = w.addImage(bar(p, small ? 126 : 300)); img.imageSize = new Size(small ? 126 : 300, 6);
-  w.addSpacer();
+  const ml = d.day.w || 0, p = d.goal ? ml / d.goal : 0, has = (d.day.wl || []).length > 0;
   if (small) {
-    const step = Number(args.widgetParameter) || d.steps[0];
-    const b = w.addStack(); b.backgroundColor = C.card; b.cornerRadius = 12; b.setPadding(7, 10, 7, 10); b.centerAlignContent();
-    b.addSpacer(); const bt = b.addText('+' + fmt(step) + ' ml'); bt.font = Font.semiboldSystemFont(13); bt.textColor = C.water; b.addSpacer();
-    w.url = run('add=' + step);
-  } else {
-    const row = w.addStack();
-    d.steps.forEach((s, i) => {
-      if (i) row.addSpacer(8);
-      const b = row.addStack(); b.backgroundColor = C.card; b.cornerRadius = 12; b.setPadding(8, 10, 8, 10); b.centerAlignContent(); b.url = run('add=' + s);
-      b.addSpacer(); const bt = b.addText('+' + fmt(s)); bt.font = Font.semiboldSystemFont(14); bt.textColor = C.water; b.addSpacer();
-    });
-    if ((d.day.wl || []).length) {
-      row.addSpacer(8);
-      const u = row.addStack(); u.backgroundColor = C.card; u.cornerRadius = 12; u.setPadding(8, 12, 8, 12); u.url = run('undo=1');
-      const ut = u.addText('↶'); ut.font = Font.semiboldSystemFont(14); ut.textColor = C.mute;
-    }
+    // malý widget má v iOS jen jedno místo na klepnutí – otevře nabídku (+ / −), tlačítka jsou orientační
+    w.setPadding(10, 12, 12, 12);
+    const h = w.addStack(); h.centerAlignContent();
+    h.addSpacer(26); h.addSpacer(); title(h, 'Pitný režim'); h.addSpacer();
+    circleBtn(h, 'arrow.counterclockwise', null, 26);
+    w.addSpacer(2);
+    const mid = w.addStack(); mid.addSpacer();
+    const im = mid.addImage(ring(p, 94, ml, true)); im.imageSize = new Size(94, 94);
+    mid.addSpacer();
+    w.addSpacer(4);
+    const f = w.addStack(); f.centerAlignContent();
+    circleBtn(f, 'minus', null, 30); f.addSpacer();
+    const t = f.addText('z ' + goalL(d.goal)); t.font = Font.mediumRoundedSystemFont(14); t.textColor = W.sub;
+    f.addSpacer(); circleBtn(f, 'plus', null, 30);
     w.url = run('');
+    return w;
   }
+  // střední / velký: tlačítka fungují samostatně
+  w.setPadding(14, 16, 14, 16);
+  const row = w.addStack(); row.centerAlignContent();
+  const im = row.addImage(ring(p, 118, ml, false)); im.imageSize = new Size(118, 118);
+  row.addSpacer(16);
+  const col = row.addStack(); col.layoutVertically();
+  title(col, 'Pitný režim');
+  col.addSpacer(4);
+  const s = col.addText(`${Math.round(p * 100)} % · z ${goalL(d.goal)}`); s.font = Font.mediumRoundedSystemFont(13); s.textColor = W.sub;
+  col.addSpacer();
+  const b = col.addStack(); b.centerAlignContent();
+  circleBtn(b, 'minus', has ? run('undo=1') : null, 30);
+  d.steps.slice(0, 2).forEach(st => { b.addSpacer(8); pillBtn(b, '+' + fmt(st), run('add=' + st)); });
+  w.url = run('');
   return w;
 }
 
@@ -181,8 +220,8 @@ async function menu(a, first) {
   let d = await load(a), msg = first || '';
   for (;;) {
     const al = new Alert();
-    al.title = msg || 'Voda';
-    al.message = `Dnes ${fmt(d.day.w || 0)} / ${fmt(d.goal)} ml`;
+    al.title = msg || 'Pitný režim';
+    al.message = `Dnes ${litres(d.day.w || 0)} z ${goalL(d.goal)}`;
     d.steps.forEach(s => al.addAction('+' + fmt(s) + ' ml'));
     if ((d.day.wl || []).length) al.addDestructiveAction('Vrátit poslední');
     al.addAction('Odhlásit widget');
