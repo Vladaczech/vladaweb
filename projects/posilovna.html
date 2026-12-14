@@ -2954,16 +2954,18 @@ function finishDlg(step) {
    S.set.run = { on, race: 'RRRR-MM-DD' (den závodu, plán se k němu zarovná od konce), off: o kolik týdnů je plán posunutý
    (+ = zopakovaný týden), done: { 'týden-běh': čas odškrtnutí, 0 = neodškrtnuto } }.
    Odškrtnutí se nemaže, ale nastaví na 0 – nastavení se ukládá s merge, takže smazaný klíč by se ze serveru vrátil. ── */
-const RUN_PH = [[1, 'Běh a chůze', 'Před každým během 5 min svižné chůze. Když je týden moc těžký, zopakuj ho.'], [9, 'Základ', 'Dva kratší běhy a jeden dlouhý o víkendu. Cíl: pohodově 10 km.'], [15, 'Na půlmaraton', 'Zrychlení = 20 s svižně, pak do klidu vyklusat. Na dlouhých bězích vyzkoušej pití a gel.'], [20, 'Zvolnění', 'Méně běhání, aby nohy byly na závod svěží. Bude se chtít víc – vydrž.']];
+const RUN_PH = [[1, 'Běh a chůze', 'Před každým během 5 min svižné chůze. Když je týden moc těžký, zopakuj ho.'], [8, 'Základ', 'Dva kratší běhy a jeden dlouhý o víkendu. Cíl: pohodově 10 km.'], [13, 'Na půlmaraton', 'Zrychlení = 20 s svižně, pak do klidu vyklusat. Na dlouhých bězích vyzkoušej pití a gel. Na konci 17. týdne, 4 týdny před závodem, zvládneš 18 km.'], [18, 'Rezerva a zvolnění', 'Úroveň na půlmaraton už máš. 20 km jako zkouška (klidně s krátkou chůzí), pak méně běhání, aby nohy byly na závod svěží.']];
+const RUN_GOAL = 17; // týden, kdy je dosažená úroveň na závod (dlouhý běh 18 km); zbytek je rezerva
 const RUN_PLAN = [
   '8× 1 min běh + 1:30 chůze', '6× 2 min běh + 1 min chůze', '5× 3 min běh + 1 min chůze', '4× 5 min běh + 1 min chůze',
-  '3× 8 min běh + 1 min chůze', '2× 12 min běh + 1 min chůze', '20 min běh, 1 min chůze, 5 min běh',
-  ['25 min běhu v kuse', '28 min běhu v kuse', '30 min běhu v kuse'],
+  '3× 8 min běh + 1 min chůze', '2× 12 min běh + 1 min chůze',
+  ['20 min běh, 1 min chůze, 5 min běh', '25 min běhu v kuse', '30 min běhu v kuse'],
   ['30 min lehce', '30 min lehce', 'Dlouhý: 5 km'], ['30 min lehce', '35 min lehce', 'Dlouhý: 6 km'], ['35 min lehce', '35 min lehce', 'Dlouhý: 7 km'],
-  ['35 min lehce', '40 min lehce', 'Dlouhý: 8 km'], ['40 min lehce', '40 min lehce', 'Dlouhý: 9 km'], ['40 min lehce', '40 min lehce', 'Dlouhý: 10 km'],
+  ['35 min lehce', '40 min lehce', 'Dlouhý: 8 km'], ['40 min lehce', '40 min lehce', 'Dlouhý: 10 km'],
   ['40 min lehce', '45 min + 4× zrychlení', 'Dlouhý: 12 km'], ['45 min lehce', '45 min + 5× zrychlení', 'Dlouhý: 14 km'],
   ['40 min lehce', '40 min + 4× zrychlení', 'Dlouhý: 12 km (lehčí týden)'], ['45 min lehce', '50 min + 6× zrychlení', 'Dlouhý: 16 km'],
-  ['45 min lehce', '50 min + 6× zrychlení', 'Dlouhý: 18 km'],
+  ['45 min lehce', '50 min + 6× zrychlení', 'Dlouhý: 18 km ✓ úroveň na závod'],
+  ['45 min lehce', '45 min + 5× zrychlení', 'Dlouhý: 20 km (zkouška, klidně s chůzí)'], ['45 min lehce', '50 min + 6× zrychlení', 'Dlouhý: 16 km'],
   ['35 min lehce', '30 min + 4× zrychlení', 'Dlouhý: 10 km'], ['30 min lehce', '20 min + 3× zrychlení', '🏁 Půlmaraton 21,1 km'],
 ].map(r => Array.isArray(r) ? r : [r, r, r]);
 const RUN_N = RUN_PLAN.length, WEEK = 7 * DAY;
@@ -3000,8 +3002,9 @@ function runSheet(scroll) {
   const R = runCfg(); if (!R) return;
   const cur = runWeekAt(R, now());
   openSheet(`<div class="kicker">Půlmaraton · ${esc(dLong(runRaceT(R)))}</div><h3>Běžecký plán</h3>
-    <p class="note" style="margin-top:6px">3 běhy týdně, mezi nimi aspoň den volna. Skoro všechno běhej tak pomalu, aby se dalo mluvit v celých větách. Svalová únava je v pořádku; ostrá bolest (holeň, koleno, Achillovka), která se během běhu zhoršuje, znamená 2–3 dny pauzu. K tomu 2× týdně posilování nohou a středu těla.</p>
-    ${R.off > 0 ? `<p class="note" style="color:var(--warn)">Plán je posunutý o ${pl(R.off, 'týden', 'týdny', 'týdnů')} – skončí až po závodě. Vynech lehčí 17. týden (Přeskočit týden), nebo na závodě počítej s chůzí.</p>` : ''}
+    <p class="note" style="margin-top:6px"><b>Úroveň na závod (dlouhý běh 18 km) máš v ${RUN_GOAL}. týdnu, ${pl(RUN_N - RUN_GOAL, 'týden', 'týdny', 'týdnů')} před závodem.</b> Zbytek je rezerva na nemoc nebo vynechaný týden.</p>
+    <p class="note">3 běhy týdně, mezi nimi aspoň den volna. Skoro všechno běhej tak pomalu, aby se dalo mluvit v celých větách. Svalová únava je v pořádku; ostrá bolest (holeň, koleno, Achillovka), která se během běhu zhoršuje, znamená 2–3 dny pauzu. K tomu 2× týdně posilování nohou a středu těla.</p>
+    ${R.off > 0 ? `<p class="note" style="color:var(--warn)">Plán je posunutý o ${pl(R.off, 'týden', 'týdny', 'týdnů')}. ${R.off < RUN_N - RUN_GOAL ? `Rezerva před závodem se zkrátila na ${pl(RUN_N - RUN_GOAL - R.off, 'týden', 'týdny', 'týdnů')}.` : 'Rezerva je vyčerpaná – přeskoč lehčí 15. týden, nebo na závodě počítej s chůzí.'}</p>` : ''}
     ${RUN_PH.map(([from, n, tip], pi) => { const to = (RUN_PH[pi + 1] ? RUN_PH[pi + 1][0] : RUN_N + 1) - 1; return `<h2 class="sec">${n} <span class="muted">· týdny ${from}–${to}</span></h2><p class="note">${tip}</p>
       <div class="run-wks">${RUN_PLAN.slice(from - 1, to).map((P, x) => { const k = from + x; return `<div class="run-wk${k === cur ? ' cur' : k < cur ? ' past' : ''}"${k === cur ? ' id="run-cur"' : ''}>
         <div class="run-wn"><b>${k}</b><span>${dShort(runWeekStart(R, k))}</span></div>
@@ -3612,7 +3615,7 @@ function vSet() {
       <label class="check" style="margin:0"><input type="checkbox" data-f="runon" ${runCfg() ? 'checked' : ''}> Plán na půlmaraton od nuly</label>
       ${runCfg() ? `<label class="field" style="margin:0"><span class="help">Datum závodu</span><input type="date" data-f="runrace" value="${esc(S.set.run.race)}"></label>
       <button class="btn sm wide" data-act="runplan">Zobrazit celý plán</button>` : ''}
-      <p class="note">21 týdnů, 3 běhy týdně: začíná střídáním běhu a chůze (stačí neuběhnout ani kilometr) a končí půlmaratonem. Na hlavní stránce ukáže, co dnes běžet, a běhy se odškrtávají. Plán se zarovná k datu závodu.</p>
+      <p class="note">21 týdnů, 3 běhy týdně: začíná střídáním běhu a chůze (stačí neuběhnout ani kilometr), na úroveň na půlmaraton dovede měsíc před závodem a zbytek je rezerva. Na hlavní stránce ukáže, co dnes běžet, a běhy se odškrtávají. Plán se zarovná k datu závodu.</p>
     </div>
     <h2 class="sec">Nápověda a zpětná vazba</h2>
     <div class="card stack">
