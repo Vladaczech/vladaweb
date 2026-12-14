@@ -421,6 +421,24 @@ html.tour-on,html.tour-on body{overflow:hidden}
 .t-ph-in .chip{font-size:10px;padding:4px 9px}
 .t-ta{border:1px solid var(--line2);border-radius:9px;padding:8px;color:var(--muted);font-size:11.5px;min-height:46px}
 .t-banner{display:flex;align-items:center;gap:12px;margin-bottom:14px;border-color:var(--neon-d);background:rgba(var(--neon-rgb),.05)}
+/* běžecký plán */
+.run{margin-bottom:14px}
+.run b.rh{display:block;font-size:16px;font-weight:600;margin:4px 0 3px}
+.run .rs{font-size:12.5px;color:var(--muted)}
+.run-ds{display:flex;gap:6px;margin-top:12px;align-items:center}
+.run-ds .btn{margin-left:auto}
+.run-d{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--muted2);color:var(--muted);font-size:12px;font-weight:600}
+.run-d.on{background:var(--neon);border-color:var(--neon);color:var(--on-neon);box-shadow:0 0 8px rgba(var(--neon-rgb),.3)}
+.run-wks{display:grid;gap:6px;margin-top:8px}
+.run-wk{display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel2)}
+.run-wk.cur{outline:1px solid var(--neon-d);background:rgba(var(--neon-rgb),.06)}
+.run-wk.past{opacity:.6}
+.run-wn{width:40px;flex:none;text-align:center}.run-wn b{display:block;font-size:17px}.run-wn span{font-size:10.5px;color:var(--muted2)}
+.run-rs{flex:1;min-width:0;display:grid;gap:2px}
+.run-r{display:flex;align-items:center;gap:9px;text-align:left;font-size:13px;padding:4px 0}
+.run-r i{width:17px;height:17px;flex:none;border-radius:50%;border:1.5px solid var(--muted2)}
+.run-r.on{color:var(--muted)}
+.run-r.on i{background:var(--neon);border-color:var(--neon);box-shadow:0 0 6px rgba(var(--neon-rgb),.35)}
 .t-banner .grow{flex:1;min-width:0}.t-banner b{display:block;font-size:14.5px}.t-banner span{font-size:12px;color:var(--muted)}
 @media (prefers-reduced-motion: reduce){.tv,.t-in,.tour-txt,.t-ca,.t-cl,.t-phone{animation:none!important;opacity:1}}
 .don{border-color:var(--neon-d);background:radial-gradient(320px 160px at 100% 0%,rgba(var(--neon-rgb),.08),transparent 70%),var(--panel)}
@@ -2932,6 +2950,67 @@ function finishDlg(step) {
 }
 
 
+/* ── Běžecký plán na půlmaraton (od nuly, 21 týdnů, 3 běhy týdně). Jen pro toho, kdo si ho zapne v Nastavení.
+   S.set.run = { on, race: 'RRRR-MM-DD' (den závodu, plán se k němu zarovná od konce), off: o kolik týdnů je plán posunutý
+   (+ = zopakovaný týden), done: { 'týden-běh': čas odškrtnutí, 0 = neodškrtnuto } }.
+   Odškrtnutí se nemaže, ale nastaví na 0 – nastavení se ukládá s merge, takže smazaný klíč by se ze serveru vrátil. ── */
+const RUN_PH = [[1, 'Běh a chůze', 'Před každým během 5 min svižné chůze. Když je týden moc těžký, zopakuj ho.'], [9, 'Základ', 'Dva kratší běhy a jeden dlouhý o víkendu. Cíl: pohodově 10 km.'], [15, 'Na půlmaraton', 'Zrychlení = 20 s svižně, pak do klidu vyklusat. Na dlouhých bězích vyzkoušej pití a gel.'], [20, 'Zvolnění', 'Méně běhání, aby nohy byly na závod svěží. Bude se chtít víc – vydrž.']];
+const RUN_PLAN = [
+  '8× 1 min běh + 1:30 chůze', '6× 2 min běh + 1 min chůze', '5× 3 min běh + 1 min chůze', '4× 5 min běh + 1 min chůze',
+  '3× 8 min běh + 1 min chůze', '2× 12 min běh + 1 min chůze', '20 min běh, 1 min chůze, 5 min běh',
+  ['25 min běhu v kuse', '28 min běhu v kuse', '30 min běhu v kuse'],
+  ['30 min lehce', '30 min lehce', 'Dlouhý: 5 km'], ['30 min lehce', '35 min lehce', 'Dlouhý: 6 km'], ['35 min lehce', '35 min lehce', 'Dlouhý: 7 km'],
+  ['35 min lehce', '40 min lehce', 'Dlouhý: 8 km'], ['40 min lehce', '40 min lehce', 'Dlouhý: 9 km'], ['40 min lehce', '40 min lehce', 'Dlouhý: 10 km'],
+  ['40 min lehce', '45 min + 4× zrychlení', 'Dlouhý: 12 km'], ['45 min lehce', '45 min + 5× zrychlení', 'Dlouhý: 14 km'],
+  ['40 min lehce', '40 min + 4× zrychlení', 'Dlouhý: 12 km (lehčí týden)'], ['45 min lehce', '50 min + 6× zrychlení', 'Dlouhý: 16 km'],
+  ['45 min lehce', '50 min + 6× zrychlení', 'Dlouhý: 18 km'],
+  ['35 min lehce', '30 min + 4× zrychlení', 'Dlouhý: 10 km'], ['30 min lehce', '20 min + 3× zrychlení', '🏁 Půlmaraton 21,1 km'],
+].map(r => Array.isArray(r) ? r : [r, r, r]);
+const RUN_N = RUN_PLAN.length, WEEK = 7 * DAY;
+const runCfg = () => S.set.run && S.set.run.on ? S.set.run : null;
+const runDefRace = () => localISO(startOfWeek(now()) + (RUN_N * 7 - 1) * DAY + 12 * 36e5).slice(0, 10);
+const runRaceT = R => { const [y, m, d] = R.race.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+const runWeekAt = (R, t) => RUN_N - Math.round((startOfWeek(runRaceT(R)) - startOfWeek(t)) / WEEK) - (R.off || 0);
+const runWeekStart = (R, k) => startOfWeek(runRaceT(R)) - (RUN_N - k - (R.off || 0)) * WEEK + 12 * 36e5;
+const runDone = (R, k, j) => !!(R.done || {})[`${k}-${j}`];
+function runSave() { S.setU = now(); dirty.set = true; commit(); }
+function runCard() {
+  const R = runCfg(); if (!R) return '';
+  const k = runWeekAt(R, now()), days = Math.round((startOfDay(runRaceT(R)) - startOfDay(now())) / DAY);
+  let head, sub, dots = '';
+  if (days < 0) { head = 'Závod máš za sebou 🎉'; sub = 'V Nastavení můžeš zadat datum dalšího závodu, nebo plán vypnout.'; }
+  else if (k < 1) { head = `Plán začne ${dLong(runWeekStart(R, 1))}`; sub = `První týden: ${RUN_PLAN[0][0]}, 3× týdně.`; }
+  else if (k > RUN_N) { head = 'Plán máš za sebou'; sub = 'Do závodu udržuj formu: 2× 40 min lehce a jednou 10–12 km.'; }
+  else {
+    const P = RUN_PLAN[k - 1], d = R.done || {}, i = P.findIndex((_, j) => !d[`${k}-${j}`]);
+    const today = P.some((_, j) => d[`${k}-${j}`] && startOfDay(d[`${k}-${j}`]) === startOfDay(now()));
+    head = i < 0 ? 'Týden splněný ✓' : today ? 'Dnes máš odběháno ✓' : `${i + 1}. běh: ${P[i]}`;
+    sub = i < 0 ? 'Odpočívej, příští týden se pokračuje.' : today ? `Zítra den volna. Pak: ${P[i]}.` : k <= RUN_PH[1][0] - 1 ? 'Předtím 5 min svižné chůze. Tak pomalu, aby se dalo mluvit.' : 'Lehce – tempem, při kterém se dá mluvit v celých větách.';
+    dots = P.map((t, j) => `<button class="run-d${d[`${k}-${j}`] ? ' on' : ''}" data-act="runtog" data-k="${k}" data-j="${j}" aria-pressed="${!!d[`${k}-${j}`]}" aria-label="${j + 1}. běh: ${esc(t)}">${j + 1}</button>`).join('');
+    if (i >= 0 && !today) dots += `<button class="btn sm p" data-act="runtog" data-k="${k}" data-j="${i}">✓ Odběháno</button>`;
+  }
+  const when = days > 0 ? `za ${pl(days, 'den', 'dny', 'dní')}` : days === 0 ? 'dnes!' : 'hotovo';
+  return `<div class="card run"><div class="row" style="align-items:flex-start"><div style="flex:1;min-width:0">
+      <div class="kicker">Půlmaraton · ${k >= 1 && k <= RUN_N ? `týden ${k}/${RUN_N} · ` : ''}${when}</div>
+      <b class="rh">${esc(head)}</b><span class="rs">${esc(sub)}</span></div>
+      <button class="btn sm ghost" data-act="runplan">Plán</button></div>
+    ${dots ? `<div class="run-ds">${dots}</div>` : ''}</div>`;
+}
+function runSheet(scroll) {
+  const R = runCfg(); if (!R) return;
+  const cur = runWeekAt(R, now());
+  openSheet(`<div class="kicker">Půlmaraton · ${esc(dLong(runRaceT(R)))}</div><h3>Běžecký plán</h3>
+    <p class="note" style="margin-top:6px">3 běhy týdně, mezi nimi aspoň den volna. Skoro všechno běhej tak pomalu, aby se dalo mluvit v celých větách. Svalová únava je v pořádku; ostrá bolest (holeň, koleno, Achillovka), která se během běhu zhoršuje, znamená 2–3 dny pauzu. K tomu 2× týdně posilování nohou a středu těla.</p>
+    ${R.off > 0 ? `<p class="note" style="color:var(--warn)">Plán je posunutý o ${pl(R.off, 'týden', 'týdny', 'týdnů')} – skončí až po závodě. Vynech lehčí 17. týden (Přeskočit týden), nebo na závodě počítej s chůzí.</p>` : ''}
+    ${RUN_PH.map(([from, n, tip], pi) => { const to = (RUN_PH[pi + 1] ? RUN_PH[pi + 1][0] : RUN_N + 1) - 1; return `<h2 class="sec">${n} <span class="muted">· týdny ${from}–${to}</span></h2><p class="note">${tip}</p>
+      <div class="run-wks">${RUN_PLAN.slice(from - 1, to).map((P, x) => { const k = from + x; return `<div class="run-wk${k === cur ? ' cur' : k < cur ? ' past' : ''}"${k === cur ? ' id="run-cur"' : ''}>
+        <div class="run-wn"><b>${k}</b><span>${dShort(runWeekStart(R, k))}</span></div>
+        <div class="run-rs">${P.map((t, j) => `<button class="run-r${runDone(R, k, j) ? ' on' : ''}" data-act="runtog" data-k="${k}" data-j="${j}" data-s="1" aria-pressed="${runDone(R, k, j)}"><i></i>${esc(t)}</button>`).join('')}</div></div>`; }).join('')}</div>`; }).join('')}
+    <div class="row" style="margin-top:16px"><button class="btn sm wide" data-act="runoff" data-d="1">↺ Zopakovat týden</button><button class="btn sm wide" data-act="runoff" data-d="-1">Přeskočit týden →</button></div>
+    <p class="note" style="margin-top:8px">Zopakovat = tento týden poběžíš znovu předchozí týden plánu. Datum závodu se mění v Nastavení.</p>`, 'run');
+  if (scroll) setTimeout(() => { const el = $('#run-cur'); if (el) el.scrollIntoView({ block: 'center' }); }, 60);
+}
+
 function weekStats() {
   const ws = startOfWeek(now());
   const wk = doneWorkouts().filter(w => new Date(w.d).getTime() >= ws);
@@ -2965,6 +3044,7 @@ function vTrain() {
     return `<div class="kicker">${esc(dLong(now()))}</div>
       <h1 class="title">Jdeme<br>makat<span class="d">.</span></h1>
       ${goalCard()}
+      ${runCard()}
       ${!S.set.tourSeen ? `<div class="card t-banner"><div class="grow"><b>Průvodce aplikací</b><span>Za 2 minuty uvidíš, co všechno aplikace umí.</span></div><button class="btn sm p" data-act="tour">Spustit</button><button class="btn sm ghost" data-act="tourno" aria-label="Skrýt">✕</button></div>` : ''}
       <button class="btn p big wide" data-act="start">▶ Začít prázdný trénink</button>
       <button class="btn wide big gen-tog${ui.genOpen ? ' on' : ''}" data-act="gentog" aria-expanded="${!!ui.genOpen}">✦ Navrhnout trénink<span class="chev" aria-hidden="true">${ui.genOpen ? '▴' : '▾'}</span></button>
@@ -3527,6 +3607,13 @@ function vSet() {
       <div class="field" style="margin:0"><label>Krok přidávání váhy (kg)</label>
         <div class="kv" style="grid-template-columns:repeat(2,1fr)">${['barbell', 'dumbbell', 'machine', 'cable'].map(k => `<label class="field" style="margin:0"><span class="help">${EQ[k].n}${k === 'dumbbell' ? ' (krok 1 ks)' : ''}</span><input inputmode="decimal" data-f="inc" data-k="${k}" value="${fmt(S.set.inc[k] ?? EQ[k].inc, 2)}"></label>`).join('')}</div></div>
     </div>
+    <h2 class="sec">Běh</h2>
+    <div class="card stack">
+      <label class="check" style="margin:0"><input type="checkbox" data-f="runon" ${runCfg() ? 'checked' : ''}> Plán na půlmaraton od nuly</label>
+      ${runCfg() ? `<label class="field" style="margin:0"><span class="help">Datum závodu</span><input type="date" data-f="runrace" value="${esc(S.set.run.race)}"></label>
+      <button class="btn sm wide" data-act="runplan">Zobrazit celý plán</button>` : ''}
+      <p class="note">21 týdnů, 3 běhy týdně: začíná střídáním běhu a chůze (stačí neuběhnout ani kilometr) a končí půlmaratonem. Na hlavní stránce ukáže, co dnes běžet, a běhy se odškrtávají. Plán se zarovná k datu závodu.</p>
+    </div>
     <h2 class="sec">Nápověda a zpětná vazba</h2>
     <div class="card stack">
       <button class="btn p wide" data-act="tour">▶ Spustit průvodce aplikací</button>
@@ -3864,6 +3951,13 @@ document.addEventListener('click', async e => {
     case 'donqr': donateSheet(); break;
     case 'copyacc': navigator.clipboard?.writeText(DONATE.acc).then(() => toast('Číslo účtu zkopírováno')).catch(() => toast(DONATE.acc)); break;
     case 'tour': openTour(); break;
+    case 'runplan': runSheet(true); break;
+    case 'runtog': { const R = runCfg(); if (!R) break; R.done = R.done || {}; const key = `${b.dataset.k}-${b.dataset.j}`, on = !R.done[key]; R.done[key] = on ? now() : 0; runSave(); vib(on ? [12, 40, 12] : 8);
+      if (on && b.dataset.k == RUN_N && b.dataset.j == 2) toast('Půlmaraton doběhnutý! 🏁', 4000); else if (on) toast('Běh odškrtnutý ✓');
+      if (b.dataset.s) runSheet(); else render(); break; }
+    case 'runoff': { const R = runCfg(); if (!R) break; const dd = +b.dataset.d, k = runWeekAt(R, now()) - dd; R.off = (R.off || 0) + dd;
+      if (dd > 0 && k >= 1) RUN_PLAN[k - 1].forEach((_, j) => { if (R.done) R.done[`${k}-${j}`] = 0; });
+      runSave(); runSheet(true); toast(dd > 0 ? `Tento týden znovu: ${k}. týden plánu` : `Tento týden: ${k}. týden plánu`); break; }
     case 'tourno': S.set.tourSeen = true; S.setU = now(); dirty.set = true; commit(); render(); toast('Průvodce najdeš v Nastavení'); break;
     case 'repkind': REP.text = $('#rep-t') ? $('#rep-t').value : REP.text; REP.kind = b.dataset.k; reportSheet(); break;
     case 'repdel': REP.photos.splice(+b.dataset.i, 1); reportSheet(); break;
@@ -3962,6 +4056,8 @@ document.addEventListener('change', e => {
     if (f === 'sound') { S.set.sound = e.target.checked; if (e.target.checked) { audioUnlock(); beep(); } }
     S.setU = now(); dirty.set = true; commit(); toast('Uloženo');
   }
+  else if (f === 'runon') { const o = S.set.run || {}; S.set.run = { done: {}, off: 0, ...o, race: o.race || runDefRace(), on: e.target.checked ? 1 : 0 }; runSave(); render(); toast(e.target.checked ? 'Plán zapnutý – najdeš ho na hlavní stránce' : 'Plán vypnutý (odškrtnuté běhy zůstávají)'); }
+  else if (f === 'runrace') { if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) return; S.set.run.race = e.target.value; runSave(); toast(`Závod ${dLong(runRaceT(S.set.run))}`); }
   else if (f === 'inc') { const v = num(e.target.value); if (v > 0) { S.set.inc[e.target.dataset.k] = v; S.setU = now(); dirty.set = true; commit(); toast('Uloženo'); } }
 });
 document.addEventListener('change', async e => {

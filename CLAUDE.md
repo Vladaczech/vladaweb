@@ -43,6 +43,8 @@ Správce (přehled uživatelů, ikona vedle nastavení) = účet, který má dok
 
 **Doporučení:** `S.set.style` = `'pyr'` (výchozí, pyramida po sériích, `recommend` vrací `sets`) nebo `'straight'` (`recommendStraight`). Rozcvičovací série má `wu: 1` – je v tréninku i historii (`loggedSets`), ale `doneSets` ji vynechává, takže se nepočítá do objemu, rekordů ani doporučení. `s.p` = plánovaná váha; při odškrtnutí se rozdíl proti plánu přenese do dalších sérií.
 
+**Běžecký plán** (`RUN_PLAN`, `runCard`, `runSheet`): půlmaraton od nuly, 21 týdnů × 3 běhy, zapíná se v Nastavení → Běh (ostatním uživatelům se nic neukáže). `S.set.run = { on, race, off, done }` – plán se zarovná k datu závodu od konce, `off` = posun po „Zopakovat/Přeskočit týden“, `done['týden-běh']` = čas; odškrtnutí se ruší hodnotou 0, ne smazáním klíče (nastavení se ukládá s `merge`, smazaný klíč by se vrátil).
+
 **Hledání cviků** (`exSearch`, `searchInput`): pole se při psaní nepřekresluje, mění se jen seznam (`#lib-list`, `#pick-list`) – jinak na telefonu přeskakuje klávesnice.
 
 **Vzhled:** „liquid glass“ vrstva je samostatný `<style id="glass">` za základními styly – barvy dál řídí `THEMES`.
