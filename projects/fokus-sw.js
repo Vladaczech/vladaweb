@@ -1,9 +1,9 @@
 /* Fokus – offline režim (service worker, scope ./fokus).
-   • Stránka aplikace: nejdřív síť (max. 3,5 s), jinak uložená kopie → online se změny projeví hned, offline se aplikace otevře.
+   • Stránka aplikace: nejdřív síť (max. 3,5 s, bez HTTP mezipaměti – Pages ji drží 10 min), jinak uložená kopie → online se změny projeví hned, offline se aplikace otevře.
    • Ikony, manifest, fonty a Firebase SDK: uložená kopie, jinak síť.
    • Firestore a přihlášení jdou mimo – neodeslané změny si drží aplikace sama v localStorage.
    Při změně seznamu souborů zvyš VERSION. */
-const VERSION = 'fokus-v2';
+const VERSION = 'fokus-v3';
 const SHELL = ['./fokus.html', './fokus-icons/fokus-180.png', './fokus-icons/fokus-192.png', './fokus-icons/fokus.webmanifest'];
 const CDN = [
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
@@ -31,7 +31,7 @@ self.addEventListener('activate', e => {
 async function networkFirst(req) {
   const c = await caches.open(VERSION);
   try {
-    const res = await Promise.race([fetch(req), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3500))]);
+    const res = await Promise.race([fetch(req, { cache: 'no-cache' }), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3500))]);
     if (res && res.ok) c.put('./fokus.html', res.clone());
     return res;
   } catch {
