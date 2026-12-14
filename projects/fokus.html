@@ -26,7 +26,7 @@
   color-scheme:dark;
   --bg:#0a0b0b;--s1:#131414;--s2:#1b1c1c;--s3:#242525;--line:#1f2020;--line2:#2c2d2d;
   --ink:#ededea;--ink2:#b9bab6;--mute:#8e8f8c;--mute2:#5f605d;
-  --acc:#7fe0c8;--on-acc:#0a0b0b;--water:#8ab4f8;--warn:#e8c27a;--bad:#f28b82;
+  --acc:#7fe0c8;--on-acc:#0a0b0b;--water:#8ab4f8;--vit:#f0c674;--warn:#e8c27a;--bad:#f28b82;
   --glow:color-mix(in srgb,var(--acc) 22%,transparent);
   --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   --tab:64px;
@@ -35,7 +35,7 @@
   color-scheme:light;
   --bg:#f4f4f1;--s1:#ffffff;--s2:#efefeb;--s3:#e6e6e1;--line:#e7e7e2;--line2:#d4d4ce;
   --ink:#161716;--ink2:#4a4c49;--mute:#6c6e6a;--mute2:#9c9d98;
-  --acc:#1b8a73;--on-acc:#ffffff;--water:#2b7cd3;--warn:#9a6b12;--bad:#c4473c;
+  --acc:#1b8a73;--on-acc:#ffffff;--water:#2b7cd3;--vit:#a8740f;--warn:#9a6b12;--bad:#c4473c;
 }}
 /* ve světlém režimu tmavší odstín barvy cíle */
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) :is(.goal,.tag){--c2:color-mix(in srgb,var(--c) 62%,#000)}}
@@ -44,7 +44,7 @@
   color-scheme:light;
   --bg:#f4f4f1;--s1:#ffffff;--s2:#efefeb;--s3:#e6e6e1;--line:#e7e7e2;--line2:#d4d4ce;
   --ink:#161716;--ink2:#4a4c49;--mute:#6c6e6a;--mute2:#9c9d98;
-  --acc:#1b8a73;--on-acc:#ffffff;--water:#2b7cd3;--warn:#9a6b12;--bad:#c4473c;
+  --acc:#1b8a73;--on-acc:#ffffff;--water:#2b7cd3;--vit:#a8740f;--warn:#9a6b12;--bad:#c4473c;
 }
 *{box-sizing:border-box;margin:0;padding:0;touch-action:manipulation}
 html{-webkit-text-size-adjust:100%}
@@ -132,14 +132,20 @@ h2.sec small{font-size:12px;font-weight:400;color:var(--mute2)}
 .w7{display:flex;align-items:center;gap:4px;padding:5px;margin:-5px;border-radius:99px}
 .w7:hover{background:var(--s2)}
 .wd{display:block;flex:none;transform:rotate(-90deg)}
-.wd .tr{fill:none;stroke:color-mix(in srgb,var(--water) 22%,var(--line))}
-.wd.now .tr{stroke:color-mix(in srgb,var(--water) 45%,transparent)}
-.wd .fg{fill:none;stroke:var(--water);stroke-linecap:round;filter:drop-shadow(0 0 2.5px color-mix(in srgb,var(--water) 55%,transparent));animation:wfill .9s cubic-bezier(.3,.7,.25,1) both}
+.wd .tr{fill:none;stroke:color-mix(in srgb,var(--wc,var(--water)) 22%,var(--line))}
+.wd.now .tr{stroke:color-mix(in srgb,var(--wc,var(--water)) 45%,transparent)}
+.wd .fg{fill:none;stroke:var(--wc,var(--water));stroke-linecap:round;filter:drop-shadow(0 0 2.5px color-mix(in srgb,var(--wc,var(--water)) 55%,transparent));animation:wfill .9s cubic-bezier(.3,.7,.25,1) both}
 @keyframes wfill{from{stroke-dashoffset:var(--f)}to{stroke-dashoffset:var(--t)}}
 .wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:2px}
 .wdays button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 7px;border-radius:14px;font-size:11.5px;color:var(--mute)}
 .wdays button.on{background:var(--s2);color:var(--ink)}
 .wsum{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:12.5px;color:var(--mute)}
+/* vitamíny */
+.vit{--wc:var(--vit)}
+.vit .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vit .chips{margin-top:12px}
+.chip.vt{display:inline-flex;align-items:center;gap:6px;color:var(--mute);transition:background .2s,color .2s,box-shadow .2s}
+.chip.vt.on{background:color-mix(in srgb,var(--vit) 16%,var(--s2));color:var(--vit);box-shadow:0 0 10px color-mix(in srgb,var(--vit) 18%,transparent)}
 .bar{height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px}
 .bar i{display:block;height:100%;border-radius:99px;background:var(--c2,var(--c,var(--acc)));box-shadow:0 0 8px color-mix(in srgb,var(--c,var(--acc)) 60%,transparent);transition:width .6s ease}
 
@@ -336,7 +342,7 @@ function cx() {
   const autos = live(/^a\d{4}$/);
   return CX = { tasks, ses, notes, goals, byId, gById, cars, autos };
 }
-const DEF = { water: 2500, steps: [250, 500], deep: 180, blk: 50, sc: 0, scn: 'Fokus deník' };
+const DEF = { vit: ['Vitamín D', 'Vitamín C', 'Hořčík'], water: 2500, steps: [250, 500], deep: 180, blk: 50, sc: 0, scn: 'Fokus deník' };
 const setg = () => ({ ...DEF, ...(rec('cfg', 'set') || {}) });
 const dayK = d => 'd' + d.slice(0, 7);
 const dayR = d => rec(dayK(d), d) || {};
@@ -433,6 +439,9 @@ const VIEWS = {
     o += `<article class="card water" style="margin-top:16px;--c:var(--water)"><div class="top"><div><div class="wlbl"><span class="small muted">Voda</span><button class="w7" data-a="water-days" aria-label="Voda za posledních 7 dní – upravit">${last7(T).map((d, i) => wdot(d, 12, 2, 'r', i)).join('')}</button></div><div class="v">${nf(w)} <small>/ ${nf(s.water)} ml</small></div></div>
       <div class="acts">${s.steps.map(n => `<button class="btn sm" data-a="water" data-n="${n}">+${n}</button>`).join('')}${(dr.wl || []).length ? `<button class="btn sm ghost" data-a="water-undo" aria-label="Vrátit poslední">${ic('undo', 15)}</button>` : ''}</div></div>
       <div class="bar"><i style="width:${wp * 100}%"></i></div></article>`;
+    const VL = vitList();
+    o += `<article class="card vit"><div class="top"><div class="wlbl"><span class="small muted">Vitamíny</span><button class="w7" data-a="vit-days" aria-label="Vitamíny za posledních 7 dní – upravit">${last7(T).map((d, i) => wdot(d, 12, 2, 'vr', i, vitP(d))).join('')}</button></div>${VL.length ? `<span class="small muted">${vitN(T)} / ${VL.length}</span>` : ''}</div>
+      <div class="chips">${VL.length ? vitChips(T) : `<button class="chip vt" data-a="vit-days">${ic('plus', 14)}Nastavit vitamíny</button>`}</div></article>`;
     o += `<form class="cap" data-f="quick"><input name="t" placeholder="Zapiš myšlenku…" autocomplete="off" enterkeyhint="send" aria-label="Rychlá poznámka"><button class="ib acc" aria-label="Uložit poznámku">${ic('send', 16)}</button></form>`;
     if (!closed && (h >= 18 || (P.length && P.every(t => t.s)))) o += `<button class="card" data-a="close-day" style="width:100%;text-align:left;display:flex;align-items:center;gap:14px;margin-top:12px"><span class="ib" style="color:var(--warn)">${ic('moon', 18)}</span><span style="flex:1"><b style="font-size:14.5px">Uzavřít den</b><br><span class="small muted">3 dobré věci · první krok na zítra</span></span>${ic('r', 16)}</button>`;
     return o;
@@ -516,10 +525,34 @@ function toast(msg) { $('.toast')?.remove(); const t = document.createElement('d
 /* voda za 7 dní: dutá kolečka, která se plní modře; WPREV = poslední vykreslený stav, aby kolečko nabíhalo od něj */
 const WPREV = {};
 const last7 = T => Array.from({ length: 7 }, (_, i) => addD(T, i - 6));
-function wdot(d, size, sw, k, i = 0) {
-  const s = setg(), p = s.water ? clamp((dayR(d).w || 0) / s.water, 0, 1) : 0, r = (size - sw) / 2, c = 2 * Math.PI * r, key = k + d, from = WPREV[key] ?? 0; WPREV[key] = p;
+const waterP = d => { const s = setg(); return s.water ? clamp((dayR(d).w || 0) / s.water, 0, 1) : 0; };
+const vitList = () => setg().vit || [];
+const vitN = d => { const t = new Set(dayR(d).vt || []); return vitList().filter(v => t.has(v)).length; };
+const vitP = d => { const L = vitList(); return L.length ? vitN(d) / L.length : 0; };
+function wdot(d, size, sw, k, i = 0, p = waterP(d)) {
+  const r = (size - sw) / 2, c = 2 * Math.PI * r, key = k + d, from = WPREV[key] ?? 0; WPREV[key] = p;
   const st = `--f:${c * (1 - from)};--t:${c * (1 - p)};stroke-dashoffset:${c * (1 - p)};animation-delay:${from !== p ? i * 70 : 0}ms${p ? '' : ';opacity:0'}`;
   return `<svg class="wd${d === today() ? ' now' : ''}" width="${size}" height="${size}" aria-hidden="true"><circle class="tr" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${sw}"/><circle class="fg" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${sw}" stroke-dasharray="${c}" style="${st}"/></svg>`;
+}
+const vitChips = d => { const t = new Set(dayR(d).vt || []); return vitList().map((v, i) => `<button type="button" class="chip vt${t.has(v) ? ' on' : ''}" data-a="vit" data-d="${d}" data-i="${i}" aria-pressed="${t.has(v)}">${t.has(v) ? ic('ok', 14, 2.4) : ''}${esc(v)}</button>`).join(''); };
+const vitSum = () => { const L = vitList(), days = last7(today()); return L.length ? `<span>Všechno ${days.filter(d => vitN(d) === L.length).length}× ze 7</span><span>Celkem ${days.reduce((a, d) => a + vitN(d), 0)} z ${7 * L.length}</span>` : ''; };
+function vitSheet(d) {
+  const T = today(), L = vitList();
+  sheet('Vitamíny · 7 dní', `<div class="vit"><div class="wdays">${last7(T).map((x, i) => `<button type="button" data-a="vit-day" data-d="${x}" class="${x === d ? 'on' : ''}" aria-label="${fdl(x)}: ${vitN(x)} z ${L.length}"${x === d ? ' aria-current="date"' : ''}>${wdot(x, 22, 3, 'vs', i, vitP(x))}${x === T ? 'dnes' : DOW[pd(x).getDay()]}</button>`).join('')}</div>
+    <div class="wsum">${vitSum()}</div>
+    ${L.length ? `<h3 data-vd>${fdl(d)}</h3><div class="chips" data-vc>${vitChips(d)}</div>` : ''}</div>
+    <form data-f="vlist"><h3>Moje vitamíny</h3><label>Jeden na řádek<textarea name="l" rows="4" autocomplete="off">${esc(L.join('\n'))}</textarea></label>
+    <div class="sheet-b"><button class="btn p">Uložit seznam</button></div></form>`);
+}
+function vitRefresh(d) { // okno zůstává, mění se jen obsah – žádný nový výjezd
+  const m = $('#modal'); if (!$('[data-vc]', m)) return;
+  for (const b of $$('.wdays button', m)) {
+    const x = b.dataset.d, on = x === d, np = vitP(x); b.classList.toggle('on', on);
+    if (on) b.setAttribute('aria-current', 'date'); else b.removeAttribute('aria-current');
+    b.setAttribute('aria-label', `${fdl(x)}: ${vitN(x)} z ${vitList().length}`);
+    if (WPREV['vs' + x] !== np) $('svg', b).outerHTML = wdot(x, 22, 3, 'vs', 0, np);
+  }
+  $('[data-vd]', m).textContent = fdl(d); $('[data-vc]', m).innerHTML = vitChips(d); $('.wsum', m).innerHTML = vitSum();
 }
 function waterSheet(d) {
   const T = today(), s = setg(), days = last7(T), w = dayR(d).w || 0, tot = days.reduce((a, x) => a + (dayR(x).w || 0), 0), hit = days.filter(x => (dayR(x).w || 0) >= s.water).length;
@@ -606,6 +639,13 @@ const ACT = {
   'demo-off'() { location.href = location.pathname; },
   water(b) { const n = +b.dataset.n; editDay(today(), r => { r.w = (r.w || 0) + n; (r.wl ??= []).push({ t: hm(Date.now()), m: n }); }); render(); },
   'water-days'() { waterSheet(today()); },
+  'vit-days'() { vitSheet(today()); },
+  'vit-day'(b) { vitRefresh(b.dataset.d); },
+  vit(b) {
+    const d = b.dataset.d, v = vitList()[+b.dataset.i]; if (!v) return;
+    editDay(d, r => { const t = new Set(r.vt || []); if (t.has(v)) t.delete(v); else t.add(v); r.vt = [...t]; });
+    render(); vitRefresh(d);
+  },
   'water-day'(b) { // přepnutí dne jen přepíše obsah otevřeného okna – bez nového výjezdu okna
     const d = b.dataset.d, fm = $('[data-f="wday"]'); if (!fm) return waterSheet(d);
     for (const x of $('#modal .wdays').children) { const on = x === b; x.classList.toggle('on', on); if (on) x.setAttribute('aria-current', 'date'); else x.removeAttribute('aria-current'); }
@@ -668,6 +708,10 @@ const FORMS = {
     const txt = [`Deep work ${fmin(dm)} · priority ${P.filter(t => t.s).length}/${P.length} · voda ${nf(dayR(T).w || 0)} ml`, good.length ? 'Dobré věci:\n' + good.map(g => '– ' + g).join('\n') : '', next ? 'Zítra jako první: ' + next : ''].filter(Boolean).join('\n');
     closeSheet(); saveNote(txt, 'c'); if (!s.sc) toast('Den uzavřený. Dobrou noc.');
     return false;
+  },
+  vlist(f) {
+    const L = [...new Set(String(f.l || '').split('\n').map(x => x.trim()).filter(Boolean))].slice(0, 12);
+    put('cfg', 'set', { ...setg(), vit: L });
   },
   wday(f, d) {
     const w = num(f.w); if (w == null || w < 0 || w > 20000) return 'Zadej množství v ml.';
@@ -954,8 +998,8 @@ function demo() {
   const tk = [['Dopsat report pro vedení', 'g:d2', T, 1], ['Příklady ze statistiky', 'g:d0', T, 0], ['30 min běh', 'g:d1', T, 0], ['Projít kapitoly 6–7', 'g:d0', '', 1], ['Interval 6× 800 m', 'g:d1', '', 1], ['Prezentace pro Atlas', 'g:d2', '', 0]];
   tk.forEach(([n, g, day, s], i) => put('t' + ym(now), 'td' + i, { n, g, w: W, day, s, c: now - (10 - i) * 6e4, dt: s ? now : 0 }));
   for (let i = 6; i >= 0; i--) { const d = addD(T, -i), base = pd(d).getTime(); const k = i ? [1, 2, 3, 2, 4, 1][i - 1] : 2; for (let j = 0; j < k; j++) put('s' + ym(base), `sd${i}_${j}`, { s: base + (8.5 + j * 1.5) * 36e5, m: [50, 45, 25, 50][j % 4], n: ['Příklady ze statistiky', 'Report', 'Kapitola 6'][j % 3], t: '', g: 'g:d0' }); }
-  for (let i = 1; i <= 6; i++) put('d' + addD(T, -i).slice(0, 7), addD(T, -i), { w: [2600, 1500, 2100, 900, 2500, 1900][i - 1] });
-  put(dayK(T), T, { w: 1250, wl: [{ t: '07:40', m: 500 }, { t: '10:15', m: 250 }, { t: '12:30', m: 500 }] });
+  for (let i = 1; i <= 6; i++) put('d' + addD(T, -i).slice(0, 7), addD(T, -i), { w: [2600, 1500, 2100, 900, 2500, 1900][i - 1], vt: [['Vitamín D', 'Vitamín C', 'Hořčík'], ['Vitamín D'], ['Vitamín D', 'Hořčík'], [], ['Vitamín D', 'Vitamín C', 'Hořčík'], ['Vitamín C']][i - 1] });
+  put(dayK(T), T, { vt: ['Vitamín D'], w: 1250, wl: [{ t: '07:40', m: 500 }, { t: '10:15', m: 250 }, { t: '12:30', m: 500 }] });
   [['Ráno bez telefonu první hodinu. Funguje.', 8.2, 1], ['Nápad: kartičky ke kapitole 7 rovnou do Engramu.', 11.5, 1], ['Po druhém bloku jsem měl nejvíc energie – těžké věci dávat na 10–12 h.', 14.1, 0]].forEach(([t, h, ic_], i) => put('n' + ym(now), 'nd' + i, { at: pd(T).getTime() + h * 36e5, t, k: 'n', ic: ic_ }));
   put('n' + ym(now), 'ndy', { at: pd(addD(T, -1)).getTime() + 21 * 36e5, t: 'Deep work 3 h 20 min · priority 3/3 · voda 2 400 ml\nDobré věci:\n– dokončený návrh\n– běh v dešti\nZítra jako první: report', k: 'c', ic: 1 });
 }
