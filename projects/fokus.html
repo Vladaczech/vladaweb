@@ -606,7 +606,11 @@ const ACT = {
   'demo-off'() { location.href = location.pathname; },
   water(b) { const n = +b.dataset.n; editDay(today(), r => { r.w = (r.w || 0) + n; (r.wl ??= []).push({ t: hm(Date.now()), m: n }); }); render(); },
   'water-days'() { waterSheet(today()); },
-  'water-day'(b) { waterSheet(b.dataset.d); },
+  'water-day'(b) { // přepnutí dne jen přepíše obsah otevřeného okna – bez nového výjezdu okna
+    const d = b.dataset.d, fm = $('[data-f="wday"]'); if (!fm) return waterSheet(d);
+    for (const x of $('#modal .wdays').children) { const on = x === b; x.classList.toggle('on', on); if (on) x.setAttribute('aria-current', 'date'); else x.removeAttribute('aria-current'); }
+    fm.dataset.id = d; $('label', fm).firstChild.textContent = `${fdl(d)} – vypito (ml)`; $('input[name="w"]', fm).value = dayR(d).w || 0; $('.ferr', fm).textContent = '';
+  },
   wadj(b) { const i = $('[data-f="wday"] input[name="w"]'); if (i) i.value = Math.max(0, (num(i.value) || 0) + +b.dataset.n); },
   'water-undo'() { editDay(today(), r => { const l = (r.wl || []).pop(); if (l) r.w = Math.max(0, (r.w || 0) - (Array.isArray(l) ? l[1] : l.m || 0)); }); render(); },
   'go-next'() { const t = prios(today()).find(x => !x.s); if (t) startRun({ n: t.n, t: t.id, g: t.g }); else go('deep'); },
