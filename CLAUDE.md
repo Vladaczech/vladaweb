@@ -140,3 +140,7 @@ Vzkaz do dalšího roku: `localStorage` `rok:vzkazy` = `{ rok: { t, at } }`, jen
 - Před odhalením tlačítek pošli prázdný požadavek na `/steps`; jen autorizovaný účet dostane `400` s `error: input`. Tato kontrola nespotřebuje volání modelu. Neukládej žádné tokeny, klíče ani UID do GitHubu.
 - Teď posílá až po potvrzení pouze vybraný název a odhad. Posilovna posílá dvě předpočítané váhy a související volby, nepovolí váhu nad výpočet a nic sama nezapisuje.
 - Zdroj Workeru, testy a postup nasazení jsou také v předaném patchi. Při změnách zachovej Free, model otestuj pod povoleným účtem a ověř, že běžný účet žádnou AI nabídku neuvidí.
+
+## Foto 3D (`projects/foto3d.html`)
+
+Z fotky prostorová scéna pro obrazovku i Meta Quest (WebXR `immersive-vr` a `immersive-ar`). Hloubku odhaduje Depth Anything V2 small přes transformers.js (z CDN, WebGPU `fp16`, jinak WASM `q8`) přímo v prohlížeči – fotka se nikam neodesílá. Síť má vrcholy na paprscích kamery (hloubka = převrácená normovaná disparita mezi `Z_NEAR` a `zFar()`), takže z výchozího místa vypadá jako původní fotka. „Oddělit popředí“ zahodí trojúhelníky s rozdílem hloubky nad `TEAR`, za nimi je rozmazané pozadí (v režimu V pokoji skryté). Textura je `ImageBitmap` → `flipY = false` a UV bez otočení. Galerie (fotka + hloubka jako `Uint16Array`) je jen v zařízení, IndexedDB `foto3d`. `window.foto3d.processBlob/show` slouží k testům.

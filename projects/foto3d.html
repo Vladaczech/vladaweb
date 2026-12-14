@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foto 3D</title>
+<meta name="description" content="Z obyčejné fotky prostorová scéna – hloubku odhadne AI přímo v zařízení, prohlížení i v brýlích Meta Quest (VR a v pokoji).">
+<meta name="theme-color" content="#0e0f0f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<!--
+  Foto 3D – fotka → mapa hloubky (Depth Anything V2 small přes transformers.js, běží v prohlížeči,
+  fotka se nikam neodesílá) → síť, jejíž vrcholy leží na paprscích kamery. Z původního místa vypadá
+  přesně jako fotka, při pohybu hlavy je vidět paralaxa. WebXR: immersive-vr i immersive-ar (Quest).
+  Galerie zpracovaných fotek je jen v zařízení (IndexedDB `foto3d`).
+-->
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0e0f0f;--s1:#161717;--s2:#1e1f1f;--line:#262727;--line2:#323333;
+  --ink:#ededea;--ink2:#b9bab6;--mute:#8e8f8c;
+  --acc:#9ad1f5;--on-acc:#0e0f0f;--bad:#f28b82;
+  --glow:color-mix(in srgb,var(--acc) 22%,transparent);
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:light){:root{
+  color-scheme:light;
+  --bg:#f4f4f1;--s1:#ffffff;--s2:#efefeb;--line:#e4e4df;--line2:#d4d4ce;
+  --ink:#161716;--ink2:#4a4c49;--mute:#6c6e6a;
+  --acc:#2a78ad;--on-acc:#ffffff;--bad:#c4473c;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 48px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+header a.back{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--s1);border:1px solid var(--line);text-decoration:none;color:var(--ink2)}
+header h1{font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em}
+header .sub{color:var(--mute);font-size:13px}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--line);aspect-ratio:4/3;max-height:70vh;width:100%;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#cfd0cc}
+.empty.drag{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.empty p{margin:8px 0 0;color:#8e8f8c;font-size:13px}
+.status{position:absolute;left:12px;right:12px;bottom:12px;display:none;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:rgba(14,15,15,.82);color:#ededea;font-size:13px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.status.on{display:flex}
+.bar{flex:1;height:4px;border-radius:2px;background:#323333;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#9ad1f5;box-shadow:0 0 8px rgba(154,209,245,.6);transition:width .2s}
+.btn{appearance:none;border:1px solid var(--line2);background:var(--s1);color:var(--ink);font:500 14px var(--font);padding:10px 16px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.pri{background:var(--acc);color:var(--on-acc);border-color:transparent;box-shadow:0 0 14px var(--glow)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.ctl{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:var(--s1);border:1px solid var(--line);font-size:13px;color:var(--ink2)}
+.ctl input[type=range]{width:140px;accent-color:var(--acc)}
+.ctl input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px;margin:0}
+.sec{font-size:13px;color:var(--mute);margin:26px 0 10px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.gal .it{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--line);cursor:pointer;background:var(--s2)}
+.gal .it.cur{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 14px var(--glow)}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal .x{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:24px;cursor:pointer;padding:0}
+.note{color:var(--mute);font-size:13px;line-height:1.6}
+.note b{color:var(--ink2);font-weight:500}
+.hidden{display:none!important}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="../aplikace.html" aria-label="Zpět na rozcestník"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <div><h1>Foto 3D</h1><div class="sub">Z fotky prostorová scéna – i do brýlí</div></div>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="empty" id="empty">
+      <div>
+        <button class="btn pri" id="pick">Vybrat fotku</button>
+        <p>nebo ji sem přetáhni</p>
+      </div>
+    </div>
+    <div class="status" id="status"><span id="stTxt"></span><div class="bar"><i id="stBar"></i></div></div>
+  </div>
+  <input type="file" id="file" accept="image/*" class="hidden">
+
+  <div class="row" id="ctls">
+    <button class="btn" id="pick2">Nová fotka</button>
+    <label class="ctl">Hloubka <input type="range" id="depth" min="0" max="1" step="0.01" value="0.45"></label>
+    <label class="ctl"><input type="checkbox" id="tear" checked> Oddělit popředí</label>
+    <button class="btn pri hidden" id="vr">V brýlích</button>
+    <button class="btn hidden" id="ar">V pokoji</button>
+  </div>
+
+  <div class="sec" id="galH">Galerie v tomhle zařízení</div>
+  <div class="gal" id="gal"></div>
+
+  <div class="sec">Jak to funguje</div>
+  <div class="note">
+    Hloubku odhadne model <b>Depth Anything V2</b> přímo v prohlížeči – fotka se nikam neodesílá, jednou se jen stáhne model (asi 27 MB).
+    Ze sítě bodů vznikne scéna, která z původního místa vypadá přesně jako fotka; když pohneš hlavou (nebo myší), uvidíš kolem předmětů.
+    <b>Oddělit popředí</b> roztrhne síť na hranách předmětů, místo natažené „gumy“ je vidět rozmazané pozadí.<br><br>
+    <b>Meta Quest:</b> otevři tuhle stránku v prohlížeči brýlí a dej <b>V brýlích</b> (kolem tma) nebo <b>V pokoji</b> (fotka visí ve tvém pokoji jako plastika).
+    Spoušť / štípnutí prsty = další fotka, páčka nahoru/dolů = hloubka, páčka do stran = předchozí/další, boční tlačítko = postavit fotku před sebe.
+    Galerie je v každém zařízení zvlášť – fotky do brýlí nahraj přímo v brýlích (třeba z Fotek přes meta.com, nebo z Google Fotek).
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+const TF_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
+const MODEL = 'onnx-community/depth-anything-v2-small';
+const IMG_MAX = 1600;   // textura
+const DEP_MAX = 768;    // vstup modelu (model si ho stejně zmenší na ~518)
+const Z_NEAR = 1.2;     // m – nejbližší bod scény
+const HFOV = 60;        // ° – šířka fotky při pohledu z původního místa (delší strana)
+const GRID = 288;       // dělení sítě na delší straně
+const TEAR = 0.035;     // rozdíl normované hloubky v trojúhelníku, nad kterým se síť trhá
+
+const $ = id => document.getElementById(id);
+const stage = $('stage'), cv = $('cv');
+
+/* ---------- úložiště ---------- */
+const DB = (() => {
+  let p;
+  const open = () => p ||= new Promise((res, rej) => {
+    const r = indexedDB.open('foto3d', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('items', { keyPath: 'id' });
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => {
+    const t = db.transaction('items', mode); const st = t.objectStore('items'); const out = fn(st);
+    t.oncomplete = () => res(out?.result); t.onerror = () => rej(t.error);
+  }); };
+  return {
+    all: () => tx('readonly', s => s.getAll()),
+    put: v => tx('readwrite', s => s.put(v)),
+    del: id => tx('readwrite', s => s.delete(id)),
+  };
+})();
+
+/* ---------- stav ---------- */
+let items = [], cur = null, strength = +$('depth').value, tear = $('tear').checked;
+
+function status(txt, p) {
+  $('status').classList.toggle('on', !!txt);
+  $('stTxt').textContent = txt || '';
+  $('stBar').parentElement.style.display = p == null ? 'none' : '';
+  if (p != null) $('stBar').style.width = Math.round(p * 100) + '%';
+}
+
+/* ---------- AI hloubka ---------- */
+let estimatorP, onGPU = false;
+function estimator() {
+  return estimatorP ||= (async () => {
+    status('Načítám knihovnu…', 0);
+    const { pipeline } = await import(TF_URL);
+    let gpu = false;
+    try { gpu = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch {}
+    const opts = dev => ({
+      device: dev, dtype: dev === 'webgpu' ? 'fp16' : 'q8',
+      progress_callback: d => { if (d.status === 'progress_total') status('Stahuji model (jen poprvé)…', d.progress / 100); },
+    });
+    try { const p = await pipeline('depth-estimation', MODEL, opts(gpu ? 'webgpu' : 'wasm')); onGPU = gpu; return p; }
+    catch (e) { if (!gpu) throw e; console.warn('WebGPU selhalo, zkouším WASM', e); return pipeline('depth-estimation', MODEL, opts('wasm')); }
+  })().catch(e => { estimatorP = null; throw e; });
+}
+
+function scaled(bmp, max, type = 'image/jpeg', q = .9) {
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(b => r({ blob: b, w: c.width, h: c.height }), type, q));
+}
+
+async function processBlob(file, name = 'Fotka') {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const img = await scaled(bmp, IMG_MAX);
+  const small = await scaled(bmp, DEP_MAX);
+  bmp.close?.();
+  const est = await estimator();
+  status(onGPU ? 'Odhaduji hloubku…' : 'Odhaduji hloubku… (bez grafiky to trvá i půl minuty)', null);
+  const t0 = performance.now();
+  const url = URL.createObjectURL(small.blob);
+  let out;
+  try { out = await est(url); } finally { URL.revokeObjectURL(url); }
+  const t = out.predicted_depth, [dh, dw] = t.dims.slice(-2), raw = t.data;
+  // robustní normalizace (0,5 % a 99,5 % kvantil), vyšší = blíž
+  const s = Float32Array.from(raw.length > 200000 ? raw.filter((_, i) => i % 7 === 0) : raw).sort();
+  const lo = s[Math.floor(s.length * .005)], hi = s[Math.floor(s.length * .995)] || lo + 1;
+  const depth = new Uint16Array(raw.length);
+  for (let i = 0; i < raw.length; i++) depth[i] = Math.round(Math.min(1, Math.max(0, (raw[i] - lo) / (hi - lo))) * 65535);
+  console.info(`hloubka ${dw}×${dh} za ${Math.round(performance.now() - t0)} ms`);
+  const item = { id: Date.now().toString(36), name, created: Date.now(), img: img.blob, iw: img.w, ih: img.h, dw, dh, depth: depth.buffer };
+  await DB.put(item);
+  items.unshift(item);
+  status('');
+  return item;
+}
+
+/* ---------- 3D ---------- */
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 1, 0.01, 200);
+const group = new THREE.Group(); scene.add(group);
+const BG = new THREE.Color(0x050506);
+scene.background = BG;
+
+let mesh, back, tex, backTex;
+function sampler(item) {
+  const d = new Uint16Array(item.depth), W = item.dw, H = item.dh;
+  return (u, v) => {   // bilineárně, 0..1
+    const x = Math.min(W - 1.001, Math.max(0, u * (W - 1))), y = Math.min(H - 1.001, Math.max(0, v * (H - 1)));
+    const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = y0 * W + x0;
+    return ((d[i] * (1 - fx) + d[i + 1] * fx) * (1 - fy) + (d[i + W] * (1 - fx) + d[i + W + 1] * fx) * fy) / 65535;
+  };
+}
+function frustum(item) {
+  const a = item.iw / item.ih, t = Math.tan(HFOV / 2 * Math.PI / 180);
+  return a >= 1 ? { tx: t, ty: t / a } : { tx: t * a, ty: t };
+}
+const zFar = () => Z_NEAR * (1 + 9 * strength * strength + 0.15);
+
+function build() {
+  if (!cur) return;
+  const it = cur, a = it.iw / it.ih;
+  const NX = a >= 1 ? GRID : Math.round(GRID * a), NY = a >= 1 ? Math.round(GRID / a) : GRID;
+  const { tx, ty } = frustum(it), S = sampler(it), zf = zFar(), iN = 1 / Z_NEAR, iF = 1 / zf;
+  const n = (NX + 1) * (NY + 1), pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), dv = new Float32Array(n);
+  for (let j = 0, k = 0; j <= NY; j++) for (let i = 0; i <= NX; i++, k++) {
+    const u = i / NX, v = j / NY, d = S(u, v), Z = 1 / (iF + d * (iN - iF));
+    dv[k] = d;
+    pos[k * 3] = (u * 2 - 1) * tx * Z; pos[k * 3 + 1] = (1 - v * 2) * ty * Z; pos[k * 3 + 2] = -Z;
+    uv[k * 2] = u; uv[k * 2 + 1] = v;   // ImageBitmap se v WebGL neotáčí (flipY nefunguje)
+  }
+  const idx = [], thr = TEAR;
+  const ok = (p, q, r) => !tear || Math.max(dv[p], dv[q], dv[r]) - Math.min(dv[p], dv[q], dv[r]) < thr;
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    const p = j * (NX + 1) + i, q = p + 1, r = p + NX + 1, s = r + 1;
+    if (ok(p, r, q)) idx.push(p, r, q);
+    if (ok(q, r, s)) idx.push(q, r, s);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setIndex(n > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
+  if (mesh) { mesh.geometry.dispose(); mesh.geometry = g; }
+  else { mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); group.add(mesh); }
+  mesh.material.map = tex; mesh.material.needsUpdate = true;
+  // rozmazané pozadí za trhlinami
+  const zb = zf * 1.04, sc = 1.25;
+  if (!back) { back = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ depthWrite: false })); back.renderOrder = -1; group.add(back); }
+  back.material.map = backTex; back.material.needsUpdate = true;
+  back.position.set(0, 0, -zb); back.scale.set(2 * tx * zb * sc, 2 * ty * zb * sc, 1);
+  back.visible = !inAR();
+}
+
+async function show(item) {
+  cur = item;
+  const bmp = await createImageBitmap(item.img);
+  tex?.dispose(); backTex?.dispose();
+  tex = new THREE.Texture(bmp); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.needsUpdate = true;
+  const c = document.createElement('canvas'); c.width = 256; c.height = Math.round(256 * item.ih / item.iw);
+  const x = c.getContext('2d'); x.filter = 'blur(10px) brightness(.55)'; x.drawImage(bmp, -12, -12, c.width + 24, c.height + 24);
+  backTex = new THREE.CanvasTexture(c); backTex.colorSpace = THREE.SRGBColorSpace;
+  stage.style.aspectRatio = `${item.iw} / ${item.ih}`;
+  $('empty').classList.add('hidden');
+  build(); resize(); renderGal();
+}
+
+/* ---------- prohlížení na obrazovce ---------- */
+const look = { x: 0, y: 0, tx: 0, ty: 0, zoom: 0, last: performance.now() - 1e4, drag: null };
+function resize() {
+  const r = stage.getBoundingClientRect();
+  if (renderer.xr.isPresenting || !r.width) return;
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / r.height;
+  if (cur) { const { ty } = frustum(cur); camera.fov = 2 * Math.atan(ty * 1.06) * 180 / Math.PI; }
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+stage.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' && !look.drag) return;
+  const r = stage.getBoundingClientRect();
+  look.tx = ((e.clientX - r.left) / r.width) * 2 - 1; look.ty = ((e.clientY - r.top) / r.height) * 2 - 1;
+  look.last = performance.now();
+});
+stage.addEventListener('pointerdown', e => { look.drag = e.pointerId; stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointerup', () => { look.drag = null; });
+stage.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') look.last = performance.now() - 2500; });
+stage.addEventListener('wheel', e => { if (!cur) return; e.preventDefault(); look.zoom = Math.max(-0.4, Math.min(0.9, look.zoom - e.deltaY * 0.001)); }, { passive: false });
+
+function screenFrame(now) {
+  // bez pohybu myší se kamera sama pomalu pohupuje
+  if (now - look.last > 3000 && look.drag == null) { const t = now / 1000; look.tx = Math.sin(t * .55) * .85; look.ty = Math.sin(t * .37) * .45; }
+  look.x += (look.tx - look.x) * .08; look.y += (look.ty - look.y) * .08;
+  const amp = 0.12 + 0.18 * strength;
+  camera.position.set(look.x * amp, -look.y * amp * .6, -look.zoom * Z_NEAR);
+  camera.lookAt(0, 0, -Z_NEAR * 2.2);
+}
+
+/* ---------- WebXR ---------- */
+let session = null, mode = null;
+const inAR = () => mode === 'immersive-ar';
+async function enterXR(m) {
+  if (!cur) return;
+  try {
+    session = await navigator.xr.requestSession(m, { optionalFeatures: ['local-floor', 'hand-tracking'] });
+  } catch (e) { alert('Nepodařilo se spustit: ' + e.message); return; }
+  mode = m;
+  scene.background = inAR() ? null : BG;
+  session.addEventListener('end', () => { session = null; mode = null; scene.background = BG; group.position.set(0, 0, 0); group.rotation.set(0, 0, 0); group.scale.setScalar(1); if (back) back.visible = true; resize(); });
+  session.addEventListener('select', () => step(1));
+  session.addEventListener('squeeze', () => placeInFront());
+  await renderer.xr.setSession(session);
+  layout();
+}
+function layout() {
+  if (inAR()) { const s = 0.32; group.scale.setScalar(s); group.position.set(0, -0.05, -(0.95 - s * Z_NEAR)); }
+  else { group.scale.setScalar(1); group.position.set(0, 0, 0); }
+  group.rotation.set(0, 0, 0);
+  if (back) back.visible = !inAR();
+}
+function placeInFront() {
+  const c = renderer.xr.getCamera(), p = new THREE.Vector3(), q = new THREE.Quaternion();
+  c.getWorldPosition(p); c.getWorldQuaternion(q);
+  const yaw = new THREE.Euler().setFromQuaternion(q, 'YXZ').y;
+  const s = group.scale.x, dist = inAR() ? 0.95 - s * Z_NEAR : 0;
+  group.rotation.set(0, yaw, 0);
+  group.position.copy(p).add(new THREE.Vector3(0, inAR() ? -0.05 : 0, -dist).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw));
+}
+let stickT = 0, rebuildT = 0;
+function xrFrame(now) {
+  for (const src of session.inputSources) {
+    const ax = src.gamepad?.axes; if (!ax || ax.length < 4) continue;
+    const sx = ax[2], sy = ax[3];
+    if (Math.abs(sx) > .7 && now - stickT > 450) { stickT = now; step(sx > 0 ? 1 : -1); }
+    if (Math.abs(sy) > .25) {
+      strength = Math.min(1, Math.max(0, strength - sy * 0.012));
+      $('depth').value = strength;
+      if (now - rebuildT > 90) { rebuildT = now; build(); }
+    }
+  }
+}
+function step(dir) {
+  if (items.length < 2) return;
+  const i = items.indexOf(cur);
+  show(items[(i + dir + items.length) % items.length]);
+}
+
+renderer.setAnimationLoop(now => {
+  if (session) xrFrame(now); else screenFrame(now);
+  renderer.render(scene, camera);
+});
+
+if (navigator.xr) {
+  navigator.xr.isSessionSupported('immersive-vr').then(ok => $('vr').classList.toggle('hidden', !ok)).catch(() => {});
+  navigator.xr.isSessionSupported('immersive-ar').then(ok => $('ar').classList.toggle('hidden', !ok)).catch(() => {});
+}
+$('vr').onclick = () => enterXR('immersive-vr');
+$('ar').onclick = () => enterXR('immersive-ar');
+
+/* ---------- ovládání ---------- */
+async function handle(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  try { await show(await processBlob(file, file.name.replace(/\.[^.]+$/, ''))); }
+  catch (e) { console.error(e); status('Nepovedlo se: ' + (e.message || e)); setTimeout(() => status(''), 6000); }
+}
+$('pick').onclick = $('pick2').onclick = () => $('file').click();
+$('file').onchange = e => { handle(e.target.files[0]); e.target.value = ''; };
+const em = $('empty');
+stage.addEventListener('dragover', e => { e.preventDefault(); em.classList.add('drag'); });
+stage.addEventListener('dragleave', () => em.classList.remove('drag'));
+stage.addEventListener('drop', e => { e.preventDefault(); em.classList.remove('drag'); handle(e.dataTransfer.files[0]); });
+document.addEventListener('paste', e => { const f = [...e.clipboardData.files].find(f => f.type.startsWith('image/')); if (f) handle(f); });
+$('depth').oninput = e => { strength = +e.target.value; build(); };
+$('tear').onchange = e => { tear = e.target.checked; build(); };
+
+const thumbs = new Map();
+function renderGal() {
+  $('galH').classList.toggle('hidden', !items.length);
+  $('gal').innerHTML = '';
+  for (const it of items) {
+    if (!thumbs.has(it.id)) thumbs.set(it.id, URL.createObjectURL(it.img));
+    const d = document.createElement('div'); d.className = 'it' + (it === cur ? ' cur' : ''); d.title = it.name;
+    d.innerHTML = `<img alt="" src="${thumbs.get(it.id)}"><button class="x" aria-label="Smazat">×</button>`;
+    d.onclick = () => show(it);
+    d.querySelector('.x').onclick = async e => {
+      e.stopPropagation();
+      if (!confirm('Smazat fotku z galerie v tomhle zařízení?')) return;
+      await DB.del(it.id); items = items.filter(x => x !== it);
+      if (cur === it) { cur = null; if (items[0]) show(items[0]); else { group.clear(); mesh = back = null; em.classList.remove('hidden'); } }
+      renderGal();
+    };
+    $('gal').append(d);
+  }
+}
+
+items = (await DB.all().catch(() => [])).sort((a, b) => b.created - a.created);
+if (items[0]) show(items[0]); else renderGal();
+resize();
+window.foto3d = { processBlob, show };   // pro testy
+</script>
+</body>
+</html>
