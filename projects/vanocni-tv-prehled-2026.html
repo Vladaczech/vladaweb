@@ -11,8 +11,11 @@
   Vánoční TV přehled 2026.
   • Data: pole `rows` = [den, stanice, začátek, konec, název, druh]; stanice v `station`, druh v `kind`.
     Chybějící konec se odhaduje podle dalšího pořadu na stejné stanici (zobrazuje se s „≈“).
-  • Obrázky jsou ilustrace kreslené v kódu (`ART` = paleta + motivy podle názvu, `poster()`), ne snímky z filmů –
-    ty jsou chráněné. Titul bez záznamu v `ART` dostane obecnou ilustraci podle druhu (`KIND_ART`).
+  • Fotky: `PHOTO` = název → `/…` záběr z filmu na image.tmdb.org, `P/…` plakát z TMDB, jinak cesta na
+    upload.wikimedia.org. Obrázky nejsou v repu (je veřejné), prohlížeč je načte až při zobrazení; když se
+    nenačtou, naskočí ilustrace. API klíč TMDB se do repa nedává – cesty se dohledávají jednorázově mimo stránku.
+  • Ilustrace jsou kreslené v kódu (`ART` = paleta + motivy podle názvu, `poster()`). Titul bez záznamu v `ART`
+    dostane obecnou ilustraci podle druhu (`KIND_ART`).
     Motiv jde umístit ručně: `jmeno@x,y,měřítko` (plátno 320×180); první motiv je hlavní (kreslí se navrch).
   • Můj výběr (srdíčko) a zvolené zobrazení jsou jen v zařízení: localStorage `tvprehled:v1`; export do kalendáře (.ics).
   • `?cas=2026-12-24T20:30` = simulovaný čas (Právě běží, Dnes večer, dnešní den).
@@ -201,6 +204,7 @@ a{color:var(--gold)}
 .card.past:hover{opacity:.9}
 .pic{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--card)}
 .pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+img.real{object-position:50% 24%}
 .card:hover .pic img{transform:scale(1.07)}
 .pic::after{content:'';position:absolute;inset:auto 0 0;height:55%;background:linear-gradient(180deg,transparent,rgba(8,12,24,.82));pointer-events:none}
 .stc{display:inline-flex;align-items:center;gap:6px;height:24px;font-size:11.5px;font-weight:800;padding:0 9px 0 8px;border-radius:999px;background:rgba(8,12,24,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);white-space:nowrap}
@@ -245,7 +249,7 @@ a{color:var(--gold)}
 .tl-st{position:sticky;left:0;z-index:5;flex:0 0 var(--lab);display:flex;align-items:center;gap:8px;padding:0 12px;font-size:12.5px;font-weight:800;background:linear-gradient(90deg,#0d1324 78%,rgba(13,19,36,0))}
 .tl-st i{width:8px;height:8px;border-radius:50%;background:var(--sc);box-shadow:0 0 8px var(--sc);flex:none}
 .tl-track{position:relative;flex:none;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px var(--hr))}
-.blk{position:absolute;top:8px;bottom:8px;border-radius:13px;overflow:hidden;text-align:left;padding:7px 10px;background:var(--card) center/cover no-repeat;box-shadow:inset 0 0 0 1px var(--line2);display:flex;flex-direction:column;justify-content:flex-end;transition:transform .15s,box-shadow .15s}
+.blk{position:absolute;top:8px;bottom:8px;border-radius:13px;overflow:hidden;text-align:left;padding:7px 10px;background:var(--card) center 24%/cover no-repeat;box-shadow:inset 0 0 0 1px var(--line2);display:flex;flex-direction:column;justify-content:flex-end;transition:transform .15s,box-shadow .15s}
 .blk::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,12,24,.9),rgba(8,12,24,.45))}
 .blk>*{position:relative}
 .blk:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1.5px var(--gold),0 8px 20px rgba(0,0,0,.4);z-index:2}
@@ -268,6 +272,11 @@ dialog[open]{animation:dpop .32s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes dpop{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
 .d-hero{position:relative;aspect-ratio:16/9}
 .d-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.d-hero.real{container-type:inline-size;overflow:hidden}
+.d-hero.real img.bg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);filter:blur(22px) brightness(.55) saturate(1.35)}
+.d-hero.real img.pst{position:absolute;left:22px;top:22px;width:auto;height:calc(56.25cqw - 44px);aspect-ratio:auto;border-radius:12px;object-fit:contain;box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12);z-index:1}
+.d-hero.real .d-title{left:calc((56.25cqw - 44px)*.68 + 40px)!important;right:18px!important;bottom:22px}
+.d-hero.real::after{background:linear-gradient(180deg,rgba(13,20,38,0) 55%,#0d1426 100%)}
 .d-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,20,38,0) 38%,#0d1426 97%);pointer-events:none}
 .d-close{position:absolute;right:14px;top:14px;z-index:2;width:40px;height:40px;border-radius:50%;background:rgba(8,12,24,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);display:grid;place-items:center}
 .d-close svg{width:18px;height:18px}
@@ -394,7 +403,7 @@ footer p{margin:0 0 8px;max-width:90ch}
   <div id="program"></div>
   <footer>
     <p>Časy jsou místní pro Česko. U ČT1 může konec odpovídat délce pořadu, jinde programovému slotu včetně reklam. U Televize Seznam je konec někdy odvozený od začátku následujícího pořadu a nemusí být přesný na minutu. Kde konec chybí, je odhadnutý podle dalšího pořadu na stanici (≈). Přehled je výběr, ne celé vysílání; stanice mohou program změnit.</p>
-    <p>Obrázky jsou ilustrace nakreslené pro tento přehled, ne fotografie z filmů. Můj výběr se ukládá jen v tomto zařízení.</p>
+    <p>Fotky a plakáty se načítají z <a href="https://www.themoviedb.org/" rel="noopener" target="_blank">TMDB</a> a Wikipedie, práva k nim mají jejich autoři a distributoři. Kde fotka chybí, je nakreslená ilustrace. This product uses the TMDB API but is not endorsed or certified by TMDB. Můj výběr se ukládá jen v tomto zařízení.</p>
   </footer>
 </main>
 </div>
@@ -465,6 +474,7 @@ const PAL={
   gold:['#1a1207','#76501d','#ffe1a0','#110b04'],rose:['#220a1a','#a3405f','#ffdde9','#180612'],
   royal:['#0b0a26','#373596','#ffd889','#07061a']
 };
+const PHOTO={"Princezna na hrášku":"P/gI1VvbzUeD0w0OHlhNfodQIcCbr.jpg","Největší zázrak":"/gX1Y3sbAghO3Mq4Jxakr6czuwSa.jpg","Noc na Karlštejně":"/tEZD1Y7qcznyA4zXjdTCT7qObnZ.jpg","Nekonečný příběh":"/77Lxx8CkJ5KhiwLb0mJqN7coubk.jpg","Dvanáct měsíčků":"P/pIVLqsKihs6Zjy1Z1Qf1s9khTPd.jpg","Jak se budí princezny":"/xgrgosvRS1DDZDy8iuQtEtWK6og.jpg","Řachanda":"/1AMJTNFyqRlovgUaubI2lgfyK2W.jpg","Tři přání pro Popelku":"/cVRI4BHo4egESBdWkIfdDJGZ2Hb.jpg","Princezna stokrát jinak":"/u7AVO4FAAshAOxuKuLbPixyHXgz.jpg","Krakonošovo tajemství":"/6UiqxjK4DfRAJMEmL915A09TYyV.jpg","Pohádky pro Emu":"/1XNDpAepYzLoLWqIi06I6wqJKY3.jpg","Popelka (1969)":"/7LxGoKjB9mPzaiJxDcmVxiYQU38.jpg","Princ Mamánek":"/44wvwChYfk3zgx7OSoDkyUBrK9M.jpg","Tři veteráni":"/7yDDdmBuLBw65TZIfOZ9RQtsl73.jpg","Panna a netvor":"/uUDqgFvCjhv4pzSIpbeJd8nY8K.jpg","Dařbuján a Pandrhola":"/6bL1vif6VVFzGB7WLYjfPzRKWHV.jpg","Anděl Páně":"/AidJnUGiB7nTIRrV166BbdxzcvR.jpg","Nejkrásnější hádanka":"/pHFw7lzsJ3PtFhY0y3lxWLNayWC.jpg","Záhada hlavolamu":"/2mx9MS6piIMXiQTyCZn93sM1xyS.jpg","Lotrando a Zubejda":"/sSRNe4xaOgTwuD5sRMRgK2Kwwg9.jpg","Byl jednou jeden král…":"/xJXoFAwKgsxXYXr9Psb2qUw0JLO.jpg","Třetí princ":"/shEG1AGArBlFqUpiTPHV0yV40hy.jpg","Slunce, seno, jahody":"/m8igxLkPDJuNTTibnpnhnYXS85q.jpg","Šíleně smutná princezna":"/xRmCrXglh2g2J0lM3f37DEUn5vu.jpg","S tebou mě baví svět":"/vufHVRbrWEmx1GUAyg2NkgbWLoQ.jpg","Princezna se zlatou hvězdou":"/58urVpxmJWN5Af3dTQ5DcrwZjK2.jpg","Pyšná princezna":"/3epa49zOSXVHbxVqddaX3iaNcRF.jpg","Klíč svatého Petra":"/jq476MomRyO1xlZG3c8XsYt957w.jpg","O zatoulané princezně":"/vMtlhYb0k6A0PjH9E5Oz9bUHkUR.jpg","Honza málem králem":"/c8h9h72rqlk7uVbVOSfMmRwXtOI.jpg","Princ a Večernice":"/erSYL7n344wMVUn4DbUjin5JNsS.jpg","Krakonoš a básník":"P/26EVRnovTOV0LcMXeOe6nfY9eJG.jpg","Limonádový Joe aneb Koňská opera":"/28D7CpGxAOme36ObOh4T6X2CyDm.jpg","Tři bratři":"/oEaBZw4evER3biowAqmxIFGMNP2.jpg","Sám doma":"/ih2xVgeMS8R5WUetYE8Mr9hVTlB.jpg","Tři oříšky pro Popelku":"/r3tn3xGjHdLnjSdQOC3WEkTloPC.jpg","Láska nebeská":"/3s9x7V8SrUiKe8g35DXUgUsWpqa.jpg","Pelíšky":"/aoAhEGPhzUye5b183R7bVRrCrqg.jpg","Valentin Dobrotivý":"/wKA9g9yt21hHVUTBkl0Vx1gfAZ4.jpg","Harry Potter a Kámen mudrců • 1. a 2. díl":"/lvOLivVeX3DVVcwfVkxKf0R22D8.jpg","Kozí příběh se sýrem":"/fVRvMaA4YK7CKWkUG73Zm7U2mrX.jpg","Micimutr":"P/gflzXIFBrT20dzPjQI8ObYGDuTl.jpg","Z pekla štěstí":"/eqWiRFgyfu1GCEatlAuhGgAy9Qk.jpg","Kačenka a zase ta strašidla":"P/oS4a47e7LKXFbUk4HJoNrYAieen.jpg","O princezně Jasněnce a létajícím ševci":"/6M8ajVi7YXHj7SsZNHuO7cLb90l.jpg","Svatojánský věneček":"/mS8lY3ya9xpXZd48HRPqTatkA5C.jpg","Princezna zakletá v čase 2":"/rNP32TLwnUky6uuUyCIDatGCd6x.jpg","Korunní princ":"/yTVhsbaPjmkDRhoNn2R8cYnXWFr.jpg","Ať žijí duchové!":"/iYnMczoUS2OYQNHhzH5pxCmiwt7.jpg","Hrátky s čertem":"/lzz0FVpTHCnj3VJsMKsWyCqLkGb.jpg","Jak vytrhnout velrybě stoličku":"/4y62FRjDDpMYLRF1KYcwPO1hBC3.jpg","O statečném kováři":"/dfZUGfSihX9pHNxKDTDhhPFhDgG.jpg","Anděl Páně 2":"P/5JSwRLstncthjDnsjeLKxB6MwX3.jpg","Sám doma 2: Ztracen v New Yorku":"/8fnYJPoXxwAN4valDLgz2whMGTH.jpg","Největší dar":"/8a11bsgktg48uL8Zen9Q2hsPnFT.jpg","Na samotě u lesa":"/aC7RdlR4HkEcUXJNRkoSFEkCYTB.jpg","Ať žije nebožtík":"/jPvDLh8rWX2JDxPWcmStOofqPrD.jpg","Princezna a písař":"/vIKieoNoYmzzrNkXwqokIJrHFrw.jpg","Z pekla štěstí 2":"P/v6iy9wAAyXQMlBjzQHhtfyb26PZ.jpg","Šťastný smolař":"P/wjr6PZIemHBCFN2WYtsVoHLBrcQ.jpg","Kouzla králů":"/2S3WWOPDnIsnpasc6fNLFb2JvSH.jpg","Princezna a půl království":"/6JH1abl0JGi4Jjrwnkj3RXRCs3O.jpg","Pretty Woman":"/rleTwPqymtOpeD2bR7asJGEmldV.jpg","Jak dostat tatínka do polepšovny":"/eORzFGWiTwgVhKMkAaQEKeDUFoG.jpg","Nebojsa":"/oP6RaQJjcwadgQzrRWbJsjk1iNw.jpg","O vánoční hvězdě":"/2LYIOA6skKbZpgv18c3SnNAc0un.jpg","S čerty nejsou žerty":"/yaKCrCZa4CvLExhXkpVRtiv2toU.jpg","Čertova nevěsta":"/7fqMJ1sMjRXd13Od5vusH5ztgxo.jpg","Marečku, podejte mi pero!":"/mdSgRCQLEsQmYjZGK96tbGckBmb.jpg","Prezidentka":"/yIvcEXKq7ZenLCoTMlVQwYA6mSs.jpg","Tajemství staré bambitky":"/srUr8zUn1RWZLfpBnLmmmsMBq5w.jpg","Peklo s princeznou":"/co5k0gk76GnYLwJi8pAnOL6Vtxg.jpg","Slavnosti sněženek":"/nCkHdboHBnOb8TTz8CJ6UeYPm4.jpg","Tajemství staré bambitky 2":"P/t1a4R1xHwUSCrwDipQxPdcklGrH.jpg","Zakletá jeskyně":"/iWDkkWk2lGXuLg5gondxNoNHCpO.jpg","Čertí brko":"/7eNyLRZi7I6XtAEEyVRuKmPUyjc.jpg","Sedmero krkavců":"P/rXMjYDqX02zjQKKcGfBhEz0FLt5.jpg","Mrazík":"/vw1SaSS8dWVuTaqI4OTDHE3yFJD.jpg","Trhala fialky dynamitem":"P/qGI01chkZbKLkQk04lFiBbYy7k8.jpg","Zimní prázdniny":"/57fhbxl9is7W7ur5v6UuvlNsoSg.jpg","Čert ví proč":"P/3lPavmfHiGgRL2tXuR20K2tKIgS.jpg","Zlatovláska (2025)":"/1cBUIzYupdfdcytmrTYDCDBdw6y.jpg","Princezna ze mlejna":"/fcBXPiogZNzjqYO5C2EAdrlkIVY.jpg","Obušku, z pytle ven!":"/fw0aW7McARo6Qct7Ie2Z7hoZXPx.jpg"};
 const ART={
   'Pohádka pro housle a violu':'wine violin notes','Princezna na hrášku':'violet pea crown','Největší zázrak':'royal star angel',
   'Noc na Karlštejně':'night castle moon','Nekonečný příběh':'teal book','Dvanáct měsíčků':'forest ring12',
@@ -614,6 +624,19 @@ function posterSVG(t,g){
   return o+`<rect width="320" height="180" fill="url(#vig)"/></svg>`;
 }
 function poster(t,g){if(!PCACHE.has(t))PCACHE.set(t,URL.createObjectURL(new Blob([posterSVG(t,g)],{type:'image/svg+xml'})));return PCACHE.get(t)}
+const WM='https://upload.wikimedia.org/wikipedia/',TM='https://image.tmdb.org/t/p/';
+const BROKEN=new Set();
+/* fotka pořadu: `/…` = záběr z filmu (TMDB), `P/…` = plakát (TMDB), jinak plakát z Wikimedie.
+   size: s = malý náhled, m = karta, l = detail. k: still = na šířku, real = plakát na výšku */
+function photo(t,size='m'){const v=PHOTO[t];if(!v||BROKEN.has(t))return null;
+  if(v[0]==='/')return{u:TM+({s:'w300',m:'w780',l:'w1280'})[size]+v,k:'still'};
+  if(v.startsWith('P/'))return{u:TM+(size==='s'?'w185':'w500')+v.slice(1),k:'real'};
+  return{u:WM+v,k:'real'}}
+/* obrázek pořadu: fotka, při chybě nakreslená ilustrace */
+function pic(r,size='m',cls='',lazy=true){const p=photo(r.t,size),s=poster(r.t,r.g),ld=lazy?' loading="lazy"':'';
+  return p?`<img src="${p.u}" data-f="${s}" data-t="${esc(r.t)}" class="${p.k} ${cls}" referrerpolicy="no-referrer" decoding="async"${ld} onerror="unreal(this)" alt="">`:`<img src="${s}" class="${cls}" decoding="async" alt="">`}
+function unreal(i){i.onerror=null;BROKEN.add(i.dataset.t);i.src=i.dataset.f;i.classList.remove('real','still');const h=i.closest('.d-hero');if(h)h.classList.remove('real')}
+const bgPic=r=>{const p=photo(r.t,'s'),s=poster(r.t,r.g);return p?`url(${p.u}),url(${s})`:`url(${s})`};
 window.tvArt={posterSVG,ART,M};
 
 /* ── Úvodní scéna: vesnice, kostel, stromeček ─────── */
@@ -659,7 +682,7 @@ function clashes(r){return conflicts(r).filter(x=>FAV.has(key(x)))}
 
 function cardHTML(r){
   const live=isLive(r),past=!live&&isPast(r),n=conflicts(r).length,cl=S.mine?clashes(r):[];
-  return `<article class="card${live?' live':''}${past?' past':''}"><div class="pic"><img src="${poster(r.t,r.g)}" alt="" decoding="async">${stc(r.s)}<span class="tm">${r.s==='H'?'<small>od</small>':''}${r.a}</span><span class="br">${live?'<span class="livebadge"><span class="live-dot"></span>Běží</span>':''}${r.g==='p'?'<span class="ribbon">Premiéra</span>':''}</span>${live?`<span class="prog"><i style="width:${(progress(r)*100).toFixed(1)}%"></i></span>`:''}</div><div class="ct"><h3 class="name"><button class="hit" type="button" data-id="${r.i}">${esc(r.t)}</button></h3><div class="sub"><span>${KSHORT[r.g]}</span>${past?'<span>Odvysíláno</span>':''}${n&&!S.mine?`<span class="over">souběžně ${n}</span>`:''}${r.s==='H'?'<span>na vyžádání</span>':''}</div>${cl.length?`<div class="clash">Kryje se s: ${cl.map(x=>esc(x.t)+' ('+station[x.s]+' '+x.a+')').join(', ')}</div>`:''}</div>${favBtn(r)}</article>`;
+  return `<article class="card${live?' live':''}${past?' past':''}"><div class="pic">${pic(r)}${stc(r.s)}<span class="tm">${r.s==='H'?'<small>od</small>':''}${r.a}</span><span class="br">${live?'<span class="livebadge"><span class="live-dot"></span>Běží</span>':''}${r.g==='p'?'<span class="ribbon">Premiéra</span>':''}</span>${live?`<span class="prog"><i style="width:${(progress(r)*100).toFixed(1)}%"></i></span>`:''}</div><div class="ct"><h3 class="name"><button class="hit" type="button" data-id="${r.i}">${esc(r.t)}</button></h3><div class="sub"><span>${KSHORT[r.g]}</span>${past?'<span>Odvysíláno</span>':''}${n&&!S.mine?`<span class="over">souběžně ${n}</span>`:''}${r.s==='H'?'<span>na vyžádání</span>':''}</div>${cl.length?`<div class="clash">Kryje se s: ${cl.map(x=>esc(x.t)+' ('+station[x.s]+' '+x.a+')').join(', ')}</div>`:''}</div>${favBtn(r)}</article>`;
 }
 
 function renderDays(){
@@ -684,7 +707,7 @@ function renderNow(){
   const list=live.concat(soon).slice(0,10);
   if(!list.length){sec.hidden=true;return}
   sec.hidden=false;$('#now-title').innerHTML=title;$('#now-aside').textContent=aside;
-  $('#now-row').innerHTML=list.map(r=>{const l=isLive(r),m=Math.round((startOf(r)-n)/60000);return `<button class="mini" type="button" data-id="${r.i}"><img src="${poster(r.t,r.g)}" alt=""><span class="mt"><small class="ms" style="--sc:${SC[r.s]}"><i></i>${station[r.s]} · ${r.a}–${r.est?'≈':''}${hm(r.em)}</small><b>${esc(r.t)}</b>${l?`<span class="pbar"><i style="width:${(progress(r)*100).toFixed(1)}%"></i></span>`:`<small class="soon">${m<60?'za '+m+' min':r.d===T?'dnes v '+r.a:dayLabel(r.d)+' v '+r.a}</small>`}</span></button>`}).join('');
+  $('#now-row').innerHTML=list.map(r=>{const l=isLive(r),m=Math.round((startOf(r)-n)/60000);return `<button class="mini" type="button" data-id="${r.i}">${pic(r,'s','',false)}<span class="mt"><small class="ms" style="--sc:${SC[r.s]}"><i></i>${station[r.s]} · ${r.a}–${r.est?'≈':''}${hm(r.em)}</small><b>${esc(r.t)}</b>${l?`<span class="pbar"><i style="width:${(progress(r)*100).toFixed(1)}%"></i></span>`:`<small class="soon">${m<60?'za '+m+' min':r.d===T?'dnes v '+r.a:dayLabel(r.d)+' v '+r.a}</small>`}</span></button>`}).join('');
 }
 
 function spotDay(){const n=now(),T=today();if(T<20)return 24;if(T>31)return 0;const late=n.getHours()*60+n.getMinutes()>20*60+30;if(!late)return T;return T<31?T+1:0}
@@ -698,12 +721,12 @@ function renderSpot(){
   $('#spot-title').innerHTML=d===T?(d===24?'Štědrý <em>večer</em>':d===31?'Silvestrovský <em>večer</em>':'Dnes <em>večer</em>'):d===T+1?'Zítra <em>večer</em>':d===24?'Štědrý <em>večer</em>':'Večer <em>'+d+'. 12.</em>';
   $('#spot-aside').textContent=(d===T?'dnes, ':d===T+1?'zítra, ':'')+w+' '+d+'. 12. · hlavní vysílací čas';
   const row=$('#spot-row');row.style.gridAutoColumns=innerWidth>900?(list.length<=3?`calc((100% - ${(list.length-1)*16}px) / ${list.length})`:'calc((100% - 32px) / 3.2)'):'';
-  row.innerHTML=list.map(r=>{const n=conflicts(r).length,l=isLive(r);return `<article class="feat"><img src="${poster(r.t,r.g)}" alt=""><div class="fx"><div class="fmeta">${stc(r.s)}<span class="ftime">${r.a}</span>${l?'<span class="livebadge"><span class="live-dot"></span>Běží</span>':''}${r.g==='p'?'<span class="ribbon">Premiéra</span>':''}</div><h3><button class="hit" type="button" data-id="${r.i}">${esc(r.t)}</button></h3><p>${kind[r.g]}${n?' · souběžně '+n+' '+plural(n,'pořad','pořady','pořadů'):''}</p></div>${favBtn(r)}</article>`}).join('');
+  row.innerHTML=list.map(r=>{const n=conflicts(r).length,l=isLive(r);return `<article class="feat">${pic(r,'m','',false)}<div class="fx"><div class="fmeta">${stc(r.s)}<span class="ftime">${r.a}</span>${l?'<span class="livebadge"><span class="live-dot"></span>Běží</span>':''}${r.g==='p'?'<span class="ribbon">Premiéra</span>':''}</div><h3><button class="hit" type="button" data-id="${r.i}">${esc(r.t)}</button></h3><p>${kind[r.g]}${n?' · souběžně '+n+' '+plural(n,'pořad','pořady','pořadů'):''}</p></div>${favBtn(r)}</article>`}).join('');
 }
 
 function renderStack(){
   const pick=['Tři oříšky pro Popelku','Pelíšky','Mrazík'].map(t=>R.filter(r=>r.t===t).sort((a,b)=>(a.d===24?-1:0)-(b.d===24?-1:0)||a.d-b.d)[0]).filter(Boolean);
-  $('#stack').innerHTML=pick.map((r,i)=>`<button type="button" class="p${i}" data-id="${r.i}"><img src="${poster(r.t,r.g)}" alt=""><span>${esc(r.t)}</span></button>`).join('');
+  $('#stack').innerHTML=pick.map((r,i)=>`<button type="button" class="p${i}" data-id="${r.i}">${pic(r,'m','',false)}<span>${esc(r.t)}</span></button>`).join('');
 }
 
 function timeline(d,list){
@@ -714,13 +737,13 @@ function timeline(d,list){
     const a=Math.floor(Math.min(...tv.map(r=>r.sm))/60)*60,b=Math.ceil(Math.max(...tv.map(r=>r.em))/60)*60;
     const K=innerWidth<640?2.1:2.7,LAB=innerWidth<640?92:118,W=(b-a)*K;
     let axis='';for(let m=a;m<=b;m+=60)axis+=`<span style="left:${f1((m-a)*K)}px">${hm(m)}</span>`;
-    const lanes=sts.map(s=>`<div class="tl-lane"><div class="tl-st" style="--sc:${SC[s]}"><i></i>${station[s]}</div><div class="tl-track" style="width:${f1(W)}px;--hr:${f1(60*K)}px">${tv.filter(r=>r.s===s).map(r=>`<button type="button" class="blk${r.est?' est':''}${isLive(r)?' live':isPast(r)?' past':''}${FAV.has(key(r))?' faved':''}" data-id="${r.i}" style="left:${f1((r.sm-a)*K+2)}px;width:${f1(Math.max(54,(r.em-r.sm)*K-4))}px;background-image:url(${poster(r.t,r.g)})" title="${esc(r.a+' '+r.t)}"><small>${r.a}–${r.est?'≈':''}${hm(r.em)}</small><b>${esc(r.t)}</b></button>`).join('')}</div></div>`).join('');
+    const lanes=sts.map(s=>`<div class="tl-lane"><div class="tl-st" style="--sc:${SC[s]}"><i></i>${station[s]}</div><div class="tl-track" style="width:${f1(W)}px;--hr:${f1(60*K)}px">${tv.filter(r=>r.s===s).map(r=>`<button type="button" class="blk${r.est?' est':''}${isLive(r)?' live':isPast(r)?' past':''}${FAV.has(key(r))?' faved':''}" data-id="${r.i}" style="left:${f1((r.sm-a)*K+2)}px;width:${f1(Math.max(54,(r.em-r.sm)*K-4))}px;background-image:${bgPic(r)}" title="${esc(r.a+' '+r.t)}"><small>${r.a}–${r.est?'≈':''}${hm(r.em)}</small><b>${esc(r.t)}</b></button>`).join('')}</div></div>`).join('');
     const nm=(now()-at(d,0))/60000;
     const nowL=nm>=a&&nm<=b?`<div class="tl-now" style="left:${f1(LAB+(nm-a)*K)}px"></div>`:'';
     const x=nowL?LAB+(nm-a)*K-LAB-140:Math.max(0,(Math.max(a,18*60)-a)*K-20);
     h+=`<div class="tl" data-x="${Math.max(0,Math.round(x))}" data-d="${d}"><div class="tl-in" style="--lab:${LAB}px;width:${f1(LAB+W+20)}px"><div class="tl-axis">${axis}</div>${lanes}${nowL}</div></div>`;
   }
-  if(od.length)h+=`<div class="ondemand">Na vyžádání: ${od.map(r=>`<button type="button" data-id="${r.i}"><img src="${poster(r.t,r.g)}" alt="">${esc(r.t)} · ${station[r.s]} od ${r.a}</button>`).join('')}</div>`;
+  if(od.length)h+=`<div class="ondemand">Na vyžádání: ${od.map(r=>`<button type="button" data-id="${r.i}">${pic(r,'s')}${esc(r.t)} · ${station[r.s]} od ${r.a}</button>`).join('')}</div>`;
   return h;
 }
 
@@ -735,7 +758,7 @@ function renderProgram(keep){
     count+=list.length;
     const n=list.length,w=new Date(2026,11,d).getDay(),closed=!S.day&&!S.mine&&!S.q&&d<T&&T<=31&&!OPEN.has(d);
     html+=`<section class="day${closed?' closed':''}" id="den-${d}"><header class="dayhead"><div><div class="dow">${DOW[w]}${d===T?' <span class="today-tag">Dnes</span>':''}</div><h2>${d}. prosince${HOLY[d]?` <em>${HOLY[d]}</em>`:''}</h2></div><div class="dh-r"><span>${n} ${plural(n,'pořad','pořady','pořadů')}</span><a href="${epg(d)}" target="_blank" rel="noopener">Celý TV program ↗</a></div></header>`;
-    if(closed)html+=`<button type="button" class="expand" data-open="${d}">Proběhlo · ukázat ${n} ${plural(n,'pořad','pořady','pořadů')}<span class="thumbs">${list.slice(0,4).map(r=>`<img src="${poster(r.t,r.g)}" alt="">`).join('')}</span></button>`;
+    if(closed)html+=`<button type="button" class="expand" data-open="${d}">Proběhlo · ukázat ${n} ${plural(n,'pořad','pořady','pořadů')}<span class="thumbs">${list.slice(0,4).map(r=>pic(r,'s')).join('')}</span></button>`;
     else html+=S.view==='osa'?timeline(d,list):`<div class="grid">${list.map(cardHTML).join('')}</div>`;
     html+='</section>';
   }
@@ -771,11 +794,11 @@ function renderAll(){TODAY=today();countdown();renderDays();renderGenres();rende
 
 /* ── Detail ───────────────────────────────────────── */
 const dialog=$('#detail'),dinner=$('#dinner');let shown=-1;
-const relHTML=r=>`<button type="button" data-id="${r.i}"><img src="${poster(r.t,r.g)}" alt=""><span><b>${esc(r.t)}</b><small>${dayLabel(r.d)} · ${station[r.s]} · ${r.a}${r.em!=null?'–'+(r.est?'≈':'')+hm(r.em):''}</small></span>${FAV.has(key(r))?'<span class="h">♥</span>':''}</button>`;
+const relHTML=r=>`<button type="button" data-id="${r.i}">${pic(r,'s')}<span><b>${esc(r.t)}</b><small>${dayLabel(r.d)} · ${station[r.s]} · ${r.a}${r.em!=null?'–'+(r.est?'≈':'')+hm(r.em):''}</small></span>${FAV.has(key(r))?'<span class="h">♥</span>':''}</button>`;
 function show(i,keepScroll){
   const r=R[i],cs=conflicts(r),others=R.filter(x=>x.t===r.t&&x!==r).sort((a,b)=>a.d-b.d||a.sm-b.sm),live=isLive(r),fav=FAV.has(key(r)),isH=r.s==='H';
   shown=i;const top=dialog.scrollTop;
-  dinner.innerHTML=`<div class="d-hero"><img src="${poster(r.t,r.g)}" alt="Ilustrace k pořadu ${esc(r.t)}"><form method="dialog"><button class="d-close" aria-label="Zavřít"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form><div class="d-title"><span class="kicker">${station[r.s]} · ${dayLabel(r.d)}</span><h2 id="dtitle" tabindex="-1">${esc(r.t)}</h2></div></div>
+  dinner.innerHTML=`<div class="d-hero${photo(r.t)?.k==='real'?' real':''}">${photo(r.t)?.k==='real'?pic(r,'m','bg',false)+pic(r,'m','pst',false):pic(r,'l','',false)}<form method="dialog"><button class="d-close" aria-label="Zavřít"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form><div class="d-title"><span class="kicker">${station[r.s]} · ${dayLabel(r.d)}</span><h2 id="dtitle" tabindex="-1">${esc(r.t)}</h2></div></div>
   <div class="d-body"><div class="d-meta"><span class="tag"><i style="background:${SC[r.s]}"></i>${station[r.s]}</span><span class="tag">${kind[r.g]}</span>${r.g==='p'?'<span class="tag gold">Premiéra</span>':''}${live?'<span class="tag red"><span class="live-dot"></span>Právě běží</span>':isPast(r)?'<span class="tag">Odvysíláno</span>':''}</div>
   <div class="d-time">${isH?'Od '+r.a+' <small>· oba díly na vyžádání</small>':r.a+' – '+(r.est?'≈ ':'')+hm(r.em)+(r.em>=1440?' <small>(další den)</small>':'')}</div>
   ${r.est?'<p class="d-note">Konec není ověřený – je odhadnutý podle dalšího pořadu na stanici.</p>':''}
