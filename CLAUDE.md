@@ -146,3 +146,7 @@ Vzkaz do dalšího roku: `localStorage` `rok:vzkazy` = `{ rok: { t, at } }`, jen
 ## Foto 3D (`projects/foto3d.html`)
 
 Z fotky prostorová scéna pro obrazovku i Meta Quest (WebXR `immersive-vr` a `immersive-ar`). Hloubku odhaduje Depth Anything V2 small přes transformers.js (z CDN, WebGPU `fp16`, jinak WASM `q8`) přímo v prohlížeči – fotka se nikam neodesílá. Síť má vrcholy na paprscích kamery (hloubka = převrácená normovaná disparita mezi `Z_NEAR` a `zFar()`), takže z výchozího místa vypadá jako původní fotka. „Oddělit popředí“ zahodí trojúhelníky s rozdílem hloubky nad `TEAR`, za nimi je rozmazané pozadí (v režimu V pokoji skryté). Textura je `ImageBitmap` → `flipY = false` a UV bez otočení. Galerie (fotka + hloubka jako `Uint16Array`) je jen v zařízení, IndexedDB `foto3d`. `window.foto3d.processBlob/show` slouží k testům.
+
+## Vánoční TV přehled (`projects/vanocni-tv-prehled-2026.html`)
+
+Program pohádek a filmů 20.–31. 12. 2026 (pole `rows` = [den, stanice, začátek, konec, název, druh]; chybějící konec se odhadne podle dalšího pořadu stanice a ukazuje se s „≈“). Obrázky jsou kreslené SVG plakáty z motivů (`ART` název → paleta + motivy, `M` = motivy, `KIND_ART` záloha podle druhu) – **žádné fotky z filmů** (autorská práva, repo je veřejné). Nový pořad = řádek v `rows` a záznam v `ART`. Můj výběr a zvolené zobrazení jsou jen v zařízení (`localStorage` `tvprehled:v1`), export do kalendáře je .ics s připomínkou. `?cas=2026-12-24T20:50` simuluje aktuální čas (Právě běží, Dnes večer, proběhlé dny).
