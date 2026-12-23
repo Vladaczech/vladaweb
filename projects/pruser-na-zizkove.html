@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Průser na Žižkově</title>
+<meta name="description" content="Sprostá klikací adventura z žižkovského podsvětí roku 1997.">
+<meta name="theme-color" content="#0b1019">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Průser">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23142236'/%3E%3Cpath d='M32 5L47 32H17z' fill='%23e0393e' stroke='%230e121b' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='36' r='12' fill='%23f0b48c' stroke='%230e121b' stroke-width='3'/%3E%3Cpath d='M19 38q13 8 26 0-1 20-13 21-12-1-13-21z' fill='%23f4efe2' stroke='%230e121b' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='38' r='4' fill='%23e0663e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&family=Tilt+Neon&display=swap" rel="stylesheet">
+<!--
+  Průser na Žižkově: klikací adventura v duchu českých adventur z konce devadesátek. Příběh, postavy, kresby i hudba jsou vlastní.
+  Bloky: art = kresby (postavy CH, prostředí BG, předměty IT), audio = zvuky a hudba (vše syntéza), engine = scéna, chůze, řeč, inventář,
+  story = místa SCN, rozhovory, kombinace, nápověda HINTS a konce.
+  Postup jen v zařízení (localStorage `pruser:v1`). Pro testy: window.pruser.
+-->
+<style>
+:root {
+  color-scheme: dark;
+  --ink: #0e121b; --noc: #0b1019; --noc2: #162131; --noc3: #223249; --hrana: #34496a;
+  --papir: #fff6e0; --jantar: #ffb52e; --ruz: #ff4f8b; --zel: #7fe39a; --tlum: #9db0c9;
+  --f: 'Grandstander', 'Trebuchet MS', sans-serif; --neon: 'Tilt Neon', 'Grandstander', sans-serif;
+  --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
+}
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--noc); }
+body { font: 500 16px/1.35 var(--f); color: #eaf0f8; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--jantar); outline-offset: 2px; }
+svg { display: block; }
+[hidden] { display: none !important; }
+
+#app { position: fixed; inset: 0; display: flex; flex-direction: column; padding: 0 var(--sar) 0 var(--sal); }
+
+/* horní lišta */
+#hud { position: absolute; z-index: 60; top: calc(8px + var(--sat)); left: calc(10px + var(--sal)); right: calc(10px + var(--sar)); display: flex; align-items: center; gap: 8px; pointer-events: none; }
+#hud > * { pointer-events: auto; }
+#hud .sp { flex: 1; pointer-events: none; }
+.hb { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 13px; background: #101926e0; border: 3px solid var(--ink); color: #d7e2f0; }
+.hb svg { width: 24px; height: 24px; }
+.hb:hover { background: var(--noc3); }
+.hb.on { background: var(--jantar); color: var(--ink); }
+#kurv { height: 44px; display: flex; align-items: center; gap: 8px; padding: 3px 13px 0; border-radius: 13px; background: #101926e0; border: 3px solid var(--ink); font-weight: 700; font-size: 15px; white-space: nowrap; }
+#kurv b { min-width: 2ch; text-align: right; font-weight: 800; font-size: 19px; color: var(--ruz); font-variant-numeric: tabular-nums; }
+#kurv.hop b { animation: hop .3s; }
+@keyframes hop { 40% { transform: scale(1.5) rotate(-8deg); } }
+
+/* scéna */
+#stagewrap { flex: none; display: flex; justify-content: center; position: relative; background: #05080d; }
+#stage { position: relative; overflow: hidden; background: #05080d; touch-action: none; }
+#world { position: absolute; left: 0; top: 0; will-change: transform; }
+#world > * { position: absolute; left: 0; top: 0; }
+#bg { z-index: 0; }
+.ac { will-change: transform; pointer-events: none; transform-origin: 0 0; }
+.ac svg { overflow: visible; }
+.hs { z-index: 1000; border-radius: 14px; background: transparent; }
+.hs:focus-visible { outline: 3px dashed var(--jantar); outline-offset: -3px; }
+#fade { position: absolute; inset: 0; z-index: 40; background: #05080d; opacity: 0; pointer-events: none; transition: opacity .26s; }
+#fade.on { opacity: 1; }
+#vig { position: absolute; inset: 0; z-index: 20; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, #04070dbb 115%); }
+
+/* déšť */
+.rain { z-index: 950; pointer-events: none; overflow: hidden; }
+.rain i { position: absolute; left: -10%; right: -10%; top: -340px; bottom: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='340'%3E%3Cg stroke='%23b9d6f0' stroke-linecap='round'%3E%3Cpath stroke-width='2' opacity='.42' d='M40 20l-9 44M150 96l-9 44M262 30l-9 44M310 200l-9 44M96 236l-9 44M206 262l-9 44'/%3E%3Cpath stroke-width='1.300' opacity='.32' d='M88 60l-5 26M196 10l-5 26M14 168l-5 26M236 150l-5 26M160 200l-5 26M288 300l-5 26M60 300l-5 26M330 90l-5 26'/%3E%3C/g%3E%3C/svg%3E"); animation: rain .62s linear infinite; }
+@keyframes rain { from { transform: translate(34px, 0); } to { transform: translate(-34px, 340px); } }
+
+/* pohyb postav */
+.lb, .lf, .ab, .af { transform-box: view-box; }
+.walk .lb { animation: sw .5s ease-in-out infinite alternate; }
+.walk .lf { animation: sw .5s ease-in-out infinite alternate-reverse; }
+.walk .ab { animation: sw .5s ease-in-out infinite alternate-reverse; }
+.walk .af { animation: sw .5s ease-in-out infinite alternate; }
+.walk .bob { animation: bob .25s ease-in-out infinite alternate; }
+.run .lb, .run .lf, .run .ab, .run .af { animation-duration: .2s; }
+@keyframes sw { from { transform: rotate(21deg); } to { transform: rotate(-21deg); } }
+@keyframes bob { to { transform: translateY(-5px); } }
+.bre { animation: bre 3.4s ease-in-out infinite alternate; transform-origin: 0 0; }
+@keyframes bre { to { transform: scaleY(1.012); } }
+.eye { transform-box: fill-box; transform-origin: center; animation: blink 4.7s infinite; }
+@keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
+.m1 { opacity: 0; }
+.talk .m1 { animation: m1 .27s steps(1) infinite; }
+.talk .m0 { animation: m0 .27s steps(1) infinite; }
+@keyframes m1 { 0% { opacity: 1; } 55% { opacity: 0; } }
+@keyframes m0 { 0% { opacity: 0; } 55% { opacity: 1; } }
+.talk .hd { animation: hd .54s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes hd { from { transform: rotate(-1.500deg); } to { transform: rotate(2deg); } }
+.fla { transform-box: fill-box; transform-origin: 50% 100%; animation: fla .38s ease-in-out infinite alternate; }
+.fla.b { animation-duration: .27s; }
+@keyframes fla { from { transform: scale(1, .86) skewX(-4deg); } to { transform: scale(.92, 1.1) skewX(5deg); } }
+.flick { animation: flick 5.300s steps(1) infinite; }
+@keyframes flick { 0%, 100% { opacity: 1; } 61% { opacity: .25; } 63% { opacity: 1; } 65% { opacity: .35; } 66% { opacity: 1; } }
+.ring { transform-box: fill-box; transform-origin: 50% 90%; }
+.ringing .ring { animation: ring .09s linear infinite alternate; }
+@keyframes ring { from { transform: rotate(-4deg) translateY(-2px); } to { transform: rotate(4deg); } }
+.swim { animation: swim 7s ease-in-out infinite alternate; }
+@keyframes swim { to { transform: translateX(74px); } }
+.tear { animation: tear 1s linear infinite; }
+@keyframes tear { from { transform: translateY(0); opacity: 1; } to { transform: translateY(46px); opacity: 0; } }
+.zzz { animation: zzz 2.600s ease-out infinite; }
+@keyframes zzz { from { transform: translate(0, 0); opacity: 0; } 30% { opacity: 1; } to { transform: translate(22px, -46px); opacity: 0; } }
+
+/* bublina */
+#bub { position: absolute; z-index: 30; left: 0; top: 0; max-width: min(430px, calc(100% - 20px)); padding: 11px 17px 8px; border-radius: 20px; background: var(--papir); color: var(--ink); border: 3px solid var(--ink); font-weight: 700; font-size: 18px; line-height: 1.25; text-align: center; pointer-events: none; text-wrap: balance; box-shadow: 0 5px 0 #0e121b66; }
+#bub::after { content: ''; position: absolute; left: var(--tx, 50%); bottom: -14px; width: 20px; height: 14px; margin-left: -10px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 40% 100%); }
+#bub::before { content: ''; position: absolute; z-index: 1; left: var(--tx, 50%); bottom: -7px; width: 13px; height: 10px; margin-left: -6.500px; background: var(--papir); clip-path: polygon(0 0, 100% 0, 40% 100%); }
+#bub.th { background: #dfe9f5; border-style: dashed; }
+#bub.th::before { background: #dfe9f5; }
+#bub.nob::after, #bub.nob::before { display: none; }
+#bub.tel { background: #ffe9a8; font-style: italic; }
+#bub.tel::before { background: #ffe9a8; }
+#bub.jat { background: #f2a096; }
+#bub.jat::before { background: #f2a096; }
+
+/* volba akce */
+#coin { position: absolute; z-index: 35; left: 0; top: 0; display: flex; flex-direction: column; align-items: stretch; background: var(--noc2); border: 3px solid var(--ink); border-radius: 17px; padding: 7px; gap: 7px; box-shadow: 0 6px 0 #0e121b77; }
+#coin .nm { font-weight: 800; text-align: center; font-size: 15px; padding: 3px 8px 0; color: var(--jantar); }
+#coin .rw { display: flex; gap: 7px; justify-content: center; }
+#coin button { min-height: 46px; padding: 3px 13px 0; border-radius: 12px; background: var(--noc3); display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; white-space: nowrap; }
+#coin button svg { width: 23px; height: 23px; margin-top: -3px; }
+#coin button:hover { background: var(--jantar); color: var(--ink); }
+#lab { position: absolute; z-index: 25; left: 0; top: 0; pointer-events: none; background: #0e121bdd; padding: 4px 10px 1px; border-radius: 9px; font-weight: 700; font-size: 14px; white-space: nowrap; }
+.pin { position: absolute; z-index: 24; pointer-events: none; transform: translate(-50%, -50%); background: var(--jantar); color: var(--ink); padding: 4px 9px 1px; border-radius: 9px; font-weight: 800; font-size: 12.500px; white-space: nowrap; border: 2px solid var(--ink); animation: pin .22s; }
+.pin.ex { background: var(--zel); }
+@keyframes pin { from { transform: translate(-50%, -50%) scale(.3); opacity: 0; } }
+
+/* spodní panel */
+#panel { flex: 1; min-height: 0; position: relative; background: var(--noc2); border-top: 4px solid var(--ink); padding: 8px 12px calc(8px + var(--sab)); display: flex; align-items: center; gap: 14px; }
+#stat { flex: 0 1 270px; min-width: 150px; font-size: 14.500px; line-height: 1.25; color: var(--tlum); font-weight: 500; }
+#stat b { display: block; color: #fff; font-weight: 800; font-size: 16px; }
+#inv { flex: 1; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; align-items: center; height: 100%; padding: 2px; }
+#inv::-webkit-scrollbar { display: none; }
+.it { flex: none; width: 62px; height: 62px; border-radius: 15px; background: var(--noc3); border: 3px solid var(--ink); display: grid; place-items: center; position: relative; }
+.it svg { width: 48px; height: 48px; pointer-events: none; }
+.it:hover { background: #2c405e; }
+.it.on { background: var(--jantar); transform: translateY(-3px); box-shadow: 0 4px 0 var(--ink); }
+.it.new { animation: pop .5s; }
+@keyframes pop { 0% { transform: scale(.2) rotate(-30deg); } 60% { transform: scale(1.25) rotate(8deg); } }
+.empty { color: #6d82a0; font-size: 14.500px; }
+#toast { position: absolute; z-index: 45; left: 50%; bottom: 16px; transform: translate(-50%, 0); display: flex; align-items: center; gap: 10px; background: var(--jantar); color: var(--ink); border: 3px solid var(--ink); border-radius: 15px; padding: 5px 16px 5px 9px; font-weight: 800; white-space: nowrap; box-shadow: 0 5px 0 #0e121b77; animation: tin .3s; pointer-events: none; }
+#toast svg { width: 38px; height: 38px; }
+@keyframes tin { from { transform: translate(-50%, 30px) scale(.7); opacity: 0; } }
+
+/* rozhovor */
+#dlg { position: absolute; z-index: 50; left: 0; right: 0; bottom: 0; min-height: 100%; background: var(--noc2); border-top: 4px solid var(--ink); margin-top: -4px; padding: 9px 12px calc(9px + var(--sab)); display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+#dlg button { text-align: left; padding: 9px 14px 6px; min-height: 42px; border-radius: 12px; background: var(--noc3); font-weight: 700; font-size: 16px; line-height: 1.22; width: 100%; max-width: 900px; margin: 0 auto; border: 2px solid transparent; }
+#dlg button:hover, #dlg button:focus-visible { background: #2f4667; border-color: var(--jantar); }
+#dlg button.seen { color: #8ea3bf; font-weight: 500; }
+#duel { width: 100%; max-width: 900px; margin: 0 auto 2px; display: flex; gap: 14px; font-weight: 800; font-size: 14px; }
+#duel div { flex: 1; } #duel div:last-child { text-align: right; }
+#duel i { display: block; height: 11px; border-radius: 6px; background: var(--ink); overflow: hidden; margin-top: 2px; }
+#duel u { display: block; height: 100%; border-radius: 6px; background: var(--zel); transition: width .4s; }
+#urz { width: 100%; max-width: 900px; margin: 0 auto; color: var(--jantar); font-weight: 800; font-size: 17px; line-height: 1.2; }
+#duel div:last-child u { background: var(--ruz); margin-left: auto; }
+
+/* překryvy */
+.ov { position: absolute; inset: 0; z-index: 80; background: #05080dd9; display: grid; place-items: center; padding: calc(14px + var(--sat)) 14px calc(14px + var(--sab)); overflow: auto; }
+.card { width: min(440px, 100%); background: var(--noc2); border: 4px solid var(--ink); border-radius: 24px; padding: 20px 20px 18px; box-shadow: 0 10px 0 #0009; }
+.card h2 { font: 400 29px/1.1 var(--neon); color: var(--jantar); margin-bottom: 12px; }
+.card p { margin-bottom: 12px; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 50px; padding: 4px 18px 0; border-radius: 15px; background: var(--jantar); color: var(--ink); font-weight: 800; font-size: 18px; border: 3px solid var(--ink); text-decoration: none; }
+.btn:hover { filter: brightness(1.1); }
+.btn.b2 { background: var(--noc3); color: #eaf0f8; }
+.btn + .btn { margin-top: 9px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; width: 100%; text-align: left; font-weight: 700; border-bottom: 2px solid #0e121b66; }
+.row:last-of-type { border: 0; margin-bottom: 12px; }
+.row small { display: block; font-weight: 500; color: var(--tlum); font-size: 13px; }
+.sw { flex: none; width: 52px; height: 30px; border-radius: 15px; background: var(--ink); position: relative; transition: background .15s; }
+.sw::after { content: ''; position: absolute; width: 22px; height: 22px; border-radius: 50%; left: 4px; top: 4px; background: #7f93ad; transition: .15s; }
+[aria-checked=true] .sw { background: var(--zel); } [aria-checked=true] .sw::after { left: 26px; background: var(--ink); }
+
+/* titul */
+#title { position: absolute; inset: 0; z-index: 90; overflow: hidden; background: #0c1420; }
+#title > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#title .mn { position: absolute; z-index: 3; left: max(6vw, calc(18px + var(--sal))); bottom: calc(max(5vh, 18px) + var(--sab)); width: min(330px, calc(100vw - 36px)); }
+#title h1 { font: 400 clamp(46px, min(12.500vw, 18vh), 120px)/1.08 var(--neon); color: #ffe3ee; text-shadow: 0 0 6px #ff4f8b, 0 0 18px #ff4f8b, 0 0 46px #ff2f77; position: absolute; z-index: 3; left: max(6vw, calc(18px + var(--sal))); top: calc(max(6vh, 58px) + var(--sat)); }
+#title h1 span { display: block; } #title h1 span + span { color: #e2fff0; text-shadow: 0 0 6px #45d884, 0 0 18px #2fc772, 0 0 46px #19a95a; }
+#title .sub { position: absolute; z-index: 3; left: max(6vw, calc(18px + var(--sal))); font-weight: 700; font-size: clamp(15px, 2.300vh, 20px); color: #ffd58a; max-width: min(430px, 88vw); }
+#title .warn { font-size: 13.500px; color: #c3d1e3; margin-top: 9px; padding: 7px 11px 4px; border-radius: 12px; background: #0b1019c4; }
+#title .bk { position: absolute; z-index: 4; top: calc(9px + var(--sat)); left: max(6vw - 12px, calc(8px + var(--sal))); padding: 9px 12px; font-weight: 700; font-size: 14.500px; text-decoration: none; color: #b8c8dc; }
+@media (max-height: 480px) { #title .mn { left: auto; right: calc(26px + var(--sar)); width: 270px; } #title .mn .btn { min-height: 44px; font-size: 16px; } }
+
+/* monitor */
+.crt { width: min(680px, 100%); background: #c9bfa4; border: 5px solid var(--ink); border-radius: 26px; padding: 20px 20px 34px; position: relative; }
+.crt pre { background: #03140a; color: #63f58d; border: 5px solid var(--ink); border-radius: 18px; font: 700 clamp(11.500px, 2.900vw, 16.500px)/1.5 ui-monospace, Menlo, Consolas, monospace; padding: 16px; white-space: pre-wrap; min-height: min(330px, 52vh); text-shadow: 0 0 7px #2fd06a99; user-select: text; }
+.crt::after { content: 'MIKROTRON 486'; position: absolute; left: 26px; bottom: 9px; font-weight: 800; font-size: 12px; color: #6b624b; }
+.crt .btn { width: auto; min-height: 44px; font-size: 16px; margin: 12px 0 -8px auto; }
+
+/* zámek */
+.kp { width: min(290px, 100%); background: #39424f; border: 5px solid var(--ink); border-radius: 24px; padding: 18px; }
+.kp output { display: block; background: #220a0a; color: #ff5b4a; border: 4px solid var(--ink); border-radius: 12px; font: 700 38px/1 ui-monospace, Menlo, monospace; letter-spacing: 12px; text-align: center; padding: 11px 0 11px 12px; margin-bottom: 14px; min-height: 68px; }
+.kp output.ok { color: #6df08e; background: #06200e; }
+.kp .g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.kp .g button { height: 56px; border-radius: 13px; background: #d8dde4; color: var(--ink); font-weight: 800; font-size: 24px; border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); padding-top: 4px; }
+.kp .g button:active { transform: translateY(3px); box-shadow: none; }
+.kp .g button.r { background: #e2604e; font-size: 17px; }
+
+/* noviny */
+.nov { width: min(720px, 100%); background: #efe6cf; color: #1b1712; border: 4px solid var(--ink); padding: 18px clamp(14px, 4vw, 30px) 20px; font-family: Georgia, 'Times New Roman', serif; transform: rotate(-1deg); animation: nov .7s cubic-bezier(.2, .8, .3, 1); margin: auto; }
+@keyframes nov { from { transform: rotate(700deg) scale(.05); } }
+.nov .tit { font: 900 clamp(26px, 7vw, 50px)/1 Georgia, serif; text-align: center; border-bottom: 5px double #1b1712; padding-bottom: 8px; letter-spacing: -.02em; }
+.nov .dt { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-bottom: 1px solid #1b1712; margin-bottom: 12px; }
+.nov h2 { font: 900 clamp(24px, 5.600vw, 42px)/1.03 Georgia, serif; margin-bottom: 12px; text-wrap: balance; }
+.nov .ph { border: 3px solid #1b1712; margin-bottom: 12px; filter: grayscale(1) contrast(1.15); }
+.nov .ph svg { width: 100%; height: auto; }
+.nov p { font-size: 16.500px; line-height: 1.42; margin-bottom: 10px; }
+.nov .btn { font-family: var(--f); }
+.nov .st { font: 700 14.500px/1.4 var(--f); border-top: 3px solid #1b1712; padding-top: 10px; margin: 14px 0 12px; }
+
+@media (max-width: 700px) and (orientation: portrait) {
+  #panel { flex-direction: column; align-items: stretch; gap: 10px; padding-top: 12px; }
+  #stat { flex: none; min-height: 58px; }
+  #inv { flex-wrap: wrap; align-content: flex-start; overflow: hidden auto; }
+  #dlg { justify-content: flex-start; padding-top: 12px; gap: 8px; }
+  #bub { font-size: 16.500px; padding: 9px 14px 6px; }
+}
+@media (max-height: 480px) {
+  #panel { padding-top: 5px; padding-bottom: calc(5px + var(--sab)); }
+  .it { width: 50px; height: 50px; border-radius: 12px; } .it svg { width: 38px; height: 38px; }
+  #stat { flex-basis: 190px; font-size: 12.500px; } #stat b { font-size: 14px; }
+  #bub { font-size: 15.500px; padding: 7px 13px 4px; }
+  #duel { font-size: 12px; } #duel i { height: 7px; margin: 0; } #urz { font-size: 14.500px; }
+  #dlg { gap: 4px; padding-top: 6px; } #dlg button { min-height: 36px; font-size: 14.500px; padding: 6px 12px 3px; }
+}
+@media (prefers-reduced-motion: reduce) { .flick, .rain i, .eye, .bre, .nov, .zzz { animation: none; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <button class="hb" id="b-menu" aria-label="Nabídka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></svg></button>
+    <div id="kurv" title="Kolik sprostých slov už zaznělo"><span>Kurvometr</span><b>0</b></div>
+    <span class="sp"></span>
+    <button class="hb" id="b-show" aria-label="Ukázat, na co jde klepnout" title="Na co jde klepnout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M10.500 8v5M8 10.500h5"/></svg></button>
+    <button class="hb" id="b-hint" aria-label="Zeptat se jater na radu" title="Rada od jater"><svg viewBox="0 0 24 24"><path d="M2.500 9.500C3 5.500 7 4 12 4.500s9.500 1 9.500 4.500c0 4-4 4.500-6.500 6.500s-4 4.500-7.500 4c-4-.5-5.500-5.500-5-10z" fill="#b8473f" stroke="#0e121b" stroke-width="1.600"/><circle cx="8.500" cy="10" r="1.300" fill="#0e121b"/><circle cx="13.500" cy="10" r="1.300" fill="#0e121b"/><path d="M8.500 14q2.500-1.800 5-.3" fill="none" stroke="#0e121b" stroke-width="1.500" stroke-linecap="round"/></svg></button>
+  </div>
+  <div id="stagewrap"><div id="stage">
+    <div id="world"></div><div id="vig"></div>
+    <div id="lab" hidden></div><div id="bub" hidden role="status" aria-live="polite"></div><div id="coin" hidden></div><div id="toast" hidden></div>
+    <div id="fade"></div>
+  </div></div>
+  <div id="panel"><div id="stat"></div><div id="inv"></div><div id="dlg" hidden></div></div>
+  <div id="ov" class="ov" hidden></div>
+  <div id="title"></div>
+</div>
+<svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<script id="art">
+'use strict';
+/* ── Kreslicí pomůcky ─────────────────────────────── */
+const O = '#0e121b';
+const P = (d, f, w = 4, x = '') => `<path d="${d}" fill="${f}" stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`;
+const F = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`;
+const L = (d, c = O, w = 4, x = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`;
+const E = (cx, cy, rx, ry, f, w = 4, x = '') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${w ? `stroke="${O}" stroke-width="${w}"` : ''} ${x}/>`;
+const R = (x, y, w, h, f, s = 4, r = 0, k = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${s ? `stroke="${O}" stroke-width="${s}"` : ''} stroke-linejoin="round" ${k}/>`;
+const T = (x, y, t, s, f, k = '') => `<text x="${x}" y="${y}" font-size="${s}" fill="${f}" text-anchor="middle" font-family="Grandstander, sans-serif" font-weight="800" ${k}>${t}</text>`;
+const N = (x, y, t, s, f, k = '') => `<text x="${x}" y="${y}" font-size="${s}" fill="${f}" text-anchor="middle" font-family="Tilt Neon, Grandstander, sans-serif" ${k}>${t}</text>`;
+const GL = (cx, cy, rx, ry, id, o = 1) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#g-${id})" opacity="${o}"/>`;
+const rg = (id, c) => `<radialGradient id="g-${id}"><stop offset="0" stop-color="${c}" stop-opacity=".85"/><stop offset=".45" stop-color="${c}" stop-opacity=".28"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+const lg = (id, a, b, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const DEFS = [['ruz', '#ff4f8b'], ['zel', '#39e07f'], ['jan', '#ffb040'], ['mod', '#58a8ff'], ['bil', '#fff2cf'], ['cer', '#000000'], ['ohe', '#ff7a1f'], ['tyr', '#2fe0d0']].map(a => rg(...a)).join('')
+  + lg('l-sky', '#070f1c', '#2c4d69') + lg('l-tma', '#00000000', '#000000cc') + lg('l-tmah', '#000000c8', '#00000000') + lg('l-dre', '#7a4a2a', '#4e2c19') + lg('l-pap', '#fff', '#ddd')
+  + lg('l-sil', '#2a3646', '#121a27') + lg('l-kuz', '#fff2cf66', '#fff2cf00') + lg('l-akv', '#4fd0e0', '#17608a');
+const mix = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const eye = (x, y, r = 8, px = 2, lid = '') => `<g class="eye">${E(x, y, r, r * 1.12, '#fff', 3)}<circle cx="${x + px}" cy="${y + 1}" r="${r * .45}" fill="${O}"/>${lid ? P(`M${x - r - 1} ${y - 1}a${r + 1} ${r * 1.15 + 1} 0 0 1 ${2 * r + 2} 0z`, lid, 3) : ''}</g>`;
+const mouth = (x, y, w = 11, h = 8, zub = 1) => `<g class="m1">${E(x, y, w, h, '#5a1420', 3)}${zub ? F(`M${x - w * .7} ${y - h * .55}q${w * .7} ${-h * .5} ${w * 1.4} 0v${h * .35}h${-w * 1.4}z`, '#fff8e0') : ''}${E(x, y + h * .55, w * .5, h * .32, '#d8606a', 0)}</g>`;
+const org = (x, y) => `style="transform-origin:${x}px ${y}px"`;
+const stin = (rx = 64, x = 0) => `<ellipse cx="${x}" cy="0" rx="${rx}" ry="11" fill="#000" opacity=".38"/>`;
+
+/* sádrový trpaslík, počátek dole uprostřed, výška zhruba 100 */
+const TRP = (kab = '#3b78c4', cep = '#d8362f', x = '') => `<g ${x}>${P('M-20 -4h16v-12h-15zM4 -4h16l-1 -12h-15z', '#5a3a22', 3)}${P('M-24 -14Q-30 -52 0 -56 30 -52 24 -14z', kab, 3)}${P('M-24 -26h48v8h-48z', '#2a1a10', 3)}${R(-6, -28, 12, 12, '#ffd24a', 2.5, 2)}${P('M-23 -44q-14 8 -11 20l8 2 6 -14zM23 -44q14 8 11 20l-8 2 -6 -14z', kab, 3)}${E(0, -62, 18, 15, '#f3b98f', 3)}${P('M-19 -60Q-20 -28 0 -26 20 -28 19 -60 10 -50 0 -51 -10 -50 -19 -60z', '#f7f2e4', 3)}${P('M-22 -68Q0 -80 22 -68 14 -92 4 -106 -14 -96 -22 -68z', cep, 3)}${E(0, -58, 6, 5, '#e87f5c', 2.5)}<circle cx="-7" cy="-65" r="2.400" fill="${O}"/><circle cx="7" cy="-65" r="2.400" fill="${O}"/></g>`;
+
+/* ── Postavy: vb = výřez, hd = výška hlavy pro bublinu, počátek u nohou ── */
+const CH = {
+  skv: { vb: [-100, -335, 200, 350], hd: -322, svg: () => `${stin(58, 2)}<g class="bob"><g class="bre">
+    <g class="ab" ${org(-34, -204)}>${P('M-46 -208Q-64 -160 -58 -118l20 3Q-32 -160 -24 -196z', '#4a2a17')}${E(-49, -108, 12, 13, '#e3a57e')}</g>
+    <g class="lb" ${org(-16, -118)}>${P('M-34 -124L-32 -24h27L4 -124z', '#28405f')}${P('M-32 -30h27v14h-27z', '#efece0', 3)}${P('M-35 -17h31q19 2 20 17h-51z', '#2a1a12')}</g>
+    <g class="lf" ${org(16, -118)}>${P('M-10 -124L0 -24h28L40 -124z', '#36587f')}${P('M0 -30h28v14h-28z', '#fffdf2', 3)}${L('M1 -24h26', '#c9403a', 3)}${P('M-3 -17h32q20 2 21 17h-53z', '#3b2519')}</g>
+    ${P('M-44 -212Q-66 -156 -54 -106 0 -88 56 -106 70 -160 42 -212 0 -228 -44 -212z', '#7a4525')}
+    ${P('M-10 -219Q-4 -160 2 -99 30 -97 44 -104 52 -160 28 -217z', '#dcd3b4')}
+    ${F('M14 -128q8 -7 14 0t-3 10q-11 1 -11 -10z', '#b98a3a', 'opacity=".75"')}
+    ${P('M10 -217l12 0 -1 14 9 52 -13 14 -12 -16 6 -50z', '#a22b2b', 3)}${L('M13 -190l14 7M12 -172l16 7', '#e4b04a', 3)}
+    ${P('M-14 -221l-18 9 20 44 14 -28zM30 -219l16 9 -8 42 -12 -28z', '#5a3019', 3)}
+    ${L('M-34 -140l22 6M-47 -106q4 -30 -2 -50', O, 3)}
+    <g class="hd">${P('M-14 -232h34v24q-18 12 -34 0z', '#d4936c')}
+      ${P('M-38 -268Q-42 -312 4 -314 50 -314 46 -262 48 -222 14 -216 -30 -214 -38 -268z', '#e8ad86')}
+      ${F('M-24 -230q16 14 40 13 26 -4 30 -30 -10 10 -34 9t-36 -4z', '#7d6a5e', 'opacity=".45"')}
+      ${E(-36, -262, 9, 13, '#e0a079')}${L('M-39 -266q6 3 3 9', O, 2.5)}
+      ${P('M-42 -262Q-54 -318 -6 -326 40 -332 48 -290 30 -304 8 -300 -14 -298 -22 -286l-4 24 -8 6z', '#3a2a1c')}
+      ${L('M-20 -318Q10 -322 40 -302M-30 -310Q0 -314 24 -302', '#6b5138', 2.5)}
+      ${eye(12, -272, 9, 3, '#d4936c')}${eye(36, -272, 8, 3, '#d4936c')}
+      ${L('M4 -259q8 6 16 1M30 -258q7 4 13 0', '#a86a4c', 3)}
+      ${L('M0 -290q10 -7 21 -1M30 -292q8 -4 15 2', '#2b1d12', 6)}
+      ${P('M22 -270Q46 -266 42 -250 34 -240 20 -248z', '#e2664f')}${E(37, -256, 3.5, 3, '#f7a38c', 0)}
+      <g class="m0">${L('M12 -228q10 5 22 0', O, 3.5)}</g>${mouth(24, -228, 11, 8)}
+      ${P('M-2 -234Q6 -250 26 -246 46 -250 48 -234 38 -238 26 -237 10 -236 -2 -234z', '#3a2a1c')}
+    </g>
+    <g class="af" ${org(34, -202)}>${P('M24 -206Q14 -160 16 -116l23 2Q46 -160 48 -198z', '#8a5230')}${P('M14 -126h27v13h-27z', '#5a3019', 3)}${E(28, -103, 13, 14, '#e8ad86')}${P('M36 -102l22 -7', '#fff', 0)}${L('M37 -101l17 -4', '#fff', 5)}${L('M55 -106l3 -1', '#ff7a2f', 5)}</g>
+  </g></g>` },
+
+  ink: { vb: [-90, -315, 180, 330], hd: -300, svg: () => `${stin(56)}<g class="bre">
+    ${P('M-30 -22h28v22h-34q-2 -12 6 -22zM6 -22h28q8 10 6 22h-34z', '#4c3b2c')}
+    ${P('M-40 -196Q-64 -90 -52 -16q50 12 104 0Q64 -100 40 -196 0 -214 -40 -196z', '#5d6a4b')}
+    ${P('M-12 -202L0 -30 16 -202z', '#e9e2cb', 3)}${P('M-5 -196h13l-3 12 7 44 -10 12 -10 -12 6 -44z', '#2f5fa0', 3)}
+    ${P('M-46 -120h26v22h-26zM22 -92h26v24h-26z', '#8b6f45', 3, 'transform="rotate(-4)"')}${L('M-44 -122l3 5m7 -6l3 5m7 -5l2 5', '#ddd', 2)}
+    ${L('M-52 -86h106', '#c9b27a', 7)}${L('M-52 -86h106', O, 1.5)}
+    <g class="hd">${P('M-34 -246Q-36 -286 2 -286 38 -286 36 -244 34 -204 0 -200 -32 -204 -34 -246z', '#d9a37e')}
+      ${P('M-37 -240Q-46 -168 2 -152 46 -166 39 -240 26 -222 2 -224 -24 -222 -37 -240z', '#c9c7bd')}${L('M-18 -200q4 20 12 30M20 -204q-2 18 -8 30M0 -196v28', '#9a988e', 3)}
+      ${P('M-39 -252Q-44 -300 2 -302 46 -300 41 -252 0 -266 -39 -252z', '#9c3f3a')}${P('M-42 -250Q0 -268 44 -250l0 -14Q0 -282 -42 -264z', '#b9524a')}
+      ${eye(-13, -242, 8, 2)}${eye(14, -242, 8, 2)}${L('M-24 -243a11 11 0 1 0 22 0 11 11 0 1 0 -22 0M3 -243a11 11 0 1 0 22 0 11 11 0 1 0 -22 0M-2 -244h5', '#d7b45a', 3)}
+      ${P('M-4 -238q14 4 10 14 -8 6 -16 0z', '#e0805e', 3)}<g class="m0">${L('M-8 -210q9 5 19 0', O, 3)}</g>${mouth(2, -209, 10, 7, 0)}
+    </g>
+    ${P('M-42 -192Q-70 -150 -40 -120l58 -10 -2 -18 -44 2 8 -30z', '#6b7a57')}${P('M40 -192Q74 -150 52 -112l-34 -6 2 -18 16 -4 -6 -40z', '#6b7a57')}${E(22, -138, 13, 10, '#d9a37e', 3)}${E(24, -124, 13, 9, '#d9a37e', 3)}</g>` },
+
+  kre: { vb: [-135, -355, 270, 370], hd: -345, svg: () => `${stin(96)}<g class="bob"><g class="bre">
+    <g class="lb" ${org(-34, -120)}>${P('M-78 -130L-66 -18h52L2 -130z', '#4b2c86')}${P('M-70 -18h54q8 4 8 18h-68q-2 -12 6 -18z', '#f2f2f2')}${L('M-60 -9l12 -7M-46 -8l12 -8', '#e0393e', 4)}</g>
+    <g class="lf" ${org(34, -120)}>${P('M-2 -130L14 -18h52L78 -130z', '#5a37a0')}${P('M16 -18h54q8 6 6 18h-68q0 -14 8 -18z', '#fff')}${L('M26 -9l12 -7M40 -8l12 -8', '#e0393e', 4)}${L('M70 -128L58 -20', '#19c7b8', 6)}</g>
+    ${P('M-92 -276Q-126 -200 -92 -112q92 18 184 0Q126 -200 92 -276 0 -306 -92 -276z', '#5a37a0')}
+    ${P('M-104 -222L-52 -262 -10 -218 34 -262 104 -224 108 -188 36 -224 -8 -178 -54 -224 -108 -186z', '#19c7b8')}${P('M-108 -186L-54 -224 -8 -178 36 -224 108 -188 106 -168 36 -202 -8 -156 -54 -202 -107 -166z', '#ff4f8b')}
+    ${L('M0 -286V-108', '#e9e9e9', 4)}${P('M-34 -290q34 18 68 0l4 14q-38 20 -76 0z', '#3c2473')}
+    ${L('M-24 -282q24 26 48 0', '#ffcf3a', 6)}
+    <g class="hd">${P('M-36 -304Q-42 -346 0 -348 42 -346 36 -304 34 -276 0 -274 -34 -276 -36 -304z', '#dc9c78')}${F('M-34 -300q6 22 34 24 28 -2 34 -24 -8 12 -34 12t-34 -12z', '#6b5a52', 'opacity=".4"')}
+      ${P('M-37 -318Q-40 -350 0 -352 40 -350 37 -318 30 -332 0 -332 -30 -332 -37 -318z', '#2c2018')}${E(-38, -310, 7, 10, '#dc9c78', 3)}${E(38, -310, 7, 10, '#dc9c78', 3)}
+      ${L('M-24 -322q24 9 48 0', '#2c2018', 8)}${eye(-12, -311, 6, 1)}${eye(12, -311, 6, 1)}${P('M-9 -306q9 -5 18 0 4 11 -9 11t-9 -11z', '#c9805e', 3)}${L('M-5 -302l9 6', '#a8543f', 2.5)}
+      <g class="m0">${L('M-12 -286q12 -5 24 0', O, 4)}</g>${mouth(0, -286, 12, 7)}</g>
+    ${P('M-94 -268Q-140 -200 -96 -156l92 -14 -4 -34 -62 2 8 -38z', '#6c46b8')}${P('M94 -268Q140 -200 98 -150l-104 -8 2 -34 72 -2 -8 -40z', '#6c46b8')}
+    ${E(4, -180, 20, 17, '#dc9c78')}${E(-20, -170, 18, 16, '#dc9c78')}
+    <g class="pop">${P('M-6 -204h56l-7 22h-42z', '#9fd0dc', 3)}${L('M4 -202l6 18M34 -202l-4 18', '#e7fbff', 3)}${F('M34 -205l14 0 -4 15q-9 2 -10 -15z', '#b3222a')}</g>
+  </g></g>` },
+
+  bed: { vb: [-110, -330, 220, 340], hd: -318, svg: () => `<g class="bre">
+    ${P('M-66 -214Q-92 -130 -78 -20h156Q92 -130 66 -214 0 -238 -66 -214z', '#c8d0d8')}${L('M-50 -214v190M-26 -222v200M26 -222v200M50 -214v190', '#7f93ad', 4)}
+    ${P('M-46 -196h92l12 176h-116z', '#f2ead4')}${F('M-20 -120q14 -12 24 2t-14 16q-16 -2 -10 -18zM24 -80q10 -6 14 4t-10 8z', '#b98a3a', 'opacity=".5"')}
+    ${P('M-70 -210Q-106 -160 -84 -100l26 -6 -6 -40 18 -40z', '#e8ad86')}${P('M70 -210Q106 -160 88 -100l-28 -6 6 -40 -18 -40z', '#e8ad86')}${T(80, -140, 'MÁMA', 13, '#2f4f86', 'transform="rotate(-70 80 -140)"')}
+    ${P('M34 -224l34 6 6 74 -26 2 -8 -50z', '#e0573e', 3)}${L('M42 -206l26 3M46 -176l26 0', '#fff', 4)}
+    <g class="hd">${P('M-46 -266Q-50 -316 0 -318 50 -316 46 -266 44 -210 0 -206 -44 -210 -46 -266z', '#eab38d')}${E(-47, -264, 9, 12, '#eab38d', 3)}${E(47, -264, 9, 12, '#eab38d', 3)}
+      ${P('M-47 -258Q-52 -190 0 -178 52 -190 47 -258 30 -236 0 -238 -30 -236 -47 -258z', '#c4662c')}${L('M-26 -214q4 14 14 22M26 -214q-4 14 -14 22M0 -206v18', '#8c421a', 3)}
+      ${L('M-16 -304q14 -6 26 -2', '#fff', 5, 'opacity=".55"')}${L('M-30 -282q10 -8 22 -3M8 -285q12 -5 22 3', '#a24f1e', 7)}${eye(-17, -270, 8, -1)}${eye(17, -270, 8, -1)}
+      ${P('M-14 -258q14 -12 28 0 4 16 -14 16t-14 -16z', '#e0745a')}<g class="m0">${L('M-14 -222q14 -7 28 0', O, 4)}</g>${mouth(0, -221, 13, 8)}</g>
+    ${P('M-84 -104l28 -4 50 22 -6 18 -64 -12z', '#e8ad86')}${P('M88 -104l-28 -4 -44 20 6 20 58 -12z', '#e8ad86')}${P('M-16 -104h32l-3 44h-26z', '#cfe9f2dd', 3)}${P('M-22 -92q22 -18 44 2l-4 22 -36 0z', '#e8ad86', 3)}</g>` },
+
+  jol: { vb: [-105, -345, 210, 355], hd: -330, svg: () => `<g class="bre">
+    ${P('M-46 -206Q-66 -120 -52 -20h104Q66 -120 46 -206 0 -226 -46 -206z', '#e0a040')}${mix(22, i => E(-38 + (i * 37) % 80, -196 + (i * 53) % 170, 6, 4.5, i % 3 ? '#5a3312' : '#2a1808', 0, `transform="rotate(${i * 40} ${-38 + (i * 37) % 80} ${-196 + (i * 53) % 170})"`))}
+    ${P('M-20 -216L0 -180 20 -216z', '#eab594', 3)}${P('M-26 -220l-10 16 22 26 14 -20zM26 -220l10 16 -22 26 -14 -20z', '#f0b858', 3)}
+    ${P('M-78 -250Q-96 -330 -30 -338 0 -352 34 -338 98 -326 80 -246 96 -196 58 -188 46 -230 0 -234 -46 -230 -58 -188 -98 -196 -78 -250z', '#f3d06a')}${L('M-70 -240q-14 14 -2 28M-60 -300q-14 14 -4 30M72 -240q12 14 2 28M58 -304q14 12 6 30M-30 -326q8 8 0 18M20 -330q10 8 2 18', '#c4932a', 4)}
+    <g class="hd">${P('M-34 -262Q-38 -304 0 -306 38 -304 34 -262 30 -216 0 -212 -30 -216 -34 -262z', '#f0bd9a')}${P('M-40 -270Q-40 -318 2 -316 44 -314 40 -268 26 -296 -4 -292 -30 -290 -40 -270z', '#f7dc85')}
+      ${eye(-14, -262, 8, 2, '#58b0e6')}${eye(15, -262, 8, 2, '#58b0e6')}${L('M-26 -266l-7 -5M27 -266l7 -5', O, 3)}${L('M-24 -280q9 -7 18 -2M7 -282q10 -5 18 2', '#7a4a1c', 3.5)}
+      ${L('M-2 -256q8 8 0 11', '#b3765a', 3)}${E(-24, -246, 7, 4, '#f08a8a', 0)}${E(25, -246, 7, 4, '#f08a8a', 0)}<g class="m0">${P('M-12 -231q6 -7 13 -3 7 -4 13 3 -13 10 -26 0z', '#d8243c', 3)}</g>${mouth(1, -230, 12, 9)}
+      ${L('M-36 -240a10 10 0 1 0 .1 0M36 -240a10 10 0 1 0 .1 0', '#ffcf3a', 4)}</g>
+    ${P('M-48 -200Q-88 -140 -56 -92l62 -2 0 -22 -38 -2 8 -50z', '#e0a040')}${P('M48 -200Q92 -140 56 -84l-52 -2 0 -22 30 -6 -10 -52z', '#e0a040')}${E(8, -104, 14, 11, '#f0bd9a', 3)}${E(-6, -94, 14, 10, '#f0bd9a', 3)}${L('M14 -106l20 -12', '#fff', 5)}${L('M35 -119l3 -2', '#ff7a2f', 5)}</g>` },
+
+  ota: { vb: [-90, -345, 180, 355], hd: -330, svg: () => `<g class="bre">
+    ${P('M-36 -206Q-50 -120 -44 -20h88Q50 -120 36 -206 0 -222 -36 -206z', '#e8e4d2')}${P('M-36 -206Q-50 -120 -44 -20h36L-8 -140 -20 -212zM36 -206Q50 -120 44 -20h-36L8 -140 20 -212z', '#6d5a3a')}${L('M-38 -120q16 12 28 0M14 -96q14 10 28 0', '#ffcf3a', 3.5)}${E(-24, -106, 8, 8, '#ffe08a', 3)}${E(30, -82, 7, 7, '#ffe08a', 3)}
+    ${P('M0 -204l-18 -9v18zM0 -204l18 -9v18z', '#2e7a53', 3)}
+    <g class="hd">${P('M-12 -226h24v20h-24z', '#d9a47f', 3)}${P('M-30 -262Q-36 -324 0 -326 36 -324 30 -262 26 -216 0 -210 -26 -216 -30 -262z', '#e9b793')}${E(-33, -262, 8, 13, '#e9b793', 3)}${E(33, -262, 8, 13, '#e9b793', 3)}
+      ${L('M-28 -300Q0 -334 34 -300M-30 -294Q0 -324 34 -292M-28 -306Q2 -340 30 -308', '#5c4630', 4)}
+      ${E(-19, -266, 23, 23, '#dff3f8', 5)}${E(21, -266, 23, 23, '#dff3f8', 5)}${L('M4 -266h-6', O, 5)}<g class="eye"><circle cx="-14" cy="-264" r="11" fill="#fff" stroke="${O}" stroke-width="3"/><circle cx="-11" cy="-262" r="5" fill="${O}"/></g><g class="eye"><circle cx="24" cy="-264" r="13" fill="#fff" stroke="${O}" stroke-width="3"/><circle cx="27" cy="-262" r="6" fill="${O}"/></g>${L('M-34 -278q6 -8 14 -9M8 -280q6 -7 14 -8', '#fff', 4)}
+      ${P('M-4 -246Q14 -240 8 -226 -2 -222 -9 -230z', '#e08a66', 3)}<g class="m0">${L('M-10 -218q12 6 22 -2', O, 3.5)}</g>${mouth(2, -218, 9, 6)}</g>
+    ${P('M-38 -200Q-66 -150 -44 -100l40 8 4 -18 -26 -14 4 -42z', '#f4f0e0')}${P('M38 -200Q66 -150 46 -96l-42 6 -2 -18 26 -14 -6 -44z', '#f4f0e0')}${E(-2, -98, 11, 9, '#e9b793', 3)}${E(8, -92, 11, 9, '#e9b793', 3)}</g>` },
+
+  /* Cirhóza i se stolem a kabátem; s = probudil se, k = kabát je pryč */
+  cir: { vb: [-190, -290, 380, 310], hd: s => s.w ? -268 : -170, svg: s => `${stin(150)}
+    ${P('M-128 -118l-14 118M128 -118l14 118', 'none', 12)}${L('M-128 -118l-14 118M128 -118l14 118', '#5a3319', 7)}
+    ${s.w ? `<g class="bre">${P('M-44 -196Q-64 -150 -58 -118h116Q64 -150 44 -196 0 -212 -44 -196z', '#4c7a56')}${L('M-30 -200v80M0 -204v84M30 -200v80M-56 -160h112M-60 -136h120', '#2d5236', 4)}
+      <g class="hd">${P('M-32 -236Q-36 -276 0 -278 36 -276 32 -236 28 -200 0 -196 -28 -200 -32 -236z', '#dfa07c')}${P('M-36 -240Q-52 -284 -26 -276 -14 -298 2 -282 22 -298 26 -274 50 -276 36 -238 24 -258 0 -256 -24 -256 -36 -240z', '#a08c6c')}
+      ${E(-13, -238, 13, 14, '#fff', 3)}${E(15, -238, 13, 14, '#fff', 3)}<circle cx="-13" cy="-238" r="2.500"/><circle cx="15" cy="-238" r="2.500"/>${L('M-22 -244l6 3M-22 -232l6 -2M24 -245l-5 4M24 -231l-5 -2', '#d8362f', 2)}${E(1, -222, 9, 8, '#d8503c', 3)}<g class="m0">${P('M-12 -208q12 -7 24 0 -12 6 -24 0z', '#5a1420', 3)}</g>${mouth(0, -207, 11, 8)}</g>
+      ${P('M-46 -190Q-80 -150 -50 -120l30 0 2 -16 -20 -6 6 -30zM46 -190Q80 -150 50 -120l-30 0 -2 -16 20 -6 -6 -30z', '#5c8f67')}</g>`
+    : `${P('M-60 -120Q-66 -176 -20 -178 40 -186 62 -120z', '#4c7a56')}${L('M-30 -172l-6 50M4 -178v58M36 -166l6 46M-56 -146h114', '#2d5236', 4)}`}
+    ${P('M-150 -124h300v16h-300z', 'url(#l-dre)')}
+    ${s.k ? '' : `${P('M-70 -124Q-60 -142 -10 -140 60 -146 86 -124l26 62 -30 10 -20 -44 -120 0 -18 40 -28 -8z', '#6f7686')}${P('M112 -62l-30 10 6 14 30 -10z', '#565c6a', 3)}${L('M-20 -138l10 40M20 -140l-8 42', '#4a505d', 4)}${P('M34 -122l22 -2 3 20 -24 2z', '#5d6474', 3)}`}
+    ${s.w ? '' : `<g class="hd">${P('M-38 -150Q-40 -122 2 -122 46 -122 44 -152 40 -186 2 -186 -34 -184 -38 -150z', '#dfa07c')}${P('M-42 -148Q-54 -190 -20 -192 6 -206 30 -192 56 -186 44 -146 34 -168 4 -168 -28 -168 -42 -148z', '#a08c6c')}${L('M-20 -148q8 6 16 0M10 -148q8 6 16 0', O, 4)}${E(3, -138, 8, 7, '#d8503c', 3)}${E(4, -127, 8, 5, '#5a1420', 3)}${F('M10 -124q8 6 4 16 -8 2 -7 -8z', '#bfe6ff')}</g><g fill="#fff" font-family="Grandstander" font-weight="800">${[0, .9, 1.8].map((d, i) => `<text class="zzz" x="${46 + i * 6}" y="-186" font-size="${20 + i * 5}" style="animation-delay:${d}s">Z</text>`).join('')}</g>`}
+    ${P('M-124 -170h32l-4 48h-24z', '#d9f0f5cc', 3)}${F('M-120 -140h24l-2 15h-20z', '#e8a93a')}${P('M112 -152h22l-2 30h-18z', '#d9f0f5cc', 3)}` },
+
+  /* plukovník: g = drží pistoli, v = zvedl ruce, c = pouta */
+  drb: { vb: [-130, -355, 270, 370], hd: -345, svg: s => `${stin(62)}<g class="bre">
+    ${P('M-40 -126L-34 -14h30L0 -126zM2 -126L8 -14h30L44 -126z', '#33452f')}${L('M-32 -120l4 104M36 -120l-6 104', '#b8322c', 4)}${P('M-40 -14h38v14h-46q0 -10 8 -14zM8 -14h32q12 4 12 14h-46z', '#16191f')}
+    ${P('M-54 -226Q-70 -160 -56 -108q56 16 112 0Q70 -160 54 -226 0 -246 -54 -226z', '#4a6344')}${P('M-16 -236L2 -186 20 -236z', '#e8efe2', 3)}${P('M-4 -232h12l3 34 -9 12 -9 -12z', '#22301f', 3)}
+    ${L('M2 -184v72', O, 3)}${mix(3, i => E(10, -170 + i * 22, 4, 4, '#ffcf3a', 2))}${P('M-60 -222l24 -10 6 10 -26 12zM60 -222l-24 -10 -6 10 26 12z', '#ffcf3a', 3)}${R(-44, -196, 26, 8, '#d8362f', 2)}${R(-44, -186, 26, 8, '#3b78c4', 2)}${E(-31, -168, 8, 8, '#ffcf3a', 3)}${P('M-56 -126q56 14 112 0v12q-56 14 -112 0z', '#2a1a10', 3)}
+    <g class="hd">${P('M-44 -272Q-48 -312 0 -312 48 -312 46 -270 56 -228 26 -222 0 -212 -28 -222 -56 -230 -44 -272z', '#e79a7c')}${L('M-30 -236q30 20 60 0', '#b4664e', 3.5)}${E(-30, -252, 11, 8, '#d8604c', 0, 'opacity=".6"')}${E(32, -252, 11, 8, '#d8604c', 0, 'opacity=".6"')}
+      ${eye(-14, -274, 8, 2)}${eye(16, -274, 8, 2)}${L('M-28 -289L0 -282 30 -289', '#2b2119', 8)}${P('M-8 -266q12 -6 20 0 4 14 -10 14t-10 -14z', '#d8604c', 3)}<g class="m0">${L('M-14 -240q16 -8 32 0', O, 4)}</g>${mouth(2, -240, 15, 9)}
+      ${P('M-52 -300Q-74 -336 -30 -344 0 -354 34 -344 78 -334 54 -300 0 -316 -52 -300z', '#4a6344')}${P('M-50 -300Q0 -318 52 -300l0 12Q0 -304 -50 -288z', '#22301f')}${P('M-46 -290Q0 -304 48 -290 30 -278 0 -282 -30 -278 -46 -290z', '#10141c', 3)}${E(2, -322, 10, 10, '#ffcf3a', 3)}</g>
+    ${s.g ? `${P('M52 -220Q70 -190 104 -196l0 -22 -30 -10z', '#567350')}${E(108, -208, 13, 12, '#e79a7c', 3)}${P('M102 -232h32v12h-20l-2 16h-12z', '#2a2f3a', 3)}${P('M-54 -222Q-82 -170 -66 -118l22 0 2 -80z', '#567350')}${E(-56, -110, 12, 12, '#e79a7c', 3)}`
+    : s.v ? `${P('M52 -224Q92 -246 88 -292l-22 -2 -24 48z', '#567350')}${E(78, -302, 12, 13, '#e79a7c', 3)}${P('M-52 -224Q-92 -246 -88 -292l22 -2 24 48z', '#567350')}${E(-78, -302, 12, 13, '#e79a7c', 3)}`
+    : `${P('M-54 -222Q-82 -170 -66 -118l22 0 2 -80zM54 -222Q82 -170 66 -118l-22 0 -2 -80z', '#567350')}${E(-56, -110, 12, 12, '#e79a7c', 3)}${E(56, -110, 12, 12, '#e79a7c', 3)}`}
+    ${s.c ? L('M56 -104q40 26 78 -6', '#c9d3de', 6, 'stroke-dasharray="7 6"') + E(56, -110, 14, 9, 'none', 5) + L('M44 -110a13 8 0 1 0 25 0', '#c9d3de', 5) : ''}</g>` },
+
+  /* Bůček: r = brečí */
+  buc: { vb: [-190, -345, 380, 350], hd: -332, svg: s => `<g class="bre">
+    ${P('M-120 -330q120 -30 240 0l18 330h-276z', '#5a1f24')}${mix(9, i => E(-88 + (i % 3) * 88, -290 + Math.floor(i / 3) * 70, 5, 5, '#ffcf3a', 2))}
+    ${P('M-96 -198Q-156 -110 -138 0h276Q156 -110 96 -198 0 -232 -96 -198z', '#7b2fae')}${P('M-34 -214L0 -60 34 -214z', '#14161e')}${P('M-20 -214L0 -150 20 -214z', '#e8a283', 3)}
+    ${P('M-40 -218l-30 18 46 86 22 -50zM40 -218l30 18 -46 86 -22 -50z', '#9a45d0')}
+    ${L('M-28 -206Q0 -120 28 -206', '#ffcf3a', 8)}${L('M-28 -206Q0 -120 28 -206', '#a87a10', 2, 'stroke-dasharray="5 5"')}${P('M-14 -156q14 -12 28 0 6 16 -14 18t-14 -18z', '#ffcf3a', 3)}<circle cx="-4" cy="-148" r="2"/><circle cx="4" cy="-148" r="2"/>
+    ${P('M-56 -252Q-76 -196 -58 -186l22 -20h72l22 20Q76 -196 56 -252z', '#1d1712')}
+    <g class="hd">${P('M-50 -262Q-54 -318 0 -320 54 -318 50 -262 62 -214 28 -206 0 -194 -28 -206 -62 -214 -50 -262z', '#eba586')}${L('M-34 -218q34 22 68 0M-24 -206q24 14 48 0', '#b4664e', 3.5)}
+      ${P('M-54 -270Q-62 -334 0 -336 62 -334 54 -270 46 -304 20 -304 -8 -300 -24 -306 -48 -300 -54 -270z', '#1d1712')}${L('M-36 -318q30 -12 60 -4', '#5b4a3c', 3)}
+      ${eye(-17, -266, 7, 1, s.r ? '' : '#d48b6c')}${eye(18, -266, 7, 1, s.r ? '' : '#d48b6c')}${s.r ? L('M-30 -276q8 -10 20 -10M32 -276q-8 -10 -20 -10', '#1d1712', 6) : L('M-32 -286l24 8M34 -286l-24 8', '#1d1712', 7)}
+      ${P('M-15 -254q15 -10 30 0 6 18 -15 18t-15 -18z', '#e07e64')}<circle cx="-6" cy="-243" r="2.500"/><circle cx="6" cy="-243" r="2.500"/>
+      ${s.r ? `<g class="m0">${P('M-16 -220q16 -14 32 0 -16 4 -32 0z', '#5a1420', 3)}</g>${mouth(0, -220, 15, 9, 0)}<g fill="#8fd6ff" stroke="${O}" stroke-width="2"><path class="tear" d="M-24 -256q-6 10 0 12t0 -12z"/><path class="tear" style="animation-delay:.5s" d="M25 -256q6 10 0 12t0 -12z"/></g>` : `<g class="m0">${L('M-14 -222q14 6 28 -2', O, 4)}</g>${mouth(0, -221, 14, 8)}${P('M12 -224l40 -8 2 10 -40 8z', '#6b3f22', 3)}${E(54, -227, 4, 5, '#ff7a2f', 2)}`}</g>
+    ${P('M-98 -196Q-176 -120 -150 -30l54 0 -2 -60 34 -40z', '#8a38c2')}${P('M98 -196Q176 -120 150 -30l-54 0 2 -60 -34 -40z', '#8a38c2')}
+    ${P('M-150 -42q-6 -26 26 -26t30 26zM94 -42q0 -26 30 -26t26 26z', '#eba586')}${L('M-138 -46v-14M-126 -46v-16M-114 -46v-14M110 -46v-14M124 -46v-16', O, 3)}${R(-130, -62, 10, 8, '#ffcf3a', 2, 2)}</g>` }
+};
+
+/* ── Rekvizity (kreslí se ve světových souřadnicích místnosti) ── */
+const PR = {
+  tel: { vb: [660, 330, 130, 90], svg: s => `<g class="${s.r ? 'ringing' : ''}"><g class="ring">${P('M686 410l8 -34h66l8 34z', '#1f242e')}${E(727, 392, 13, 11, '#e9ecef', 3)}${P('M678 372q-4 -22 14 -22h70q18 0 14 22l-20 2 -4 -10h-50l-4 10z', '#2f3745')}${s.r ? L('M664 350l-10 -8M668 336l-6 -10M790 350l10 -8M786 336l6 -10', '#ffcf3a', 4) : ''}</g></g>` },
+  hrn: { vb: [1176, 340, 70, 80], svg: () => `${P('M1184 366h40l-4 42h-32z', '#e9ecef')}${L('M1224 374q16 0 14 14t-16 10', O, 8)}${L('M1224 374q16 0 14 14t-16 10', '#e9ecef', 3)}${E(1204, 366, 20, 6, '#2a1608', 3)}${L('M1196 354q-6 -6 0 -12M1210 352q-6 -6 0 -12', '#e9ecef', 2.5, 'opacity=".6"')}` },
+  rml: { vb: [1000, 400, 50, 80], svg: () => `${P('M1008 470l4 -34 8 -14 -2 -10h12l0 10 8 14 -4 34z', '#a35a22', 3)}${R(1012, 444, 22, 16, '#f4efe2', 2)}` },
+  mrt: { vb: [-140, -80, 280, 110], svg: () => `<ellipse cx="0" cy="4" rx="130" ry="18" fill="#000" opacity=".4"/>${L('M-128 -2q-6 -40 40 -44 60 -22 130 -10 70 4 84 34 10 28 -40 30 -120 14 -190 6 -24 -4 -24 -16z', '#f6f1e0', 5, 'stroke-dasharray="16 11"')}
+    ${P('M78 -34l34 -10 16 8 -4 20 -40 2z', '#1a1e28')}${P('M112 -50l14 -4q12 8 12 30l-16 6q-10 -16 -10 -32z', '#2a1a12')}
+    ${P('M-104 -6Q-108 -50 -66 -52 -30 -62 0 -50 50 -64 88 -38 100 -20 88 0 0 12 -104 -6z', '#e9ecef')}${L('M-60 -48q10 20 0 44M-14 -50q14 22 4 48M40 -52q-6 22 6 50', '#a9b4c2', 4)}${F('M-92 -30q14 -12 24 2t-10 18 -20 -8z', '#b3222a', 'opacity=".85"')}
+    ${P('M-30 2q-16 6 -26 16l12 8 26 -14z', '#c7cbd3', 3)}${E(-56, 20, 12, 9, '#dba383', 3)}` },
+  bar: { vb: [-70, -180, 140, 200], svg: () => `${stin(52)}${GL(0, -140, 190, 150, 'ohe', .75)}
+    <g class="fla">${P('M-30 -112Q-44 -160 -14 -178 -16 -150 4 -192 14 -160 32 -170 40 -140 30 -112z', '#ff7a1f', 3)}</g><g class="fla b">${F('M-18 -112Q-24 -142 -4 -152 0 -138 10 -158 24 -138 18 -112z', '#ffd34a')}</g>
+    ${P('M-40 -116h80l-5 112q-35 10 -70 0z', '#7a4530')}${L('M-39 -82q39 9 78 0M-37 -40q37 9 74 0', O, 4)}${E(0, -116, 40, 9, '#3a1c10')}${F('M-28 -66l12 0 -3 12zM6 -62l14 0 -4 13zM-14 -28l12 0 -4 11z', '#ffb040')}` },
+  pop: { vb: [-60, -130, 120, 150], svg: s => `${stin(50)}${P('M-44 -96h88l-7 92h-74z', '#5d6b76')}${L('M-22 -92l4 84M0 -92v86M22 -92l-4 84', '#3f4a53', 4)}${s.e ? P('M-50 -104h100v12h-100z', '#76858f') : `${P('M-24 -96l-4 -26 5 -14 8 0 4 14 -3 26zM6 -96l2 -22 5 -12 8 1 3 13 -4 20z', '#3f8f56', 3)}${P('M-8 -96v-18l4 -12h7l4 12v18z', '#7a4a22', 3)}${P('M-50 -104l46 -5 54 9 -2 10h-96z', '#76858f')}`}` },
+  fav: { vb: [-220, -160, 440, 180], svg: () => `<ellipse cx="0" cy="0" rx="205" ry="16" fill="#000" opacity=".45"/>${P('M-204 -30Q-210 -74 -176 -80L-130 -88 -86 -138Q-78 -146 -62 -146H48Q66 -146 78 -136L132 -86 186 -76Q208 -70 206 -26l-10 8h-392z', '#b9443a')}
+    ${P('M-112 -88l34 -40q4 -5 12 -5h44v45zM-10 -133h52q10 0 18 7l42 38h-112z', '#24384c')}${L('M-88 -92l26 -36M24 -92l-14 -36', '#6f8ca6', 5)}${L('M-16 -138v112M-120 -84v52M104 -84l6 50', O, 3)}${L('M-200 -52h400', '#7c2a24', 5)}${R(-30, -76, 20, 6, '#1a1e28', 2, 2)}${R(70, -76, 20, 6, '#1a1e28', 2, 2)}
+    ${P('M188 -72l16 4 2 20 -18 -2zM-204 -70l12 -2v20l-14 2z', '#ffe9a8', 3)}${F('M-60 -80q30 -10 34 6t-30 10zM120 -60q24 -6 30 6t-26 8z', '#7a4a22', 'opacity=".8"')}${P('M-206 -30h412v14h-412z', '#2a2f3a', 3)}
+    ${E(-126, -18, 34, 34, '#161a22')}${E(-126, -18, 17, 17, '#8f9aa8', 3)}${E(128, -18, 34, 34, '#161a22')}${E(128, -18, 17, 17, '#8f9aa8', 3)}${L('M-190 -96l-8 -34', O, 3)}` },
+  pul: { vb: [760, 380, 490, 250], svg: () => `${P('M782 430H1246V624H782z', 'url(#l-dre)')}${mix(6, i => R(800 + i * 74, 460, 58, 142, '#5a3319', 3, 4))}${P('M764 404H1252v28H764z', '#a8683a')}${L('M776 412h464', '#d9995c', 4)}${GL(1000, 420, 330, 70, 'jan', .3)}
+    ${P('M838 336h16v68h-16zM872 336h16v68h-16z', '#d8b24a')}${P('M826 330h74v14h-74z', '#e9c96a')}${P('M834 300q12 -10 24 0v32h-24zM868 300q12 -10 24 0v32h-24z', '#d8362f', 3)}${P('M832 344l-12 14v10h10l6 -10zM894 344l12 14v10h-10l-6 -10z', '#c9a33a', 3)}
+    ${P('M1146 340h62l6 64h-74z', '#cfe9d5cc')}${P('M1142 328h70v14h-70z', '#b8322c', 3)}${mix(5, i => P(`M${1152 + (i * 23) % 50} ${392 - (i % 3) * 14}q12 -12 22 0 -10 10 -22 0z`, '#e09a78', 2.500))}${L('M1156 366h46', '#7fae5a', 4)}` },
+  put: { vb: [600, 380, 600, 270], svg: s => `${P('M620 440H1180V636H620z', '#4a4132')}${P('M640 458H900V604H640z', '#22303a')}${P('M604 412H1196v30H604z', '#8a7148')}${L('M616 420h568', '#c2a46e', 4)}
+    ${GL(770, 540, 150, 80, 'bil', .4)}${L('M640 536h260', '#8fb6c6', 4)}${P('M660 592q14 -22 40 -20l24 0q16 8 10 20z', '#b8322c', 3)}${s.p ? '' : `${P('M690 512h70v18h-42l-6 28h-22z', '#39424f', 3)}${L('M700 520h50', '#8494a8', 3)}`}${P('M800 516h34v14h-34zM846 520a10 10 0 1 0 .1 0', '#ffcf3a', 3)}${P('M790 574h60v18h-60z', '#cfd6de', 3)}${E(872, 584, 13, 13, '#ffe08a', 3)}${F('M650 464l60 0 -60 100z', '#ffffff', 'opacity=".13"')}${F('M730 464h26l-70 134h-26z', '#ffffff', 'opacity=".1"')}
+    ${mix(3, i => R(926 + i * 82, 466, 66, 140, '#3a3226', 3, 4))}${P('M1090 352h70v60h-70z', '#c9bfa4')}${P('M1100 362h50v22h-50z', '#2a3a2c', 3)}${mix(6, i => R(1100 + (i % 3) * 17, 388 + Math.floor(i / 3) * 11, 13, 7, i === 5 ? '#d8362f' : '#5d5646', 0, 2))}` },
+  pub: { vb: [800, 390, 480, 250], svg: () => `${P('M830 440H1290V636H830z', '#251634')}${mix(6, i => L(`M${860 + i * 76} 452v170`, '#ff4f8b', 5, 'opacity=".55"'))}${L('M838 612h460', '#2fe0d0', 5)}${P('M806 410H1300v32H806z', '#3f2358')}${L('M816 418h470', '#ff8fb8', 4)}${GL(1040, 430, 320, 60, 'ruz', .35)}
+    ${P('M868 372h26l-8 26h2v12h-14v-12h2z', '#ffd6e4cc', 3)}${E(1190, 400, 34, 10, '#9fd0dc', 3)}${L('M1180 396l22 -8M1196 398l-18 -4', '#fff', 4)}` },
+  stu: { vb: [560, 380, 640, 270], svg: s => `${P('M604 446H1156V636H604z', '#5a2f1a')}${P('M640 470H860V612H640zM900 470H1120V612H900z', '#7a4326')}${P('M576 412H1184v36H576z', '#8f5530')}${L('M590 421h580', '#d08a55', 4)}${P('M700 484h100v30h-100zM960 484h100v30h-100z', '#94572f', 3)}
+    ${P('M636 350q-14 26 4 60h32q18 -34 4 -60 -20 -12 -40 0z', '#ffcf3a')}${E(656, 332, 13, 13, '#ffcf3a', 3)}${P('M642 326q14 -40 28 0z', '#ffcf3a', 3)}
+    ${s.d ? `<g transform="translate(1086 400) rotate(-6)">${R(-26, -10, 52, 12, '#20262f', 3, 2)}</g>` : ''}${P('M1040 396h54v16h-54z', '#e9ecef', 3)}${P('M1060 380h50v16h-50z', '#f6f1e0', 3)}${E(730, 404, 30, 9, '#9fd0dc', 3)}${L('M716 398l20 -10', '#6b3f22', 7)}` }
+};
+
+/* ── Prostředí (výška vždy 720) ──────────────────── */
+const vysilac = (x, y, k, c = 'url(#l-sil)') => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-34 0V-330h20V0zM14 0V-330h20V0zM-8 0V-430h16V0z" fill="${c}"/><path d="M-6 -430v-70h12v70zM-2 -500v-60h4v60z" fill="${c}"/><path d="M-62 -92h124v32H-62zM-62 -168h124v32H-62zM-54 -240h108v30H-54zM-50 -312h100v28H-50z" fill="${c}"/><circle class="flick" cx="0" cy="-560" r="6" fill="#ff3b3b"/><circle cx="-24" cy="-332" r="4" fill="#ff3b3b"/><circle cx="24" cy="-332" r="4" fill="#ff3b3b"/><path d="M-52 -80h20M-20 -80h30M-50 -156h40M8 -156h34M-40 -226h30" stroke="#ffd98a" stroke-width="5" opacity=".8"/></g>`;
+const okno = (x, y, w, h, lit, ram = '#d9cfb8') => `${R(x, y, w, h, ram, 4)}${R(x + 9, y + 9, w - 18, h - 18, lit || '#15263a', 3)}${L(`M${x + w / 2} ${y + 9}v${h - 18}M${x + 9} ${y + h * .38}h${w - 18}`, ram, 6)}${R(x - 8, y + h, w + 16, 11, ram, 4)}${lit ? '' : F(`M${x + 14} ${y + h * .42}l${w * .24} 0 -${w * .2} ${h * .4}z`, '#ffffff', 'opacity=".08"')}`;
+const dvere = (x, y, w, h, c, d = '#00000033') => `${R(x - 12, y - 12, w + 24, h + 12, '#2a2118', 4)}${R(x, y, w, h, c, 4)}${R(x + w * .14, y + h * .55, w * .72, h * .36, d, 3, 3)}${E(x + w * .87, y + h * .52, 6, 6, '#ffcf3a', 3)}`;
+const lahve = (x, y, n, sd = 1) => mix(n, i => { const c = ['#3f8f56', '#a35a22', '#c9d6da', '#7a2f4a', '#d8a53a', '#2f5fa0'][(i * 5 + sd) % 6], h = 44 + (i * 7 + sd * 3) % 18, X = x + i * 27; return P(`M${X} ${y}v${-h * .62}q0 -7 6 -10v${-h * .28}h9v${h * .28}q6 3 6 10v${h * .62}z`, c, 3) + R(X + 3, y - h * .5, 15, h * .28, '#f4efe2', 0); });
+const hodiny = (x, y, r, a, b) => `${E(x, y, r, r, '#f4efe2')}${L(`M${x} ${y}l${Math.cos(a) * r * .5} ${Math.sin(a) * r * .5}M${x} ${y}l${Math.cos(b) * r * .75} ${Math.sin(b) * r * .75}`, O, 4)}`;
+
+const BG = {
+  urad: () => {
+    return `${R(0, 0, 1280, 720, '#8d9272', 0)}${F('M0 330H1280V520H0z', '#4f6a57')}${L('M0 330H1280', '#2f4337', 6)}${R(0, 508, 1280, 16, '#3a2a1c', 4)}${F('M0 524H1280V720H0z', '#7a5a42')}
+    ${mix(17, i => L(`M${i * 160 - 640} 720L${i * 90 - 80} 524`, '#5f4431', 3))}${L('M0 566H1280M0 626H1280', '#5f4431', 3)}
+    ${F('M150 40q30 60 8 120t30 90M1130 0q-14 70 10 110', 'none', 'stroke="#6f7459" stroke-width="4"')}${F('M880 0q60 40 130 26t90 -26z', '#767b5e')}
+    ${dvere(70, 196, 132, 326, '#8a6a44')}${R(88, 218, 96, 130, '#c9dbd0', 4)}${N(136, 276, 'KRIMI-', 22, '#3a4a40', 'transform="matrix(-1 0 0 1 272 0)"')}${N(136, 304, 'NÁLKA', 22, '#3a4a40', 'transform="matrix(-1 0 0 1 272 0)"')}
+    ${P('M246 146H426V312H246z', '#b98a58')}${R(258, 160, 48, 62, '#f4efe2', 3)}${E(282, 184, 13, 15, '#c9a083', 2)}${T(282, 217, 'HLEDÁ SE', 9, O)}${R(318, 156, 48, 62, '#f4efe2', 3)}${E(342, 180, 14, 14, '#c9a083', 2)}${L('M330 178h24', O, 6)}${T(342, 213, 'HLEDÁ SE', 9, O)}${R(376, 164, 40, 54, '#ffe9a8', 3)}${L('M382 176h28M382 186h24M382 196h28', '#8c7a4a', 2)}${R(258, 236, 56, 62, '#cfe6ee', 5)}${F('M264 242h18l-14 40z', '#fff')}${R(330, 234, 78, 60, '#f4efe2', 3)}${L('M338 246q20 20 30 4t30 10M340 274l54 -8', '#d8362f', 3)}${E(362, 262, 8, 8, 'none', 3)}
+    ${P('M252 360H378V552H252z', '#7d8a94')}${mix(3, i => R(262, 370 + i * 60, 106, 52, '#93a1ac', 3, 3) + R(296, 392 + i * 60, 38, 10, '#39424f', 3, 3) + R(300, 376 + i * 60, 30, 12, '#f4efe2', 2))}${T(315, 446, 'K', 12, O)}${P('M256 360l10 -20h44l6 -8h36l12 28z', '#e2cf9a', 3)}
+    ${okno(470, 90, 260, 230, 'url(#l-sky)', '#cbbf9f')}<g>${F('M480 270l40 -14 0 -20 46 0 0 30 40 -10 30 8 0 -26 40 -4 44 20v56H480z', '#0d1723')}${vysilac(652, 300, .33, '#0a1220')}${mix(9, i => R(488 + (i * 47) % 220, 268 + (i * 13) % 34, 6, 7, '#ffcf6a', 0))}</g>${L('M600 99v212M479 178h242', '#cbbf9f', 6)}${L('M500 110l-6 26M560 150l-6 26M640 120l-6 26M700 200l-6 26M530 220l-6 26', '#9fc4e6', 2)}
+    ${hodiny(800, 130, 34, 3.14, -1.57)}
+    ${R(930, 156, 104, 104, '#f4f4f0', 4, 6)}${P('M972 176h20v22h22v20h-22v22h-20v-22h-22v-20h22z', '#4caf6a', 3)}${E(1026, 210, 4, 4, '#888', 2)}
+    ${E(978, 556, 54, 11, '#000', 0, 'opacity=".38"')}${P('M938 470h84l-12 86h-60z', '#b5542f')}${P('M930 456h100v20h-100z', '#cf6a3e')}${L('M980 458Q976 380 984 320', '#5a3a22', 8)}${P('M980 400Q910 380 906 320 966 330 982 390z', '#3f8f56')}${P('M984 380Q1050 360 1062 296 1000 306 982 370z', '#4fa668')}${P('M982 340Q930 300 940 246 990 270 988 330z', '#4fa668')}${P('M984 330Q1030 290 1022 240 984 262 982 320z', '#3f8f56')}${P('M978 440Q1040 440 1064 396 1006 390 980 430z', '#3f8f56')}
+    ${P('M1096 420H1236V552H1096z', '#8a6a44')}${P('M1086 408H1246v18H1086z', '#a8825a')}${L('M1166 430v118', O, 3)}${P('M1108 408l6 -62h44l6 62z', '#c9d3de')}${L('M1114 350q-16 6 -10 34M1122 340q14 -14 28 0', O, 5)}${P('M1158 356l16 -8 -10 24z', '#c9d3de', 3)}
+    ${GL(740, 420, 420, 330, 'jan', .55)}${R(0, 0, 1280, 90, 'url(#l-tmah)', 0)}
+    ${P('M480 430H880V604H480z', 'url(#l-dre)')}${R(500, 452, 110, 134, '#6b4125', 4, 4)}${mix(2, i => R(752, 452 + i * 68, 112, 60, '#8f5a34', 4, 4) + E(808, 482 + i * 68, 7, 7, '#ffcf3a', 3))}${P('M462 410H898v26H462z', '#a8683a')}${L('M474 418h410', '#d9995c', 4)}${L('M836 494v8', O, 5)}
+    ${P('M520 290h138l6 98h-150z', '#cbbfa0')}${P('M534 304h110l4 66h-118z', '#0d2a18')}${T(588, 342, 'C:\\\\&gt;_', 18, '#63f58d')}${P('M556 388h64l8 20h-80z', '#b3a685')}${P('M500 396h170v14h-170z', '#d8cdb0', 3)}
+    ${P('M850 410l-20 -84', 'none', 6)}${L('M850 408l-20 -82 44 -40', '#4a545f', 7)}${P('M856 262l46 30 -22 26 -40 -34z', '#d8362f')}${GL(850, 330, 90, 80, 'bil', .9)}`;
+  },
+  uli: () => {
+    const cihly = (x, y, w, h, c) => mix(Math.floor(h / 26), r => mix(Math.floor(w / 64), i => R(x + i * 64 + (r % 2 ? 26 : 0), y + r * 26, 40, 14, c, 0, 2)));
+    return `${R(0, 0, 2200, 720, 'url(#l-sky)', 0)}${vysilac(494, 330, .56)}${F('M1000 330V210l60 -40 50 40V150h70v60l90 -20v-40h50v180z', '#0e1a29', 'opacity=".9"')}
+    ${P('M-10 0H430V545H-10z', '#737a7f')}${F('M0 250H430V545H0z', '#5b6368')}${L('M0 250H430', O, 5)}${okno(36, 60, 100, 140)}${okno(176, 60, 100, 140, '#ffdf9a')}${okno(310, 60, 90, 140)}${okno(270, 320, 130, 130, '#cfe6b8')}${L('M296 324v124M320 324v124M348 324v124M374 324v124', '#1d2530', 6)}
+    ${dvere(100, 320, 128, 224, '#3f5d86')}${R(116, 336, 96, 86, '#bfe0f2', 4)}${P('M90 268H238v32H90z', '#1f4f9c')}${N(164, 292, 'POLICIE', 23, '#fff')}${E(252, 300, 15, 18, '#7fbcff')}${GL(252, 300, 110, 110, 'mod', .8)}
+    ${P('M560 0H1040V545H560z', '#a8773a')}${F('M560 250H1040V545H560z', '#7a4f28')}${P('M550 236H1050v22H550z', '#c9954e')}${okno(600, 50, 100, 140)}${okno(750, 50, 100, 140, '#e8b85a')}${okno(900, 50, 100, 140)}
+    ${dvere(610, 320, 122, 224, '#5a3319')}${R(626, 336, 90, 92, '#ffc65a', 4)}${okno(778, 316, 224, 152, '#ffc65a', '#5a3319')}${F('M806 450q0 -50 26 -52 -14 -34 12 -36 26 4 12 36 26 4 28 52zM910 450q0 -44 24 -48 -12 -30 12 -34 24 4 12 34 24 6 26 48z', '#7a3f14', 'opacity=".75"')}${GL(890, 420, 230, 170, 'jan', .55)}
+    ${P('M600 266H1012v40H600z', '#23130a')}${N(806, 296, 'U ZLOMENÝ RUKY', 30, '#ffd27a')}
+    ${L('M1050 210h70', O, 8)}
+    ${P('M1040 0h300v545h-300z', '#4b3a36')}${cihly(1050, 10, 290, 230, '#5d4943')}${P('M1072 545V330Q1190 220 1306 330V545z', '#0b1019')}${F('M1090 545V340Q1190 246 1288 340V545z', '#141c28')}${GL(1180, 440, 150, 140, 'ohe', .4)}${L('M1072 330Q1190 220 1306 330', '#7a5f55', 12)}${L('M1072 330Q1190 220 1306 330', O, 3)}
+    ${R(1106, 130, 160, 92, '#f4efe2', 4)}${F('M1110 134h152v30h-152z', '#2f5fa0')}${T(1186, 156, 'VOLTE POCTIVOST', 15, '#fff')}${E(1146, 196, 19, 22, '#eab594', 3)}${L('M1132 203q14 -9 28 0', O, 5)}${L('M1130 172v48M1146 172v48M1162 172v48', '#d8362f', 3)}${T(1216, 192, 'STRANA', 12, O)}${T(1216, 208, 'JISTÝCH', 12, O)}
+    ${P('M1340 0H1710V545H1340z', '#35615c')}${F('M1340 250H1710V545H1340z', '#234541')}${P('M1330 236H1720v22H1330z', '#4f8a82')}${okno(1380, 50, 100, 140, '#9fd6c4')}${okno(1560, 50, 100, 140)}
+    ${dvere(1372, 324, 112, 220, '#1f3a36')}${R(1388, 340, 80, 86, '#9fd6c4', 4)}${okno(1516, 322, 170, 146, '#17332f', '#1f3a36')}${TRP('#3b78c4', '#d8362f', 'transform="translate(1560 456) scale(.8)"')}${TRP('#4caf6a', '#ffb52e', 'transform="translate(1642 456) scale(.7)"')}${hodiny(1602, 370, 17, 1, -1)}${mix(6, i => L(`M${1532 + i * 28} 330v128`, '#0f2320', 5))}
+    <g class="flick">${GL(1525, 288, 250, 80, 'zel', .7)}${N(1525, 302, 'ZASTAVÁRNA', 38, '#d6ffe4', 'stroke="#39e07f" stroke-width="1"')}</g>
+    ${P('M1710 0H2210V545H1710z', '#2a1c3c')}${F('M1710 250H2210V545H1710z', '#1c1129')}${mix(5, i => L(`M${1760 + i * 100} 0v545`, '#362450', 5))}${GL(1960, 150, 380, 210, 'ruz', .75)}
+    ${P('M1760 60H2160v132H1760z', '#140b1f')}${N(1960, 136, 'LAS VEGAS', 66, '#ffe0ec', 'stroke="#ff4f8b" stroke-width="1.500"')}<g class="flick">${N(1960, 176, 'HERNA · NONSTOP · BUFET', 23, '#c9fff8')}</g>${mix(20, i => E(1770 + i * 20, 66, 4, 4, i % 2 ? '#ffcf3a' : '#ff4f8b', 0) + E(1770 + i * 20, 186, 4, 4, i % 2 ? '#ff4f8b' : '#ffcf3a', 0))}
+    ${dvere(1890, 312, 140, 232, '#5a1233', '#00000055')}${R(1908, 332, 104, 92, '#ff4f8b', 4)}${T(1960, 386, 'VSTUP', 24, '#2a0b1a')}${GL(1960, 400, 210, 190, 'ruz', .5)}
+    <g class="flick">${E(1786, 400, 24, 24, '#ff3b4d')}${E(1828, 408, 24, 24, '#ff3b4d')}${L('M1786 376q6 -44 48 -50M1828 384q0 -34 6 -58', '#6fe39a', 6)}${P('M1834 326q30 -20 40 6 -24 10 -40 -6z', '#6fe39a', 3)}</g>${R(2070, 330, 104, 130, '#140b1f', 4)}${N(2122, 392, '7 7 7', 32, '#ffcf3a')}${N(2122, 432, 'BAR', 30, '#ff8fb8')}
+    ${F('M0 545H2200V640H0z', '#4a5563')}${L('M0 545H2200', O, 5)}${mix(23, i => L(`M${i * 100} 545l-26 95`, '#3b4552', 3))}${L('M0 588H2200', '#3b4552', 3)}${F('M0 640H2200V720H0z', '#252d39')}${R(-5, 634, 2210, 16, '#8a95a3', 4)}
+    ${GL(1960, 640, 300, 60, 'ruz', .7)}${GL(1525, 620, 220, 50, 'zel', .5)}${GL(860, 610, 260, 56, 'jan', .6)}${GL(180, 610, 200, 50, 'mod', .6)}${E(720, 690, 130, 12, '#5a7894', 0, 'opacity=".5"')}${E(1380, 686, 170, 13, '#4a8f72', 0, 'opacity=".45"')}${E(1960, 692, 150, 12, '#b0457a', 0, 'opacity=".55"')}
+    <g>${P('M446 270H548V560H446z', '#e2a52a')}${R(458, 306, 78, 176, '#bfe0f2', 4)}${P('M440 256H554v24H440z', '#c98a1a')}${T(497, 298, 'TELEFON', 17, O)}${R(474, 340, 44, 74, '#5d6b76', 4, 5)}${mix(9, i => R(482 + (i % 3) * 11, 352 + Math.floor(i / 3) * 10, 7, 6, '#e9ecef', 0))}${L('M474 352q-14 30 -6 70', '#2a2f3a', 4)}${L('M468 422l-3 7m3 -7l4 6m-4 -6l0 9', '#d8a53a', 2)}${R(484, 394, 24, 12, O, 2, 2)}${F('M464 312h26l-22 90z', '#fff', 'opacity=".35"')}</g>
+    ${L('M1326 545V300', '#1a222e', 9)}${L('M1326 304q0 -22 26 -22', '#1a222e', 7)}`;
+  },
+  hos: () => `${R(0, 0, 1280, 720, '#c08a42', 0)}${F('M0 300H1280V560H0z', '#6b4023')}${mix(17, i => L(`M${i * 80} 300v250`, '#4e2c19', 4))}${R(-5, 290, 1290, 18, '#8a5530', 4)}${F('M0 548H1280V720H0z', '#4c3325')}${L('M0 548H1280', O, 5)}${mix(8, i => L(`M0 ${560 + i * i * 3.2}H1280`, '#3a261a', 3))}
+    ${GL(480, 180, 460, 300, 'jan', .6)}${GL(1010, 220, 380, 260, 'jan', .5)}${R(0, 0, 1280, 120, 'url(#l-tmah)', 0)}
+    ${dvere(52, 214, 120, 336, '#7a4a2a')}${R(68, 234, 88, 110, '#20405c', 4)}${L('M80 240l-4 24M110 270l-4 24M140 244l-4 24', '#9fc4e6', 2)}
+    ${dvere(238, 214, 112, 336, '#8d9a86')}${E(294, 290, 30, 30, '#f4efe2')}${T(294, 300, '00', 30, O)}${F('M238 545q60 -20 112 0z', '#2f5a3a', 'opacity=".5"')}
+    ${P('M396 90H596V196H396z', '#23130a')}${T(496, 122, 'DNES NA DLUH', 20, '#ffe9a8')}${T(496, 153, 'HOVNO.', 31, '#ff8a6a')}${T(496, 181, 'ZÍTRA TAKY.', 20, '#ffe9a8')}
+    ${L('M640 170q-30 -50 -50 -30M640 170q-10 -60 -30 -70M700 170q30 -50 50 -30M700 170q10 -60 30 -70', '#d9c49a', 9)}${E(670, 184, 34, 30, '#8a5530')}${E(657, 180, 5, 6, '#fff', 2)}${E(683, 180, 5, 6, '#fff', 2)}${P('M654 196q16 12 32 0l-4 22q-12 8 -24 0z', '#5a3319', 3)}${L('M682 208l20 6', '#fff', 5)}
+    ${P('M810 90H1230V360H810z', '#3a2113')}${mix(3, i => R(806, 168 + i * 84, 428, 12, '#8a5530', 4))}${lahve(826, 168, 14, 1)}${lahve(838, 252, 13, 3)}${lahve(826, 336, 14, 4)}
+    ${L('M496 0v26', O, 5)}${P('M446 60q50 -70 100 0z', '#3f8f56')}${E(496, 62, 16, 9, '#fff2cf', 3)}${GL(496, 90, 130, 90, 'bil', .8)}
+    ${L('M294 60v40', O, 7)}${R(232, 88, 124, 84, '#2a2f3a', 4, 8)}${R(242, 98, 84, 62, '#4caf6a', 3, 5)}${L('M284 98v62M242 114h12v30h-12M326 114h-12v30h12', '#fff', 2)}${E(284, 129, 11, 11, 'none', 0, 'stroke="#fff" stroke-width="2"')}${E(270, 122, 3, 4, '#d8362f', 0)}${E(300, 138, 3, 4, '#2f5fa0', 0)}${E(341, 112, 5, 5, '#8f9aa8', 2)}${E(341, 130, 5, 5, '#8f9aa8', 2)}`,
+  zas: () => `${R(0, 0, 1280, 720, '#3f5f58', 0)}${mix(14, i => L(`M${i * 96} 0v550`, '#36534d', 14))}${F('M0 550H1280V720H0z', '#55432f')}${L('M0 550H1280', O, 5)}${mix(16, i => L(`M${i * 150 - 520} 720L${i * 88 - 20} 550`, '#443424', 3))}${GL(640, 130, 600, 330, 'jan', .5)}${R(0, 0, 1280, 110, 'url(#l-tmah)', 0)}
+    ${dvere(48, 214, 122, 338, '#1f3a36')}${R(64, 234, 90, 110, '#20405c', 4)}${T(109, 296, 'ONŘEVTO', 16, '#d6ffe4')}
+    ${P('M222 150H560V552H222z', '#5a3f28')}${mix(3, i => R(216, 270 + i * 134, 350, 14, '#8a6238', 4))}
+    ${mix(4, i => TRP(['#3b78c4', '#4caf6a', '#a35ac0', '#d8a53a'][i], ['#d8362f', '#ffb52e', '#3b78c4', '#d8362f'][i], `transform="translate(${266 + i * 82} 270) scale(.98)"`))}${mix(4, i => TRP(['#d8a53a', '#c9584a', '#3b78c4', '#4caf6a'][i], ['#4caf6a', '#d8362f', '#d8362f', '#a35ac0'][i], `transform="translate(${266 + i * 82} 404) scale(1.08)"`))}${mix(4, i => TRP(['#4caf6a', '#3b78c4', '#d8362f', '#8f9aa8'][i], ['#d8362f', '#ffb52e', '#3b78c4', '#d8362f'][i], `transform="translate(${266 + i * 82} 538) scale(1.1)"`))}
+    ${mix(6, i => hodiny(626 + (i % 3) * 92, 120 + Math.floor(i / 3) * 96, 34 - (i % 2) * 6, i * 1.3, i * 2.1 + 1))}
+    ${L('M900 96h330', '#c9a33a', 8)}${L('M1010 98q0 -14 12 -12M1010 98l-46 34h92z', O, 4)}${P('M960 128Q1010 108 1060 128L1096 330 1072 342 1054 220 1058 372H962L966 220 948 342 924 330z', '#7b2fae')}${P('M986 122L1010 220 1034 122z', '#14161e')}${P('M984 120l-20 26 44 80 -14 -58zM1036 120l20 26 -44 80 14 -58z', '#9a45d0')}${E(1010, 262, 5, 5, '#ffcf3a', 3)}${R(1040, 300, 40, 22, '#f4efe2', 3, 0, 'transform="rotate(12 1060 311)"')}${T(1060, 316, '290,-', 11, O, 'transform="rotate(12 1060 311)"')}
+    ${P('M1150 110q34 -20 44 10 6 40 -14 60 30 20 24 70 -10 50 -54 50t-54 -50q-6 -50 24 -70 -20 -20 -14 -60 10 -30 44 -10z', '#a8582a')}${E(1150, 214, 20, 20, O, 3)}${L('M1150 100V40M1144 100v170M1156 100v170', '#e9d9a8', 3)}${P('M1138 20h24v90h-24z', '#5a3319')}
+    ${R(1190, 340, 76, 58, '#6b4125', 4, 6)}${E(1214, 368, 15, 15, '#c9a33a', 3)}${L('M1240 356h18M1240 368h18M1240 380h18', '#e9d9a8', 4)}`,
+  her: () => `${R(0, 0, 1280, 720, '#1c1129', 0)}${mix(20, i => R(i * 66, 0, 32, 550, '#23163a', 0))}${F('M0 548H1280V720H0z', '#4a1230')}${L('M0 548H1280', O, 5)}${mix(26, i => P(`M${(i * 173) % 1290} ${572 + (i * 41) % 136}l16 -9 16 9 -16 9z`, i % 2 ? '#7a2050' : '#c9812a', 0, 'stroke="none"'))}
+    ${GL(300, 300, 360, 300, 'ruz', .5)}${GL(1040, 240, 400, 300, 'tyr', .4)}${E(520, 652, 74, 15, '#2a0716', 0, 'opacity=".75"')}${E(470, 640, 22, 7, '#2a0716', 0, 'opacity=".7"')}${L('M590 640q30 -8 44 4', '#6b2c4c', 9, 'opacity=".7"')}
+    ${dvere(48, 214, 122, 336, '#5a1233', '#00000055')}${N(109, 300, 'EXIT', 32, '#8dffb0')}
+    ${mix(3, i => { const x = 222 + i * 116; return P(`M${x} 250Q${x + 50} 214 ${x + 100} 250V552H${x}z`, ['#c22a4a', '#2a6fc2', '#d08a1a'][i]) + R(x + 10, 296, 80, 74, '#0e121b', 4, 6) + mix(3, j => R(x + 15 + j * 24, 304, 22, 58, '#f4efe2', 2, 3) + T(x + 26 + j * 24, 342, ['7', '♣', '★', '♥', '$'][(i * 2 + j) % 5], 22, ['#d8362f', '#2f7a4a', '#d8a53a'][(i + j) % 3])) + N(x + 50, 282, ['ŠŤASTNÁ', 'ZLATÁ', 'POSLEDNÍ'][i], 17, '#fff') + R(x + 10, 384, 80, 24, '#39424f', 3, 4) + mix(3, j => E(x + 26 + j * 24, 396, 7, 6, ['#ffcf3a', '#ff4f8b', '#7fe39a'][j], 2)) + R(x + 38, 424, 26, 34, '#222a35', 3, 3) + L(`M${x + 51} 430v14`, '#ffcf3a', 4) + P(`M${x + 16} 500h68l-6 24h-56z`, '#222a35', 3) + L(`M${x + 100} 330l14 -34`, '#c9d3de', 6) + E(x + 115, 292, 8, 8, '#d8362f', 3); })}
+    ${R(634, 186, 152, 364, '#0e0a16', 4)}${R(646, 198, 128, 352, '#3a2113', 4)}${mix(2, i => R(660, 214 + i * 166, 100, 150, '#4e2c19', 4, 4))}${R(664, 226, 92, 34, '#c9a33a', 3)}${T(710, 249, 'ŘEDITEL', 17, O)}${T(710, 300, 'KLEPAT', 14, '#e9c96a')}${T(710, 318, 'NEBO NEŽÍT', 14, '#e9c96a')}${E(758, 388, 7, 7, '#ffcf3a', 3)}${R(794, 330, 44, 68, '#39424f', 4, 5)}${R(800, 337, 32, 14, '#3a0d0d', 2)}${mix(9, i => R(801 + (i % 3) * 11, 357 + Math.floor(i / 3) * 12, 8, 8, '#d8dde4', 0, 2))}
+    ${P('M876 110H1240V370H876z', '#160c22')}${mix(3, i => R(870, 186 + i * 84, 376, 10, '#2fe0d0', 3))}${lahve(890, 186, 12, 2)}${lahve(902, 270, 12, 5)}${lahve(890, 354, 12, 0)}<g class="flick">${N(1058, 84, 'BUFET U JOLANY', 40, '#d8fffb', 'stroke="#2fe0d0" stroke-width="1"')}</g>
+    ${mix(7, i => E(200 + i * 160, 26, 13, 13, ['#ff4f8b', '#2fe0d0', '#ffcf3a'][i % 3], 3))}${L('M0 10Q600 30 1280 10', O, 4)}`,
+  kan: () => `${R(0, 0, 1280, 720, '#6b1f2a', 0)}${mix(17, i => mix(6, j => P(`M${i * 80 + (j % 2) * 40} ${40 + j * 60}l12 18 -12 18 -12 -18z`, '#7d2a36', 0, 'stroke="none"')))}${F('M0 390H1280V552H0z', '#3a2113')}${mix(11, i => R(14 + i * 118, 408, 98, 126, '#4e2c19', 4, 3))}${R(-5, 382, 1290, 16, '#c9a33a', 4)}${F('M0 550H1280V720H0z', '#2f1a10')}${L('M0 550H1280', O, 5)}${E(700, 648, 460, 58, '#7b2fae')}${E(700, 648, 420, 48, 'none', 0, 'stroke="#ffcf3a" stroke-width="5"')}
+    ${GL(840, 200, 460, 330, 'jan', .55)}${R(0, 0, 1280, 100, 'url(#l-tmah)', 0)}
+    ${dvere(48, 214, 122, 338, '#4e2c19')}
+    ${R(220, 268, 232, 150, '#0e121b', 5, 6)}${R(230, 278, 212, 130, 'url(#l-akv)', 3, 3)}${F('M230 396q50 -14 106 -4t106 -6v22h-212z', '#d9b36a')}${L('M260 396q-10 -40 6 -70M280 398q14 -30 2 -58M410 396q10 -30 -4 -56', '#3f8f56', 6)}<g class="swim"><g transform="translate(300 340)">${P('M-34 0Q-8 -26 26 -4L46 -18 42 14 26 4Q-8 24 -34 0z', '#7a8a5a', 3)}${E(-18, -4, 5, 5, '#fff', 2)}<circle cx="-19" cy="-4" r="2"/>${L('M-30 4h8', O, 2.5)}</g></g>${F('M240 284h40l-30 90z', '#fff', 'opacity=".2"')}${P('M232 418h208v134h-208z', '#5a3319')}
+    ${R(500, 110, 150, 190, '#c9a33a', 5)}${R(514, 124, 122, 162, '#2a4a6b', 3)}${P('M526 286Q530 226 575 222 620 226 624 286z', '#d8362f', 3)}${E(575, 190, 32, 36, '#eba586', 3)}${P('M546 176q4 -34 30 -32t30 32q-30 -14 -60 0z', '#1d1712', 3)}${P('M548 158l8 -26 12 14 8 -20 8 20 12 -14 8 26z', '#ffcf3a', 3)}${L('M562 206q12 6 26 0', O, 3)}${eye(563, 188, 5, 1)}${eye(587, 188, 5, 1)}${E(575, 198, 8, 6, '#e07e64', 2)}
+    <g transform="translate(-672 -44)">${E(1010, 176, 62, 54, '#5a4030')}${P('M960 140l-22 -34 36 10zM1060 140l22 -34 -36 10z', '#5a4030')}${P('M976 196q34 -20 68 0 10 40 -34 42t-34 -42z', '#8a6a52')}${E(996, 210, 6, 8, O, 0)}${E(1024, 210, 6, 8, O, 0)}${P('M976 228q-12 -4 -10 -22l8 4zM1044 228q12 -4 10 -22l-8 4z', '#fff', 3)}${P('M960 158h42v18q-20 14 -38 0zM1018 158h42l-4 18q-18 14 -38 0zM1000 162h20', '#14161e', 4)}${E(1010, 238, 84, 12, '#8a5530')}</g>
+    ${R(1180, 330, 80, 222, '#c9d3de', 5, 4)}${E(1220, 420, 22, 22, '#8f9aa8')}${L('M1220 404v32M1204 420h32', O, 4)}${R(1168, 316, 104, 16, '#c9a33a', 4)}${TRP('#ffcf3a', '#ffe08a', 'transform="translate(1220 316) scale(1.05)"')}`
+};
+
+/* ── Předměty (48×48) ────────────────────────────── */
+const IT = {
+  klicek: P('M16 10a9 9 0 1 0 5 15l4 4 0 4 5 0 0 5 5 0 5 4 1 -8 -16 -15a9 9 0 0 0 -9 -9z', '#ffcf3a', 2.5) + E(15, 18, 3, 3, O, 0),
+  odznak: P('M24 4l6 6 9 -1 0 9 5 6 -5 7 0 8 -9 0 -6 6 -6 -6 -9 0 0 -8 -5 -7 5 -6 0 -9 9 1z', '#ffcf3a', 2.5) + E(24, 24, 9, 9, '#2f5fa0', 2.5) + T(24, 28, 'PČR', 8, '#fff'),
+  pouta: E(13, 28, 9, 10, 'none', 7) + E(35, 28, 9, 10, 'none', 7) + `<ellipse cx="13" cy="28" rx="9" ry="10" fill="none" stroke="#c9d3de" stroke-width="3.500"/><ellipse cx="35" cy="28" rx="9" ry="10" fill="none" stroke="#c9d3de" stroke-width="3.500"/>` + L('M16 16q8 -8 16 0', '#8f9aa8', 4) + R(9, 12, 9, 7, '#c9d3de', 2.5, 2) + R(30, 12, 9, 7, '#c9d3de', 2.5, 2),
+  rum: P('M16 45V22q0 -6 5 -8V4h8v10q5 2 5 8v23z', '#a35a22', 2.5) + R(16, 24, 18, 13, '#f4efe2', 2) + T(25, 34, 'RUM', 8, '#b3222a') + R(20, 2, 10, 5, '#d8362f', 2, 1),
+  projimadlo: P('M12 16h24v26q-12 5 -24 0z', '#f4f4f0', 2.5) + R(10, 7, 28, 10, '#4caf6a', 2.5, 2) + R(12, 22, 24, 13, '#ffcf3a', 0) + T(24, 32, 'FOFR', 9, O),
+  kafe: P('M8 16h26l-3 26h-20z', '#e9ecef', 2.5) + L('M34 20q10 0 8 9t-10 7', O, 6) + L('M34 20q10 0 8 9t-10 7', '#e9ecef', 2.5) + E(21, 16, 13, 4, '#2a1608', 2.5) + L('M15 10q-3 -4 1 -7M25 10q-3 -4 1 -7', '#cfd6de', 2),
+  pulka1: P('M8 10h18l-4 6 5 6 -5 7 4 9h-18z', '#f6d98a', 2.5) + T(16, 28, 'č.6', 8.5, O) + L('M12 34h8', '#8c7a4a', 2),
+  pulka2: P('M22 10h18v28h-18l-4 -9 5 -7 -5 -6z', '#f6d98a', 2.5) + T(31, 28, '9', 13, O) + L('M27 34h8', '#8c7a4a', 2),
+  listek: P('M5 11h38v27h-38z', '#f6d98a', 2.5) + T(24, 23, 'ZÁSTAVA', 7.5, O) + T(24, 34, 'č. 69', 11, '#b3222a') + L('M25 11l-3 6 4 7 -4 7 3 7', '#fff8e0', 2.5),
+  petka: E(24, 24, 17, 17, '#d8dde4', 2.5) + E(24, 24, 13, 13, 'none', 0, 'stroke="#8f9aa8" stroke-width="1.500"') + T(24, 31, '5', 21, O),
+  flasky: P('M5 44V26q0 -4 4 -6v-8h6v8q4 2 4 6v18zM17 44V22q0 -4 4 -6V6h6v10q4 2 4 6v22zM29 44V26q0 -4 4 -6v-8h6v8q4 2 4 6v18z', '#3f8f56', 2.5) + F('M8 30h8v6h-8zM20 27h8v7h-8zM32 30h8v6h-8z', '#f4efe2'),
+  pivo: P('M10 14h28l-4 30h-20z', '#e8a93a', 2.5) + P('M8 16q-2 -8 6 -8 4 -6 10 -2 6 -4 10 2 8 0 6 8 -4 4 -8 1 -4 4 -8 0 -4 4 -8 0 -4 3 -8 -1z', '#fff', 2.5),
+  pivox: P('M10 14h28l-4 30h-20z', '#b0a03a', 2.5) + P('M8 16q-2 -8 6 -8 4 -6 10 -2 6 -4 10 2 8 0 6 8 -4 4 -8 1 -4 4 -8 0 -4 4 -8 0 -4 3 -8 -1z', '#d9f0c0', 2.5) + E(19, 28, 3, 4, O, 0) + E(28, 28, 3, 4, O, 0) + L('M18 38l3 -2 3 2 3 -2 3 2', O, 2),
+  petset: R(3, 12, 42, 25, '#c9806a', 2.5, 2) + R(7, 16, 34, 17, '#e8b09a', 0) + E(16, 24, 6, 7, '#a85a48', 1.5) + T(31, 29, '500', 12, O),
+  pistole: P('M4 12h38v10h-20l-3 6h-3l-3 15h-10l3 -22z', '#39424f', 2.5) + L('M9 17h28', '#8494a8', 2) + L('M22 22q0 7 -6 7', O, 2.5) + R(5, 26, 7, 12, '#6b4125', 0, 1, 'transform="rotate(8 8 32)"'),
+  trpaslik: TRP('#3b78c4', '#d8362f', 'transform="translate(24 47) scale(.42)"'),
+  disketa: R(6, 6, 36, 37, '#20262f', 2.5, 3) + R(14, 6, 20, 13, '#c9d3de', 2) + R(26, 8, 5, 9, '#20262f', 0) + R(11, 24, 26, 19, '#f4efe2', 2) + T(24, 36, 'BŮČEK', 7.5, '#b3222a')
+};
+const svgIt = id => `<svg viewBox="0 0 48 48" aria-hidden="true">${IT[id]}</svg>`;
+document.getElementById('defs').innerHTML = `<defs>${DEFS}</defs>`;
+</script>
+<script id="audio">
+'use strict';
+/* ── Zvuk: všechno je syntéza, žádné soubory ─────── */
+const SET = Object.assign({ snd: 1, mus: 1, dab: 0, tap: 0 }, JSON.parse(localStorage.getItem('pruser:set') || '{}'));
+const AU = { c: null, m: null, s: null, tr: null, step: 0, next: 0 };
+function audioOn() {
+  if (AU.c) { if (AU.c.state === 'suspended') AU.c.resume(); return; }
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+  AU.c = new C(); const comp = AU.c.createDynamicsCompressor(); comp.connect(AU.c.destination);
+  AU.m = AU.c.createGain(); AU.s = AU.c.createGain(); AU.r = AU.c.createGain(); [AU.m, AU.s, AU.r].forEach(g => g.connect(comp)); AU.r.gain.value = 0;
+  const n = AU.c.createBuffer(1, AU.c.sampleRate * 2, AU.c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; AU.n = n;
+  const rs = AU.c.createBufferSource(), rf = AU.c.createBiquadFilter(); rs.buffer = n; rs.loop = true; rf.type = 'lowpass'; rf.frequency.value = 1500; rs.connect(rf).connect(AU.r); rs.start();
+  audioVol(); setInterval(musTick, 55);
+}
+function audioVol() { if (!AU.c) return; const t = AU.c.currentTime; AU.m.gain.setTargetAtTime(SET.mus ? .3 : 0, t, .1); AU.s.gain.setTargetAtTime(SET.snd ? .8 : 0, t, .05); AU.r.gain.setTargetAtTime(SET.snd && AU.rain ? .045 : 0, t, .4); }
+function tone(f, t, d, o = {}) {
+  const c = AU.c, os = c.createOscillator(), g = c.createGain(), v = o.v ?? .2; os.type = o.w || 'triangle'; os.frequency.setValueAtTime(f, t); if (o.to) os.frequency.exponentialRampToValueAtTime(o.to, t + d);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (o.a || .006)); g.gain.exponentialRampToValueAtTime(.0008, t + d);
+  let e = os; if (o.lp) { const fl = c.createBiquadFilter(); fl.type = o.ft || 'lowpass'; fl.frequency.value = o.lp; fl.Q.value = o.q || 1; os.connect(fl); e = fl; }
+  e.connect(g).connect(o.b || AU.s); os.start(t); os.stop(t + d + .03);
+}
+function noise(t, d, o = {}) {
+  const c = AU.c, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = AU.n; f.type = o.ft || 'bandpass'; f.frequency.setValueAtTime(o.f || 1200, t); if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + d); f.Q.value = o.q || .8;
+  g.gain.setValueAtTime(o.v ?? .2, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(f).connect(g).connect(o.b || AU.s); s.start(t, Math.random()); s.stop(t + d + .02);
+}
+const SFX = {
+  tel: t => { for (let k = 0; k < 2; k++) for (let i = 0; i < 9; i++) { tone(i % 2 ? 1180 : 940, t + k * .62 + i * .045, .07, { w: 'square', v: .06, lp: 2600 }); } },
+  vzit: t => { [660, 880, 1320].forEach((f, i) => tone(f, t + i * .07, .22, { v: .16 })); },
+  dvere: t => { noise(t, .13, { f: 260, v: .5, ft: 'lowpass' }); tone(95, t + .02, .18, { v: .35, to: 55 }); tone(320, t - 0, .16, { w: 'sawtooth', v: .03, to: 470 }); },
+  krok: t => noise(t, .05, { f: 420 + Math.random() * 180, v: .11, q: 1.5 }),
+  supl: t => { noise(t, .28, { f: 500, to: 1400, v: .22 }); noise(t + .27, .06, { f: 240, v: .5, ft: 'lowpass' }); },
+  mince: t => { [2100, 2650, 1980, 2500].forEach((f, i) => tone(f, t + i * .085, .3, { w: 'sine', v: .12 })); },
+  kop: t => { tone(120, t, .22, { v: .7, to: 42 }); noise(t, .14, { f: 900, v: .4 }); },
+  auto: t => { for (let i = 0; i < 26; i++) tone([523, 659, 784, 1047][i % 4], t + i * .06, .07, { w: 'square', v: .05, lp: 3000 }); },
+  prdel: t => { let k = t; for (let i = 0; i < 4; i++) { const d = .16 + Math.random() * .42; const c = AU.c, o = c.createOscillator(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain(), f = c.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(95 + Math.random() * 50, k); o.frequency.linearRampToValueAtTime(55 + Math.random() * 30, k + d); l.type = 'square'; l.frequency.value = 24 + Math.random() * 18; lg.gain.value = 28; l.connect(lg).connect(o.frequency); f.type = 'lowpass'; f.frequency.value = 520; g.gain.setValueAtTime(.42, k); g.gain.linearRampToValueAtTime(.0008, k + d); o.connect(f).connect(g).connect(AU.s); [o, l].forEach(z => { z.start(k); z.stop(k + d); }); k += d + .05 + Math.random() * .12; } },
+  kruc: t => { for (let i = 0; i < 5; i++) tone(70 + Math.random() * 50, t + i * .17, .2, { w: 'sine', v: .4, to: 160 + Math.random() * 90 }); },
+  rozbit: t => { noise(t, .4, { f: 3200, to: 900, v: .5 }); for (let i = 0; i < 8; i++) tone(1300 + Math.random() * 2400, t + .02 + i * .035, .1, { v: .08 }); tone(150, t, .1, { v: .5, to: 60 }); },
+  pip: t => tone(1250, t, .07, { w: 'square', v: .06 }),
+  ne: t => { tone(180, t, .2, { w: 'square', v: .1, lp: 900 }); tone(140, t + .2, .32, { w: 'square', v: .1, lp: 900 }); },
+  ano: t => { [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * .09, .3, { w: 'square', v: .07, lp: 2400 })); },
+  disk: t => { for (let i = 0; i < 12; i++) noise(t + i * .11 + Math.random() * .04, .06, { f: 320 + (i % 3) * 170, v: .26, q: 5 }); },
+  pouta: t => { [0, .1, .24, .33].forEach(k => { tone(2700, t + k, .05, { w: 'square', v: .06 }); noise(t + k, .04, { f: 4200, v: .22 }); }); },
+  rana: t => { noise(t, .22, { f: 1500, to: 200, v: .8, ft: 'lowpass' }); tone(170, t, .2, { v: .6, to: 40 }); },
+  fanf: t => { [[392, 0], [392, .14], [392, .28], [523, .42], [466, .74], [523, .9], [659, 1.1]].forEach(([f, k]) => { tone(f, t + k, .36, { w: 'sawtooth', v: .1, lp: 2300 }); tone(f / 2, t + k, .36, { w: 'square', v: .05, lp: 900 }); }); }
+};
+function sfx(n) { if (AU.c && SET.snd) try { SFX[n](AU.c.currentTime + .01); } catch (e) { /* bez zvuku se hra obejde */ } }
+/* mumlání místo dabingu */
+const HLAS = { skv: 118, drb: 150, ink: 190, kre: 78, bed: 102, jol: 270, ota: 235, cir: 128, buc: 92, tel: 165 };
+function mumla(who, n) {
+  if (!AU.c || !SET.snd || SET.dab) return; const b = HLAS[who] || 130, t0 = AU.c.currentTime + .02;
+  for (let i = 0, k = 0; i < Math.min(26, n / 3.4); i++) { const d = .055 + Math.random() * .05; if (Math.random() > .16) tone(b * (.86 + Math.random() * .36), t0 + k, d + .03, { w: 'sawtooth', v: .15, lp: 480 + Math.random() * 1100, ft: 'bandpass', q: 3 }); k += d + .028; }
+}
+/* hudba: osminové kroky, tečka = ticho */
+const nt = s => { const m = /^([a-h]#?)(\d)$/.exec(s); if (!m) return 0; const i = ['c', 'c#', 'd', 'd#', 'e', 'f', 'f#', 'g', 'g#', 'a', 'a#', 'h'].indexOf(m[1]); return 440 * 2 ** ((i - 9) / 12 + (+m[2] - 4)); };
+const sq = s => s.trim().split(/\s+/);
+const MUS = {
+  noir: { bpm: 92, sw: .3, ba: sq('a2 . c3 . d3 . d#3 e3 a2 . g2 . f#2 . f2 e2 d2 . f2 . a2 . h2 c3 e2 . g#2 . h2 . d3 g#2'), le: sq('. . . . . . e4 . . g4 . e4 d#4 . d4 . . . . . . . a4 . . g#4 . . e4 . . .'), ch: { 0: 'c4 e4 f#4', 8: 'c4 e4 g4', 16: 'a3 c4 f4', 24: 'g#3 d4 e4' }, hat: 'x.xxx.xxx.xxx.xx', lw: 'sine', cw: 'triangle' },
+  polka: { bpm: 122, sw: 0, ba: sq('c3 . g2 . c3 . g2 . g2 . d3 . g2 . d3 . g2 . d3 . g2 . h2 . c3 . g2 . c3 g2 a2 h2'), le: sq('e5 . g5 e5 c5 . . . f5 . d5 f5 h4 . . . d5 . f5 d5 h4 g4 a4 h4 c5 . e5 . c5 . . .'), up: { 0: 'e4 g4 c5', 8: 'f4 g4 h4', 16: 'f4 g4 h4', 24: 'e4 g4 c5' }, hat: '..x...x.', lw: 'sawtooth', cw: 'sawtooth' },
+  euro: { bpm: 136, sw: 0, ba: sq('. a2 . a2 . a2 . a2 . f2 . f2 . f2 . f2 . c3 . c3 . c3 . c3 . g2 . g2 . g2 . g2'), le: sq('a4 e5 c5 e5 a5 e5 c5 e5 a4 f5 c5 f5 a5 f5 c5 f5 g4 e5 c5 e5 g5 e5 c5 e5 g4 d5 h4 d5 g5 d5 h4 d5'), kick: 'x.x.x.x.', hat: '.x.x.x.x', sn: '..x...x.', lw: 'square', bw: 'sawtooth' },
+  krab: { bpm: 100, sw: 0, bar: 24, ba: sq('d3 . . a2 . . d3 . . a2 . . g2 . . d3 . . a2 . . a2 . .'), le: sq('f5 . a5 g5 f5 e5 f5 . d5 . . . a#5 . a5 g5 f5 e5 f5 e5 c#5 . . .'), up3: 1, lw: 'sine' },
+  boss: { bpm: 104, sw: 0, ba: sq('e2 e2 . e2 e2 . g2 e2 e2 e2 . e2 a#2 . a2 g2 e2 e2 . e2 e2 . g2 e2 c3 . h2 . a#2 . h2 .'), le: sq('. . . . h4 . . . . . . . a#4 . a4 . . . . . g4 . f#4 . e4 . . . d#4 . . .'), ch: { 0: 'e3 g3 h3', 12: 'e3 a#3 c#4', 24: 'd#3 a3 c4' }, kick: 'x..x..x.', hat: 'xxxxxxxx', lw: 'sawtooth', cw: 'sawtooth', bw: 'square' }
+};
+function music(n) { if (AU.tr !== n) { AU.tr = n; AU.step = 0; if (AU.c) AU.next = AU.c.currentTime + .25; } }
+function musTick() {
+  const m = MUS[AU.tr], c = AU.c; if (!m || !SET.mus || c.state !== 'running' || document.hidden) { if (c) AU.next = c.currentTime + .1; return; }
+  const d = 30 / m.bpm; if (AU.next < c.currentTime - .3) AU.next = c.currentTime + .05;
+  while (AU.next < c.currentTime + .2) {
+    const i = AU.step % m.ba.length, t = AU.next + (i % 2 ? d * m.sw : 0), b = AU.m, on = (p, k) => p && p[k % p.length] === 'x';
+    const bf = nt(m.ba[i]); if (bf) tone(bf, t, d * 1.7, { w: m.bw || 'triangle', v: m.bw ? .22 : .5, lp: 620, b });
+    const lf = nt(m.le[i]); if (lf && (AU.step / m.ba.length) % 4 >= 1) tone(lf, t, d * 2.4, { w: m.lw, v: m.lw === 'sine' ? .2 : .07, lp: 2100, b });
+    const h = m.ch && m.ch[i]; if (h) h.split(' ').forEach(x => tone(nt(x), t, d * 6, { w: m.cw, v: .055, a: .08, lp: 900, b }));
+    if (m.up && i % 2 === 0 && i % 4 === 2) m.up[Math.floor(i / 8) * 8].split(' ').forEach(x => tone(nt(x), t, d * .9, { w: m.cw, v: .05, lp: 1500, b }));
+    if (m.up3 && i % 3) tone(nt(m.ba[i - i % 3]) * (i % 3 === 1 ? 2 : 2.4), t, d, { w: 'sine', v: .07, b });
+    if (on(m.hat, i)) noise(t, .045, { f: 8000, v: .1, ft: 'highpass', b }); if (on(m.kick, i)) tone(135, t, .16, { w: 'sine', v: .8, to: 42, b }); if (on(m.sn, i)) noise(t, .12, { f: 1900, v: .3, b });
+    AU.step++; AU.next += d;
+  }
+}
+</script>
+<script id="engine">
+'use strict';
+/* ── Stav a uložení ──────────────────────────────── */
+const $ = s => document.querySelector(s), sleep = ms => new Promise(r => setTimeout(r, HRA.fast ? 0 : ms)), SKEY = 'pruser:v1';
+const HRA = { fast: false };
+const newS = () => ({ v: 1, sc: 'urad', x: 700, y: 650, inv: [], f: {}, kv: 0, t: 0, seen: {}, hl: {} });
+let S = newS(), K = 1, cam = 0, camT = null, VW = 0, SC = null, busy = 0, sel = null, playing = false, skipSay = null, tok = 0, focus = null;
+const A = {};
+const save = () => { if (playing) try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) { /* plné úložiště */ } };
+const load = () => { try { const s = JSON.parse(localStorage.getItem(SKEY)); return s && s.v === 1 && SCN[s.sc] ? s : null; } catch (e) { return null; } };
+const has = id => S.inv.includes(id);
+const f = k => S.f[k];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+/* ── Rozměry a vykreslení scény ──────────────────── */
+function layout() {
+  const app = $('#app'), w = app.clientWidth - parseFloat(getComputedStyle(app).paddingLeft) - parseFloat(getComputedStyle(app).paddingRight), h = app.clientHeight, port = w < 700 && h > w;
+  const W = SC ? SC.W : 1280, sat = parseFloat(getComputedStyle($('#hud')).top) - 8 || 0;
+  const pan = h <= 480 ? 64 : 92, top = port ? 60 + sat : 0;
+  let H = port ? Math.min(w / 720 * 720, (h - top) * .56) : h - pan - 4;
+  $('#stagewrap').style.paddingTop = top + 'px';
+  K = H / 720; VW = Math.min(w, W * K);
+  const st = $('#stage'); st.style.width = VW + 'px'; st.style.height = H + 'px';
+  if (!SC) return;
+  const bg = $('#bg'); if (bg) { bg.setAttribute('width', W * K); bg.setAttribute('height', H); }
+  document.querySelectorAll('.rain').forEach(r => { r.style.width = W * K + 'px'; r.style.height = H + 'px'; });
+  Object.values(A).forEach(place); document.querySelectorAll('.hs').forEach(b => { const [x, y, a, c] = b.h.r; b.style.cssText = `left:${x * K}px;top:${y * K}px;width:${a * K}px;height:${c * K}px`; });
+  cam = camGoal(); drawCam(); if (bubFor) placeBub();
+}
+function camGoal() {
+  const vis = VW / K, max = Math.max(0, SC.W - vis); let c = A.skv ? A.skv.x : SC.W / 2;
+  if (focus && A[focus] && focus !== 'skv') { const o = A[focus].x + (A[focus].def.wx || 0); c = Math.abs(o - c) < vis * .72 ? (o + c) / 2 : o; }
+  if (camT !== null) c = camT; return clamp(c - vis / 2, 0, max);
+}
+const drawCam = () => { $('#world').style.transform = `translate3d(${-cam * K}px,0,0)`; };
+function place(a) {
+  const d = a.def, s = a.s, v = a.vb; a.svg.setAttribute('width', v[2] * s * K); a.svg.setAttribute('height', v[3] * s * K);
+  a.el.style.transform = `translate3d(${(a.x + (a.dir < 0 ? -v[0] - v[2] : v[0]) * s) * K}px,${(a.y + v[1] * s) * K}px,0)`; a.el.style.zIndex = d.z ?? Math.round(a.y);
+}
+function mkActor(id, d) {
+  const src = d.ch ? CH[d.ch] : PR[d.pr], el = document.createElement('div'); el.className = 'ac'; const st = d.st || {};
+  const a = A[id] = { id, def: d, el, x: d.x || 0, y: d.y || 0, s: d.s || 1, dir: d.dir || 1, vb: src.vb, hd: d.hd ?? (typeof src.hd === 'function' ? src.hd(st) : src.hd ?? -200), st };
+  drawActor(a); $('#world').append(el); place(a); return a;
+}
+function drawActor(a) {
+  const src = a.def.ch ? CH[a.def.ch] : PR[a.def.pr], v = a.vb, ne = a.dir < 0;
+  a.el.innerHTML = `<svg viewBox="${ne ? -v[0] - v[2] : v[0]} ${v[1]} ${v[2]} ${v[3]}"><g ${ne ? 'transform="scale(-1 1)"' : ''}>${src.svg(a.st)}</g></svg>`; a.svg = a.el.firstChild;
+  if (typeof src.hd === 'function') a.hd = src.hd(a.st);
+}
+function face(a, d) { if (a && d && a.dir !== d) { a.dir = d; drawActor(a); place(a); } }
+function refresh() {
+  const list = SC.ac ? SC.ac() : [], ids = new Set(list.map(d => d.id));
+  Object.keys(A).forEach(id => { if (id !== 'skv' && !ids.has(id)) { A[id].el.remove(); delete A[id]; } });
+  list.forEach(d => { const a = A[d.id], st = JSON.stringify(d.st || {}); if (!a) mkActor(d.id, d); else if (JSON.stringify(a.st) !== st) { a.st = d.st || {}; drawActor(a); place(a); } });
+  document.querySelectorAll('.hs').forEach(e => e.remove());
+  SC.hs.filter(h => !h.if || h.if()).forEach(h => { const b = document.createElement('button'); b.className = 'hs'; b.h = h; b.setAttribute('aria-label', nm(h)); const [x, y, w, c] = h.r; b.style.cssText = `left:${x * K}px;top:${y * K}px;width:${w * K}px;height:${c * K}px`; if (h.exit) b.style.cursor = 'e-resize'; $('#world').append(b); });
+}
+const nm = h => typeof h.n === 'function' ? h.n() : h.n;
+function enter(sc, from, pos) {
+  S.sc = sc; SC = SCN[sc]; Object.keys(A).forEach(k => delete A[k]); camT = null; focus = null; closeCoin();
+  $('#world').innerHTML = `<svg id="bg" viewBox="0 0 ${SC.W} 720" preserveAspectRatio="none">${BG[sc]()}</svg>${SC.rain ? '<div class="rain"><i></i></div>' : ''}`;
+  const e = pos || (SC.ent[from] || SC.ent.def); layout(); mkActor('skv', { ch: 'skv', x: e[0], y: e[1], dir: e[2] || 1 }); S.x = e[0]; S.y = e[1];
+  refresh(); layout(); music(SC.mus); AU.rain = SC.rain; audioVol(); stat();
+}
+async function go(sc) {
+  busy++; $('#fade').classList.add('on'); sfx('dvere'); await sleep(270); const from = S.sc; enter(sc, from); $('#fade').classList.remove('on'); await sleep(200);
+  try { if (SC.on) await SC.on(from); } finally { busy--; refresh(); stat(); save(); }
+}
+
+/* ── Chůze a hlavní smyčka ───────────────────────── */
+let mv = null, last = 0, stepT = 0;
+function walk(x, y, o = {}) {
+  const a = A[o.who || 'skv'], my = ++tok; if (mv && mv.res) mv.res(false);
+  if (HRA.fast || Math.hypot(a.x - x, a.y - y) < 6) { a.x = x; a.y = y; mv = null; place(a); a.el.classList.remove('walk'); return Promise.resolve(true); }
+  if (Math.abs(x - a.x) > 4) face(a, x > a.x ? 1 : -1);
+  a.el.classList.add('walk'); a.el.classList.toggle('run', !!o.run); camT = null;
+  return new Promise(res => { mv = { a, x, y, v: o.v || 390, res: ok => { a.el.classList.remove('walk', 'run'); if (a.id === 'skv') { S.x = a.x; S.y = a.y; } res(ok && my === tok); } }; });
+}
+function loop(t) {
+  requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); last = t; if (!SC || !playing) return; S.t += dt;
+  if (mv) {
+    const { a, x, y, v } = mv, dx = x - a.x, dy = y - a.y, d = Math.hypot(dx, dy * 1.6), s = v * dt;
+    if (d <= s) { a.x = x; a.y = y; const r = mv.res; mv = null; place(a); r(true); } else { a.x += dx / d * s; a.y += dy / d * s; place(a); if ((stepT += dt) > .26) { stepT = 0; sfx('krok'); } }
+  }
+  const g = camGoal(); if (Math.abs(g - cam) > .4) { cam += (g - cam) * Math.min(1, dt * 5.5); drawCam(); if (bubFor) placeBub(); }
+}
+
+/* ── Řeč ─────────────────────────────────────────── */
+const SPROST = /(kurv|kurev|prdel|prcat|hovn|posr|poser|sral|sere|seru|sraj|srač|zasran|nasr|vysr|podělan|píč|pič|kokot|debil|zmrd|čurá|čůrá|jeb|hajzl|svin|hovad|chcan|přechč|chcá|sakra|kretén|blb|kráv|vožral|kulov)/i;
+const kolik = t => t.split(/\s+/).filter(w => SPROST.test(w)).length;
+let bubFor = null;
+function kurv(n) { if (!n) return; S.kv += n; const e = $('#kurv'); e.querySelector('b').textContent = S.kv; e.classList.remove('hop'); void e.offsetWidth; e.classList.add('hop'); }
+function placeBub() {
+  const b = $('#bub'), a = bubFor.a, w = b.offsetWidth, h = b.offsetHeight, hx = (a.x + (a.wx || 0) - cam) * K, hy = (a.y + a.hd * (a.s || 1)) * K, W = VW;
+  const x = clamp(hx - w / 2, 8, W - w - 8), y = Math.max(8, hy - h - 13); b.style.transform = `translate(${x}px,${y}px)`; b.style.setProperty('--tx', clamp(hx - x, 26, w - 26) + 'px'); b.classList.toggle('nob', hy < h * .6);
+}
+let csHlas = null; const najdiHlas = () => { if (window.speechSynthesis) csHlas = speechSynthesis.getVoices().find(v => /^cs/i.test(v.lang)) || null; }; najdiHlas(); if (window.speechSynthesis) speechSynthesis.onvoiceschanged = najdiHlas;
+async function say(who, t, o = {}) {
+  const a = o.at ? { x: o.at[0], y: o.at[1], hd: 0, s: 1 } : A[who]; kurv(kolik(t)); if (HRA.fast) { HRA.log && HRA.log.push(who + ': ' + t); return; }
+  const b = $('#bub'); focus = o.at ? null : who; b.hidden = false; b.className = [o.th && 'th', o.tel && 'tel', o.jat && 'jat'].filter(Boolean).join(' '); b.textContent = t; b.style.maxWidth = ''; bubFor = { a }; placeBub();
+  if (a.el) { a.wx = a.def.wx || 0; if (!o.th) a.el.classList.add('talk'); } mumla(o.tel ? 'tel' : who, t.length);
+  let dab = false; if (SET.dab && csHlas) { const u = new SpeechSynthesisUtterance(t.replace(/\*/g, '')); u.voice = csHlas; u.lang = 'cs-CZ'; u.rate = 1.12; u.pitch = clamp((HLAS[o.tel ? 'tel' : who] || 130) / 150, .3, 1.8); speechSynthesis.cancel(); speechSynthesis.speak(u); dab = true; }
+  await new Promise(r => { const t0 = performance.now(), min = 950 + t.length * 58; const iv = setInterval(() => { const e = performance.now() - t0; if (!SET.tap && e > min && !(dab && speechSynthesis.speaking && e < min * 3)) fin(); }, 80); const fin = () => { clearInterval(iv); skipSay = null; r(); }; skipSay = () => { if (performance.now() - t0 > 140) { if (dab) speechSynthesis.cancel(); fin(); } }; });
+  if (a.el) a.el.classList.remove('talk'); b.hidden = true; bubFor = null; await sleep(90);
+}
+const me = (t, o) => say('skv', t, o);
+async function rec(...r) { for (const [w, t, o] of r) await say(w, t, o); }
+
+/* ── Rozhovor ────────────────────────────────────── */
+function ask(list, head = '') {
+  const d = $('#dlg'); if (HRA.fast && HRA.ask) return Promise.resolve(HRA.ask(list));
+  return new Promise(r => { d.innerHTML = head + list.map((o, i) => `<button data-i="${i}" class="${o.seen ? 'seen' : ''}">${o.t}</button>`).join(''); d.hidden = false; d.onclick = e => { const b = e.target.closest('button'); if (!b) return; d.hidden = true; d.onclick = null; r(+b.dataset.i); }; });
+}
+/* volby: [id, otázka, odpověď(), podmínka?]; odpověď vrátí 'konec' a rozhovor skončí */
+async function talk(key, opts) {
+  const m = S.seen[key] = S.seen[key] || {};
+  for (;;) {
+    const l = opts().filter(o => !o[3] || o[3]()), i = await ask([...l.map(o => ({ t: o[1], seen: m[o[0]], id: o[0] })), { t: 'Nic, já jen tak votravuju.', id: 'x' }]);
+    if (i >= l.length) return; const o = l[i]; m[o[0]] = 1; await me(o[1]); if (await o[2]() === 'konec') return;
+  }
+}
+
+/* ── Inventář ────────────────────────────────────── */
+function inv() {
+  const e = $('#inv'); e.innerHTML = S.inv.length ? S.inv.map(id => `<button class="it${sel === id ? ' on' : ''}" data-id="${id}" aria-label="${ITN[id][0]}" title="${ITN[id][0]}">${svgIt(id)}</button>`).join('') : '<span class="empty">Kapsy prázdný. Jako výplatní páska.</span>'; stat();
+}
+function stat(h) {
+  const e = $('#stat'); if (sel) e.innerHTML = `<b>${ITN[sel][0]}</b>${ITN[sel][1]}`; else e.innerHTML = `<b>${SC ? SC.n : ''}</b>${goal()}`;
+}
+let toT; async function give(id, tichy) {
+  if (!has(id)) S.inv.push(id); inv(); const b = document.querySelector(`.it[data-id="${id}"]`); if (b) { b.classList.add('new'); if (b.scrollIntoView && !HRA.fast) b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }
+  if (!tichy) { sfx('vzit'); const t = $('#toast'); t.hidden = true; void t.offsetWidth; t.innerHTML = svgIt(id) + ITN[id][0]; t.hidden = false; clearTimeout(toT); toT = setTimeout(() => t.hidden = true, 1900); await sleep(450); }
+}
+const take = id => { S.inv = S.inv.filter(x => x !== id); if (sel === id) sel = null; inv(); };
+async function combine(a, b) {
+  sel = null; inv(); const r = KOMBO[a + '+' + b] || KOMBO[b + '+' + a]; busy++; try { if (r) await r(); else await me(pick(NEJDE)); } finally { busy--; refresh(); inv(); save(); }
+}
+
+/* ── Klepání do světa ────────────────────────────── */
+function closeCoin() { $('#coin').hidden = true; $('#lab').hidden = true; }
+const IKO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const IKR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12V6.500a1.500 1.500 0 0 1 3 0V11 4.500a1.500 1.500 0 0 1 3 0V11 5.500a1.500 1.500 0 0 1 3 0V12 8.500a1.500 1.500 0 0 1 3 0V15a6 6 0 0 1-6 6h-1c-3 0-4.500-1.500-6-4l-2.500-4a1.500 1.500 0 0 1 2.500-1.700z"/></svg>';
+const IKM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11h-9l-5 4v-4H4zM8 9h8M8 12h5"/></svg>';
+function openCoin(h) {
+  const c = $('#coin'); c.innerHTML = `<div class="nm">${nm(h)}</div><div class="rw"><button data-k="look">${IKO}Mrknout</button><button data-k="act">${h.talk ? IKM : IKR}${h.vb || 'Vzít'}</button></div>`; c.hidden = false; c.h = h;
+  const [x, y, w, hh] = h.r, W = VW, H = 720 * K, cw = c.offsetWidth, ch = c.offsetHeight, cx = (x + w / 2 - cam) * K, cy = (y + Math.min(hh / 2, 110)) * K; c.style.transform = `translate(${clamp(cx - cw / 2, 6, W - cw - 6)}px,${clamp(cy - ch / 2, 6, H - ch - 6)}px)`;
+}
+async function doit(h, k, item) {
+  closeCoin(); if (h.at && k !== 'look') { if (!await walk(h.at[0], h.at[1])) return; face(A.skv, h.at[2]); } else if (A.skv) { const m = h.r[0] + h.r[2] / 2; if (Math.abs(m - A.skv.x) > 40) face(A.skv, m > A.skv.x ? 1 : -1); }
+  busy++; sel = null; inv();
+  try {
+    if (item) { const u = h.use && (h.use[item] || h.use['*']); if (u) await u(item); else await me(pick(NEJDE)); }
+    else if (k === 'look') await (typeof h.look === 'function' ? h.look() : me(h.look)); else await h.act();
+  } catch (e) { console.error(e); } finally { busy--; focus = null; refresh(); inv(); save(); }
+}
+async function odejdi(h) { if (!await walk(h.at[0], h.at[1])) return; if (h.stop && h.stop()) { busy++; try { await h.no(); } finally { busy--; } return; } if (h.go) { busy++; try { await h.go(); } finally { busy--; refresh(); } } else await go(h.exit); }
+let lastEx = null;
+function clickWorld(e) {
+  if (skipSay) { skipSay(); return; } if (busy || !playing) return;
+  const c = e.target.closest('#coin'); if (c) { const b = e.target.closest('button'); if (b) doit(c.h, b.dataset.k); return; }
+  const b = e.target.closest('.hs'), was = !$('#coin').hidden; closeCoin();
+  if (b) {
+    const h = b.h; if (sel && !h.exit) { doit(h, 'use', sel); return; }
+    if (h.exit) { if (mv && lastEx === h) { A.skv.x = h.at[0]; A.skv.y = h.at[1]; } lastEx = h; odejdi(h); return; }
+    openCoin(h); return;
+  }
+  if (was) return; if (sel) { sel = null; inv(); }
+  const r = $('#stage').getBoundingClientRect(), [x0, x1, y0, y1] = SC.fl; walk(clamp((e.clientX - r.left) / K + cam, x0, x1), clamp((e.clientY - r.top) / K, y0, y1));
+}
+function ukaz() {
+  document.querySelectorAll('.pin').forEach(p => p.remove()); if (busy || !SC) return;
+  SC.hs.filter(h => !h.if || h.if()).forEach(h => { const p = document.createElement('div'); p.className = 'pin' + (h.exit ? ' ex' : ''); p.textContent = nm(h); p.style.left = (h.r[0] + h.r[2] / 2) * K + 'px'; p.style.top = (h.r[1] + h.r[3] / 2) * K + 'px'; p.style.zIndex = 1100; $('#world').append(p); }); setTimeout(() => document.querySelectorAll('.pin').forEach(p => p.remove()), 3200);
+}
+{
+  const st = $('#stage'); let pd = null, moved = false;
+  st.addEventListener('pointerdown', e => { audioOn(); moved = false; pd = { x: e.clientX, c: cam }; });
+  addEventListener('pointermove', e => { if (pd && !busy && (moved || Math.abs(e.clientX - pd.x) > 12) && SC && SC.W * K > VW + 2) { moved = true; closeCoin(); const vis = VW / K; camT = clamp(pd.c - (e.clientX - pd.x) / K, 0, SC.W - vis) + vis / 2; cam = camGoal(); drawCam(); } });
+  addEventListener('pointerup', () => { pd = null; }); addEventListener('pointercancel', () => { pd = null; });
+  st.addEventListener('click', e => { if (moved) { moved = false; return; } clickWorld(e); });
+  st.addEventListener('contextmenu', e => { e.preventDefault(); const b = e.target.closest('.hs'); if (b && !busy && !skipSay && !b.h.exit) { closeCoin(); doit(b.h, 'look'); } });
+  st.addEventListener('dblclick', e => { const b = e.target.closest('.hs') || e.target.closest('#coin'); if (b && !busy && b.h && !b.h.exit && !mv) doit(b.h, 'act'); });
+  st.addEventListener('pointermove', e => { const l = $('#lab'), b = e.target.closest && e.target.closest('.hs'); if (e.pointerType !== 'mouse' || !b || busy || !$('#coin').hidden) { l.hidden = true; return; } l.textContent = sel ? `${ITN[sel][0]} → ${nm(b.h)}` : nm(b.h); l.hidden = false; const r = st.getBoundingClientRect(); l.style.transform = `translate(${clamp(e.clientX - r.left + 14, 4, VW - l.offsetWidth - 4)}px,${Math.max(4, e.clientY - r.top - 34)}px)`; });
+  st.addEventListener('pointerleave', () => { $('#lab').hidden = true; });
+  $('#inv').addEventListener('click', e => { audioOn(); if (skipSay) { skipSay(); return; } const b = e.target.closest('.it'); if (!b || busy) return; closeCoin(); const id = b.dataset.id; if (sel && sel !== id) { combine(sel, id); return; } sel = sel === id ? null : id; sfx('pip'); inv(); });
+  $('#panel').addEventListener('click', e => { if (skipSay && !e.target.closest('#dlg') && !e.target.closest('.it')) skipSay(); });
+  addEventListener('keydown', e => { if (!$('#dlg').hidden && /^[1-9]$/.test(e.key)) { const b = $('#dlg').querySelectorAll('button')[+e.key - 1]; if (b) b.click(); } else if ((e.key === ' ' || e.key === 'Escape') && skipSay) { e.preventDefault(); skipSay(); } else if (e.key === 'Escape') { closeCoin(); if (sel) { sel = null; inv(); } } else if (e.key === 'Tab' && e.altKey) ukaz(); });
+  addEventListener('resize', layout); addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); if (AU.c) AU.c.suspend(); } else if (AU.c) AU.c.resume(); });
+}
+</script>
+<script id="story">
+'use strict';
+/* ── Předměty: název a popis ─────────────────────── */
+const ITN = {
+  klicek: ['Klíček', 'Od šuplíku. Byl založenej pod K.'], odznak: ['Odznak', 'Důkaz, že mě stát platí. Málo.'], pouta: ['Pouta', 'Jedny. Na víc nebyl rozpočet.'],
+  rum: ['Půlka tuzemáku', 'Fikus z něj roste jak zjednanej.'], projimadlo: ['Fofrlax', 'Projímadlo. „Účinek do tří minut. Nevzdalujte se.“'], kafe: ['Turek z minulýho tejdne', 'Hustej jak asfalt, smrdí jak asfaltér.'],
+  pulka1: ['Půlka lístku', 'Levá půlka zástavního lístku. Byla v mrtvý pěsti.'], pulka2: ['Druhá půlka lístku', 'Pravá půlka. Byla v kabátu, voní po slinách.'], listek: ['Zástavní lístek č. 69', 'Slepenej slinama a zoufalstvím.'],
+  petka: ['Pětikoruna', 'Základ každýho impéria.'], flasky: ['Prázdný flašky', 'Dvanáct kousků. Vratný.'], pivo: ['Pivo v kelímku', 'Poctivý, teplý, bez pěny.'], pivox: ['Pivo s Fofrlaxem', 'Čistá chemická zbraň.'],
+  petset: ['Pět stovek', 'Poctivě vykopaný z automatu.'], pistole: ['Služební pistole', 'Prázdná. Náboje jsem zastavil zvlášť.'], trpaslik: ['Trpaslík', 'Sádrovej. Něco v něm chrastí.'], disketa: ['Disketa', 'Popsaná „BŮČEK“. Cifra byl účetní, ne špion.']
+};
+const NEJDE = ['Ani hovno.', 'Tohle by nevymyslel ani takovej kokot, jako jsem já.', 'To nejde dohromady. Jako já a abstinence.', 'Zajímavej nápad. Blbej jak prdel, ale zajímavej.', 'Na to bych musel bejt ještě vožralejší.', 'Ne. Prostě kurva ne.', 'Tohle by mi neprošlo ani v protokolu.', 'Kdyby tohle fungovalo, jsem dávno plukovník.'];
+
+/* ── Kombinace v kapse ───────────────────────────── */
+const KOMBO = {
+  'pivo+projimadlo': async () => { take('pivo'); take('projimadlo'); const g = give('pivox'); sfx('kruc'); await g; await me('Celá krabička. Tohle by prohnalo i vládu.'); },
+  'pulka1+pulka2': async () => { take('pulka1'); take('pulka2'); await give('listek'); await me('Sedí to k sobě jak prdel na hrnec. Zástavní lístek číslo šedesát devět. Jak jinak.'); },
+  'pistole+trpaslik': async () => { take('trpaslik'); S.f.roz = 1; const g = give('disketa', 1); sfx('rozbit'); await g; await me('*PRÁSK!* Promiň, kámo. Služební zákrok.'); sfx('vzit'); await me('No ty vole… disketa! Kvůli tomuhle umřel účetní?'); await me('Potřebuju počítač. Jeden stojí u mě v kanclu a zatím umí jen miny.'); },
+  'rum+kafe': () => me('Rum do kafe? To by byl hřích na rumu.'), 'rum+projimadlo': () => me('Zkazit rum projímadlem? Nejsem zvíře.'), 'kafe+projimadlo': () => me('To kafe už stejnej účinek má. Akorát bez příbalovýho letáku.'),
+  'odznak+pistole': () => me('Kompletní policajt. Chybí jen motivace.'), 'pistole+disketa': () => me('Tu ne! Ta je na tom celým to jediný, co má cenu.'), 'pivox+rum': () => me('To už je útok na lidskost.')
+};
+
+/* ── Místa ───────────────────────────────────────── */
+const hajzl = async () => { sfx('prdel'); await say('skv', pick(['„OBSAZENÝ! Ježíšikriste… obsazenýýý!“', '„Mami… mami, já už budu hodnej…“', '„Kurva, ono to má DRUHÝ KOLO!“', '„Řekněte šéfovi… že jsem bojoval…“', '„Je tam venku někdo? PAPÍR! Prosím! PAPÍR!“']), { at: [294, 300] }); };
+const SCN = {
+  /* ── Služebna ── */
+  urad: {
+    n: 'Služebna, kancelář kriminálky', W: 1280, mus: 'noir', fl: [90, 1220, 640, 695], ent: { def: [430, 662, 1], uli: [140, 640, 1] },
+    ac: () => [{ id: 'tel', pr: 'tel', z: 1, st: { r: !f('tel') } }, ...(f('kafe') ? [] : [{ id: 'hrn', pr: 'hrn', z: 1 }]), ...(f('rumv') ? [] : [{ id: 'rml', pr: 'rml', z: 1 }])],
+    hs: [
+      { id: 'dv', n: 'Ven na ulici', r: [58, 186, 156, 336], at: [140, 640, -1], exit: 'uli', stop: () => !f('tel'), no: () => me('Nejdřív zvednu ten zasranej telefon, nebo mi praskne hlava.') },
+      { id: 'zr', n: 'Nástěnka', r: [246, 146, 180, 166], at: [336, 645, 1], vb: 'Prohlídnout', look: async () => { await me('Hledaný osoby. Toho vlevo dole hledám nejdýl. Ksicht jak po demolici.'); await me('…Jo aha. To je zrcadlo.'); }, act: () => me('Radši nic nesundávám. Drží to pohromadě tu zeď.') },
+      { id: 'kt', n: 'Kartotéka', r: [250, 336, 130, 218], at: [330, 642, -1], vb: 'Prohrabat', look: () => me('Nevyřešený případy. Ty vyřešený se vejdou do krabičky od sirek.'), act: async () => { if (f('klic')) return me('Zbytek jsou jen důkazy, že tady dělám hovno.'); sfx('supl'); await me('Tak se podíváme pod K… Kapsáři, křivopřísežníci, kuplíři, kurvy…'); S.f.klic = 1; await give('klicek'); await me('Klíček! Od šuplíku. Založenej pod K. Já jsem kurva génius.'); } },
+      { id: 'ok', n: 'Okno', r: [470, 90, 260, 190], at: [600, 645, 1], vb: 'Vyvětrat', look: () => me('Žižkovskej vysílač. Vypadá jak raketa, co si to na poslední chvíli rozmyslela.'), act: () => me('Nevotvírám. Venku to smrdí hůř a to je co říct, protože tady spím já.') },
+      { id: 'pc', n: 'Počítač', r: [500, 286, 172, 124], at: [520, 645, 1], vb: 'Použít', look: () => me('Čtyřistaosmdesátšestka. Stála jak byt a umí miny.'), act: async () => { if (f('dis')) return crt(); if (has('disketa')) return SCN.urad.hs.find(h => h.id === 'pc').use.disketa(); await me('Rozehraný miny. Bouchnul jsem jenom dneska čtyřikrát. Jak v práci.'); },
+        use: { disketa: async () => {
+          sfx('disk'); await me('Tak ukaž, Cifro, co jsi to do toho trpaslíka nasral…'); await crt(); take('disketa'); S.inv.push('disketa'); S.f.dis = 1; inv();
+          await me('No to mě poser. Celej Žižkov na jedný disketě. I Drbal! Čtyřicet táců měsíčně!'); await me('A já tam mám NULU? „Stačí pivo“?! To je kurva urážka!');
+          sfx('tel'); A.tel.st = { r: 1 }; drawActor(A.tel); place(A.tel); await sleep(1300); A.tel.st = {}; drawActor(A.tel); place(A.tel);
+          const d = t => say('skv', t, { at: [727, 335], tel: 1 }); await d('Škváro! Máš toho trpaslíka?'); await me('Mám. Teda… spíš už puzzle.'); await d('Přines ho do Bůčkovy kanceláře. Za hernou. Čekáme tě tam.'); await me('Čekáme? Vy a kdo?'); await d('…Já a moje svědomí.'); await me('Tak to se tam aspoň nebudete mačkat.'); await d('*klap*');
+          await me('Fajn. Do Bůčkova kanclu je čtyřmístnej kód a ten debil si ho nepamatuje. Prsty, mozkový buňky, roky v base.');
+        } } },
+      { id: 'tl', n: 'Telefon', r: [672, 336, 112, 76], at: [616, 645, 1], vb: 'Zvednout', look: () => me(f('tel') ? 'Služební telefon. Zvoní, jen když je průser. Takže furt.' : 'Zvoní. Každý zazvonění mi buší do mozku jak pneumatický kladivo.'), act: async () => {
+        if (f('tel')) return rec(['skv', 'Haló, přesnej čas?'], ['skv', 'Je dvacet jedna hodin a vy jste zase nalitej, pane kapitáne.', { at: [727, 335], tel: 1 }], ['skv', 'Ta ženská mě zná líp než moje bejvalá.']);
+        S.f.tel = 1; A.tel.st = {}; drawActor(A.tel); place(A.tel); const d = t => say('skv', t, { at: [727, 335], tel: 1 });
+        await me('Kterej kokot volá před polednem?!'); await d('Je devět večer, Škváro. Tady plukovník Drbal. Kde seš, do prdele?!'); await me('V terénu, pane plukovníku.'); await d('Volám ti na pevnou linku, ty debile.'); await me('…V terénu kanceláře.');
+        await d('Drž hubu, čuráku, a poslouchej. Před hernou Las Vegas leží Cifra, Bůčkův účetní. Mrtvej jak Trabant v lednu.'); await me('Příčina?'); await d('Přirozená. Někdo ho majznul popelníkem, tak přirozeně umřel.'); await me('A co je mi po tom?');
+        await d('Než chcípnul, šlohnul Bůčkovi trpaslíka. Sádrovýho. Na zahradu.'); await me('Jako že kvůli trpaslíkovi někdo rozštípnul účetního?'); await d('Do toho je ti hovno. Najdeš ho a přineseš MNĚ. Osobně. A nikomu ani slovo!'); await d('*klap*');
+        await me('Když po mně Drbal chce, abych dělal svoji práci, tak tu něco kurevsky smrdí.'); await me('A tentokrát to nejsou moje ponožky.');
+      } },
+      { id: 'su', n: 'Šuplík', r: [750, 450, 118, 132], at: [808, 650, -1], vb: 'Otevřít', look: () => me(f('sup') ? 'Prázdnej. Jako moje konto, moje lednice a moje duše.' : 'Mám v něm odznak a pouta. A je zamčenej, protože se tu krade. Na policii. Ironie jak svině.'), act: async () => { if (f('sup')) return me('Zbyla tam sponka a výpověď, co jsem nikdy nepodal.'); if (has('klicek')) return SCN.urad.hs.find(h => h.id === 'su').use.klicek(); sfx('ne'); await me('Zamčeno. Klíček jsem někam založil. Myslím doslova.'); },
+        use: { klicek: async () => { take('klicek'); S.f.sup = 1; S.inv.push('pouta'); const g = give('odznak'); sfx('supl'); await g; await me('Odznak, pouta… a pistole?'); await me('Jo, tu jsem v říjnu zastavil. Byl to dlouhej měsíc. Měl třicet jedna dní a já žízeň.'); }, '*': () => me('Na ten zámek chce klíček, ne improvizaci.') } },
+      { id: 'le', n: 'Lékárnička', r: [926, 152, 112, 112], at: [900, 645, 1], vb: 'Vybrat', look: () => me('Lékárnička. Naposledy ji doplňovali za Husáka.'), act: async () => { if (f('lek')) return me('Zbylo jen obinadlo z osmašedesátýho. Použitý.'); S.f.lek = 1; await give('projimadlo'); await me('Projímadlo Fofrlax. „Účinek do tří minut, nevzdalujte se.“'); await me('Já to nepotřebuju, já žeru u Bédy. Ale někomu by to mohlo pomoct ke zpytování svědomí.'); } },
+      { id: 'fi', n: 'Fikus', r: [900, 280, 170, 276], at: [1060, 650, -1], vb: 'Prohrabat', look: () => me('Fikus. Jediná živá bytost na oddělení, co mě ještě neudala.'), act: async () => { if (f('rumv')) return me('Už tam nic není. Fikus se tváří zrazeně.'); S.f.rumv = 1; if (A.rml) A.rml.el.hidden = true; await give('rum'); await me('Tady jsi, mrcho. Půlka tuzemáku. Zalejvám ho z ní, aby nepil sám.'); } },
+      { id: 'ka', n: 'Kafe', r: [1172, 336, 80, 76], at: [1160, 650, 1], vb: 'Sebrat', if: () => !f('kafe'), look: () => me('Turek. Buď ze včerejška, nebo z minulýho tejdne. Lógr už si založil odbory.'), act: async () => { S.f.kafe = 1; if (A.hrn) A.hrn.el.hidden = true; await give('kafe'); await me('Lžička v tom stojí. Kdybych to vypil, tak já už ne.'); } }
+    ]
+  },
+
+  /* ── Ulice ── */
+  uli: {
+    n: 'Žižkov, ulice', W: 2200, mus: 'noir', rain: 1, fl: [70, 2140, 602, 692], ent: { def: [170, 612, 1], urad: [170, 612, 1], hos: [672, 612, 1], zas: [1428, 612, 1], her: [1960, 612, -1] },
+    ac: () => [{ id: 'fav', pr: 'fav', x: 380, y: 714 }, { id: 'ink', ch: 'ink', x: 1116, y: 566, s: .98 }, { id: 'bar', pr: 'bar', x: 1186, y: 580, s: .92 }, { id: 'pop', pr: 'pop', x: 1270, y: 570, st: { e: !!f('fla') } }, { id: 'mrt', pr: 'mrt', x: 1650, y: 636 }, ...(f('kre') ? [] : [{ id: 'kre', ch: 'kre', x: 1960, y: 592 }])],
+    hs: [
+      { id: 'd1', n: 'Služebna', r: [90, 266, 150, 280], at: [165, 604, 1], exit: 'urad' },
+      { id: 'bu', n: 'Telefonní budka', r: [440, 256, 114, 304], at: [500, 606, 1], vb: 'Prohledat', look: () => me('Sluchátko někdo urval. Asi mu řekli, kolik stojí meziměsto.'), act: async () => { if (f('pet')) return me('Víc už nedá. To je vůbec poprvý, co ze mě Telecom neudělal vola.'); S.f.pet = 1; const g = give('petka'); sfx('mince'); await g; await me('V přihrádce na drobný zůstala pětikoruna! Dneska mám kurva šťastnej den.'); } },
+      { id: 'fa', n: 'Můj Favorit', r: [186, 586, 394, 126], at: [640, 668, -1], vb: 'Nastartovat', look: () => me('Můj Favorit. Tři barvy a každá z jinýho průseru.'), act: () => me('Nemá baterku. Ukradli mi ji přímo před služebnou. Ten případ jsem vyšetřoval sám a odložil.') },
+      { id: 'd2', n: 'Hospoda', r: [598, 312, 146, 234], at: [672, 604, 1], exit: 'hos' },
+      { id: 'ce', n: 'Cedule hospody', r: [752, 262, 262, 46], at: [860, 606, 1], vb: 'Přečíst', look: () => me('U Zlomený ruky. Dřív to bylo U Bédy. Pak Béda nechtěl platit výpalný.'), act: () => me('Písmo trochu ujíždí. Maloval to levou.') },
+      { id: 'pl', n: 'Volební plakát', r: [1106, 130, 160, 92], at: [1010, 610, 1], vb: 'Strhnout', look: () => me('Strana jistých jistot. Někdo mu přikreslil knír a mříže. To první je vtip, to druhý prognóza.'), act: () => me('Nechám ho viset. Von má před sebou ještě dlouhou kariéru a pak krátkej proces.') },
+      { id: 'in', n: 'Inženýr', r: [1062, 262, 104, 310], at: [1000, 612, 1], talk: 1, vb: 'Promluvit', look: () => me('Bezdomovec s kravatou. Buď smolař, nebo ekonom. Nejspíš obojí.'),
+        act: async () => {
+          if (!f('ink0')) { S.f.ink0 = 1; await rec(['ink', 'Dobrej večer. Inženýr Klouček. Bývalý ředitel, současný bezdomovec.'], ['skv', 'Kapitán Škvára. Současnej kapitán, budoucí bezdomovec.']); }
+          await talk('ink', () => [
+            ['kdo', 'Jak se ředitel dostane do průchodu?', () => rec(['ink', 'Kupónová privatizace, pane. Já vložil knížku do fondu.'], ['ink', 'Fond vložil ředitele do letadla na Bahamy.'], ['skv', 'A vy?'], ['ink', 'Já vložil hlavu do dlaní. A pak sebe do průchodu.'])],
+            ['vra', 'Viděl jste, kdo sejmul účetního?', () => f('rum') ? rec(['ink', 'Všechno. Vyběhl z herny a pod paží nesl trpaslíka jak nemluvně.'], ['ink', 'Zapadl do zastavárny a ven šel bez něj. Pak si dal u Bédy čtrnáct piv na kuráž.'], ['skv', 'Čtrnáct?!'], ['ink', 'Byl to účetní. Měl to přesně spočítaný.'], ['ink', 'A když lezl domů, čekal na něj ten kredenc ode dveří. S popelníkem.'], ['skv', 'Takže trpaslík je v zastavárně. A Cifra měl určitě lístek.']) : rec(['ink', 'Viděl. Ale na sucho si nevzpomenu, pane kapitáne. Mám paměť na líh.'])],
+            ['buc', 'Co víte o Bůčkovi?', () => { S.f.c15 = 1; return rec(['ink', 'Býval řezník. Dneska dělá to samý, jenom s lidma.'], ['ink', 'Kdyby na něj někdo vytáhl papíry, šel by sedět na patnáct let natvrdo. Ani o den míň.'], ['skv', 'Vy se vyznáte v paragrafech?'], ['ink', 'Měl jsem výbornýho právníka. Proto bydlím tady.']); }],
+            ['pop', 'Můžu se vám hrabat v popelnici?', () => rec(['ink', 'V popelnici?! To je akciová společnost! Držím v ní stoprocentní podíl.'], ['ink', 'Ale za lahvinku něčeho ostřejšího bych o prodeji uvažoval.']), () => !f('rum')]
+          ]);
+        },
+        use: { rum: async () => { take('rum'); S.f.rum = 1; await rec(['ink', 'Tuzemák! Ročník včera! Vy jste anděl, pane kapitáne. Zpitej jak prase, ale anděl.'], ['ink', '*glo glo glo* … Áááh. Kurva, to je jak podat si ruku s dieselem.'], ['ink', 'Popelnice je vaše. Kompletní privatizace, bez výběrovýho řízení. Tak jak se to tady dělá.'], ['ink', 'A kdybyste chtěl vědět, kdo zabil Cifru, tak už se mi vybavuje.']); S.seen.ink && delete S.seen.ink.vra; }, kafe: () => say('ink', 'To je od vás hezké, ale já chci přežít zimu.'), odznak: () => say('ink', 'Doklady nemám. Ty jsem taky vložil do fondu.'), petset: () => me('Tyhle prachy budu potřebovat. A von by je stejně vložil do fondu.') } },
+      { id: 'ba', n: 'Barel', r: [1168, 390, 48, 190], at: [1240, 612, -1], vb: 'Ohřát se', look: () => me('Hoří v něm akcie. Konečně z nich je nějakej užitek.'), act: () => rec(['skv', 'Ááá. Cejtím prsty. Škoda, zrovna mě přestaly bolet.'], ['ink', 'Přiložte si. Tohle byla kdysi textilka v Náchodě.']) },
+      { id: 'po', n: 'Popelnice', r: [1220, 436, 100, 134], at: [1320, 612, -1], vb: 'Prohrabat', look: () => me(f('fla') ? 'Prázdná popelnice. Takže podle Inženýra zdravá firma bez dluhů.' : 'Plná prázdnejch flašek. Komu to nepřijde jako poklad, ten nikdy nečekal na vejplatu.'), act: async () => { if (f('fla')) return me('Je tam ještě banán, ale ten už se na mě dívá.'); if (!f('rum')) return rec(['ink', 'HEJ! Kurva pracky pryč od mýho majetku!'], ['skv', 'Je to popelnice.'], ['ink', 'Je to a. s.! A bez souhlasu akcionáře vám do ní je hovno!']); S.f.fla = 1; A.pop.st = { e: 1 }; drawActor(A.pop); place(A.pop); await give('flasky'); await me('Dvanáct vratnejch flašek. Říká se tomu „vyvést aktiva“.'); } },
+      { id: 'd3', n: 'Zastavárna', r: [1360, 312, 136, 234], at: [1428, 604, 1], exit: 'zas' },
+      { id: 'vy', n: 'Výloha', r: [1510, 316, 182, 160], at: [1480, 612, 1], vb: 'Zaklepat', look: () => me('Trpaslíci. V roce devadesát sedm nejstabilnější česká měna.'), act: () => me('Trpaslíci neotvírají. Aspoň vo nich nikdo neřekne, že nemaj charakter.') },
+      { id: 'mr', n: 'Mrtvej účetní', r: [1520, 566, 264, 90], at: [1484, 652, 1], vb: 'Prošacovat', look: () => me('Vendelín Cifra, účetní. Celej život dával dohromady čísla. Teď by potřeboval dát dohromady hlavu.'), act: async () => { if (f('mrt')) return me('Už mu nic nevezmu. Na to je tady finanční úřad.'); S.f.mrt = 1; await me('Peněženka fuč, hodinky fuč. Kolegové už tu teda byli.'); const g = give('pulka1'); await g; await me('Hele, v pěsti něco svírá! Půlka zástavního lístku. Ta druhá je bůhvíkde.'); await me('A páchne z něj pivo. Poslední cesta vedla z hospody. Hezká smrt, až na ten popelník.'); } },
+      { id: 'kr', n: 'Kredenc', r: [1856, 250, 208, 344], at: [1810, 622, 1], talk: 1, vb: 'Promluvit', if: () => !f('kre'), look: () => me('Vyhazovač. Říkaj mu Kredenc. Velkej, dubovej a uvnitř dávno nic není.'),
+        act: async () => {
+          if (!f('kre0')) { S.f.kre0 = 1; await rec(['kre', 'Vodjeb, fízle.'], ['skv', 'Taky tě rád vidím.']); }
+          await talk('kre', () => [
+            ['pus', 'Pusť mě dovnitř.', () => rec(['kre', 'Soukromá akce. Fízlové, psi a zmrzlina zákaz.'], ['skv', 'Já nemám zmrzlinu.'], ['kre', 'Zbejvaj dvě.'])],
+            ['vra', 'Kdo zabil toho účetního?', () => rec(['kre', 'Uklouz.'], ['skv', 'Na čem?'], ['kre', 'Na popelníku.'], ['skv', 'Na tom krvavým, co držíš v ruce?'], ['kre', '…To je jinej.'], ['skv', 'Zapisuju: „jinej“.'])],
+            ['ziz', 'Nemáš žízeň, hochu?', () => { S.f.ziz = 1; return rec(['kre', 'Jak svině. Stojím tu vod voběda a nikdo mi nedá ani napít.'], ['kre', 'Šéf řek, že se nehnu, i kdybych se měl posrat.'], ['skv', 'Zajímavá formulace…']); }]
+          ]);
+        },
+        use: { pivox: async () => {
+          take('pivox'); S.f.kre = 1; await rec(['skv', 'Na, ať nežiješ na suchu. Vod policie, s láskou.'], ['kre', 'Ty vole… konečně fízl s citem.'], ['kre', '*glo glo glo* … Hořký.'], ['skv', 'To je chmelem.']); sfx('kruc'); await sleep(1000);
+          await rec(['kre', 'Hele… ve mně se něco hejbe.'], ['skv', 'To bude svědomí.'], ['kre', 'Ne… je to… níž.']); sfx('prdel'); await sleep(700); await say('kre', 'KURVA! KURVA, KURVA, UHNI!'); focus = 'kre'; sfx('prdel'); await walk(672, 598, { who: 'kre', v: 1050, run: 1 }); sfx('dvere'); if (A.kre) A.kre.el.hidden = true; await sleep(500); focus = null;
+          await me('Kredenc je vystěhovanej. Vstup volnej.'); await me('Chudák Bédův hajzl.');
+        }, pivo: () => me('Dát mu jen tak pivo? Tomuhle hovadu? Něco tomu pivu ještě chybí…'), projimadlo: () => me('Prášek vod policajta si nevezme ani on. Musí se to do něčeho schovat.'), odznak: () => rec(['kre', 'Hezká placička. Z pouti?'], ['skv', 'Skoro. Z ministerstva.']), rum: () => me('Rum? Tomu? Radši bych ho vylil. Teda ne. Nevylil.'), kafe: () => say('kre', 'Co to je? Asfalt? Nejsem silnice.'), pouta: () => me('Na ty jeho pracky by to chtělo kruh na dobytek.'), petka: () => say('kre', 'Pětikoruna? Za tu tě ani nepošlu do prdele.') } },
+      { id: 'd4', n: 'Herna Las Vegas', r: [1878, 300, 164, 246], at: [1960, 604, 1], exit: 'her', if: () => f('kre') },
+      { id: 'ne', n: 'Neon', r: [1760, 60, 400, 132], at: [1800, 612, 1], vb: 'Obdivovat', look: () => me('Las Vegas. Od toho pravýho se to liší jenom pouští, prachama a vším ostatním.'), act: () => me('Bliká to v rytmu mý hlavy.') }
+    ]
+  },
+
+  /* ── Hospoda ── */
+  hos: {
+    n: 'Hospoda U Zlomený ruky', W: 1280, mus: 'polka', fl: [90, 1190, 660, 695], ent: { def: [150, 660, 1] },
+    ac: () => [{ id: 'bed', ch: 'bed', x: 1000, y: 556, s: 1.02, z: 500 }, { id: 'pul', pr: 'pul', z: 636, hd: 0 }, { id: 'cir', ch: 'cir', x: 580, y: 640, st: { w: !!f('cir'), k: !!f('kab') } }],
+    hs: [
+      { id: 'ex', n: 'Ven na ulici', r: [42, 204, 140, 346], at: [120, 640, -1], exit: 'uli' },
+      { id: 'wc', n: 'Pánský záchody', r: [228, 204, 132, 346], at: [330, 645, -1], vb: 'Vzít za kliku', look: () => me(f('kre') ? 'Zevnitř se ozývá boj o život. Zatím vyhrává Fofrlax.' : 'Bédovy záchody. Ženevský konvence je výslovně zakazujou.'), act: async () => { if (!f('kre')) return me('Nemusím. A i kdybych musel, tak radši do bot.'); await hajzl(); await me(pick(['Radši půjdu.', 'Tohle by nevyšetřil ani FBI.', 'Vražda účetního se trestá už na zemi.'])); } },
+      { id: 'cd', n: 'Cedule', r: [396, 90, 200, 106], at: [480, 662, 1], vb: 'Přečíst', look: () => me('„Dnes na dluh hovno. Zítra taky.“ Béda četl v base básníky.'), act: () => me('Kvůli mně ji tam pověsil. Jsem vlastně kulturní inspirace.') },
+      { id: 'je', n: 'Jelen', r: [600, 66, 150, 170], at: [690, 662, 1], vb: 'Pohladit', look: () => me('Jelen s cigárem. Jedinej štamgast, co nemá sekeru.'), act: () => me('Cigáro mu zapaluje Béda každej večer. Každej máme svůj rituál.') },
+      { id: 'ci', n: () => f('cir') ? 'Franta Cirhóza' : 'Spící štamgast', r: [470, 360, 220, 170], at: [752, 668, -1], talk: 1, vb: 'Promluvit', look: () => me(f('cir') ? 'Franta Cirhóza. Kouká, jako by viděl boha a ten mu dlužil prachy.' : 'Franta Cirhóza. To není diagnóza, to je umělecký jméno. A chrápe na cizím kabátu.'),
+        act: async () => { if (f('cir')) return say('cir', pick(['Vidím barvy, Škváro. SLYŠÍM barvy.', 'Srdce mi mlátí techno. Já techno kurva nesnáším!', 'Už tři minuty jsem střízlivej. Je to kurva hrozný. Takhle vy žijete?', 'Pamatuju si maturitu. Já mám MATURITU!'])); await say('cir', 'Chrrr… ještě jedno… a panáka pro koně…'); await me('Spí jak dřevo. Na tohle by to chtělo něco kurevsky silnýho.'); },
+        use: { kafe: async () => { if (f('cir')) return; take('kafe'); S.f.cir = 1; await me('Franto, votevři hubu. Medicína.'); await say('cir', '…glo…glo…'); sfx('rana'); A.cir.st = { w: 1, k: 0 }; drawActor(A.cir); place(A.cir); await rec(['cir', 'KURVA! KURVA, CO TO BYLO?!'], ['skv', 'Kafe.'], ['cir', 'To mi leptalo DUŠI, ty zmrde!'], ['skv', 'Uhni z toho kabátu, Franto.']); }, projimadlo: () => me('Ne. Tenhle člověk už nemá co ztratit.'), rum: () => me('To je jak nosit dříví do lesa. A les by zvracel.'), pivox: () => me('Franta za nic nemůže. Tohle je pro někoho, kdo si to zaslouží.'), pivo: () => me('Ze spaní by to vypil. Ale mám s tím pivem lepší plány.') } },
+      { id: 'kb', n: 'Cifrův kabát', r: [470, 530, 220, 92], at: [752, 668, -1], vb: 'Prošacovat', if: () => !f('kab'), look: () => me('Slušnej šedej kabát. Takovej tu nikdo nenosí. To musí bejt po Cifrovi.'), act: async () => { if (!f('cir')) return me('Franta na něm leží a slintá. Dokud se neprobere, ani hovno.'); await rec(['bed', 'HEJ! Pracky vod toho kabátu! Cifra tu nechal sekeru, je to zástava!'], ['skv', 'Cifra je mrtvej.'], ['bed', 'Tím hůř se to bude vymáhat!']); if (has('odznak')) await me('Tak to budu muset bejt úřední.'); else await me('Bez odznaku jsem pro něj jenom další vožrala. A ten mám v šuplíku.'); }, use: { odznak: () => kabat() } },
+      { id: 'be', n: 'Béda', r: [900, 226, 200, 176], at: [960, 672, 1], talk: 1, vb: 'Promluvit', look: () => me('Béda. Hospodskej, psycholog a exekutor v jednom.'),
+        act: async () => {
+          if (!f('bed0')) { S.f.bed0 = 1; await rec(['bed', 'No to mě poser. Škvára. Přišels zaplatit sekeru?'], ['skv', 'Přišel jsem vyšetřovat vraždu.'], ['bed', 'Tak to já zase vyšetřuju, kde je mejch tisíc osm set čtyřicet korun.']); }
+          await talk('bed', () => [
+            ['piv', 'Natoč mi jedno.', () => rec(['bed', 'Hovno ti natočím. Nejdřív prachy.'], ['skv', 'Nemám.'], ['bed', 'Tak vratný flašky. Já nejsem hrdej, já jsem hospodskej.']), () => !f('piv')],
+            ['cif', 'Byl tu dneska Cifra?', () => rec(['bed', 'Byl. Čtrnáct piv a ani jednou se neusmál. Účetní, no.'], ['bed', 'Nechal tu kabát i sekeru. Na tom kabátu teď chrápe Franta.'], ...(f('cir') ? [['skv', 'Už nechrápe.'], ['bed', 'Všim jsem si. Co jsi mu to dal? Drží se stolu a brečí.']] : []))],
+            ['buc', 'Co víš o Bůčkovi?', () => { S.f.c2 = 1; return rec(['bed', 'Že mi zlomil ruku. A že má přesně dvě mozkový buňky.'], ['bed', 'A ty spolu vod maturity nemluvěj.'], ['skv', 'Von má maturitu?'], ['bed', 'Koupenou. Neúplnou.']); }],
+            ['wc', 'Kdo to řve na hajzlu?', () => rec(['bed', 'Nevím, ale zní to jak porod. Proletěl tu jak rychlík a vzal to i s klikou.'], ['bed', 'Jestli mi to tam rozseká, připíšu ti to na sekeru.']), () => f('kre')]
+          ]);
+        },
+        use: { flasky: async () => { take('flasky'); S.f.piv = 1; await rec(['bed', 'Dvanáct flašek. Kde jsi to sebral?'], ['skv', 'Vyved jsem aktiva.'], ['bed', 'Na, jedno do kelímku. A nelez mi s tím k Frantovi, ten to cejtí i ve spánku.']); await give('pivo'); }, odznak: () => f('cir') && !f('kab') ? kabat() : rec(['bed', 'Ten si strč do prdele, Škváro. Tady jsi ho už dvakrát zastavil.']), petset: () => rec(['skv', '(Kdybych mu je dal, tak umře radostí a já budu mít dvě mrtvoly.)', { th: 1 }], ['skv', 'Nic, Bédo. Jen jsem si kontroloval kapsy.']), petka: () => say('bed', 'Pět korun? Za to ti můžu dát přivonět.'), projimadlo: () => rec(['bed', 'Fofrlax? To já nepotřebuju, já mám v nabídce guláš.']), pistole: () => say('bed', 'Tím na mě nemiř. Vím, že je prázdná. Tys mi ty náboje nabízel za pivo.'), pivox: () => say('bed', 'Co jsi do toho piva dal? Pivo se nekazí, na to jsem tady já!') } },
+      { id: 'ut', n: 'Utopenci', r: [1136, 324, 82, 82], at: [1150, 672, 1], vb: 'Ochutnat', look: () => me('Utopenci. To je případ, kterej odmítám vyšetřovat.'), act: () => rec(['bed', 'Ty jsou z pátku!'], ['skv', 'Z kterýho?'], ['bed', '…Ty vole, to je dobrá otázka.']) },
+      { id: 'te', n: 'Televize', r: [226, 82, 136, 96], at: [330, 664, -1], vb: 'Přepnout', look: () => me('Fotbal. Rozhodčí píská jak ten, co dostal zaplaceno.'), act: () => say('bed', 'Nesahej na to! Mám na to vsazeno i s rozhodčím.') }
+    ]
+  },
+
+  /* ── Zastavárna ── */
+  zas: {
+    n: 'Zastavárna Oty Frcálka', W: 1280, mus: 'krab', fl: [90, 1200, 662, 695], ent: { def: [150, 662, 1] },
+    ac: () => [{ id: 'ota', ch: 'ota', x: 850, y: 566, s: 1.04, z: 500 }, { id: 'put', pr: 'put', z: 636, st: { p: !!f('pis') } }],
+    hs: [
+      { id: 'ex', n: 'Ven na ulici', r: [38, 204, 142, 348], at: [120, 645, -1], exit: 'uli' },
+      { id: 'tr', n: 'Trpaslíci', r: [218, 146, 346, 406], at: [440, 664, -1], vb: 'Vzít jednoho', look: () => me('Dvanáct trpaslíků a všichni čuměj, jako bych jim dlužil prachy.'), act: () => f('trp') ? me('Jeden stačil. Ještě teď mám sádru za nehtama.') : rec(['ota', 'Nesahat! Některý jsou v zástavě, některý v kómatu!'], ['skv', 'Kterej je Cifrův?'], ['ota', 'To ví jenom lístek. A já. Ale já bez lístku nic nevím.']) },
+      { id: 'ho', n: 'Hodiny', r: [586, 82, 270, 176], at: [640, 668, 1], vb: 'Nařídit', look: () => me('Šestery hodiny a každý ukazujou něco jinýho. Vypadá to jak naše výslechy.'), act: () => say('ota', 'Neštelovat! Takhle mám vždycky někde zavřeno.') },
+      { id: 'sa', n: 'Fialový sako', r: [924, 86, 172, 286], at: [1010, 668, 1], vb: 'Vyzkoušet', look: () => me('Fialový sako. Celý devadesátky v jednom kusu látky.'), act: () => me('V tomhle se dá buď podnikat, nebo bejt pohřbenej. Často v tomhle pořadí.') },
+      { id: 'ky', n: 'Kytara', r: [1096, 20, 108, 300], at: [1150, 668, 1], vb: 'Zahrát', look: () => me('Na tuhle někdo balil holky u ohně. Pak přišla hypotéka.'), act: async () => { [196, 247, 294, 370].forEach((q, i) => AU.c && SET.snd && tone(q, AU.c.currentTime + i * .05, 1.2, { v: .14 })); await say('ota', 'Kdo hraje, ten kupuje! A kdo hraje takhle blbě, ten kupuje dvě!'); } },
+      { id: 'ra', n: 'Rádio', r: [1186, 336, 86, 66], at: [1180, 668, 1], vb: 'Pustit', look: () => me('Autorádio. Z Favorita. …Z MÝHO Favorita!'), act: () => rec(['skv', 'Oto, to je moje rádio!'], ['ota', 'Bylo. Mám na něj papír.'], ['skv', 'Jakej?'], ['ota', 'Toaletní, ale s razítkem.']) },
+      { id: 'pi', n: 'Pistole ve vitríně', r: [672, 496, 116, 74], at: [700, 668, 1], vb: 'Vzít', if: () => !f('pis'), look: () => me('Moje služební pistole. Na cedulce stojí: „Po policajtovi, málo používaná.“'), act: () => rec(['ota', 'Sklo je kalený a já taky. Něco za něco, pane kapitáne.']), use: { odznak: () => SCN.zas.hs.find(h => h.id === 'ot').use.odznak() } },
+      { id: 'ot', n: 'Ota Frcálek', r: [770, 216, 160, 190], at: [860, 670, 1], talk: 1, vb: 'Promluvit', look: () => me('Ota Frcálek. Má brejle silný jak popelník a svědomí tenký jak cigaretovej papírek.'),
+        act: async () => {
+          if (!f('ota0')) { S.f.ota0 = 1; await rec(['ota', 'Á, pan kapitán! Jdete si pro pistoli, nebo zastavit i trenky?'], ['skv', 'Trenky jsou důkazní materiál.']); }
+          await talk('ota', () => [
+            ['pis', 'Chci zpátky svoji pistoli.', () => rec(['ota', 'Peníze od policajta neberu. Smrdí a bývají označený.'], ['ota', 'Ale vyměnil bych ji za něco služebního. Do sbírky. Něco… lesklýho.'], ['skv', 'Ty seš vážně zvrhlík, Oto.']), () => !f('pis')],
+            ['trp', 'Přines ti Cifra trpaslíka?', () => rec(['ota', 'Možná. Diskrétnost je základ mojí živnosti.'], ['ota', 'Předložte zástavní lístek. Celej. A k tomu pět stovek skladný.'], ['skv', 'Pět stovek?! Vždyť tu byl tři hodiny!'], ['ota', 'Zabíral místo. A divně se na mě koukal.']), () => !f('trp')],
+            ['kra', 'Je tady vůbec něco, co není kradený?', () => rec(['ota', 'Ovšem! Tamhleta kytara. Tu jsem našel.'], ['skv', 'Kde?'], ['ota', 'U toho pána, co na ni zrovna hrál.'])],
+            ['buc', 'Chodí sem Bůček?', () => rec(['ota', 'Chodí. Kupuje si tu zpátky věci, co mu předtím ukradli jeho lidi.'], ['ota', 'Je to nejlepší zákazník. Myslí si, že mám dobrej výběr.'])]
+          ]);
+        },
+        use: {
+          listek: async () => { if (!has('petset')) { S.f.lis = 1; return rec(['ota', 'Číslo šedesát devět… Ano, sádrový, s lucernou, nerudný výraz. Sedí to.'], ['ota', 'A teď ještě těch pět stovek.'], ['skv', 'Ty seš ale zmrd, Oto. A na dluh?'], ['ota', 'Pane kapitáne, tady je zastavárna, ne ministerstvo financí.']); } await trpas(); },
+          petset: async () => { if (!has('listek')) return rec(['ota', 'Krásná pětistovka. A lístek?'], ['skv', 'Ten je… v řešení.'], ['ota', 'Tak až se vyřeší. Celej, prosím. Půlky neberu.']); await trpas(); },
+          pulka1: () => say('ota', 'To je půlka. Za půlku lístku dávám půlku trpaslíka a vy nechcete vědět kterou.'), pulka2: () => say('ota', 'To je jenom půlka. Přijďte s celým lístkem.'),
+          odznak: async () => { if (!f('kab')) return me('Odznak ještě budu potřebovat. Minimálně k tomu, abych někoho nasral.'); take('odznak'); S.f.pis = 1; const g = give('pistole'); A.put.st = { p: 1 }; drawActor(A.put); place(A.put); await g; await rec(['ota', 'Jéé! Pravej! A ještě teplej! Tady máte bouchačku.'], ['skv', 'A náboje?'], ['ota', 'Ty jste zastavil zvlášť. A ty jsem prodal.'], ['skv', 'Policajt bez odznaku a s prázdnou pistolí. Takhle začíná každej blbej americkej film.']); },
+          pouta: () => say('ota', 'Pouta už mám. Šestery. Neptejte se.'), rum: () => me('Rum nezastavuju. Mám taky nějaký zásady.'), petka: () => say('ota', 'Za tohle vám prodám leda kousek ticha.'), kafe: () => say('ota', 'Tohle nevykoupím. Tohle by mi sežralo pult.') } }
+    ]
+  },
+
+  /* ── Herna ── */
+  her: {
+    n: 'Herna Las Vegas', W: 1280, mus: 'euro', fl: [90, 1210, 662, 695], ent: { def: [150, 662, 1], kan: [700, 662, 1] },
+    ac: () => [{ id: 'jol', ch: 'jol', x: 1030, y: 566, s: 1.04, z: 500 }, { id: 'pub', pr: 'pub', z: 636 }],
+    hs: [
+      { id: 'ex', n: 'Ven na ulici', r: [38, 204, 142, 346], at: [120, 645, -1], exit: 'uli' },
+      { id: 'au', n: 'Automaty', r: [216, 226, 384, 330], at: [440, 664, -1], vb: 'Zahrát si', look: () => me('Výherní automaty. Vyhrává majitel.'), act: () => has('petka') ? SCN.her.hs.find(h => h.id === 'au').use.petka() : me(f('aut') ? 'Neprovokovat osud. Ani Jolanu.' : 'Žere to jenom pětikoruny. Já jsem na tom podobně.'), use: { petka: async () => { take('petka'); S.f.aut = 1; S.inv.push('petset'); sfx('mince'); await me('Tak pojď, ty svině jedna plechová…'); sfx('auto'); await sleep(1600); await me('Třešeň… třešeň… HOVNO. Typický.'); await me('Povolím si analytickej přístup.'); sfx('kop'); await say('skv', '*KOP!*'); sfx('mince'); await sleep(500); sfx('mince'); await give('petset'); await rec(['jol', 'Hele! Do toho se nekope, debile!'], ['skv', 'To bylo služební kopnutí. Pět stovek, zajištěno jako důkaz.']); }, petset: () => me('Ne. Takhle přišel o barák můj strejda. A pak i o barák jeho strejdy.') } },
+      { id: 'fl', n: 'Flek na koberci', r: [440, 626, 210, 46], at: [700, 676, -1], vb: 'Přičichnout', look: () => me('Čerstvě vytřený. Blbě. Forenzně řečeno je to od krve.'), act: () => rec(['skv', 'Krev, pivo a kečup. Tady se buď vraždilo, nebo grilovalo.'], ['jol', 'To je z kulečníku!'], ['skv', 'Nemáte tu kulečník.'], ['jol', 'No PRÁVĚ!']) },
+      { id: 'dk', n: 'Bůčkova kancelář', r: [634, 180, 210, 372], at: [780, 664, 1], vb: 'Zadat kód', look: () => me('Kancelář pana ředitele. Číselnej zámek, čtyři číslice. Klepat, nebo nežít.'), act: async () => {
+        if (!f('dis')) return rec(['skv', 'Čtyřmístnej kód. A i kdybych ho znal, co bych tam dělal? „Dobrej den, jdu si pro ránu“?'], ['skv', 'Nejdřív potřebuju toho trpaslíka. A vědět, o co tady kurva jde.']);
+        const ok = await zamek(); if (!ok) return me('Prsty, mozkový buňky, roky v base. V tomhle pořadí. Někdo ty čísla určitě ví.'); S.f.kod = 1; await me('Devět prstů, dvě buňky, patnáct let. Celej Bůček v kostce.'); await go('kan'); } },
+      { id: 'jo', n: 'Jolana', r: [930, 212, 200, 192], at: [960, 670, 1], talk: 1, vb: 'Promluvit', look: () => me('Jolana. Trvalá jak trest, pohled jak exekuce.'),
+        act: async () => {
+          if (!f('jol0')) { S.f.jol0 = 1; await rec(['jol', 'Ježiš, fízl. Vyzuj se, zrovna jsem vytřela krev.'], ['skv', 'Jakou krev?'], ['jol', 'Jakou vodu, říkám. Zrovna jsem vytřela vodu.']); }
+          await talk('jol', () => [
+            ['cif', 'Jakej byl Cifra?', () => rec(['jol', 'Slušnej kluk. Dejška dával na haléř přesně.'], ['jol', 'Poslední dobou měl oči jak králík. Furt něco ťukal do počítače a mumlal, že je všechny utopí.'], ['jol', 'A pak dneska čapnul šéfovi trpaslíka a zdrhnul. Tak tak, že nerozrazil dveře.'])],
+            ['buc', 'Jakej je Bůček šéf?', () => { S.f.c9 = 1; return rec(['jol', 'Má devět prstů a ani jeden z nich nehne pro nic užitečnýho.'], ['skv', 'Devět?'], ['jol', 'Desátej nechal v mlejnku na maso, ještě jako řezník.'], ['skv', 'A co to maso?'], ['jol', 'Prodalo se. Prej bylo výborný.']); }],
+            ['kod', 'Jakej je kód do kanceláře?', () => rec(['jol', 'To kdybych věděla, tak tam mám dávno jeho kasu.'], ['jol', 'Von si ho sám nepamatuje, blbec. Cifra mu na něj musel vymejšlet pomůcky.'])],
+            ['pan', 'Nalila bys mi panáka?', () => rec(['jol', 'Nalila. Jenže ty bys mi pak vyprávěl vo rozvodu.'], ['skv', 'O rozvodu nikdy nemluvím. Teda když mi Jarmila v devadesátým třetím…'], ['jol', 'Vidíš. A už to jede.'])]
+          ]);
+        }, use: { odznak: () => say('jol', 'Tohle tady platí míň než žeton z Matějský.'), pivox: () => rec(['jol', 'Mně neneseš nic, co jsi míchal sám. Viděla jsem, jak proletěl Kredenc.']), petset: () => rec(['jol', 'Tak co to bude?'], ['skv', 'Nic. Jen si je rád držím.']), pouta: () => say('jol', 'Na to nemáš ani rande, ani zatykač.') } },
+      { id: 'lh', n: 'Lahve za barem', r: [876, 110, 366, 90], at: [1160, 670, 1], vb: 'Objednat', look: () => me('Všechno samý značky. Etikety z Francie, obsah ze sklepa.'), act: () => rec(['jol', 'Whisky je z Kolína, vodka je z kanystru. Co to bude?'], ['skv', 'Sanitka.']) }
+    ]
+  },
+
+  /* ── Bůčkova kancelář ── */
+  kan: {
+    n: 'Bůčkova kancelář', W: 1280, mus: 'boss', fl: [90, 420, 640, 695], ent: { def: [150, 655, 1] },
+    ac: () => [{ id: 'buc', ch: 'buc', x: 880, y: 452, z: 500, st: { r: !!f('duel') } }, { id: 'stu', pr: 'stu', z: 630 }, { id: 'drb', ch: 'drb', x: f('cuf') ? 640 : 560, y: 648, dir: f('cuf') ? 1 : -1, st: f('cuf') ? { c: 1 } : f('gun') ? { v: 1 } : f('duel') ? { g: 1 } : {} }],
+    on: () => finale(),
+    hs: [
+      { id: 'ex', n: 'Dveře', r: [38, 204, 142, 348], at: [130, 650, -1], vb: 'Zdrhnout', look: () => me('Jediná cesta ven. A plukovník na ni má krásnej výhled přes mušku.'), act: () => f('gun') ? me('Teď? Když konečně vyhrávám? Hovno.') : say('drb', 'Ani se nehni, čuráku, nebo ti udělám průvan v palici!') },
+      { id: 'ry', n: 'Akvárium', r: [218, 266, 236, 286], at: [330, 655, 1], vb: 'Zaťukat', look: () => me('Kapr. Bůček ho má od loňskejch Vánoc a nemoh ho zabít. Lidi mu jdou líp.'), act: () => me('Ty jedinej jsi tu nevinnej, kámo.') },
+      { id: 'kn', n: 'Kanec v brejlích', r: [258, 58, 164, 146], at: [330, 655, 1], vb: 'Pohladit', look: () => me('Kanec. Bůček ho prej zastřelil. Brejle dostal, aby na něj tak nečuměl.'), act: () => me('Z těch tří prasat tady vypadá nejinteligentněji.') },
+      { id: 'pr', n: 'Portrét', r: [500, 110, 150, 196], at: [400, 655, 1], vb: 'Obdivovat', look: () => me('Bůček jako král. Malíř dostal zaplaceno tím, že směl odejít.'), act: () => me('Teď ne. Mám před sebou nabitej argument.') },
+      { id: 'dr', n: 'Plukovník Drbal', r: [470, 290, 180, 360], at: [330, 660, 1], talk: 1, vb: 'Promluvit', look: () => me(f('gun') ? 'Ruce nahoře, morálka dole.' : 'Plukovník Drbal. S bouchačkou v ruce konečně vypadá, že na něčem pracuje.'), act: () => f('gun') ? rec(['drb', 'Škváro, my dva se přece domluvíme. Bibione! Polopenze!'], ['skv', 'Pouta. Kam jsem kurva dal ty pouta…']) : rec(['skv', 'Pane plukovníku, dejte to dolů, než si ustřelíte důchod.'], ['drb', 'Disketu, Škváro! Počítám do tří. A nejsem si jistej, co je po dvojce!']),
+        use: { pistole: () => f('gun') ? me('Už stačí. Ať si nevšimne, že se mi třese ruka.') : standoff(), disketa: () => rec(['skv', '(To určitě. Dám mu disketu a dostanu kulku. Potřebuju nějakej protiargument. Kovovej.)', { th: 1 }]), pouta: () => f('gun') ? spoutat() : me('Nejdřív by musel pustit tu bouchačku. A z dobroty srdce to ten zmrd neudělá.'), petka: () => say('drb', 'Úplatek pět korun?! Já mám tarif, ty socko!') } },
+      { id: 'bc', n: 'Bůček', r: [760, 130, 250, 280], at: [400, 660, 1], talk: 1, vb: 'Promluvit', look: () => me('Postrach Žižkova. Momentálně smrká do kravaty.'), act: () => rec(['buc', 'Ty… ty jsi na mě byl HNUSNEJ!'], ['skv', 'Na mě byl hnusnej celej svět a taky nebrečím.'], ['skv', '(Brečím.)', { th: 1 }]), use: { pistole: () => me('Bůček už je vyřízenej. Teď ten, co na mě míří.'), pouta: () => spoutat() } }
+    ]
+  }
+};
+const kabat = async () => {
+  if (!f('cir')) return me('Nejdřív někdo musí Frantu probudit. Odznakem to nepůjde, ten už na něj nereaguje od roku osmdesát.');
+  if (f('kab')) return me('Kabát už je zajištěnej.');
+  S.f.kab = 1; await rec(['skv', 'Policie České republiky! Tenhle kabát zajišťuju jako důkaz.'], ['bed', 'No jo, no jo. Fízl jeden zasranej. Tak si ho vem, stejně je celej vod slin.']); A.cir.st = { w: 1, k: 1 }; drawActor(A.cir); place(A.cir); await give('pulka2'); await me('A v kapse druhá půlka zástavního lístku! Cifra byl pečlivej. Mrtvej, ale pečlivej.');
+};
+const trpas = async () => {
+  take('listek'); take('petset'); S.f.trp = 1; await rec(['ota', 'Lístek celej, pětistovka skoro pravá. Prosím, tady je.']); await give('trpaslik'); await rec(['ota', 'Divnej kousek. Když se s ním zatřese, tak chrastí.'], ['skv', 'To já taky.'], ['skv', 'Něco v něm je. Potřebuju ho rozflákat něčím těžkým.']);
+};
+
+/* ── Finále ──────────────────────────────────────── */
+/* [Bůčkova urážka, správná odpověď] – ostatní odpovědi jsou z jiných kol nebo trapný */
+const URAZKY = [
+  ['Seš tak tupej, fízle, že bys zabloudil i na kruháči!', 'Zabloudil. Myslel jsem, že kruháč už skončil, a vona to byla furt tvoje prdel.'],
+  ['Viděl jsem hovna, co měly víc charakteru než ty!', 'Já ti říkal, ať se tak dlouho nekoukáš do zrcadla.'],
+  ['Mám prachy, moc a respekt! Co máš ty, ty socko?!', 'Krk. Zkus ho u sebe někdy najít.'],
+  ['Udělám z tebe sekanou, ty vožralo!', 'Tak si u toho hlídej prsty. Posledně ti jeden prodali se slevou.'],
+  ['Až s tebou skončím, nepozná tě ani vlastní máma!', 'Tvoje tě poznala hned. Proto tě nechala u řezníka.'],
+  ['Mám za sebou padesát chlapů, ty nulo!', 'Teď je to devětačtyřicet. Jeden ti právě umírá na hajzlu u Bédy.'],
+  ['Na tvým pohřbu budu tancovat, ty hajzle!', 'Ty? Tancovat? To rovnou objednej statika a dvě rakve.']
+];
+const TRAPNY = ['Sám seš!', 'No… tvoje máma!', 'To teda ne! Teda jo. Teda ne.', 'Hele, to už je trochu osobní.', 'A hovno!', 'To řeknu plukovníkovi. …Aha.', 'Můžeš to zopakovat? Zapisuju si to.'];
+const shuf = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+async function duel() {
+  for (;;) {
+    let b = 4, s = 3; const fr = shuf(URAZKY); let i = 0;
+    while (b > 0 && s > 0) {
+      const u = fr[i++ % fr.length]; await say('buc', u[0]);
+      const o = shuf([u[1], ...shuf(URAZKY.filter(x => x !== u)).slice(0, 2).map(x => x[1]), pick(TRAPNY)]);
+      const k = await ask(o.map(t => ({ t })), `<div id="duel"><div>Moje nervy<i><u style="width:${s / 3 * 100}%"></u></i></div><div>Bůčkovo ego<i><u style="width:${b / 4 * 100}%"></u></i></div></div><p id="urz">„${u[0]}“</p>`);
+      await me(o[k]); if (o[k] === u[1]) { b--; sfx('rana'); if (b) await say('buc', pick(['Au.', 'To… to nebylo hezký.', 'Kdo ti to na mě řek?!', 'Hele, to se mě trochu dotklo.', 'Drž hubu! Já mám silný kosti!'])); } else { s--; sfx('ne'); if (s) await say('buc', pick(['Cha! To má bejt všechno?', 'Tohle ti psal kdo, desetiletá neteř?', 'Slabý jak pivo u Bédy!'])); }
+    }
+    if (!b) return; await rec(['buc', 'Chachá! Seš vyřízenej, fízle!'], ['skv', 'Počkej, počkej. Ještě jednou. To jsem se jenom rozcvičoval.'], ['drb', 'Já to snad zastřelím voba.']);
+  }
+}
+async function finale() {
+  if (f('duel')) { if (f('cuf')) await konec(); return; } await walk(330, 660); face(A.skv, 1);
+  await rec(['buc', 'Tak tohle je ten slavnej Škvára? Čekal jsem něco většího. A suššího.'], ['skv', 'A já čekal mafiána. Ne tlačenku v saku.'], ['drb', 'Škváro! Kde je ten zasranej trpaslík?'], ['skv', 'Rozbil se, pane plukovníku. A vypadl z něj váš plat.'], ['buc', 'JAK JSI MI TO ŘEK? TLAČENKA?!'], ['buc', 'Víš, s kým mluvíš? Já jsem přeborník okresu v nadávkách! Mě ještě nikdo nepřechcal!'], ['skv', 'Všechno je jednou poprvý, ty sádelnatá pokladničko.']);
+  await duel(); S.f.duel = 1; music('boss'); A.buc.st = { r: 1 }; drawActor(A.buc); place(A.buc);
+  await rec(['buc', '…'], ['buc', 'Já… já měl těžký dětství! Ve škole mi říkali Špekáček! *BÉÉÉ!*'], ['drb', 'Kristova noho, šéfe, neřvi!']); A.drb.st = { g: 1 }; drawActor(A.drb); place(A.drb); sfx('supl');
+  await rec(['drb', 'Dost, do píči! Disketu na stůl, Škváro, nebo ti udělám v palici průvan!'], ['skv', 'Tak. A kurva.']); save();
+}
+async function standoff() {
+  S.f.gun = 1; await rec(['skv', 'Já mám taky bouchačku, pane plukovníku.'], ['drb', 'Kulový máš! Tu jsi v říjnu zastavil! Všichni to vědí, bylo to v zápisu z porady!'], ['skv', 'Tak jsem ji vyplatil. A je nabitá jak já v pátek.'], ['drb', '…Ty bys střelil do vlastního nadřízenýho?'], ['skv', 'Za šest tisíc čistýho bych střelil i do vlastní nohy.']);
+  A.drb.st = { v: 1 }; drawActor(A.drb); place(A.drb); sfx('pouta'); await rec(['drb', 'Dobře! Dobře. Hlavně klid, kurva.'], ['skv', '(Je prázdná. Já se z toho poseru.)', { th: 1 }]);
+  sfx('dvere'); const k = t => say('skv', t, { at: [110, 330] }); await k('Šéfe… u Bédy došel papír…'); await rec(['buc', 'Kredenci! *fňuk* Zab ho!']); await k('Nemůžu, šéfe. Jestli zvednu ruku, tak se poseru.'); sfx('prdel'); await k('…Pozdě.'); await k('*bouch*');
+  await me('Profík. A teď ty, plukovníku. Ruce za záda.'); if (!has('pouta')) S.inv.push('pouta');
+}
+async function spoutat() {
+  if (!f('gun')) return me('Nejdřív ten s bouchačkou.'); take('pouta'); S.f.cuf = 1; sfx('pouta'); A.drb.st = { c: 1 }; A.drb.x = 640; A.drb.dir = 1; drawActor(A.drb); place(A.drb);
+  await rec(['skv', 'Jedny pouta, dva kokoti. Spoutám vás k sobě, ať ušetříme.'], ['drb', 'Tohle tě bude mrzet, ty zmrde! Skončíš u dopravky!'], ['buc', 'Mně je zima! A von má upocený ruce!'], ['skv', 'Tak. A co teď s tou disketou…']); await konec();
+}
+const KONCE = [
+  ['Dát ji novinářům. Ať celej Žižkov ví, co je to za zmrdy.', { t: 'Trpaslík položil žižkovskou mafii!', p: ['Díky disketě ukryté v sádrovém trpaslíkovi putovali za mříže boss Bůček i plukovník Drbal. Tedy na jedno odpoledne.', 'Vyšetřování pak trvalo jedenáct let a skončilo promlčením. Bůček vydal kuchařku, Drbal pobírá výsluhu. Kapitán Škvára dostal písemnou pochvalu a fakturu za jednoho trpaslíka.', '„Spravedlnost zvítězila,“ řekl náš zdroj a začal se tak smát, že musel přijet doktor.'], f: 0, j: 'Poctivej debil' }],
+  ['Nechat si ji. Čtyřicet táců měsíčně a Bibione, to nezní blbě.', { t: 'Las Vegas má nového majitele!', p: ['Hernu na Žižkově převzal podnikatel Š., dříve policista. Na otázku, kde na to vzal, odpověděl: „Do prdele, stačilo pivo.“', 'Za rok už měl fialové sako, vilu v Průhonicích a vlastního účetního. Ten si včera koupil sádrového trpaslíka.', 'Policie případ sleduje. Zatím hlavně z okna té vily.'], f: 1, j: 'Novej Bůček' }],
+  ['Dát ji Inženýrovi. Ten jedinej ví, co s aktivama.', { t: 'Z průchodu rovnou na vrchol!', p: ['Inženýr Klouček se vrátil do byznysu. S jedinou disketou v ruce obešel všechny, kdo na ní byli, a do jara vlastnil hernu, zastavárnu i hospodu. Popelnici si nechal ze sentimentu.', 'Prvním rozhodnutím nového majitele byla amnestie na sekeru kapitána Škváry. Druhým bylo, že má Škvára u Bédy do smrti pivo zdarma.', 'Podle lékařů se tím to datum výrazně přiblížilo.'], f: 2, j: 'Návrat inženýra' }]
+];
+async function konec() { const i = await ask(KONCE.map(k => ({ t: k[0] }))); await me(['Ať si to přečtou všichni. Aspoň ti, co uměj číst.', 'Každej máme svou cenu. A já byl moc dlouho ve slevě.', 'Hej, Inženýre! Mám pro vás kupón. A tenhle fakt platí.'][i]); S.f.kon = i + 1; save(); noviny(i); }
+
+/* ── Co dál (řádek dole) a rady od jater ─────────── */
+const goal = () => !f('tel') ? 'Zvoní telefon. Zvedni ho, ať to kurva přestane.' : !f('mrt') ? 'Najdi Bůčkova trpaslíka. Začni u mrtvýho účetního před hernou.' : !f('trp') ? 'Cifrův trpaslík je v zastavárně. Potřebuješ celej lístek a prachy.' : has('trpaslik') ? 'V trpaslíkovi něco chrastí. Dostaň to ven.' : !f('dis') ? 'Zjisti, co je na disketě.' : !f('kod') ? 'Dostaň se za hernou do Bůčkovy kanceláře. Kód: prsty, buňky, roky.' : 'Hlavně se nenech zastřelit.';
+const RADY = () => [
+  [!f('tel'), 'Zvedni ten telefon. Každý zazvonění cejtíme i my.', 'Telefon. Na stole. Zvednout.'],
+  [!f('sup') && !f('klic'), 'Šuplík je zamčenej. Kam bys jako správnej úředník založil klíček?', 'Kartotéka, písmeno K. Jako kretén.'],
+  [!f('sup'), 'Máš klíček a máš šuplík. Fakt s tímhle potřebuješ poradit?', 'Klepni na klíček dole a pak na šuplík v kanceláři.'],
+  [!f('mrt'), 'Mrtvola před hernou má zaťatou pěst. My ji máme taky, od tý doby, co piješ Bédův rum.', 'Prošacuj mrtvýho účetního na ulici.'],
+  [!f('rum') && !f('rumv'), 'Kam schováváš rum? My víme moc dobře kam. Roste z toho kytka.', 'Prohrab fikus v kanceláři.'],
+  [!f('rum'), 'Inženýr v průchodu má žízeň, informace a popelnici. Vyměň s ním jedno za druhý.', 'Dej rum Inženýrovi.'],
+  [!f('fla'), 'Popelnice je zprivatizovaná a je tvoje. Hrabej.', 'Prohrab popelnici vedle Inženýra.'],
+  [!f('piv'), 'Béda bere vratný flašky. A dává za ně pivo. Miluju ho.', 'Dej flašky Bédovi v hospodě.'],
+  [!f('kre') && !f('lek'), 'Ten ranař před hernou nesmí vodejít, ani kdyby se měl posrat. Tak mu pomoz. Něco v lékárničce by bylo.', 'Vyber lékárničku v kanceláři.'],
+  [!f('kre') && !has('pivox'), 'Čistý pivo je na Kredence škoda. Okořeň ho.', 'Klepni na Fofrlax a pak na pivo v kapse.'],
+  [!f('kre'), 'Kredenc má žízeň jak svině. Napoj ho.', 'Dej pivo s Fofrlaxem Kredencovi.'],
+  [!f('cir') && !f('kafe'), 'Na Cifrově kabátu chrápe Franta. Probudí ho jen něco, co by nás zabilo.', 'Seber kafe v kanceláři.'],
+  [!f('cir'), 'To tvoje kafe by probudilo i Cifru. Zkus to radši na Frantovi.', 'Dej kafe spícímu štamgastovi v hospodě.'],
+  [!f('kab'), 'Béda ti kabát nedá, dokud nebudeš úřední. Čím se prokazuje fízl?', 'Použij odznak na Cifrův kabát.'],
+  [has('pulka1') && has('pulka2'), 'Dvě půlky jsou jeden celek. To platí i u rumu.', 'Klepni na jednu půlku lístku a pak na druhou.'],
+  [!f('pet'), 'Automat v herně chce pětikorunu. Lidi je zapomínaj na divnejch místech, třeba v budce.', 'Prohledej telefonní budku na ulici.'],
+  [!f('aut'), 'Máš pětikorunu a v herně jsou automaty. My tě jindy zrazujeme, ale teď jdi do toho.', 'Hoď pětikorunu do automatu v herně.'],
+  [!f('trp'), 'Lístek máš, prachy máš. Frcálek čeká.', 'Dej lístek Otovi v zastavárně.'],
+  [!f('pis'), 'Trpaslíka chce něčím praštit. Něčím kovovým, co ti leží ve vitríně. Ota miluje lesklý služební věci.', 'Vyměň s Otou odznak za pistoli.'],
+  [!f('roz'), 'Pistole nestřílí, ale pažbu má pořád. A trpaslík hlavu taky.', 'Klepni na pistoli a pak na trpaslíka v kapse.'],
+  [!f('dis'), 'Disketa patří do počítače. Ne do nás.', 'Vlož disketu do počítače v kanceláři.'],
+  [!f('kod'), 'Kód: prsty, buňky, roky. Prsty zná Jolana, buňky Béda, roky v base Inženýr. Ptej se na Bůčka.', 'Devět, dva, patnáct. 9215. Na zámek v herně.'],
+  [f('duel') && !f('gun'), 'Von má bouchačku. Ty máš bouchačku. Že je prázdná, víme jenom my.', 'Použij pistoli na Drbala.'],
+  [f('gun') && !f('cuf'), 'Chlap s rukama nahoře si přímo říká vo náramky.', 'Použij pouta na Drbala.'],
+  [true, 'My už si jen přejem v klidu dožít.', 'Nech nás bejt.']
+];
+async function rada() {
+  if (busy || !playing) return; closeCoin(); const r = RADY(), i = r.findIndex(x => x[0]), z = S.hl[i]; S.hl[i] = 1; S.f.rad = (S.f.rad || 0) + 1; busy++;
+  try { await say('skv', 'Tady játra. ' + r[i][z ? 2 : 1], { jat: 1 }); } finally { busy--; save(); }
+}
+
+/* ── Monitor, zámek, noviny ──────────────────────── */
+const ovl = html => { const o = $('#ov'); o.innerHTML = html; o.hidden = false; return o; };
+const VYPLATY = `C:\\> TYPE VYPLATY.TXT
+
+BŮČEK A SPOL., S. R. O.
+„mimořádné výdaje“ 1997
+
+starosta ....... 80 000 + mikrovlnka
+soudce ......... 120 000 + chalupa
+celník ......... 3 kartony + půl prasete
+plk. DRBAL ..... 40 000 měsíčně + Bibione
+kpt. ŠKVÁRA .... 0 (pozn.: stačí pivo)
+
+KÓD OD KANCLU, šéf si ho nepamatuje:
+ 1. kolik má šéf prstů
+ 2. kolik má mozkových buněk
+ 3. na kolik let by šel sedět`;
+function crt() {
+  if (HRA.fast) return Promise.resolve();
+  return new Promise(r => { const o = ovl(`<div class="crt"><pre></pre><button class="btn">Zavřít</button></div>`), p = o.querySelector('pre'); let i = 0; const iv = setInterval(() => { i += 3; p.textContent = VYPLATY.slice(0, i) + (i < VYPLATY.length ? '█' : ''); if (i % 9 === 0) sfx('pip'); if (i >= VYPLATY.length) clearInterval(iv); }, 26); p.onclick = () => { i = VYPLATY.length; }; o.querySelector('.btn').onclick = () => { clearInterval(iv); o.hidden = true; r(); }; });
+}
+function zamek() {
+  if (HRA.fast) return Promise.resolve(HRA.kod !== false);
+  return new Promise(r => {
+    const o = ovl(`<div class="kp"><output>----</output><div class="g">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}">${n}</button>`).join('')}<button class="r" data-n="c" aria-label="Smazat">✕</button><button data-n="0">0</button><button class="r" data-n="x">Pryč</button></div></div>`), u = o.querySelector('output'); let c = '', st = 0;
+    const kl = n => { if (st) return; if (n === 'x') return konc(false); if (n === 'c') c = ''; else if (c.length < 4) c += n; sfx('pip'); u.textContent = c.padEnd(4, '-'); if (c.length === 4) { st = 1; const ok = c === '9215'; setTimeout(() => { sfx(ok ? 'ano' : 'ne'); u.textContent = ok ? 'OTEV' : 'NE-E'; u.className = ok ? 'ok' : ''; setTimeout(() => konc(ok), 900); }, 250); } };
+    const key = e => { if (/^\d$/.test(e.key)) kl(e.key); else if (e.key === 'Backspace') kl('c'); else if (e.key === 'Escape') kl('x'); }; const konc = v => { removeEventListener('keydown', key); o.hidden = true; r(v); };
+    addEventListener('keydown', key); o.querySelector('.g').onclick = e => { const b = e.target.closest('button'); if (b) kl(b.dataset.n); };
+  });
+}
+const cas = t => `${Math.floor(t / 60)} min ${Math.floor(t % 60)} s`;
+function foto(i) {
+  const g = (c, x, y, s, st = {}, d = 1) => `<g transform="translate(${x} ${y}) scale(${s * d} ${s})">${CH[c].svg(st)}</g>`, sako = s => s.replaceAll('#7a4525', '#7b2fae').replaceAll('#8a5230', '#8a38c2').replaceAll('#5a3019', '#5a1f86').replaceAll('#4a2a17', '#5a1f86');
+  return `<svg viewBox="0 0 640 300">${R(0, 0, 640, 300, ['#8fa3b5', '#b58fb0', '#b5ab8f'][i], 0)}${i === 0 ? mix(9, k => L(`M${40 + k * 70} 0v300`, '#c9d3de', 3)) + g('buc', 420, 330, .84, { r: 1 }) + g('drb', 190, 400, 1.05, { c: 1 }) + mix(9, k => L(`M${20 + k * 75} 0v300`, '#39424f', 11)) : i === 1 ? F('M330 300V120l90 -60 170 60v180z', '#f4efe2') + R(390, 150, 40, 50, '#2f5fa0', 4) + R(500, 150, 40, 50, '#2f5fa0', 4) + sako(g('skv', 200, 400, 1.12)) + TRP('#3b78c4', '#d8362f', 'transform="translate(390 292) scale(1.25)"') + TRP('#4caf6a', '#ffb52e', 'transform="translate(560 292) scale(1.1)"') : R(360, 60, 230, 120, '#2a3a2c', 5) + L('M375 165l50 -30 40 14 50 -52 60 -24', '#7fe39a', 7) + g('ink', 200, 330, 1.05) + g('bed', 470, 400, .85) + `<g transform="translate(300 300)">${PR.pop.svg({})}</g>`}</svg>`;
+}
+function noviny(i) {
+  sfx('fanf'); music('polka'); const k = KONCE[i][1]; playing = false; const o = ovl(`<div class="nov"><div class="tit">Žižkovská drbna</div><div class="dt"><span>listopad 1997</span><span>cena 5 Kč, nebo dvě flašky</span></div><h2>${k.t}</h2><div class="ph">${foto(k.f)}</div>${k.p.map(t => `<p>${t}</p>`).join('')}<div class="st">Konec ${i + 1} ze 3: ${k.j}<br>Čas ${cas(S.t)} · sprostých slov ${S.kv} · rad od jater ${S.f.rad || 0}</div><button class="btn" data-k="j">Zkusit jinej konec</button><button class="btn b2" data-k="t">Na začátek</button></div>`); o.scrollTop = 0;
+  o.onclick = e => { const b = e.target.closest('.btn'); if (!b) return; o.onclick = null; o.hidden = true; if (b.dataset.k === 't') titul(); else { playing = true; music('boss'); busy++; konec().finally(() => busy--); } };
+}
+
+/* ── Nabídka a titul ─────────────────────────────── */
+function menu() {
+  const r = (k, t, s) => `<button class="row" role="switch" aria-checked="${!!SET[k]}" data-s="${k}"><span>${t}${s ? `<small>${s}</small>` : ''}</span><i class="sw"></i></button>`;
+  const o = ovl(`<div class="card"><h2>Pauza na cigáro</h2>${r('snd', 'Zvuky')}${r('mus', 'Hudba')}${r('tap', 'Texty odklepávat', 'Bublina počká, až klepneš')}${csHlas ? r('dab', 'Robotický dabing', 'Čte to hlas ze systému. Je to hrozný.') : ''}<button class="btn" data-k="z">Zpátky do bordelu</button><button class="btn b2" data-k="t">Na titulní obrazovku</button><p style="margin:14px 0 0;font-size:14px;color:var(--tlum)">Klepni na věc a vyber akci. Předmět z kapsy vyber dole a klepni, kam patří, nebo na jinej předmět. Lupa ukáže, na co jde sáhnout, játra poradí. Hra se ukládá sama.</p></div>`);
+  o.onclick = e => { const s = e.target.closest('.row'), b = e.target.closest('.btn'); if (s) { SET[s.dataset.s] = SET[s.dataset.s] ? 0 : 1; s.setAttribute('aria-checked', !!SET[s.dataset.s]); localStorage.setItem('pruser:set', JSON.stringify(SET)); audioVol(); if (window.speechSynthesis) speechSynthesis.cancel(); } else if (b || e.target === o) { o.onclick = null; o.hidden = true; if (b && b.dataset.k === 't') { save(); titul(); } } };
+}
+function titul() {
+  playing = false; const s = load(), t = $('#title'), po = innerHeight > innerWidth, ly = po ? -275 : 0; $('#ov').hidden = true; $('#dlg').hidden = true; $('#bub').hidden = true; music('noir'); AU.rain = 1; audioVol();
+  t.innerHTML = `<svg viewBox="${po ? '800 -270 480 1090' : '0 0 1280 720'}" preserveAspectRatio="${po ? 'xMidYMax' : 'xMaxYMax'} slice" aria-hidden="true">${R(0, -500, 1280, 1500, '#27323f', 0)}${mix(29, r => mix(14, i => R(i * 100 - (r % 2 ? 50 : 0), (r - 11) * 36, 94, 30, ['#33404f', '#2f3b49', '#384656'][(i * 7 + r * 3) % 3], 0, 3)))}${po ? GL(900, -80, 330, 260, 'ruz', .6) + GL(960, 60, 330, 180, 'zel', .3) : GL(300, 190, 620, 330, 'ruz', .5) + GL(420, 330, 560, 260, 'zel', .28)}${GL(1060, 300, 430, 470, 'jan', .6)}${F('M0 640H1280V1000H0z', '#1a222d')}${L('M0 640H1280', O, 6)}${E(1060, 676, 260, 24, '#4a3a24', 0, 'opacity=".7"')}<g transform="translate(${po ? 90 : 0} ${ly})">${P('M1010 0h100l20 46h-140z', '#39424f')}${E(1060, 50, 52, 12, '#ffe9b8', 3)}</g>${F(`M${po ? 1100 : 1010} ${50 + ly}L820 690H1290L${po ? 1200 : 1110} ${50 + ly}z`, 'url(#l-kuz)', 'opacity=".8"')}<g transform="translate(1072 706) scale(-1.72 1.72)">${CH.skv.svg()}</g>${TRP('#3b78c4', '#d8362f', 'transform="translate(902 700) scale(1.7)"')}</svg><div class="rain" style="position:absolute;inset:0;z-index:2"><i></i></div>
+  <a class="bk" href="../aplikace.html">← Rozcestník</a><h1><span>Průser</span><span>na Žižkově</span></h1><div class="sub">Kapitán Škvára, mrtvej účetní a trpaslík, co moc věděl.</div>
+  <div class="mn">${s ? '<button class="btn" data-k="c">Pokračovat v průseru</button>' : ''}<button class="btn ${s ? 'b2' : ''}" data-k="n">Nová hra</button><p class="warn">Od 18 let. Mluví se tu sprostě a policie nic nevyřeší. Postavy jsou vymyšlený, podobnost s devadesátkama ne.</p></div>`; t.hidden = false;
+  const h = t.querySelector('h1'), sb = t.querySelector('.sub'), pos = () => { sb.style.top = h.offsetTop + h.offsetHeight + 12 + 'px'; }; pos(); if (document.fonts) document.fonts.ready.then(pos); addEventListener('resize', pos);
+  t.onclick = e => { audioOn(); const b = e.target.closest('.btn'); if (!b) return; t.hidden = true; t.innerHTML = ''; removeEventListener('resize', pos); start(b.dataset.k === 'c' ? s : null); };
+}
+async function start(s) {
+  S = s || newS(); playing = true; busy = 0; sel = null; mv = null; skipSay = null; bubFor = null; $('#kurv b').textContent = S.kv; enter(S.sc, 'def', s ? [S.x, S.y, 1] : null); inv();
+  if (!s) { busy++; try { await sleep(300); await me('Chrrr… pššš… ještě jedno, Bédo…', { th: 1 }); sfx('tel'); await sleep(700); await me('Ááá, kurva. Moje palice. Co to do píči zvoní?!'); } finally { busy--; save(); } zvon(); }
+  else if (S.f.kon || S.sc === 'kan') { busy++; try { if (S.sc === 'kan') await finale(); } finally { busy--; refresh(); inv(); } }
+  else if (!f('tel')) zvon();
+}
+function zvon() { if (!playing || f('tel') || S.sc !== 'urad') return; if (!document.hidden && !skipSay) sfx('tel'); setTimeout(zvon, 3400); }
+
+$('#b-menu').onclick = () => { audioOn(); if ($('#ov').hidden) menu(); }; $('#b-show').onclick = () => { audioOn(); ukaz(); }; $('#b-hint').onclick = () => { audioOn(); if (skipSay) skipSay(); else rada(); };
+window.pruser = { get S() { return S; }, HRA, SCN, A, go: enter, start, doit, combine, konec, noviny, get busy() { return busy; }, hs: id => SC.hs.find(h => h.id === id && (!h.if || h.if())), get SC() { return SC; }, refresh, odejdi };
+layout(); requestAnimationFrame(loop); titul();
+</script>
+</body>
+</html>

@@ -170,3 +170,12 @@ Původní loutkové RPG v duchu prohlížečových her z roku 2016 (v decku v t�
 - Tempo `S.fast`: svižné (minuta svíčky = 4 s, svíčka dorůstá o dílek za minutu), jinak „Jako tenkrát“ (skutečné minuty, svíčka jednou denně). Všechny časy přes `unit()`; `ACT.tempo` přepočítá i běžící odpočty.
 - Vyvážení: `need`, `gpm`, `statCost`, křivky soupeřů `ref*` a `ease` (soupeři zpočátku slabší). Po změně pustit blok `core` se simulací hraní mimo prohlížeč (Node tu není, jde `jsc` z JavaScriptCore) – cílem je kolem 90 % vyhraných výprav a poslední patro (Ruka, úroveň 42) zhruba po třech až čtyřech týdnech v pomalém tempu.
 - Nadpisy jsou písmem Bevan; nové písmo musí mít celou češtinu (Caprasimo nemá ř, ě, č).
+
+## Průser na Žižkově (`projects/pruser-na-zizkove.html`)
+
+Sprostá klikací adventura (18+, v decku v tématu Hry) v duchu českých adventur z konce devadesátek: kapitán Škvára hledá v roce 1997 trpaslíka s disketou. Příběh, jména, kresby i hudba jsou vlastní – **z Poldy ani jiných her nic nepřebírat**, postavy jsou vymyšlené (žádní skuteční lidé). Vulgarity jsou záměr. Bloky `<script id>`: `art` (postavy `CH`, rekvizity `PR`, prostředí `BG`, předměty `IT`), `audio` (zvuky `SFX` a hudba `MUS`, vše syntéza), `engine` (scéna, chůze, řeč, inventář), `story` (místa `SCN`, `KOMBO`, souboj `URAZKY`, konce `KONCE`, nápověda `RADY`).
+
+- Skripty jsou `async`: `say(kdo, text)`, `me`, `rec`, `talk` (rozhovor s volbami), `give`/`take`, `walk`, `go`. Příznaky v `S.f`; předmět odeber a příznak nastav najednou před prvním `await`, jinak by zavření stránky uprostřed scény hru zaseklo.
+- Místo má souřadnice 720 na výšku a šířku `W`; širší místo se posouvá za hrdinou. Pravý horní a levý horní roh zakrývají tlačítka – nic klikacího tam nedávat.
+- Nový krok hádanky = i řádek v `RADY` (první splněná podmínka vyhrává) a případně v `goal`. Kurvometr počítá slova podle `SPROST`.
+- Data jen v zařízení: `localStorage` `pruser:v1` (postup), `pruser:set` (zvuk, hudba, dabing). Test: `window.pruser`, `pruser.HRA.fast = true` přeskočí řeč i chůzi, `HRA.ask` odpovídá za hráče – po změně hádanek projít hru takhle celou.
