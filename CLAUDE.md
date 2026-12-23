@@ -161,3 +161,12 @@ Program pohádek a filmů 20.–31. 12. 2026 (pole `rows` = [den, stanice, zač�
 
 Instalovatelná hra za heslem (stezka se šesti úkoly), v decku v tématu Hry. Veškerý obsah (texty, vzkazy) je v `BOX` zašifrovaný heslem (PBKDF2-SHA256 600 000 kol, sůl `SALT` → AES-GCM, prvních 12 B je iv) – **heslo ani obsah v čitelné podobě nepiš do repa, commitů ani sem**. Úprava obsahu: odemknout stránku v prohlížeči, změnit `vanoce.C`, `await vanoce.enc(vanoce.C)` a výsledek vložit do `BOX` (heslo i sůl zůstávají, odemčená zařízení fungují dál). Odemčené zařízení drží klíč v `localStorage` `vanoce:k`, postup `vanoce:v1`. `?nahled` nic neukládá; tečka vpravo dole = režim úprav (přeskakování kroků).
 Tablet: větší prvky od 700 px, na šířku od 950 px dva sloupce. Offline: `projects/vanoce-sw.js` (scope `./vanoce`), ikony a manifest v `projects/vanoce-icons/`; při změně seznamu souborů zvyš `VERSION`.
+
+## Dřevěná sláva (`projects/drevena-slava.html`)
+
+Původní loutkové RPG v duchu prohlížečových her z roku 2016 (v decku v tématu Hry). Vlastní svět, jména, kresby i texty – **nic nepřebírat z existujících her** (postavy, názvy, grafiku, hudbu). Soubor má bloky `<script id>`: `core` (pravidla a vyvážení bez vykreslování), `art` (SVG loutky `puppet`, příšery `MON`, předměty), `scenes` (kulisy `SCENE`, domy `BLD`), `text` (výpravy `QST`, přezdívky, Šuškanda), `ui` (stav `S`, obrazovky `V`, akce `ACT`, souboj `fight`).
+
+- Data jen v zařízení: `localStorage` `slava:v1`. Ostatní hráči jsou vymyšlení a počítají se z čísla (`bots`), nic se neodesílá. `?demo` = rozehraná loutka jen v paměti.
+- Tempo `S.fast`: svižné (minuta svíčky = 4 s, svíčka dorůstá o dílek za minutu), jinak „Jako tenkrát“ (skutečné minuty, svíčka jednou denně). Všechny časy přes `unit()`; `ACT.tempo` přepočítá i běžící odpočty.
+- Vyvážení: `need`, `gpm`, `statCost`, křivky soupeřů `ref*` a `ease` (soupeři zpočátku slabší). Po změně pustit blok `core` se simulací hraní mimo prohlížeč (Node tu není, jde `jsc` z JavaScriptCore) – cílem je kolem 90 % vyhraných výprav a poslední patro (Ruka, úroveň 42) zhruba po třech až čtyřech týdnech v pomalém tempu.
+- Nadpisy jsou písmem Bevan; nové písmo musí mít celou češtinu (Caprasimo nemá ř, ě, č).

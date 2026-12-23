@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dřevěná sláva</title>
+<meta name="description" content="Loutkové RPG do prohlížeče ve stylu her kolem roku 2016.">
+<meta name="theme-color" content="#17142b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dřevěná sláva">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a5283a'/%3E%3Ccircle cx='32' cy='34' r='19' fill='%23e6bd8a'/%3E%3Ccircle cx='25' cy='31' r='4' fill='%23231b33'/%3E%3Ccircle cx='39' cy='31' r='4' fill='%23231b33'/%3E%3Cpath d='M23 42h18M26 42v9M38 42v9' stroke='%23231b33' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=Bevan&display=swap" rel="stylesheet">
+<!--
+  Dřevěná sláva: původní loutkové RPG v duchu prohlížečových her z roku 2016 (vlastní svět, postavy, kresby i pravidla).
+  Bloky: core = pravidla bez vykreslování, art = loutky, příšery a předměty (SVG), scenes = kulisy a domy, text = výpravy a řeči, ui = stav, obrazovky, souboj.
+  Postup jen v zařízení (localStorage `slava:v1`). `?demo` = rozehraná loutka jen v paměti.
+-->
+<style>
+:root {
+  color-scheme: dark;
+  --tma: #17142b; --tma2: #221d3d; --tma3: #312a55; --hrana: #4a4178;
+  --opona: #a5283a; --opona2: #7a1a2e; --zlato: #efc14f; --krem: #f6ead2; --tlum: #b9b0d6;
+  --ink: #231b33; --ink2: #5d5068; --papir: #f0dccb; --ok: #2f7a4a; --zle: #a5283a;
+  --disp: 'Bevan', Georgia, serif; --text: 'Alegreya Sans', 'Trebuchet MS', sans-serif;
+  --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html { background: var(--tma); overflow-x: hidden; }
+body { font: 500 17px/1.4 var(--text); color: var(--krem); background: var(--tma); min-height: 100dvh; overflow-x: hidden; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; touch-action: manipulation; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--zlato); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--disp); font-weight: 400; line-height: 1.12; text-wrap: balance; }
+svg { display: block; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* rozložení */
+#app { display: grid; grid-template-columns: 196px minmax(0, 980px); justify-content: center; gap: 0 20px; padding: 0 16px 30px; }
+#top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px 18px; padding: calc(10px + var(--sat)) 0 10px; position: sticky; top: 0; z-index: 20; background: var(--tma); }
+#top .brand { font: 400 23px var(--disp); color: var(--zlato); text-decoration: none; white-space: nowrap; }
+#top .sp { flex: 1; }
+.res { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; }
+.res svg { width: 22px; height: 22px; }
+.lvl { display: flex; align-items: center; gap: 8px; }
+.lvl b { font: 400 17px var(--disp); }
+.bar { height: 10px; border-radius: 5px; background: rgba(0, 0, 0, .35); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--zlato); border-radius: 5px; transition: width .4s; }
+.lvl .bar { width: 110px; }
+.ico { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: var(--tlum); }
+.ico:hover { background: var(--tma3); color: var(--krem); }
+.ico svg { width: 22px; height: 22px; }
+#nav { display: flex; flex-direction: column; gap: 2px; position: sticky; top: calc(66px + var(--sat)); align-self: start; }
+#nav button { display: flex; align-items: center; gap: 10px; padding: 5px 10px 5px 6px; border-radius: 10px; text-align: left; font-weight: 700; color: var(--tlum); position: relative; }
+#nav button svg { width: 34px; height: 34px; flex: none; }
+#nav button:hover { background: var(--tma2); color: var(--krem); }
+#nav button.on { background: var(--opona); color: #fff; }
+.bdg { background: var(--zlato); color: var(--ink); font: 700 13px/1 var(--text); min-width: 19px; padding: 3px 5px; border-radius: 10px; text-align: center; margin-left: auto; }
+#main { min-width: 0; }
+
+/* jeviště */
+.stage { position: relative; aspect-ratio: 16 / 7.6; overflow: hidden; border-radius: 16px 16px 0 0; background: var(--tma2); }
+.stage .scn { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(20, 10, 30, .5), transparent 9%, transparent 91%, rgba(20, 10, 30, .5)); }
+.stage h2 { position: absolute; left: 0; top: 0; z-index: 3; background: var(--opona); color: #fff; font-size: 24px; padding: 9px 20px 10px 18px; border-radius: 0 0 14px 0; }
+.act { position: absolute; bottom: 3%; height: 74%; aspect-ratio: 2 / 3; z-index: 2; }
+.fig { width: 100%; height: 100%; overflow: visible; }
+.flip { transform: scaleX(-1); }
+.say { position: absolute; z-index: 4; background: #fffaf0; color: var(--ink); padding: 9px 14px; border-radius: 14px; max-width: min(320px, 46%); font-weight: 500; line-height: 1.28; animation: pop .3s both; }
+.say::after { content: ''; position: absolute; left: -9px; bottom: 16px; border: 10px solid transparent; border-right-color: #fffaf0; border-left: 0; }
+.say.r::after { left: auto; right: -9px; border: 10px solid transparent; border-left-color: #fffaf0; border-right: 0; }
+.slide .scn { animation: kulisa .45s cubic-bezier(.2, .8, .3, 1) both; }
+.slide .act { animation: spust .55s cubic-bezier(.2, .9, .3, 1.12) both; }
+
+/* divadelní cedule – každé místo má svůj papír */
+.ced { background: var(--papir); color: var(--ink); border-radius: 0 0 16px 16px; padding: 20px 22px 24px; }
+.ced h3 { font-size: 21px; margin-bottom: 8px; }
+.ced p { max-width: 64ch; }
+.mut { color: var(--ink2); }
+.sml { font-size: 15px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.btw { justify-content: space-between; }
+.mt { margin-top: 16px; } .mts { margin-top: 8px; }
+.btn { background: var(--opona); color: #fff; font-weight: 700; padding: 11px 20px; border-radius: 10px; box-shadow: 0 4px 0 var(--opona2); transition: transform .08s, box-shadow .08s; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; }
+.btn:hover:not(:disabled) { filter: brightness(1.08); }
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--opona2); }
+.btn:disabled, .btn.g:disabled, .btn.s:disabled { background: #8d8296; box-shadow: 0 4px 0 #6d6377; color: #eee; }
+.btn.g { background: var(--zlato); color: var(--ink); box-shadow: 0 4px 0 #b3831d; }
+.btn.s { background: rgba(35, 27, 51, .1); color: var(--ink); box-shadow: none; }
+.btn.s:active { transform: none; background: rgba(35, 27, 51, .18); }
+.btn svg { width: 20px; height: 20px; }
+.btn.big { font: 400 20px var(--disp); padding: 13px 28px; }
+.cost { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; white-space: nowrap; }
+.cost svg { width: 18px; height: 18px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { padding: 9px 15px; border-radius: 9px; background: rgba(35, 27, 51, .09); font-weight: 700; min-height: 42px; }
+.seg button.on { background: var(--ink); color: var(--krem); }
+.seg button:disabled { opacity: .5; }
+
+/* náměstí */
+.town { position: relative; aspect-ratio: 16 / 9.4; border-radius: 16px; overflow: hidden; background: #f0a66a; }
+.town > .scn { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bld { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%); padding: 0; transition: transform .15s; }
+.bld svg { width: 100%; }
+.bld:hover, .bld:focus-visible { transform: translateY(-4px); }
+.bld span { position: absolute; left: 50%; bottom: -8%; transform: translateX(-50%); background: var(--ink); color: var(--krem); padding: 3px 10px 4px; border-radius: 7px; font-weight: 700; font-size: 16px; white-space: nowrap; }
+.bld .bdg { position: absolute; right: 8%; top: 6%; font-size: 15px; padding: 5px 7px; animation: hop 1.2s infinite; }
+.bld.hint span { background: var(--opona); }
+.sus { margin-top: 14px; background: var(--tma2); border-radius: 14px; padding: 12px 16px; }
+.sus h3 { font-size: 17px; color: var(--zlato); margin-bottom: 4px; }
+.sus div { font-size: 16px; line-height: 1.45; color: var(--tlum); }
+.sus b { color: var(--krem); }
+
+#top + * { min-width: 0; }
+.town h1 { position: absolute; left: 0; right: 0; top: 7%; text-align: center; font-size: clamp(36px, 7vw, 66px); color: #fffaf0; -webkit-text-stroke: 9px var(--opona2); paint-order: stroke fill; }
+.town h1 small { display: block; font: 700 17px/1.3 var(--text); -webkit-text-stroke: 0; color: var(--ink); margin-top: 6px; }
+.ter { position: absolute; left: 0; right: 0; background: #8a6244; border-top: 4px solid #c79a6c; }
+.ter.t1 { display: none; top: 43%; height: 25%; } .ter.t2 { top: 66.5%; height: 16.5%; background: #7d573a; }
+
+/* šenk */
+.host { position: absolute; bottom: 2%; height: 64%; aspect-ratio: 2 / 3; z-index: 2; padding: 0; filter: brightness(.62); transition: filter .2s, transform .2s; }
+.host.on { filter: none; transform: scale(1.09); z-index: 3; }
+.host:hover { filter: brightness(.9); } .host.on:hover { filter: none; }
+.rew { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 14px 0; }
+.rew > span { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 18px; }
+.rew svg { width: 26px; height: 26px; }
+
+/* věci */
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 9px; }
+.it { position: relative; aspect-ratio: 1; border-radius: 12px; background: rgba(35, 27, 51, .09); padding: 7px; display: grid; place-items: center; box-shadow: inset 0 0 0 2px rgba(35, 27, 51, .1); }
+button.it:hover { background: rgba(35, 27, 51, .15); }
+.it svg { width: 88%; height: 88%; }
+.it em { font: 500 14px var(--text); color: var(--ink2); }
+.it.q1 { background: #b9d3c7; } .it.q2 { background: #c6bbe3; } .it.q3, button.it.q3:hover { background: #3a2f5c; box-shadow: inset 0 0 0 3px var(--zlato); }
+.it .up { position: absolute; right: 5px; top: 5px; background: var(--ok); color: #fff; font: 700 13px/1 var(--text); padding: 3px 6px; border-radius: 8px; }
+.it .pr { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(35, 27, 51, .82); color: #fff; border-radius: 0 0 12px 12px; font: 700 14px/1 var(--text); padding: 5px 2px; display: flex; justify-content: center; gap: 4px; align-items: center; }
+.it .pr svg { width: 14px; height: 14px; }
+.shop { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); }
+.shop .it { padding-bottom: 26px; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 30px; }
+.stat { display: grid; grid-template-columns: 82px 1fr auto; gap: 10px; align-items: center; padding: 5px 0; }
+.stat b { font-size: 19px; }
+.stat .btn { padding: 6px 12px; min-height: 40px; min-width: 104px; font-size: 16px; }
+.kv { display: flex; flex-wrap: wrap; gap: 4px 20px; font-weight: 700; }
+.kv span { font-weight: 500; color: var(--ink2); }
+
+/* seznamy */
+.lst { display: grid; gap: 7px; }
+.li { display: flex; align-items: center; gap: 12px; background: rgba(35, 27, 51, .07); border-radius: 12px; padding: 9px 13px; text-align: left; width: 100%; }
+.li > .g { flex: 1; min-width: 0; }
+.li.me { background: var(--ink); color: var(--krem); }
+.li.me .mut { color: var(--tlum); }
+.li .rk { font: 400 18px var(--disp); min-width: 38px; }
+.tw { width: 46px; height: 46px; border-radius: 10px; background: #5a6b8d; overflow: hidden; flex: none; }
+.tw .fig { width: 78px; height: 117px; margin: -4px 0 0 -16px; }
+.opp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.opp > div { background: rgba(35, 27, 51, .08); border-radius: 14px; padding: 12px; text-align: center; display: flex; flex-direction: column; gap: 5px; align-items: center; }
+.opp .fig { width: 100px; height: 150px; } .opp .nit { display: none; }
+.opp .btn { width: 100%; margin-top: auto; }
+.opp b { overflow-wrap: anywhere; line-height: 1.15; }
+.fl { display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px; }
+.fl > div { aspect-ratio: 2 / 2.7; border-radius: 9px; background: var(--ink); overflow: hidden; position: relative; display: grid; place-items: center; }
+.fl .fig { width: 92%; height: 92%; }
+.fl .done { background: #6f8d77; } .fl .done .fig { opacity: .5; }
+.fl .cur { background: var(--opona); }
+.fl .hid .fig { filter: brightness(0) invert(.32); }
+.fl .done::after { content: '✓'; position: absolute; font: 400 34px var(--disp); color: #fff; }
+
+/* okna */
+dialog { border: 0; padding: 0; margin: auto; background: var(--krem); color: var(--ink); border-radius: 18px; width: min(430px, calc(100vw - 28px)); max-height: calc(100dvh - 40px); overflow: auto; }
+dialog::backdrop { background: rgba(15, 10, 30, .72); }
+dialog[open] { animation: pop .22s both; }
+.dl { padding: 20px 22px 22px; }
+.dl h3 { font-size: 23px; }
+.dl .hd { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+.dl .hd .it { width: 84px; flex: none; }
+.up2 { color: var(--ok); font-weight: 700; } .dn2 { color: var(--zle); font-weight: 700; }
+#toast { position: fixed; left: 50%; bottom: calc(92px + var(--sab)); transform: translate(-50%, 30px); background: var(--krem); color: var(--ink); font-weight: 700; padding: 11px 18px; border-radius: 12px; z-index: 90; opacity: 0; pointer-events: none; transition: .25s; max-width: calc(100vw - 30px); text-align: center; }
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* cesta */
+.walk { position: absolute; inset: 0; display: flex; width: 200%; animation: jede 14s linear infinite; }
+.walk .scn { position: relative; width: 50%; flex: none; }
+.walk .scn:last-child { transform: scaleX(-1); }
+.go .act { left: 50%; margin-left: -12%; animation: hopk .5s infinite alternate ease-in-out; }
+.go .p-lL { animation: noha .5s infinite alternate ease-in-out; } .go .p-lR { animation: noha .5s infinite alternate-reverse ease-in-out; }
+.go .wh { animation: toc 1.2s linear infinite; }
+.p-lL { transform-origin: 86px 204px; } .p-lR { transform-origin: 114px 204px; } .p-aL { transform-origin: 72px 138px; } .p-aR { transform-origin: 128px 138px; } .p-hd { transform-origin: 100px 126px; } .m-w { transform-origin: 100px 150px; } .m-f { transform-origin: 100px 80px; }
+.idle .p-hd { animation: hlava 3.4s infinite alternate ease-in-out; } .idle .p-aL { animation: ruka 2.9s infinite alternate ease-in-out; } .idle .p-aR { animation: ruka 3.3s infinite alternate-reverse ease-in-out; }
+.m-w { animation: kridla .9s infinite alternate ease-in-out; } .m-f { animation: plamen .5s infinite alternate; }
+
+/* souboj */
+#fight { position: fixed; inset: 0; z-index: 60; background: var(--tma); overflow: hidden; display: none; user-select: none; -webkit-user-select: none; }
+#fight.on { display: block; }
+#fight .scn { position: absolute; inset: 0; width: 100%; height: 100%; }
+#fight .deck { position: absolute; left: 50%; bottom: 0; width: min(100%, 1100px); height: 100%; transform: translateX(-50%); }
+.f { position: absolute; bottom: 11%; height: min(50%, 66vw, 460px); aspect-ratio: 2 / 3; }
+.f.a { left: 7%; } .f.b { right: 7%; }
+.f .bx { width: 100%; height: 100%; transition: transform .16s ease-out; }
+.f.a.att .bx { transform: translateX(34%) rotate(7deg); } .f.b.att .bx { transform: translateX(-34%) rotate(-7deg); }
+.f.a.att .p-aR, .f.b.att .p-aR { transform: rotate(-58deg); transition: transform .14s; }
+.f.hurt .bx { animation: tres .34s; } .f.miss .bx { transform: translateY(-13%) rotate(-9deg); }
+.f.ko .bx { transform: translateY(16%) rotate(-78deg) scale(.94); transition: transform .5s cubic-bezier(.6, 0, 1, .7); transform-origin: 50% 92%; } .f.b.ko .bx { transform: translateY(16%) rotate(78deg) scale(.94); }
+.f.ko .nit { opacity: 0; }
+.f.stun .bx { filter: grayscale(.8); }
+.hpb { position: absolute; top: calc(12px + var(--sat)); width: 44%; z-index: 5; }
+.hpb.a { left: 3%; } .hpb.b { right: 3%; text-align: right; }
+.hpb .nm { font: 400 clamp(16px, 4.2vw, 23px) var(--disp); color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .5); line-height: 1.2; display: flex; gap: 6px; } .hpb .nm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hpb.b .nm { justify-content: flex-end; }
+.hpb .bar { height: 20px; border-radius: 7px; background: rgba(20, 10, 30, .75); margin-top: 5px; position: relative; }
+.hpb .bar i { background: #c5394c; border-radius: 7px; } .hpb.b .bar i { margin-left: auto; }
+.hpb .bar span { position: absolute; inset: 0; font: 700 14px/20px var(--text); text-align: center; color: #fff; }
+.hpb .pot { height: 8px; margin-top: 4px; } .hpb .pot i { background: var(--zlato); }
+.dmg { position: absolute; left: 50%; top: 12%; font: 400 clamp(28px, 8vw, 46px) var(--disp); color: #fff; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; transform: translateX(-50%); animation: vylet .9s ease-out both; pointer-events: none; z-index: 6; white-space: nowrap; }
+.dmg.c { color: var(--zlato); font-size: clamp(38px, 11vw, 64px); } .dmg.m { font-size: clamp(20px, 5.4vw, 30px); } .dmg.h { color: #9be07f; }
+.aud { position: absolute; left: -2%; right: -2%; bottom: 0; height: 11.5%; display: flex; justify-content: space-around; align-items: flex-end; z-index: 7; pointer-events: none; }
+.aud i { flex: 1; height: 82%; margin: 0 -3px; background: #0f0c1f; border-radius: 46% 46% 0 0; position: relative; }
+.aud i:nth-child(3n) { height: 96%; } .aud i:nth-child(4n+1) { height: 70%; }
+.aud.clap i { animation: hop .3s 3 alternate; } .aud.clap i:nth-child(2n) { animation-delay: .1s; }
+.fbt { position: absolute; left: 0; right: 0; bottom: calc(12px + var(--sab)); z-index: 9; display: flex; justify-content: center; gap: 10px; padding: 0 12px; flex-wrap: wrap; }
+.fbt .btn.s { background: rgba(246, 234, 210, .16); color: var(--krem); }
+.sp1:not(:disabled) { animation: pulz .7s infinite alternate; }
+.opn { position: absolute; top: 0; bottom: 0; width: 51%; z-index: 12; background: repeating-linear-gradient(90deg, #7a1a2e 0 26px, #a5283a 26px 60px, #8f2033 60px 78px); transition: transform .8s cubic-bezier(.7, 0, .3, 1); }
+.opn.l { left: 0; } .opn.r { right: 0; }
+.open .opn.l { transform: translateX(-101%); } .open .opn.r { transform: translateX(101%); }
+.res1 { position: absolute; left: 50%; top: 50%; width: min(420px, calc(100% - 32px)); max-height: 88%; overflow: auto; transform: translate(-50%, -50%); z-index: 20; background: var(--krem); color: var(--ink); border-radius: 16px; padding: 22px 24px 24px; text-align: center; animation: spust .6s cubic-bezier(.2, .9, .3, 1.15) both; }
+.res1 h2 { font-size: 32px; color: var(--opona); margin-bottom: 6px; }
+.res1 .rew { justify-content: center; } .res1 .it { width: 90px; margin: 0 auto 6px; }
+
+/* tvorba loutky */
+#new { max-width: 980px; margin: 0 auto; padding: calc(18px + var(--sat)) 16px 40px; }
+#new h1 { font-size: clamp(38px, 9vw, 68px); color: var(--zlato); }
+#new .lead { font-size: 19px; max-width: 52ch; color: var(--tlum); margin: 6px 0 18px; }
+.mk { display: grid; grid-template-columns: 1fr 1.25fr; }
+.mk .stage { aspect-ratio: auto; min-height: 420px; border-radius: 16px 0 0 16px; }
+.mk .stage .act { left: 50%; transform: translateX(-50%); height: 82%; }
+.mk .ced { border-radius: 0 16px 16px 0; }
+.inp { width: 100%; background: #fffaf0; border: 2px solid rgba(35, 27, 51, .3); border-radius: 10px; padding: 10px 13px; font-weight: 700; font-size: 18px; color: var(--ink); }
+.ft { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 14px; }
+.ft > div { display: flex; align-items: center; justify-content: space-between; background: rgba(35, 27, 51, .08); border-radius: 10px; }
+.ft button { width: 42px; height: 42px; font: 700 20px var(--text); }
+
+@keyframes pop { from { opacity: 0; transform: scale(.94); } }
+@keyframes kulisa { from { transform: scale(1.07); opacity: .35; } }
+@keyframes spust { from { translate: 0 -110%; } }
+@keyframes hop { 50% { transform: translateY(-16%); } }
+@keyframes hopk { to { transform: translateY(-7px) rotate(1.5deg); } }
+@keyframes noha { from { transform: rotate(-19deg); } to { transform: rotate(19deg); } }
+@keyframes toc { to { transform: rotate(360deg); } }
+@keyframes jede { to { transform: translateX(-50%); } }
+@keyframes hlava { from { transform: rotate(-3deg); } to { transform: rotate(3.5deg); } }
+@keyframes ruka { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes kridla { from { transform: scaleX(1); } to { transform: scaleX(.94); } }
+@keyframes plamen { to { transform: scale(.94, 1.07); } }
+@keyframes tres { 25% { transform: translateX(-9%) rotate(-6deg); } 60% { transform: translateX(7%) rotate(5deg); } }
+@keyframes vylet { from { opacity: 0; margin-top: 30px; } 20% { opacity: 1; } 70% { opacity: 1; } to { opacity: 0; margin-top: -60px; } }
+@keyframes pulz { to { filter: brightness(1.2); transform: scale(1.05); } }
+
+@media (max-width: 860px) {
+  body { padding-bottom: calc(74px + var(--sab)); }
+  #app { display: block; padding: 0 10px 16px; }
+  #top { gap: 6px 10px; margin: 0 -10px; padding: calc(8px + var(--sat)) 12px 8px; }
+  #top .brand { display: none; } .lvl .bar { width: 56px; } .res { font-size: 16px; } .res svg { width: 19px; height: 19px; }
+  .ico { width: 36px; height: 40px; flex: none; } #top .sndb { display: none; } .lvl { gap: 6px; }
+  .li { flex-wrap: wrap; gap: 8px 12px; } .li .mv { width: 74px !important; }
+  #nav { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 30; flex-direction: row; justify-content: space-around; background: var(--tma2); padding: 5px 4px calc(5px + var(--sab)); gap: 0; }
+  #nav button { flex: 1; flex-direction: column; gap: 0; padding: 4px 2px; font-size: 13px; line-height: 1.2; }
+  #nav button svg { width: 31px; height: 31px; }
+  #nav button .bdg { position: absolute; top: 0; right: 14%; }
+  #nav .dsk { display: none; }
+  .stage { aspect-ratio: 16 / 11; } .stage h2 { font-size: 20px; padding: 7px 15px 8px 13px; }
+  .say { max-width: 56%; font-size: 15.5px; padding: 7px 11px; }
+  .ced { padding: 16px 15px 20px; }
+  .town { aspect-ratio: 10 / 14.4; } .bld { left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); width: calc(var(--pw) * 1%); } .bld span { font-size: 14.5px; padding: 2px 8px 3px; }
+  .ter.t1 { display: block; } .ter.t2 { top: 68%; height: 15%; } .town h1 { top: 4%; }
+  .duo, .mk { grid-template-columns: 1fr; }
+  .mk .stage { min-height: 290px; border-radius: 16px 16px 0 0; } .mk .ced { border-radius: 0 0 16px 16px; }
+  .slots { grid-template-columns: repeat(4, 1fr); } .shop { grid-template-columns: repeat(3, 1fr); }
+  .opp { gap: 7px; } .opp > div { padding: 9px 6px; font-size: 15.5px; } .opp .fig { width: 72px; height: 108px; } .opp .btn { padding: 9px 4px; font-size: 15px; }
+  .fl { grid-template-columns: repeat(4, 1fr); }
+  .f { bottom: 12%; } .fbt { flex-wrap: nowrap; gap: 7px; padding: 0 8px; } .fbt .btn { padding: 10px 12px; font-size: 16px; white-space: nowrap; } .f.a { left: 2%; } .f.b { right: 2%; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
+</style>
+</head>
+<body>
+<div id="new" hidden></div>
+<div id="app" hidden><header id="top"></header><nav id="nav" aria-label="Místa"></nav><main id="main"></main></div>
+<div id="fight" aria-live="off"></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script id="core">
+/* ===== JÁDRO: pravidla bez vykreslování (jde pustit i v Node) ===== */
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const rf = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+// opakovatelná náhoda podle čísla (spoluhráči, tváře)
+const seeded = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+const ST = ['sil', 'mrs', 'duv', 'vyd', 'ste'];
+const STN = { sil: 'Síla', mrs: 'Mrštnost', duv: 'Důvtip', vyd: 'Výdrž', ste: 'Štěstí' };
+const CLS = {
+  rvac: { n: 'Rváč', main: 'sil', hp: 3.2, dmg: 1, cap: .5, wk: ['mec', 'palice', 'sekera'],
+    d: 'Vydrží nejvíc a každou čtvrtou ránu vykryje.', sp: 'Dřevorubecká', spd: 'Těžká rána, po které soupeř jedno kolo jen kouká.' },
+  kej: { n: 'Kejklíř', main: 'mrs', hp: 2.75, dmg: 1, cap: .3, wk: ['noze', 'prak', 'bic'],
+    d: 'Skoro třetině ran uhne a ještě se u toho ukloní.', sp: 'Záměna', spd: 'Dvě rány za sebou a příští útok na něj mine.' },
+  div: { n: 'Divotvůrce', main: 'duv', hp: 2.5, dmg: 1.13, cap: .15, wk: ['hul', 'zvon', 'kniha'],
+    d: 'Křehký, ale jeho triky jdou skrz každou zbroj.', sp: 'Plechová bouře', spd: 'Hřmění z plechu: velká rána a kousek zdraví zpátky.' }
+};
+const WOOD = {
+  lipa: { n: 'Lípa', b: { vyd: 2, ste: 1 }, c: '#e6bd8a', d: '#b98552' },
+  dub: { n: 'Dub', b: { sil: 2, vyd: 1 }, c: '#b9804c', d: '#875429' },
+  briza: { n: 'Bříza', b: { mrs: 2, ste: 1 }, c: '#f0dcbc', d: '#bfa071' },
+  tresen: { n: 'Třešeň', b: { duv: 2, mrs: 1 }, c: '#cd7d55', d: '#96502f' }
+};
+const SLOTS = ['zbran', 'hlava', 'trup', 'ruce', 'nohy', 'privesek', 'prsten', 'talisman'];
+const SLOTN = { zbran: 'Zbraň', hlava: 'Hlava', trup: 'Trup', ruce: 'Ruce', nohy: 'Nohy', privesek: 'Přívěsek', prsten: 'Prsten', talisman: 'Talisman' };
+const ARMOR = { hlava: 1, trup: 1.6, ruce: .7, nohy: .9 };
+const QN = ['obyčejné', 'vyřezávané', 'malované', 'zlacené'];
+
+// [název, rod m/f/n/p (p = množné ženské), tvar kresby]
+const NOUN = {
+  mec: [['meč', 'm'], ['tesák', 'm'], ['kord', 'm']], palice: [['palice', 'f'], ['kyj', 'm'], ['palcát', 'm']], sekera: [['sekera', 'f'], ['bradatice', 'f'], ['širočina', 'f']],
+  noze: [['nože', 'p2'], ['dýky', 'p']], prak: [['prak', 'm'], ['prakovnice', 'f']], bic: [['bič', 'm'], ['karabáč', 'm']],
+  hul: [['hůl', 'f'], ['berla', 'f'], ['hůlka', 'f']], zvon: [['zvonek', 'm'], ['rolnička', 'f']], kniha: [['kniha', 'f'], ['grimoár', 'm']],
+  hlava: [['klobouk', 'm', 'klobouk'], ['přilba', 'f', 'prilba'], ['koruna', 'f', 'koruna'], ['čepice', 'f', 'cepice'], ['šišák', 'm', 'sisak']],
+  trup: [['kabátec', 'm', 'knof'], ['vesta', 'f', 'pruhy'], ['krunýř', 'm', 'plat'], ['kazajka', 'f', 'kosy'], ['plášť', 'm', 'plast']],
+  ruce: [['rukavice', 'p'], ['palčáky', 'p2'], ['nátepníky', 'p2']], nohy: [['boty', 'p'], ['holínky', 'p'], ['střevíce', 'p2']],
+  privesek: [['přívěsek', 'm'], ['medailon', 'm'], ['řetěz', 'm']], prsten: [['prsten', 'm'], ['kroužek', 'm'], ['pečetidlo', 'n']],
+  talisman: [['podkova', 'f', 'podkova'], ['čtyřlístek', 'm', 'ctyrlistek'], ['králičí noha', 'f', 'noha'], ['kostka', 'f', 'kostka'], ['žalud', 'm', 'zalud']]
+};
+const ADJ = [
+  ['ohlodan', 'nabarven', 'půjčen', 'lepenkov', 'zapomenut', 'křiv', 'počmáran', 'vypelichan', 'rozvrzan'],
+  ['vyřezávan', 'poctiv', 'vyleštěn', 'mistrovsk', 'pečliv', 'zánovn', 'dubov', 'řízn'],
+  ['malovan', 'premiérov', 'potleskov', 'věhlasn', 'reflektorov', 'pověstn'],
+  ['zlacen', 'nesmrteln', 'legendárn', 'královsk', 'nedostižn']
+];
+const TAIL = [['z půjčovny', 'po strýci', 've slevě', 'z druhé ruky', 'bez záruky', 'od vedle'], ['z Horní Hoblovačky', 'staré školy', 'na míru', 'od mistra Dláta'],
+  ['hlavní role', 'dlouhého potlesku', 'půlnoční reprízy', 'plného hlediště'], ['první opony', 'sta repríz', 'zlatého věku', 'posledního jednání']];
+// měkká přídavná jména na -í mají ve všech rodech stejný tvar
+const SOFT = new Set(['zánovn', 'legendárn', 'nedostižn', 'řízn'].filter(w => ['zánovn', 'legendárn'].includes(w)));
+const adj = (stem, g) => stem + (SOFT.has(stem) ? 'í' : { m: 'ý', f: 'á', n: 'é', p: 'é', p2: 'é' }[g]);
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+/* --- křivky --- */
+const need = L => Math.round(30 + 26 * Math.pow(L, 1.75));
+const mpl = L => 5 + 4.2 * L;                       // kolik minut svíčky stojí úroveň
+const xpMin = L => need(L) / mpl(L);
+const gpm = L => 4 + 1.3 * Math.pow(L, 1.38);        // groše za minutu výpravy
+const statCost = n => Math.round(4 + .8 * Math.pow(n, 1.5));
+const wavg = L => 4 + 1.6 * L;
+const refMain = L => 9 + 4 * L + .14 * L * L, refVyd = L => 9 + 3.4 * L + .13 * L * L, refSte = L => 8 + 1.8 * L + .045 * L * L, refArm = L => 3.2 * L + .08 * L * L;
+
+/* --- věci --- */
+let _iid = 1;
+function genItem(slot, cls, L, q) {
+  const wk = slot === 'zbran' ? pick(CLS[cls].wk) : null, main = CLS[cls].main;
+  const n = pick(NOUN[wk || slot]);
+  const it = { id: Date.now().toString(36) + (_iid++).toString(36), s: slot, q, L, k: wk || n[2] || slot, st: {}, c: ri(0, 5) };
+  it.n = cap(adj(pick(ADJ[q]), n[1])) + ' ' + n[0] + (Math.random() < [.35, .5, .8, 1][q] ? ' ' + pick(TAIL[q]) : '');
+  const pts = (3 + .62 * L) * [.8, 1, 1.2, 1.35][q] * rf(.88, 1.12);
+  const add = (k, v) => it.st[k] = (it.st[k] || 0) + Math.max(1, Math.round(v));
+  if (q === 3) { add(main, pts); add('vyd', pts * .85); add('ste', pts * .6); }
+  else if (q === 2) { add(main, pts * .85); add(pick(['vyd', 'vyd', 'ste']), pts * .75); }
+  else add(pick([main, main, main, 'vyd', 'vyd', 'ste']), pts);
+  if (slot === 'zbran') { const a = wavg(L) * [.95, 1.02, 1.1, 1.2][q] * rf(.95, 1.06); it.w = [Math.max(1, Math.round(a * .75)), Math.round(a * 1.25)]; }
+  if (ARMOR[slot]) it.a = Math.round((1 + 1.55 * L) * ARMOR[slot] * [.9, 1, 1.12, 1.25][q]);
+  it.p = Math.round(gpm(L) * rf(7, 10) * [1, 1.5, 2.6, 4][q] * (slot === 'zbran' ? 1.35 : 1));
+  if (q === 3) it.h = 6;
+  return it;
+}
+const rollQ = (L, luck = 0) => { const r = Math.random() - luck; return r < .04 && L > 6 ? 3 : r < .2 && L > 2 ? 2 : r < .58 ? 1 : 0; };
+const sellP = it => Math.max(1, Math.round(it.p * .3));
+
+/* --- postava → bojovník --- */
+function sumStats(H) {                               // H: {cls, wood, buy, eq, lak}
+  const o = {};
+  for (const k of ST) o[k] = 8 + (CLS[H.cls].main === k ? 4 : 0) + (k === 'vyd' ? 2 : 0) + (WOOD[H.wood].b[k] || 0) + (H.buy[k] || 0);
+  for (const s of SLOTS) { const it = H.eq[s]; if (it) for (const k in it.st) o[k] += it.st[k]; }
+  for (const k in H.lak || {}) if (H.lak[k] > Date.now()) o[k] = Math.round(o[k] * 1.15);
+  return o;
+}
+const maxHp = (vyd, L, cls) => Math.round(vyd * CLS[cls].hp * (1 + .25 * L));
+function fighter(H) {
+  const st = sumStats(H), w = H.eq.zbran ? H.eq.zbran.w : [1, 3];
+  let a = 0; for (const s in ARMOR) if (H.eq[s]) a += H.eq[s].a;
+  return mkF(H.name, H.lvl, H.cls, st, w, a);
+}
+const mkF = (name, L, cls, st, w, a) => { const hp = maxHp(st.vyd, L, cls); return { name, L, cls, st, w, a, hp, max: hp, pot: 0, stun: 0, sure: 0 }; };
+// soupeř podle úrovně; m = násobek síly
+function foe(name, L, cls, m) {
+  const st = { sil: 8, mrs: 8, duv: 8, vyd: Math.round(refVyd(L) * m), ste: Math.round(refSte(L) * m) };
+  st[CLS[cls].main] = Math.round(refMain(L) * m);
+  const a = wavg(L) * (.55 + .45 * m);
+  return mkF(name, L, cls, st, [Math.max(1, Math.round(a * .75)), Math.round(a * 1.25)], Math.round(refArm(L) * m));
+}
+const crit = (A, D) => clamp(.05 + .5 * A.st.ste / (A.st.ste + 25 + 6 * D.L), .05, .5);
+const red = (A, D) => A.cls === 'div' ? 0 : Math.min(CLS[D.cls].cap, D.a / (D.a + 28 * A.L + 20));
+const avgDmg = (A, D) => (A.w[0] + A.w[1]) / 2 * (1 + A.st[CLS[A.cls].main] / 25) * CLS[A.cls].dmg * (1 - (D ? red(A, D) : 0));
+// jedno číslo, kterým se porovnává vybavení
+function power(H) { const f = fighter(H), d = foe('', H.lvl, 'rvac', 1); return Math.sqrt(avgDmg(f, d) * (1 + crit(f, d)) * f.max / (1 - red(d, f))); }
+
+/* Jeden tah: vrací události pro animaci. sp = použít výstup (plný potlesk). */
+function turn(A, D, sp) {
+  const ev = [];
+  if (A.stun) { A.stun = 0; ev.push({ t: 'stun' }); return ev; }
+  const hit = (mul, noMiss) => {
+    if (D.hp <= 0) return;
+    if (D.sure) { D.sure = 0; D.pot += 18; ev.push({ t: 'dodge' }); return; }
+    if (!noMiss && A.cls !== 'div') {
+      const r = Math.random();
+      if (D.cls === 'rvac' && r < .22) { D.pot += 16; ev.push({ t: 'block' }); return; }
+      if (D.cls === 'kej' && r < .29) { D.pot += 14; ev.push({ t: 'dodge' }); return; }
+    }
+    const c = Math.random() < crit(A, D);
+    const d = Math.max(1, Math.round(rf(A.w[0], A.w[1]) * (1 + A.st[CLS[A.cls].main] / 25) * CLS[A.cls].dmg * (1 - red(A, D)) * mul * (c ? 1.9 : 1)));
+    D.hp = Math.max(0, D.hp - d); A.pot += c ? 30 : 17; D.pot += 7;
+    ev.push({ t: 'hit', d, c });
+  };
+  if (sp) {
+    A.pot = -20; ev.push({ t: 'special' });
+    if (A.cls === 'rvac') { hit(1.8, true); D.stun = 1; }
+    else if (A.cls === 'kej') { hit(1, true); hit(1, true); A.sure = 1; }
+    else { hit(1.75, true); const h = Math.round(A.max * .12); A.hp = Math.min(A.max, A.hp + h); ev.push({ t: 'heal', d: h }); }
+  } else hit(1);
+  A.pot = clamp(A.pot, 0, 100); D.pot = clamp(D.pot, 0, 100);
+  return ev;
+}
+// celý zápas bez obrazu (přeskočení, simulace)
+function autoFight(A, B) { let a = Math.random() < .5; for (let i = 0; i < 400 && A.hp > 0 && B.hp > 0; i++) { a ? turn(A, B, A.pot >= 100) : turn(B, A, B.pot >= 100); a = !a; } return A.hp > 0; }
+
+/* --- výpravy --- */
+// soupeři jsou zpočátku slabší, naplno hrají zhruba od 30. úrovně
+const ease = L => Math.min(.95, .5 + .0145 * L);
+function questNums(L) {
+  const m = L <= 2 ? pick([2, 3, 4]) : L <= 5 ? pick([3, 5, 8]) : pick([5, 10, 10, 15, 20]);
+  const t = rf(.7, 1.3);
+  return { m, xp: Math.max(5, Math.round(xpMin(L) * m * t * 1.02)), g: Math.max(3, Math.round(gpm(L) * m * (2 - t))), f: ease(L) * rf(.76, 1) };
+}
+
+/* --- podzemí --- */
+const DUN = [
+  { id: 'satna', n: 'Šatna', req: 4, d: 'Kostýmy, které nikdo nevrátil. Některé si zvykly žít samy.', b: [
+    ['Mol Šatožrout', 4, 'mol', 'kej'], ['Bota bez páru', 5, 'bota', 'rvac'], ['Krysa Nápověda', 6, 'krysa', 'kej'], ['Paruka po řediteli', 8, 'paruka', 'div'],
+    ['Pan Ramínko', 9, 'raminko', 'kej'], ['Červotoč Vrták', 11, 'cerv', 'rvac'], ['Kožich, který se vrátil', 12, 'kozich', 'rvac'], ['Garderobiérka Závora', 14, 'garde', 'div']] },
+  { id: 'propad', n: 'Propadliště', req: 14, d: 'Pod prkny jeviště končí všechno, co se nepovedlo. Čeká to na reprízu.', b: [
+    ['Netopýr Podprkno', 15, 'netopyr', 'kej'], ['Vodník Propadlík', 17, 'vodnik', 'rvac'], ['Sova Kritička', 18, 'sova', 'div'], ['Pavouk Nitka', 20, 'pavouk', 'kej'],
+    ['Svícen Samovznět', 22, 'svicka', 'div'], ['Čert na půl úvazku', 23, 'cert', 'rvac'], ['Polednice v penzi', 25, 'polednice', 'div'], ['Zapomenutý Kašpar', 27, 'kaspar', 'kej']] },
+  { id: 'provaz', n: 'Provaziště', req: 27, d: 'Nahoře, kam nitky vedou. Žádná loutka se odtud ještě nevrátila sama.', b: [
+    ['Bouřkový plech', 28, 'plech', 'div'], ['Papírový drak', 30, 'drak', 'rvac'], ['Protizávaží Tuna', 32, 'zavazi', 'rvac'], ['Hejkal Bezhlas', 34, 'hejkal', 'kej'],
+    ['Lepenkový měsíc', 36, 'mesic', 'div'], ['Tvůj záskok', 38, 'zaskok', 'kej'], ['Režisér bez tváře', 40, 'reziser', 'div'], ['Ruka', 42, 'ruka', 'rvac']] }
+];
+const bossF = (d, i) => { const b = DUN[d].b[i]; return foe(b[0], b[1], b[3], 1.02 + .02 * i + (i === 7 ? .06 : 0)); };
+</script>
+<script id="art">
+/* ===== KRESBY: vše je vlastní SVG, žádné obrázky zvenku ===== */
+let _u = 0;
+const COL = ['#b5343a', '#2b7a78', '#dc9c2e', '#5d4a8f', '#5f8440', '#c9653c'], COLD = ['#862330', '#1d5759', '#ab7119', '#423368', '#45622c', '#964426'];
+const GOLD = '#efc14f', INK = '#231b33', CREAM = '#f6ead2';
+const HAIRC = ['#3a2a2c', '#7a4526', '#c9853a', '#ead9a8', '#b0432f', '#8b8fa3', '#3d6f73'];
+const riv = (x, y, r = 3.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}" opacity=".55"/><circle cx="${x - .8}" cy="${y - .8}" r="${r * .35}" fill="#fff" opacity=".6"/>`;
+const eye = (x, y, r, dx = 1, c = INK, w = '#fffaf0') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${w}"/><circle cx="${x + dx * r * .3}" cy="${y + r * .08}" r="${r * .5}" fill="${c}"/><circle cx="${x + dx * r * .3 - r * .18}" cy="${y - r * .16}" r="${r * .16}" fill="#fff"/>`;
+const P = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`;
+const L_ = (d, s, w = 3, x = '') => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+
+/* zbraň: počátek v dlani, míří nahoru */
+function weapon(k, c = 0, q = 0) {
+  const m = q >= 3 ? GOLD : q === 2 ? COL[c] : '#d5dbe0', md = q >= 3 ? '#c08a22' : q === 2 ? COLD[c] : '#9aa5b0', h = '#7b4a28', t = q >= 1 ? GOLD : '#a98656';
+  switch (k) {
+    case 'mec': return P('M-6-12V-74L0-90V-12Z', m) + P('M6-12V-74L0-90V-12Z', md) + `<rect x="-17" y="-15" width="34" height="7" rx="3.5" fill="${t}"/><rect x="-3.5" y="-9" width="7" height="20" rx="3" fill="${h}"/><circle cy="14" r="5.5" fill="${t}"/>`;
+    case 'palice': return `<rect x="-4" y="-56" width="8" height="70" rx="4" fill="${h}"/>` + P('M-15-84H15L20-66L12-48H-12L-20-66Z', m) + P('M0-84H15L20-66L12-48H0Z', md) + [-9, 0, 9].map(x => `<circle cx="${x}" cy="-66" r="3.4" fill="${t}"/>`).join('');
+    case 'sekera': return `<rect x="-4" y="-84" width="8" height="98" rx="4" fill="${h}"/>` + P('M2-80C20-86 34-78 38-60C30-50 18-48 2-52Z', m) + P('M30-76C38-70 40-62 38-60C34-54 28-51 24-50C31-58 33-66 30-76Z', md) + `<rect x="-7" y="-80" width="13" height="28" rx="3" fill="${t}"/>`;
+    case 'noze': return [-24, 14].map(r => `<g transform="rotate(${r})">` + P('M-5-14L-4-54L0-66L4-54L5-14Z', m) + P('M0-66L4-54L5-14H0Z', md) + `<rect x="-9" y="-16" width="18" height="5" rx="2.5" fill="${t}"/><rect x="-3" y="-12" width="6" height="16" rx="3" fill="${h}"/></g>`).join('');
+    case 'prak': return L_('M0 12V-26C0-40-18-40-18-60M0-26C0-40 18-40 18-60', h, 8) + L_('M-18-60Q0-34 18-60', m, 3) + `<circle cy="-46" r="6" fill="${q > 1 ? m : '#7d8791'}"/><rect x="-5" y="-10" width="10" height="12" rx="3" fill="${t}"/>`;
+    case 'bic': return L_('M0-30C6-66 40-70 36-46C33-28 12-40 24-58C34-74 62-60 56-34', q > 1 ? m : '#5b3a2a', 4) + `<rect x="-4.5" y="-32" width="9" height="46" rx="4" fill="${h}"/><rect x="-5.5" y="-32" width="11" height="6" rx="3" fill="${t}"/><rect x="-5.5" y="6" width="11" height="6" rx="3" fill="${t}"/>`;
+    case 'hul': return `<rect x="-3.5" y="-70" width="7" height="142" rx="3.5" fill="${h}"/>` + L_('M-12-70C-18-92 18-92 12-70', t, 5) + `<circle cy="-82" r="11" fill="${m}"/><circle cx="-3" cy="-85" r="3.5" fill="#fff" opacity=".75"/>`;
+    case 'zvon': return `<rect x="-4" y="-22" width="8" height="34" rx="4" fill="${h}"/>` + P('M-20-26C-14-32-14-58 0-62C14-58 14-32 20-26Z', q ? GOLD : m) + P('M0-62C14-58 14-32 20-26H4Z', q ? '#c08a22' : md) + `<rect x="-21" y="-28" width="42" height="6" rx="3" fill="${t}"/>`;
+    case 'kniha': return `<g transform="translate(2-34)"><path d="M-26-20Q-13-28 0-20V22Q-13 14-26 22Z" fill="${CREAM}"/><path d="M26-20Q13-28 0-20V22Q13 14 26 22Z" fill="#e4d3b0"/>` + L_('M-29-18V25Q-13 18 0 25Q13 18 29 25V-18', COL[c], 5) + L_('M-20-10Q-13-14-6-10M-20-1Q-13-5-6-1M6-10Q13-14 20-10M6-1Q13-5 20-1', md, 2) + `</g>`;
+  }
+  return '';
+}
+function hat(k, c, q) {
+  const a = COL[c], b = COLD[c], t = q >= 2 ? GOLD : CREAM;
+  switch (k) {
+    case 'klobouk': return P('M46 56C60 44 140 44 154 56C150 66 50 66 46 56Z', b) + P('M66 52C68 22 84 12 100 16C118 10 132 24 134 52C120 60 80 60 66 52Z', a) + `<path d="M66 50Q100 60 134 50V42Q100 52 66 42Z" fill="${t}"/>` + (q >= 1 ? L_('M126 44C150 30 150 6 142-2', t, 5) + L_('M130 36L150 26M136 24L152 12', t, 3) : '');
+    case 'prilba': return P('M60 74V56C60 28 78 18 100 18S140 28 140 56V74H128V60H72V74Z', q >= 3 ? GOLD : '#b9c2cb') + P('M100 18C122 18 140 28 140 56V74H128V60H100Z', q >= 3 ? '#c08a22' : '#8f9ba8') + `<rect x="96" y="18" width="8" height="70" rx="3" fill="${a}"/>` + riv(68, 54) + riv(132, 54);
+    case 'koruna': return P('M62 58L56 22L78 40L100 14L122 40L144 22L138 58Z', q >= 1 ? GOLD : '#c9a56a') + P('M62 58H138V48H62Z', a) + `<circle cx="100" cy="53" r="5" fill="${CREAM}"/><circle cx="78" cy="53" r="3.5" fill="${CREAM}"/><circle cx="122" cy="53" r="3.5" fill="${CREAM}"/>`;
+    case 'cepice': return P('M62 58C60 26 90 6 128 14C150 20 160 40 156 52C146 40 138 38 134 58Z', a) + P('M128 14C150 20 160 40 156 52C146 40 138 38 134 58C130 40 134 26 128 14Z', b) + `<rect x="58" y="50" width="84" height="14" rx="7" fill="${t}"/><circle cx="156" cy="56" r="8" fill="${t}"/>`;
+    case 'sisak': return P('M62 62C62 34 84 26 100 2C116 26 138 34 138 62Z', q >= 3 ? GOLD : '#a7b1bc') + P('M100 2C116 26 138 34 138 62H100Z', q >= 3 ? '#c08a22' : '#7f8b98') + `<rect x="56" y="56" width="88" height="10" rx="5" fill="${a}"/>` + L_('M100 2C104-10 116-14 124-8', a, 5);
+    case 'sasek': return P('M64 60C40 50 30 26 44 14C56 26 74 24 100 40C126 24 144 26 156 14C170 26 160 50 136 60Z', a) + P('M100 40C126 24 144 26 156 14C170 26 160 50 136 60H100Z', COL[(c + 1) % 6]) + `<circle cx="44" cy="14" r="7" fill="${GOLD}"/><circle cx="156" cy="14" r="7" fill="${GOLD}"/><rect x="60" y="54" width="80" height="11" rx="5" fill="${CREAM}"/>`;
+    case 'satek': return P('M58 96C50 44 76 28 100 28S150 44 142 96C140 60 126 52 100 52S60 60 58 96Z', a) + P('M88 126L100 118L112 126L118 144L100 132L82 144Z', b) + [74, 100, 126].map((x, i) => `<circle cx="${x}" cy="${i === 1 ? 38 : 48}" r="4" fill="${CREAM}"/>`).join('');
+  }
+  return '';
+}
+function torso(k, c, q) {
+  const a = COL[c], b = COLD[c], t = q >= 2 ? GOLD : CREAM, B = 'M70 128Q100 120 130 128L137 206Q100 220 63 206Z';
+  const id = 't' + (++_u), clip = `<clipPath id="${id}"><path d="${B}"/></clipPath>`;
+  let x = clip + P(B, k === 'plat' ? (q >= 3 ? GOLD : '#aeb8c2') : a) + `<g clip-path="url(#${id})">`;
+  if (k === 'pruhy') x += [70, 92, 114, 136].map(v => `<rect x="${v}" y="110" width="11" height="120" fill="${b}"/>`).join('');
+  if (k === 'kosy') { for (let r = 0; r < 5; r++) for (let i = 0; i < 5; i++) if ((r + i) % 2) x += P(`M${64 + i * 18} ${118 + r * 22}l9 11l-9 11l-9-11Z`, COL[(c + 1) % 6]); }
+  if (k === 'plat') x += P('M100 118L140 124V222H100Z', q >= 3 ? '#c08a22' : '#87939f') + L_('M66 150Q100 166 134 150M64 176Q100 192 136 176', a, 5) + riv(78, 138) + riv(122, 138);
+  if (k === 'knof') x += `<rect x="96" y="110" width="8" height="110" fill="${b}"/>` + [142, 160, 178, 196].map(y => `<circle cx="110" cy="${y}" r="4" fill="${t}"/>`).join('');
+  if (k === 'plast') x += P('M100 118L120 230H80Z', CREAM) + L_('M100 150V214', '#cdb892', 2);
+  x += P('M116 110H150V230H124Z', INK, 'opacity=".13"') + '</g>';
+  x += `<path d="M64 198Q100 212 136 198L137 207Q100 220 63 207Z" fill="${q >= 1 ? GOLD : b}"/>`;
+  return x + P('M82 122Q100 140 118 122L114 118H86Z', t);
+}
+const HEADS = ['M62 82C62 48 80 38 100 38S138 48 138 82C138 108 122 124 100 124S62 108 62 82Z', 'M64 54Q66 40 82 39H118Q134 40 136 54L134 104Q132 122 114 124H86Q68 122 66 104Z',
+  'M74 56C78 40 90 37 100 37S122 40 126 56C130 70 142 86 138 102C134 120 116 125 100 125S66 120 62 102C58 86 70 70 74 56Z', 'M69 60C69 40 84 35 100 35S131 40 131 60L128 100C126 118 114 129 100 129S74 118 72 100Z'];
+const FACE = { h: 4, e: 5, b: 4, n: 4, m: 4, v: 7, vc: 7, u: 5 };
+const FACEN = { h: 'Hlava', v: 'Vlasy', vc: 'Barva vlasů', e: 'Oči', b: 'Obočí', n: 'Nos', m: 'Pusa', u: 'Vousy' };
+const rndFace = (r = Math.random) => { const f = {}; for (const k in FACE) f[k] = Math.floor(r() * FACE[k]); return f; };
+
+/* Loutka: o = { wood, face, hat:[k,c,q], trup:[k,c,q], ruce:[c,q], nohy:[c,q], wpn:[k,c,q], str: nitky, sc/sd: vlastní barva dřeva, noface } */
+function puppet(o) {
+  const w = WOOD[o.wood] || WOOD.lipa, c = o.sc || w.c, d = o.sd || w.d, F = o.face || {}, hc = o.hc || HAIRC[F.vc || 0];
+  const T = o.trup || ['knof', 5, 0], tc = COL[T[1]], sleeve = T[0] === 'plat' ? '#87939f' : tc, sleeveD = T[0] === 'plat' ? '#6d7985' : COLD[T[1]];
+  const gl = o.ruce ? COL[o.ruce[0]] : c, bt = o.nohy ? COL[o.nohy[0]] : d, btt = o.nohy && o.nohy[1] >= 2 ? GOLD : CREAM;
+  const str = o.str === false ? '' : `<g class="nit" stroke="#f3e4c4" stroke-width="1.3" opacity=".6"><path d="M100 42V-900M54 200L70-900M160 186L130-900M86 236L92-900M114 236L108-900"/></g>`;
+  const leg = (x, cl) => `<g class="${cl}"><rect x="${x - 9}" y="202" width="18" height="38" rx="8" fill="${sleeveD}"/><rect x="${x - 8}" y="234" width="16" height="36" rx="7" fill="${c}"/>${riv(x, 238)}` + P(`M${x - 10} 252H${x + 10}V268Q${x + 24} 272 ${x + 23} 286H${x - 11}Z`, bt) + (o.nohy ? `<rect x="${x - 11}" y="250" width="22" height="7" rx="3.5" fill="${btt}"/>` : '') + '</g>';
+  const hr = F.v || 0;
+  const back = hr === 3 ? P('M56 80C50 34 150 34 144 80L148 146Q128 156 124 130H76Q72 156 52 146Z', hc) : hr === 4 ? L_('M62 84C48 104 58 122 50 148M138 84C152 104 142 122 150 148', hc, 13) + `<circle cx="50" cy="150" r="6" fill="${COL[0]}"/><circle cx="150" cy="150" r="6" fill="${COL[0]}"/>` : hr === 6 ? `<circle cx="100" cy="30" r="17" fill="${hc}"/>` : '';
+  const front = ['', P('M60 84C54 40 80 30 100 30S146 40 140 84L132 66Q100 56 68 66Z', hc), P('M62 88C50 78 52 58 64 56C66 68 64 78 62 88ZM138 88C150 78 148 58 136 56C134 68 136 78 138 88Z', hc) + P('M88 40Q100 24 114 38Q100 34 88 40Z', hc),
+    P('M62 76C62 40 82 32 104 34C130 34 140 54 138 76C126 66 118 56 110 48C98 60 78 66 62 76Z', hc), P('M61 72C64 40 84 33 100 33S136 40 139 72C126 60 112 54 100 42C88 54 74 60 61 72Z', hc),
+    P('M70 50L66 26L82 38L88 12L100 34L114 12L118 38L134 26L130 50Q100 38 70 50Z', hc), P('M62 70C64 40 82 34 100 34S136 40 138 70Q124 48 100 48T62 70Z', hc)][hr] || '';
+  const ey = [() => eye(84, 78, 9) + eye(116, 78, 9), () => eye(84, 79, 9) + eye(116, 79, 9) + P('M74 78Q84 66 94 78ZM106 78Q116 66 126 78Z', d), () => `<circle cx="85" cy="79" r="4.6" fill="${INK}"/><circle cx="115" cy="79" r="4.6" fill="${INK}"/>`,
+    () => eye(84, 78, 8) + eye(116, 78, 11) + `<circle cx="116" cy="78" r="13" fill="none" stroke="${GOLD}" stroke-width="3"/>` + L_('M128 84L134 116', GOLD, 1.6), () => eye(84, 80, 9) + eye(116, 80, 9) + P('M73 74L94 80V66H73ZM127 74L106 80V66H127Z', c)][F.e || 0]();
+  const br = ['M74 64H93M107 64H126', 'M73 59L94 67M127 59L106 67', 'M73 65Q84 54 94 62M106 62Q116 54 127 65', 'M75 65L92 61M108 65L126 65'][F.b || 0];
+  const no = [`<circle cx="101" cy="92" r="8" fill="${d}"/><circle cx="98" cy="89" r="2.6" fill="#fff" opacity=".4"/>`, `<ellipse cx="101" cy="93" rx="14" ry="8.5" fill="${d}"/><circle cx="96" cy="90" r="2.6" fill="#fff" opacity=".35"/>`, P('M99 72L112 98H92Z', d), P('M97 72C108 72 120 88 112 101C108 96 100 98 94 96Z', d)][F.n || 0];
+  const mo = [L_('M84 106Q100 114 116 106', INK, 3), P('M83 104H117Q115 116 100 116T83 104Z', INK) + `<rect x="88" y="104" width="24" height="5" fill="#fffaf0"/>`, L_('M86 111Q100 103 114 111', INK, 3), `<ellipse cx="100" cy="109" rx="7" ry="6" fill="${INK}"/>`][F.m || 0];
+  const bd = ['', P('M100 99C90 94 76 98 70 108C82 110 94 108 100 103C106 108 118 110 130 108C124 98 110 94 100 99Z', hc), P('M63 88C66 100 80 100 86 100Q100 94 114 100C120 100 134 100 137 88C142 124 122 146 100 148S58 124 63 88Z', hc) + `<ellipse cx="100" cy="109" rx="11" ry="4" fill="${INK}"/>`, P('M88 117H112L100 146Z', hc), `<circle cx="74" cy="96" r="7" fill="#c8453f" opacity=".35"/><circle cx="126" cy="96" r="7" fill="#c8453f" opacity=".35"/>`][F.u || 0];
+  const face = o.noface ? L_('M74 70Q100 82 128 66M80 98Q100 90 122 102', d, 2) : ey + L_(br, hc, 5.5) + (F.u === 2 ? bd + no : mo + L_('M85 108V122M115 108V122', d, 1.8) + bd + no);
+  return `<g class="pup">${str}` + (T[0] === 'plast' ? P('M70 130Q100 118 130 130L154 246Q100 262 46 246Z', COLD[T[1]]) : '') +
+    leg(86, 'p-lL') + leg(114, 'p-lR') +
+    `<g class="p-aL"><path d="M72 136L52 170L54 200" fill="none" stroke="${sleeveD}" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>${riv(52, 170)}<circle cx="54" cy="205" r="11" fill="${gl}"/></g>` +
+    `<g class="p-bd">${torso(...T)}</g>` +
+    `<g class="p-aR"><g transform="translate(160 188) rotate(${o.wpn && o.wpn[0] === 'hul' ? 6 : 18})">${o.wpn ? weapon(...o.wpn) : ''}</g><path d="M128 136L150 164L159 184" fill="none" stroke="${sleeve}" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>${riv(150, 164)}<circle cx="160" cy="189" r="11.5" fill="${gl}"/></g>` +
+    `<g class="p-hd">${back}<rect x="90" y="112" width="20" height="18" rx="6" fill="${d}"/>` + P(HEADS[F.h || 0], c) + L_('M72 52Q70 80 78 108M128 50Q133 70 128 96', d, 1.4, 'opacity=".45"') + P('M118 42C134 50 138 66 138 82C138 104 126 118 112 123C126 104 130 70 118 42Z', d, 'opacity=".32"') + face + front + (o.hat ? hat(...o.hat) : '') + '</g></g>';
+}
+const eqLook = eq => ({ hat: eq.hlava && [eq.hlava.k, eq.hlava.c, eq.hlava.q], trup: eq.trup && [eq.trup.k, eq.trup.c, eq.trup.q], ruce: eq.ruce && [eq.ruce.c, eq.ruce.q], nohy: eq.nohy && [eq.nohy.c, eq.nohy.q], wpn: eq.zbran && [eq.zbran.k, eq.zbran.c, eq.zbran.q] });
+// loutka z čísla – hosté v šenku, spoluhráči, loupežníci
+function seedPuppet(seed, cls) {
+  const r = seeded(seed), R = n => Math.floor(r() * n), k = cls || ['rvac', 'kej', 'div'][R(3)];
+  return { wood: ['lipa', 'dub', 'briza', 'tresen'][R(4)], face: rndFace(r), hat: r() < .7 ? [['klobouk', 'prilba', 'koruna', 'cepice', 'sisak'][R(5)], R(6), R(3)] : null, trup: [['knof', 'pruhy', 'plat', 'kosy', 'plast'][R(5)], R(6), R(3)], ruce: r() < .5 ? [R(6), 0] : null, nohy: [R(6), R(3)], wpn: [CLS[k].wk[R(3)], R(6), R(3)] };
+}
+
+/* Příšery: plátno 200 × 300, nohy na y ≈ 285 */
+const nit = (...x) => `<g class="nit" stroke="#f3e4c4" stroke-width="1.3" opacity=".6">${x.map(([a, b]) => `<path d="M${a} ${b}V-900"/>`).join('')}</g>`;
+const MON = {
+  mol: () => nit([40, 90], [160, 90]) + `<g class="m-w">` + P('M96 140C70 60 14 60 10 104C8 146 50 166 96 160Z', '#c79a63') + P('M104 140C130 60 186 60 190 104C192 146 150 166 104 160Z', '#b18449') + P('M96 160C56 164 34 196 48 220C66 236 92 200 98 172ZM104 160C144 164 166 196 152 220C134 236 108 200 102 172Z', '#8d6238') + [[46, 106], [154, 106]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="17" fill="#f1d9a4"/><circle cx="${x}" cy="${y}" r="9" fill="#a5283a"/>`).join('') + '</g>' + P('M84 128Q100 114 116 128L112 236Q100 262 88 236Z', '#6b4a33') + [150, 172, 194, 216].map(y => L_(`M87 ${y}Q100 ${y + 8} 113 ${y}`, '#e0bd8b', 5)).join('') + `<circle cx="100" cy="112" r="25" fill="#7f5a3e"/>` + eye(90, 108, 10) + eye(111, 108, 10) + L_('M90 88Q78 60 56 58M110 88Q122 60 144 58', '#6b4a33', 4) + L_('M64 58V48M74 63V52M126 63V52M136 58V48', '#6b4a33', 3) + L_('M92 126Q100 121 108 126', INK, 3) + L_('M92 240L84 284M108 240L116 284', '#6b4a33', 5),
+  bota: () => nit([70, 90], [120, 92]) + P('M56 92Q88 78 126 92L124 190Q180 200 188 246V268H52Z', '#7a4229') + P('M100 84L126 92L124 190Q180 200 188 246V268H140Q120 180 100 84Z', '#5e2f1e') + `<rect x="46" y="264" width="146" height="18" rx="7" fill="${INK}"/><rect x="46" y="274" width="34" height="12" rx="3" fill="${INK}"/>` + P('M50 88Q88 70 132 88V108Q90 92 50 108Z', '#d9a05c') + P('M60 200Q96 178 152 214Q120 244 62 232Z', INK) + P('M70 206L78 222L86 200L96 218L106 200L116 220L128 206L132 222L146 212L152 214Q120 190 96 190T60 200Z', '#fffaf0') + eye(76, 146, 16) + eye(112, 144, 13) + L_('M58 126L92 134M126 122L104 130', INK, 6) + L_('M126 170Q160 150 164 118Q176 110 172 98M52 170Q24 160 22 126', GOLD, 5) + `<circle cx="172" cy="96" r="6" fill="${GOLD}"/><circle cx="22" cy="122" r="6" fill="${GOLD}"/>`,
+  krysa: () => nit([100, 70], [44, 180]) + L_('M140 260C190 270 190 210 168 200', '#d89a95', 7) + P('M58 180C58 130 142 130 142 180L150 262Q100 292 50 262Z', '#7d7a8c') + P('M80 190Q100 176 120 190L122 262Q100 276 78 262Z', '#c9c4cf') + `<circle cx="62" cy="80" r="22" fill="#7d7a8c"/><circle cx="62" cy="80" r="13" fill="#d89a95"/><circle cx="134" cy="80" r="22" fill="#6a6779"/><circle cx="134" cy="80" r="13" fill="#d89a95"/>` + P('M56 104C60 74 138 74 142 104C142 130 126 146 118 150H88C70 146 56 130 56 104Z', '#8f8c9f') + P('M86 124H118L116 154Q102 162 90 154Z', '#a9a6b6') + eye(82, 108, 9) + eye(118, 108, 9) + `<ellipse cx="102" cy="128" rx="8" ry="6" fill="#d8656a"/><rect x="95" y="150" width="7" height="13" rx="1.5" fill="#fffaf0"/><rect x="103" y="150" width="7" height="13" rx="1.5" fill="#fffaf0"/>` + L_('M84 132L56 126M84 138L58 142M120 132L150 126M120 138L148 142', INK, 1.6) + `<g transform="rotate(-10 60 200)"><rect x="26" y="168" width="48" height="62" rx="3" fill="${CREAM}"/>` + L_('M34 180H66M34 190H62M34 200H66M34 210H54', '#b59d77', 3) + '</g>' + L_('M58 178L70 204M142 182L156 216', '#7d7a8c', 14) + `<ellipse cx="76" cy="282" rx="22" ry="8" fill="#d89a95"/><ellipse cx="126" cy="282" rx="22" ry="8" fill="#d89a95"/>`,
+  paruka: () => nit([100, 50]) + P('M40 170C20 80 60 46 100 46S180 80 160 170C176 200 176 250 150 268H50C24 250 24 200 40 170Z', '#eee9e2') + P('M100 46C140 46 180 80 160 170C176 200 176 250 150 268H120C150 200 150 90 100 46Z', '#cfc6c4') + [[36, 180], [32, 212], [38, 244], [164, 180], [168, 212], [162, 244]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="17" fill="#f8f4ec"/>` + L_(`M${x - 7} ${y}a7 7 0 1 1 7 7a4 4 0 0 1-3-6`, '#b7aba8', 3)).join('') + L_('M66 72Q100 52 134 72M56 96Q100 70 144 96M50 122Q100 92 150 122', '#b7aba8', 3) + P('M58 146Q100 118 142 146L136 214Q100 232 64 214Z', INK) + eye(82, 172, 13, 1, '#a5283a') + eye(118, 172, 13, 1, '#a5283a') + L_('M78 202L88 196L98 204L108 196L120 202', '#fffaf0', 4) + P('M100 262L70 246V284L100 270L130 284V246Z', '#a5283a') + `<circle cx="100" cy="266" r="8" fill="${GOLD}"/>`,
+  raminko: () => L_('M100 66V44C100 26 126 28 124 46', '#c7ced6', 6) + nit([112, 32]) + L_('M30 128L100 66L170 128Z', '#b77f45', 12) + P('M34 128H166L156 164H140L150 258H50L60 164H44Z', '#2f4d5c') + P('M100 128H166L156 164H140L150 258H100Z', '#233b48') + P('M78 128H122L100 190Z', CREAM) + P('M96 134H104L108 178L100 190L92 178Z', '#a5283a') + `<path d="M74 84Q74 60 100 60T126 84Q126 100 116 104V114H84V104Q74 100 74 84Z" fill="#f4ecdc"/>` + `<circle cx="89" cy="84" r="8" fill="${INK}"/><circle cx="111" cy="84" r="8" fill="${INK}"/><circle cx="90" cy="83" r="2.6" fill="${GOLD}"/><circle cx="112" cy="83" r="2.6" fill="${GOLD}"/>` + P('M100 92L104 99H96Z', INK) + L_('M90 105V113M97 105V113M104 105V113M111 105V113', INK, 2) + L_('M48 160L28 202L36 214M28 202L22 216M28 202L30 218M152 160L172 202L164 214M172 202L178 216M172 202L170 218', '#f4ecdc', 5) + L_('M80 258L78 284H66M120 258L122 284H134', '#f4ecdc', 7),
+  cerv: () => nit([110, 60]) + P('M6 262H194V286H6Z', '#a86f3e') + L_('M14 270H90M110 276H184', '#7e4d28', 3) + `<ellipse cx="70" cy="262" rx="32" ry="9" fill="${INK}"/>` + [[70, 250, 27], [66, 222, 28], [72, 194, 29], [86, 166, 30], [100, 136, 32]].map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${i % 2 ? '#e3b58c' : '#d49b70'}"/>` + L_(`M${x - r + 4} ${y + 6}Q${x} ${y + r - 2} ${x + r - 4} ${y + 6}`, '#b0764c', 2)).join('') + `<circle cx="112" cy="102" r="38" fill="#efc6a0"/>` + P('M136 92L190 112L136 126Z', '#aab4be') + L_('M148 97L150 121M160 101L162 117M172 106L173 114', '#78848f', 4) + eye(98, 92, 12) + eye(124, 88, 10) + L_('M84 74L106 80M134 70L118 78', INK, 6) + P('M92 122Q108 134 126 126L122 134Q106 142 92 122Z', INK) + `<rect x="100" y="126" width="8" height="9" fill="#fffaf0"/>` + P('M78 74Q112 46 142 72L138 60Q112 34 82 60Z', '#dc9c2e'),
+  kozich: () => { const z = []; for (let i = 0; i < 15; i++) z.push(`L${48 + i * 7.4} ${i % 2 ? 284 : 268}`); return nit([70, 80], [130, 80]) + P('M100 48C140 48 160 74 160 104C192 126 196 190 180 232L162 226L158 270' + z.reverse().join('') + 'L42 270L38 226L20 232C4 190 8 126 40 104C40 74 60 48 100 48Z', '#6a4632') + P('M100 48C140 48 160 74 160 104C192 126 196 190 180 232L162 226L158 270L128 276C150 200 140 90 100 48Z', '#4f3224') + `<circle cx="58" cy="60" r="17" fill="#6a4632"/><circle cx="142" cy="60" r="17" fill="#4f3224"/>` + P('M66 84Q100 62 134 84V128Q100 156 66 128Z', INK) + eye(84, 98, 10, 1, '#a5283a', '#ffe9a8') + eye(116, 98, 10, 1, '#a5283a', '#ffe9a8') + P('M74 122L80 136L88 124L96 140L104 124L112 138L120 124L126 134L130 120Q100 134 74 122Z', '#fffaf0') + `<rect x="95" y="150" width="10" height="114" rx="5" fill="#35211a"/>` + [170, 200, 230].map(y => `<circle cx="116" cy="${y}" r="7" fill="${GOLD}"/>` + riv(114, y, 1.6) + riv(118, y, 1.6)).join('') + L_('M20 232L12 246M30 230L26 248M180 232L188 246M170 230L174 248', '#fffaf0', 5) + L_('M58 160Q70 174 60 190M140 170Q132 186 144 200', '#8a5f45', 4); },
+  netopyr: () => nit([40, 96], [160, 96], [100, 90]) + `<g class="m-w">` + P('M86 150C60 80 24 86 4 124C22 120 28 134 30 150C44 140 54 150 58 168C70 158 82 166 88 178Z', '#5d4a8f') + P('M114 150C140 80 176 86 196 124C178 120 172 134 170 150C156 140 146 150 142 168C130 158 118 166 112 178Z', '#483870') + L_('M88 150L30 150M88 158L58 168M112 150L170 150M112 158L142 168', '#362a57', 3) + '</g>' + P('M72 104L76 62L98 90ZM128 104L124 62L102 90Z', '#6f5aa6') + P('M66 130C66 90 134 90 134 130C140 176 126 214 100 216S60 176 66 130Z', '#6f5aa6') + P('M80 160Q100 146 120 160Q122 200 100 206T80 160Z', '#a893d6') + eye(86, 122, 12) + eye(114, 122, 12) + P('M84 144H116L110 150L106 162L100 150L94 162L90 150Z', '#fffaf0') + L_('M88 214V232M112 214V232M82 236L88 230L94 236M106 236L112 230L118 236', '#362a57', 5),
+  vodnik: () => nit([100, 50], [46, 200], [156, 190]) + P('M66 150Q100 134 134 150L150 256H50Z', '#2b7a5a') + P('M100 142Q120 142 134 150L150 256H100Z', '#1d5a44') + P('M50 256L58 270L66 256L76 272L86 256L98 272L110 256L122 270L134 256L142 268L150 256Z', '#1d5a44') + [170, 192, 214].map(y => `<circle cx="100" cy="${y}" r="5" fill="${GOLD}"/>`).join('') + P('M58 100C56 68 144 68 142 100C146 136 124 152 100 152S54 136 58 100Z', '#7fb069') + P('M118 76C142 82 144 96 142 100C146 136 124 152 108 152C130 136 134 100 118 76Z', '#5d8f4f') + eye(80, 98, 13) + eye(120, 98, 13) + P('M70 122Q100 144 130 122Q128 140 100 140T70 122Z', INK) + L_('M56 80Q42 110 52 136M64 78Q56 100 60 120M144 80Q158 110 148 136', '#3f7a4c', 7) + P('M34 74Q100 56 166 74Q160 86 100 86T34 74Z', '#c9a04a') + P('M68 70Q66 40 100 38T132 70Q100 78 68 70Z', '#dcb861') + `<path d="M67 66Q100 74 133 66V58Q100 66 67 58Z" fill="#a5283a"/>` + L_('M64 158L44 194L50 210M136 158L154 188', '#2b7a5a', 15) + `<circle cx="50" cy="212" r="11" fill="#7fb069"/><circle cx="156" cy="194" r="11" fill="#7fb069"/>` + `<g transform="translate(160 176)"><rect x="-14" y="-14" width="28" height="24" rx="5" fill="${CREAM}"/><path d="M14-8q12 0 12 8t-12 7" fill="none" stroke="${CREAM}" stroke-width="4"/><ellipse cy="-16" rx="18" ry="5" fill="#5b8fb0"/><circle cy="-22" r="4" fill="#5b8fb0"/></g>` + `<path d="M158 208q8 14 0 18q-8-4 0-18Z" fill="#7cc3d8"/>` + P('M66 262H94L92 286H54ZM106 262H134L146 286H108Z', '#5d8f4f'),
+  sova: () => nit([100, 60], [44, 170]) + P('M42 130C42 70 158 70 158 130V220Q150 272 100 274T42 220Z', '#8a6a4c') + P('M44 70L74 92L52 118ZM156 70L126 92L148 118Z', '#6e5038') + P('M66 160Q100 140 134 160V230Q126 262 100 262T66 230Z', '#d9bf97') + [178, 200, 222, 244].map((y, r) => [0, 1, 2].map(i => L_(`M${78 + i * 18 + (r % 2) * 6 - 6} ${y}q5 7 10 0`, '#8a6a4c', 3)).join('')).join('') + `<circle cx="76" cy="118" r="27" fill="#e9d6b4"/><circle cx="124" cy="118" r="27" fill="#e9d6b4"/>` + eye(76, 118, 17) + eye(124, 118, 17) + `<circle cx="76" cy="118" r="21" fill="none" stroke="${INK}" stroke-width="4"/><circle cx="124" cy="118" r="21" fill="none" stroke="${INK}" stroke-width="4"/>` + P('M92 132H108L100 154Z', '#dc9c2e') + L_('M52 96L88 106M148 96L112 106', INK, 6) + P('M42 150C14 170 16 220 40 238C54 210 54 176 42 150ZM158 150C186 170 184 220 160 238C146 210 146 176 158 150Z', '#6e5038') + `<g transform="translate(168 200) rotate(28)">` + P('M-4 10L-10-50Q0-76 10-50L4 10L0 22Z', CREAM) + L_('M0 16V-56', '#b59d77', 2) + '</g>' + L_('M80 272V284M72 284H88M120 272V284M112 284H128', '#dc9c2e', 6),
+  pavouk: () => `<path d="M100 130V-900" stroke="#f3e4c4" stroke-width="2" opacity=".7"/>` + L_('M70 180Q30 130 10 200L4 270M66 196Q36 170 30 226L28 284M130 180Q170 130 190 200L196 270M134 196Q164 170 170 226L172 284M76 212Q58 214 58 250L56 284M124 212Q142 214 142 250L144 284', '#4a2f45', 8) + `<ellipse cx="100" cy="164" rx="46" ry="42" fill="#7a3a56"/>` + P('M100 122C130 122 146 142 146 164S130 206 100 206C124 190 124 140 100 122Z', '#5c2942') + P('M86 138H114L100 160ZM100 160L114 184H86Z', '#e4b14a') + `<circle cx="100" cy="216" r="32" fill="#8f4a68"/>` + eye(86, 208, 10) + eye(114, 208, 10) + eye(74, 192, 5) + eye(126, 192, 5) + eye(100, 194, 6) + L_('M84 230Q100 240 116 230', INK, 3) + P('M90 234L94 248L98 236ZM102 236L106 248L110 234Z', '#fffaf0'),
+  svicka: () => `<g class="m-f">` + P('M100 12C128 48 128 74 100 84C72 74 72 48 100 12Z', '#f0a030') + P('M100 38C114 58 114 74 100 80C86 74 86 58 100 38Z', '#ffe9a8') + '</g>' + L_('M100 78V98', INK, 4) + `<circle cx="100" cy="54" r="70" fill="#ffd66e" opacity=".14"/>` + P('M68 100Q100 88 132 100V240H68Z', '#f4ead2') + P('M106 92Q126 94 132 100V240H112Z', '#d9c79f') + P('M66 100Q100 86 134 100V128Q130 140 124 126Q118 116 114 134Q108 150 102 130Q96 116 90 124Q86 160 78 140Q72 120 66 124Z', '#fff8e6') + eye(86, 166, 12) + eye(114, 166, 12) + L_('M72 148L94 154M128 148L106 154', INK, 5) + P('M82 190Q100 206 120 190Q116 210 100 210T82 190Z', INK) + P('M50 238H150L138 262H62Z', '#c4902f') + P('M36 262H164Q170 286 100 286T36 262Z', '#e2ae45') + L_('M164 268Q190 262 184 240Q172 226 160 244', '#e2ae45', 7) + L_('M68 176L38 158L30 170M132 176L164 158L172 170', '#c4902f', 6),
+  cert: () => nit([100, 50], [48, 190], [156, 190]) + L_('M136 240C176 250 186 214 170 194', '#5b1f27', 6) + P('M170 180L182 200L160 200Z', '#5b1f27') + P('M62 150Q100 130 138 150L146 226H54Z', '#8f2a35') + P('M100 140Q124 142 138 150L146 226H100Z', '#6c1d28') + P('M54 210H146L142 262Q120 250 100 262T58 262Z', '#3d2430') + P('M62 74C42 60 44 34 58 26C56 44 66 54 80 58ZM138 74C158 60 156 34 142 26C144 44 134 54 120 58Z', '#e8d9b8') + P('M60 96C60 60 140 60 140 96C140 130 120 150 100 150S60 130 60 96Z', '#b83a40') + P('M118 66C136 74 140 86 140 96C140 130 120 150 106 150C130 124 130 90 118 66Z', '#8f2a35') + P('M76 66Q100 44 124 66Q112 60 104 76Q98 60 90 74Q86 62 76 66Z', INK) + eye(84, 96, 10, 1, INK, '#ffe9a8') + eye(116, 96, 10, 1, INK, '#ffe9a8') + L_('M72 80L94 88M128 80L106 88', INK, 6) + P('M92 104H110L104 116H96Z', '#8f2a35') + P('M80 122Q100 134 120 122Q116 138 100 138T80 122Z', INK) + P('M88 126L91 134L95 128ZM105 128L109 134L112 126Z', '#fffaf0') + P('M92 148H108L100 172Z', INK) + L_('M66 158L48 188L52 206M134 158L154 184', '#8f2a35', 15) + `<circle cx="52" cy="208" r="10" fill="#b83a40"/><circle cx="156" cy="190" r="10" fill="#b83a40"/><g transform="translate(158 182) rotate(8)"><rect x="-3" y="-90" width="6" height="150" rx="3" fill="#6b4528"/>` + L_('M-15-112V-92Q-15-82 0-82T15-92V-112M0-114V-84', '#c7ced6', 6) + '</g>' + L_('M80 258V280M120 258V280', '#3d2430', 13) + P('M68 274H92V288H68ZM108 274H132V288H108Z', INK),
+  plech: () => nit([34, 60], [166, 60]) + `<g class="m-w">` + P('M24 58Q62 44 100 58T176 58L184 252Q142 238 100 252T16 252Z', '#a9b6c4') + P('M100 58Q138 72 176 58L184 252Q142 238 100 252Z', '#8493a4') + L_('M40 66Q34 150 32 246M72 58Q68 150 68 244M128 66Q130 150 132 244M160 64Q166 150 168 246', '#d6dfe8', 4) + '</g>' + `<circle cx="38" cy="70" r="7" fill="${INK}"/><circle cx="162" cy="70" r="7" fill="${INK}"/>` + eye(74, 128, 18) + eye(126, 128, 18) + L_('M50 100L92 114M150 100L108 114', INK, 8) + P('M64 176L78 166L90 180L104 164L118 180L134 166L140 178L126 206L112 194L100 210L86 194L74 206Z', INK) + P('M110 0L74 50H96L82 88L128 34H104Z', GOLD, 'opacity=".95"') + P('M18 240L2 262H14L6 286L34 256H20ZM184 240L170 262H182L176 286L200 256H188Z', GOLD),
+  drak: () => nit([60, 70], [140, 90], [170, 170]) + P('M92 170L20 100L40 170L10 190L60 214Z', '#dc9c2e') + P('M20 100L92 170L40 170Z', '#c07f1c') + P('M112 168L190 90L176 160L196 184L142 214Z', '#c9653c') + P('M190 90L112 168L176 160Z', '#a34c28') + P('M70 160L130 160L148 250L100 284L52 250Z', '#2b7a78') + P('M100 160H130L148 250L100 284Z', '#1d5759') + P('M80 178H120L128 240L100 262L72 240Z', '#efd9a5') + L_('M76 200H124M74 222H126', '#c9ab6c', 3) + P('M54 60L100 40L146 60L156 110L128 160H72L44 110Z', '#37938f') + P('M100 40L146 60L156 110L128 160H100Z', '#2b7a78') + P('M54 60L36 24L80 48ZM146 60L164 24L120 48Z', GOLD) + P('M44 110L72 124H128L156 110L128 160H72Z', '#efd9a5') + P('M72 124L80 142L90 124L100 142L110 124L120 142L128 124Z', '#fffaf0') + eye(80, 88, 14, 1, '#a5283a') + eye(120, 88, 14, 1, '#a5283a') + P('M62 66L98 80L66 80ZM138 66L102 80L134 80Z', '#1d5759') + P('M144 262L190 250L180 270L196 284L140 276Z', '#a5283a'),
+  zavazi: () => L_('M100 40V-900', '#c9a56a', 9) + L_('M100 40V-900', '#8f6b39', 2, 'stroke-dasharray="6 8"') + L_('M76 74C76 34 124 34 124 74', '#5b6472', 13) + P('M58 72H142L172 256Q174 270 158 270H42Q26 270 28 256Z', '#4b5362') + P('M100 72H142L172 256Q174 270 158 270H100Z', '#383f4d') + P('M66 84H92L84 130H56Z', '#76808f', 'opacity=".5"') + eye(76, 140, 15) + eye(124, 140, 15) + L_('M54 118L92 126M146 118L108 126', INK, 8) + P('M66 178H134L128 206H72Z', INK) + [72, 84, 96, 108, 120].map(x => `<rect x="${x}" y="180" width="9" height="${x % 24 ? 12 : 9}" rx="2" fill="#fffaf0"/>`).join('') + `<text x="100" y="250" text-anchor="middle" font-family="Bevan,serif" font-size="32" fill="${GOLD}">1 t</text>` + L_('M40 190L10 160M160 190L190 160', '#5b6472', 12) + `<circle cx="8" cy="156" r="13" fill="#5b6472"/><circle cx="192" cy="156" r="13" fill="#383f4d"/><rect x="50" y="268" width="34" height="18" rx="5" fill="${INK}"/><rect x="116" y="268" width="34" height="18" rx="5" fill="${INK}"/>`,
+  hejkal: () => nit([100, 40], [30, 130], [170, 130]) + L_('M66 160Q30 160 24 110M24 128L8 108M27 140L10 142M134 160Q170 160 176 110M176 128L192 108M173 140L190 142', '#5a4a35', 11) + P('M60 110C60 60 140 60 140 110L148 250L170 284H126L116 268L100 286L84 268L74 284H30L52 250Z', '#75603f') + P('M112 74C134 80 140 96 140 110L148 250L170 284H126L116 268C136 200 134 120 112 74Z', '#57462d') + L_('M72 150Q68 200 74 244M92 200Q90 230 94 254M126 160Q130 200 124 240', '#46371f', 3) + P('M46 96C30 60 60 26 84 40C88 14 128 16 130 40C160 34 168 72 152 96C140 74 124 84 116 72C104 84 92 74 84 74C72 84 58 76 46 96Z', '#5f8440') + P('M130 40C160 34 168 72 152 96C140 74 124 84 116 72C130 66 134 54 130 40Z', '#45622c') + eye(82, 112, 13, 1, INK, '#ffe9a8') + eye(118, 112, 13, 1, INK, '#ffe9a8') + `<ellipse cx="100" cy="158" rx="23" ry="28" fill="${INK}"/>` + P('M82 140Q100 132 118 140L112 150H88Z', '#fffaf0') + `<ellipse cx="100" cy="176" rx="12" ry="7" fill="#b5343a"/>` + `<circle cx="58" cy="50" r="5" fill="#b5343a"/><circle cx="142" cy="56" r="5" fill="#b5343a"/><circle cx="104" cy="32" r="5" fill="#b5343a"/>`,
+  mesic: () => nit([110, 26], [70, 60]) + P('M128 26C60 20 14 82 24 150C34 226 104 266 166 230C120 230 92 200 92 176L64 164L88 150C82 100 96 56 128 26Z', '#f0cf73') + P('M128 26C60 20 14 82 24 150C34 226 104 266 166 230C80 246 44 190 46 134C48 80 84 40 128 26Z', '#d6a945') + eye(74, 122, 13) + P('M58 118Q74 98 90 112Z', '#d6a945') + L_('M58 104L88 102', '#8a6420', 6) + P('M86 186Q74 196 58 190Q70 208 96 200Z', INK) + `<circle cx="52" cy="160" r="8" fill="#c8453f" opacity=".35"/>` + `<circle cx="150" cy="96" r="6" fill="#fff3cf"/>` + P('M168 130L172 142L184 146L172 150L168 162L164 150L152 146L164 142Z', '#fff3cf') + `<rect x="96" y="240" width="8" height="42" fill="#8a6420"/><rect x="70" y="278" width="60" height="9" rx="4" fill="#6b4528"/>`,
+  ruka: () => P('M66-900H150V60H66Z', '#231d33') + P('M54 40H160V74H54Z', CREAM) + `<circle cx="146" cy="57" r="6" fill="${GOLD}"/>` + P('M60 70H154Q172 110 160 150H56Q40 110 60 70Z', '#e2b793') + P('M112 70H154Q172 110 160 150H124Q134 110 112 70Z', '#c4936d') + `<rect x="44" y="136" width="25" height="92" rx="12" fill="#e2b793" transform="rotate(8 56 136)"/><rect x="74" y="140" width="25" height="106" rx="12" fill="#e2b793"/><rect x="103" y="140" width="25" height="102" rx="12" fill="#d6a680"/><rect x="132" y="136" width="24" height="86" rx="12" fill="#c4936d" transform="rotate(-8 144 136)"/>` + P('M54 92C24 100 10 130 14 168C18 184 36 182 38 166C38 144 46 130 62 128Z', '#e2b793') + L_('M50 222V284M86 240V286M116 236V286M152 216V284M26 172V270', '#f3e4c4', 2) + L_('M74 176Q86 182 98 176M103 178Q115 184 127 178M46 166Q54 172 66 168', '#a87750', 2.5) + `<rect x="76" y="196" width="21" height="9" rx="4" fill="${GOLD}"/>` + eye(108, 104, 17, 0, '#a5283a') + P('M88 100Q108 76 128 100Q108 90 88 100Z', '#c4936d') + L_('M30 284H170', '#7b4a28', 9) + L_('M100 270V292', '#7b4a28', 9),
+  garde: () => puppet({ wood: 'briza', face: { h: 3, e: 3, b: 1, n: 3, m: 2, v: 6, vc: 5, u: 0 }, trup: ['knof', 3, 1], nohy: [0, 0], wpn: ['zvon', 0, 1] }),
+  polednice: () => puppet({ sc: '#e9e4dc', sd: '#a9a1a8', hc: '#c9c3cf', face: { h: 3, e: 4, b: 1, n: 3, m: 2, v: 3 }, hat: ['satek', 2, 0], trup: ['plast', 2, 0], nohy: [2, 0], wpn: ['sekera', 2, 0] }),
+  kaspar: () => puppet({ wood: 'lipa', face: { h: 2, e: 0, b: 2, n: 1, m: 1, v: 0, u: 4 }, hat: ['sasek', 0, 1], trup: ['kosy', 0, 1], ruce: [1, 0], nohy: [1, 1], wpn: ['noze', 0, 1] }),
+  reziser: () => puppet({ sc: '#d8d2c6', sd: '#9a9287', noface: 1, face: { h: 0, v: 0 }, hat: ['klobouk', 3, 0], trup: ['plast', 3, 0], ruce: [3, 0], nohy: [3, 0], wpn: ['kniha', 0, 2] }),
+  strasak: () => puppet({ sc: '#dcc48a', sd: '#a5894c', hc: '#b98a35', face: { h: 1, e: 2, b: 3, n: 2, m: 1, v: 5 }, hat: ['klobouk', 4, 1], trup: ['pruhy', 5, 0], nohy: [5, 0], wpn: ['hul', 5, 0] })
+};
+const figSvg = (inner, cls = '') => `<svg class="fig ${cls}" viewBox="0 0 200 300" aria-hidden="true">${inner}</svg>`;
+
+/* předměty 64 × 64 */
+function itemSvg(it) {
+  const c = COL[it.c], d = COLD[it.c], g = it.q >= 1 ? GOLD : '#b9a27c', gem = it.q >= 3 ? '#fff3cf' : c;
+  let x = '';
+  switch (it.s) {
+    case 'zbran': x = `<g transform="translate(20 50) rotate(26) scale(.58)">${weapon(it.k, it.c, it.q)}</g>`; break;
+    case 'hlava': x = `<g transform="translate(-19 19) scale(.5)">${hat(it.k, it.c, it.q)}</g>`; break;
+    case 'trup': x = `<g transform="translate(-23 -66) scale(.55)">${it.k === 'plast' ? P('M70 130Q100 118 130 130L148 222H52Z', d) : L_('M74 134L58 160M126 134L142 160', d, 16)}${torso(it.k, it.c, it.q)}</g>`; break;
+    case 'ruce': x = P('M18 52V34L12 26Q12 20 18 22L22 27V14Q22 9 26 10L28 24L30 9Q34 6 36 10L36 24L41 12Q46 11 45 17L42 36V52Z', c) + P('M36 24L41 12Q46 11 45 17L42 36V52H34Z', d) + `<rect x="15" y="46" width="30" height="10" rx="3" fill="${g}"/>`; break;
+    case 'nohy': x = P('M20 8H38V36Q56 38 56 52V56H18Z', c) + P('M31 8H38V36Q56 38 56 52V56H46Q34 40 31 8Z', d) + `<rect x="17" y="6" width="24" height="9" rx="3" fill="${g}"/><rect x="16" y="54" width="41" height="5" rx="2" fill="${INK}"/>`; break;
+    case 'privesek': x = L_('M12 8Q12 34 32 38Q52 34 52 8', g, 3) + `<circle cx="32" cy="45" r="12" fill="${g}"/><circle cx="32" cy="45" r="7" fill="${gem}"/><circle cx="29.500" cy="42.500" r="2" fill="#fff" opacity=".8"/>`; break;
+    case 'prsten': x = `<circle cx="32" cy="40" r="15" fill="none" stroke="${g}" stroke-width="6"/>` + P('M22 18L32 8L42 18L32 30Z', gem) + P('M32 8L42 18L32 30Z', INK, 'opacity=".22"'); break;
+    default: x = { podkova: L_('M18 14Q10 50 32 52Q54 50 46 14', '#8b96a3', 9) + [[18, 24], [20, 38], [44, 38], [46, 24]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="2" fill="${INK}"/>`).join('') + `<circle cx="32" cy="50" r="4" fill="${g}"/>`,
+      ctyrlistek: [0, 90, 180, 270].map(r => `<g transform="rotate(${r} 32 28)">` + P('M32 28C18 26 20 8 32 14C44 8 46 26 32 28Z', r % 180 ? '#5f8440' : '#7ba354') + '</g>').join('') + L_('M32 30Q34 48 42 56', '#45622c', 4) + `<circle cx="32" cy="28" r="3" fill="${g}"/>`,
+      noha: P('M22 12Q32 4 42 12L44 40Q50 56 36 57H26Q14 54 20 40Z', '#ece0cc') + P('M36 8Q42 9 42 12L44 40Q50 56 36 57Q42 30 36 8Z', '#cbb898') + `<rect x="19" y="8" width="26" height="10" rx="4" fill="${g}"/>` + L_('M28 50V56M35 50V56', '#a58f6d', 2),
+      kostka: P('M32 8L54 19V44L32 57L10 44V19Z', CREAM) + P('M32 32L54 19V44L32 57Z', '#d2bd94') + P('M32 32L10 19V44L32 57Z', '#e6d4b0') + [[32, 20], [18, 34], [24, 46], [40, 44], [47, 32]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3" fill="${c}"/>`).join(''),
+      zalud: P('M18 28H46Q46 50 32 58Q18 50 18 28Z', '#c98d3f') + P('M34 28H46Q46 50 32 58Q40 46 34 28Z', '#9f6a26') + P('M13 28Q14 14 32 13T51 28Q32 34 13 28Z', '#6b4528') + L_('M32 13Q32 8 36 5', '#6b4528', 4) + `<path d="M13 28Q32 34 51 28" stroke="${g}" stroke-width="2.500" fill="none"/>` }[it.k] || '';
+  }
+  return `<svg viewBox="0 0 64 64" aria-hidden="true">${x}</svg>`;
+}
+const lakSvg = i => `<svg viewBox="0 0 64 64" aria-hidden="true">` + P('M26 8H38V20Q50 26 50 40V52Q50 58 44 58H20Q14 58 14 52V40Q14 26 26 20Z', '#d9e6ea', 'opacity=".85"') + P('M16 36H48V52Q48 56 44 56H20Q16 56 16 52Z', COL[i]) + P('M36 36H48V52Q48 56 44 56H36Z', COLD[i]) + `<rect x="24" y="4" width="16" height="8" rx="2" fill="#8a5a33"/><rect x="21" y="40" width="22" height="10" rx="2" fill="${CREAM}"/></svg>`;
+/* vozítka: jezdec stojí na y = 230 */
+const MNT = {
+  prkno: () => `<rect x="20" y="230" width="160" height="16" rx="6" fill="#a86f3e"/><rect x="20" y="240" width="160" height="6" rx="3" fill="#7e4d28"/>` + [50, 150].map(x => `<g class="wh" style="transform-origin:${x}px 264px"><circle cx="${x}" cy="264" r="21" fill="#7b4a28"/><circle cx="${x}" cy="264" r="14" fill="#d7a368"/>` + L_(`M${x} 250V278M${x - 14} 264H${x + 14}`, '#7b4a28', 4) + '</g>').join(''),
+  kun: () => L_('M10 262Q100 306 190 262', '#a5283a', 11) + L_('M56 236L44 274M144 236L156 274', '#c98f56', 13) + P('M40 214Q100 196 152 212L176 150Q202 142 206 168L190 182L170 236Q100 252 44 240Z', '#e0ae74') + P('M176 150Q166 170 150 212L140 206Q150 170 168 146Z', '#2b7a78') + eye(188, 160, 5) + L_('M42 218Q16 214 18 244', '#2b7a78', 9) + P('M80 204Q100 196 122 206L118 226H82Z', '#a5283a'),
+  husa: () => P('M20 210Q34 250 110 248Q164 246 160 206Q120 226 84 206Q50 186 20 210Z', '#fbf5e8') + P('M50 214Q80 200 112 220Q90 242 60 234Z', '#dccfb4') + L_('M150 214Q182 190 172 136', '#fbf5e8', 20) + `<circle cx="174" cy="128" r="17" fill="#fbf5e8"/>` + P('M186 122L212 132L186 138Z', '#dc9c2e') + eye(178, 124, 5) + P('M158 156Q172 164 184 156L186 168Q172 176 158 168Z', '#a5283a') + [56, 130].map(x => `<g class="wh" style="transform-origin:${x}px 266px"><circle cx="${x}" cy="266" r="19" fill="#a5283a"/><circle cx="${x}" cy="266" r="6" fill="${GOLD}"/>` + L_(`M${x} 250V282M${x - 16} 266H${x + 16}`, CREAM, 3) + '</g>').join('') + L_('M56 266H130', '#7b4a28', 6),
+  drak: () => P('M10 224L60 214L150 216L190 170L214 178L206 198L176 236L110 256L40 246Z', '#2b7a78') + P('M60 214L150 216L176 236L110 256Z', '#1d5759') + P('M190 170L186 146L200 168Z', GOLD) + eye(200, 180, 5) + P('M206 190L228 192L208 198Z', '#a5283a') + `<g class="m-w">` + P('M70 226L20 140L60 158L78 128L108 226Z', '#dc9c2e') + P('M70 226L20 140L60 158Z', '#c07f1c') + '</g>' + P('M10 224L-22 210L-8 236Z', '#a5283a') + L_('M80 250L76 276M130 248L134 274', '#1d5759', 7)
+};
+</script>
+<script id="scenes">
+/* ===== KULISY: 800 × 450, prkna od y = 372 ===== */
+const R_ = (x, y, w, h, f, e = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`;
+const cut = (d, f) => `<path d="${d}" fill="${f}" stroke="#fff4d8" stroke-opacity=".28" stroke-width="3"/>`;      // lepenková kulisa se světlou hranou
+const floor = (a = '#8a5a3a', b = '#6d4229') => R_(-200, 372, 1200, 200, a) + [380, 394, 414, 440].map((y, i) => R_(-200, y, 1200, 1.5 + i, b, 'opacity=".55"')).join('') + [...Array(17)].map((_, i) => `<path d="M${i * 100 - 400} 372L${(i * 100 - 400 - 400) * 1.5 + 400} 460" stroke="${b}" stroke-width="2" opacity=".4"/>`).join('');
+const tree = (x, y, s, a, b) => `<g transform="translate(${x} ${y}) scale(${s})">` + R_(-7, -40, 14, 42, '#5b3b26') + cut('M0-190L46-110H26L62-60H34L70-22H-70L-34-60H-62L-26-110H-46Z', a) + P('M0-190L46-110H26L62-60H34L70-22H10Z', b, 'opacity=".6"') + '</g>';
+const cloud = (x, y, s, c = '#fff4d8') => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-6V-600" stroke="#fff" stroke-opacity=".35" stroke-width="1.500"/>` + cut('M-60 14C-80 12-78-14-56-14C-52-40-14-42-6-24C8-44 46-36 44-12C70-14 72 14 52 14Z', c) + '</g>';
+const moon = (x, y, r = 34) => `<path d="M${x} ${y}V-600" stroke="#fff" stroke-opacity=".35" stroke-width="1.500"/><circle cx="${x}" cy="${y}" r="${r * 1.7}" fill="#ffe9a8" opacity=".12"/><circle cx="${x}" cy="${y}" r="${r}" fill="#f6dc93"/><circle cx="${x - r * .3}" cy="${y - r * .2}" r="${r * .2}" fill="#dcb65c" opacity=".6"/><circle cx="${x + r * .25}" cy="${y + r * .3}" r="${r * .28}" fill="#dcb65c" opacity=".5"/>`;
+const sky = (a, b, id) => `<defs><linearGradient id="sk${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>` + R_(-200, -300, 1200, 700, `url(#sk${id})`);
+const stars = n => { const r = seeded(n); return [...Array(26)].map(() => `<circle cx="${(r() * 900 - 50).toFixed(0)}" cy="${(r() * 220).toFixed(0)}" r="${(1 + r() * 1.8).toFixed(1)}" fill="#fff3cf" opacity="${(.3 + r() * .5).toFixed(2)}"/>`).join(''); };
+const bricks = (a, b, x0 = -200, x1 = 1000, y0 = -100, y1 = 372) => { let s = R_(x0, y0 - 200, x1 - x0, y1 - y0 + 200, a); for (let y = y0, k = 0; y < y1; y += 34, k++) for (let x = x0 + (k % 2) * 40; x < x1; x += 80) if ((x * 7 + y * 13) % 5 < 2) s += R_(x, y, 74, 28, b, 'rx="4" opacity=".5"'); return s; };
+const planks = (a, b) => R_(-200, -300, 1200, 680, a) + [...Array(16)].map((_, i) => R_(i * 76 - 200, -300, 3, 680, b, 'opacity=".5"')).join('');
+const lamp = (x, y) => `<path d="M${x} ${y - 20}V-600" stroke="${INK}" stroke-width="4"/><circle cx="${x}" cy="${y + 6}" r="60" fill="#ffd66e" opacity=".16"/>` + P(`M${x - 24} ${y}Q${x} ${y - 34} ${x + 24} ${y}Z`, '#a5283a') + `<circle cx="${x}" cy="${y + 4}" r="9" fill="#ffe9a8"/>`;
+const barrel = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">` + P('M-34-84Q-46-42-34 0H34Q46-42 34-84Z', '#9a6236') + P('M10-84H34Q46-42 34 0H10Q22-42 10-84Z', '#7b4a28') + R_(-40, -66, 80, 8, '#5b6472') + R_(-40, -26, 80, 8, '#5b6472') + '</g>';
+const drape = (x, w, c, d) => `<g>` + [...Array(5)].map((_, i) => P(`M${x + i * w / 5} -300H${x + (i + 1) * w / 5 + 1}V372Q${x + (i + .5) * w / 5} 386 ${x + i * w / 5} 372Z`, i % 2 ? c : d)).join('') + '</g>';
+
+const SCENE = {
+  namesti: () => sky('#33538c', '#f0a66a', 'n') + cloud(140, 90, 1) + cloud(620, 60, .8) + cloud(400, 130, .6, '#ffd9b0') + cut('M-200 330Q-40 210 120 290T420 270T700 280T1000 250V420H-200Z', '#5c6fa0') + cut('M-200 372V320L20 320V286L60 262L100 286V310H190V250L220 220L250 250V320H380V296L420 270L460 296V322H560V240L584 180L608 240V318H720V290L760 264L800 290V318H1000V400H-200Z', '#42406f') + floor('#a37a56', '#7d573a'),
+  senk: () => planks('#6d3f2c', '#4d2a1e') + R_(-200, 60, 1200, 14, '#4d2a1e') + `<g>` + R_(60, 110, 150, 120, '#33538c') + moon(160, 150, 18) + `<path d="M60 110H210V230H60ZM135 110V230M60 170H210" fill="none" stroke="#3a2018" stroke-width="10"/></g>` + R_(560, 120, 260, 10, '#3a2018') + R_(560, 190, 260, 10, '#3a2018') + [580, 620, 655, 700, 740].map((x, i) => R_(x, 120 - [40, 32, 46, 36, 42][i], 22, [40, 32, 46, 36, 42][i], COL[i], 'rx="5"') + R_(x + 4, 190 - [34, 44, 30, 42, 36][i], 20, [34, 44, 30, 42, 36][i], COL[(i + 2) % 6], 'rx="5"')).join('') + lamp(300, 90) + lamp(520, 70) + floor('#7b4a30', '#57311f') + barrel(730, 384, 1.1) + barrel(40, 390, 1.2),
+  jeviste: () => R_(-200, -300, 1200, 700, '#2f2354') + `<circle cx="400" cy="230" r="230" fill="#5b4390" opacity=".55"/><circle cx="400" cy="230" r="150" fill="#8a6bbf" opacity=".4"/>` + [...Array(12)].map((_, i) => `<path d="M400 230L${400 + 700 * Math.cos(i * .5236)} ${230 + 700 * Math.sin(i * .5236)}L${400 + 700 * Math.cos(i * .5236 + .2)} ${230 + 700 * Math.sin(i * .5236 + .2)}Z" fill="#e2a93b" opacity=".14"/>`).join('') + drape(-200, 280, '#a5283a', '#7a1a2e') + drape(720, 280, '#a5283a', '#7a1a2e') + [...Array(9)].map((_, i) => P(`M${i * 90 - 20} 0H${i * 90 + 70}L${i * 90 + 25} 52Z`, COL[i % 6])).join('') + floor('#b07a4a', '#83532f'),
+  satna: () => planks('#4c5a78', '#37435e') + R_(-200, 96, 1200, 10, '#c9a56a') + [30, 120, 200, 300, 520, 600, 690, 770].map((x, i) => L_(`M${x} 96V112L${x - 30} 130M${x} 112L${x + 30} 130`, '#c9a56a', 5) + cut(`M${x - 34} 130H${x + 34}L${x + 42} ${270 + (i * 37) % 50}H${x - 42}Z`, COL[(i * 2 + 1) % 6])).join('') + R_(370, 130, 90, 170, '#c9a56a', 'rx="8"') + R_(380, 140, 70, 150, '#a9c4cf', 'rx="4"') + P('M390 280L440 150H450V200L410 290Z', '#fff', 'opacity=".3"') + floor('#7a5b52', '#573d38'),
+  propad: () => bricks('#2c3350', '#3d4669') + cut('M260 372V190Q400 60 540 190V372Z', '#171a2e') + [70, 700].map(x => `<circle cx="${x}" cy="170" r="70" fill="#f0a030" opacity=".16"/>` + R_(x - 5, 180, 10, 60, '#6b4528') + P(`M${x} 130Q${x + 22} 160 ${x} 182Q${x - 22} 160 ${x} 130Z`, '#f0a030')).join('') + L_('M320 0L330 372M480 0L470 372', '#6b4528', 9) + [120, 170, 220, 270, 320].map(y => L_(`M324 ${y}H477`, '#6b4528', 7)).join('') + floor('#4a4658', '#33303f'),
+  provaz: () => R_(-200, -300, 1200, 700, '#1d2140') + [...Array(18)].map((_, i) => L_(`M${i * 48 - 10} -300V${120 + (i * 83) % 210}`, '#c9a56a', 3, 'opacity=".55"') + R_(i * 48 - 17, 120 + (i * 83) % 210, 14, 26, '#5b6472', 'rx="4"')).join('') + R_(-200, 70, 1200, 16, '#6b4528') + R_(-200, 210, 330, 14, '#6b4528') + R_(670, 180, 330, 14, '#6b4528') + `<ellipse cx="400" cy="300" rx="260" ry="120" fill="#e2a93b" opacity=".12"/>` + floor('#5a4c6b', '#40354e'),
+  truhlar: () => planks('#8f6a3c', '#6f4e28') + R_(80, 90, 300, 12, '#4d3218') + [110, 170, 230, 290, 345].map((x, i) => i % 2 ? L_(`M${x} 102V170`, '#7b4a28', 7) + P(`M${x - 18} 170H${x + 18}V196H${x - 18}Z`, '#8b96a3') : P(`M${x - 10} 110H${x + 10}L${x + 16} 200L${x - 16} 214Z`, '#c7ced6') + R_(x - 7, 100, 14, 26, '#a5283a', 'rx="4"')).join('') + R_(500, 60, 200, 150, '#7fb0c9') + cloud(600, 130, .7) + `<path d="M500 60H700V210H500ZM600 60V210" fill="none" stroke="#4d3218" stroke-width="10"/>` + floor('#b98d57', '#8f6536') + R_(470, 300, 300, 22, '#7b4a28', 'rx="4"') + R_(500, 322, 20, 70, '#5d3418') + R_(720, 322, 20, 70, '#5d3418') + P('M560 300Q570 270 600 280Q590 296 610 300Z', '#efd9a5') + L_('M650 298q-10-18 6-20t4 18M690 298q-8-14 6-16', '#efd9a5', 5),
+  vetes: () => drape(-200, 1200, '#5d4a8f', '#4b3a78') + [60, 170, 620, 730].map((x, i) => `<path d="M${x} ${80 + i * 14}V-600" stroke="#e2a93b" stroke-width="2"/><circle cx="${x}" cy="${100 + i * 14}" r="24" fill="${COL[[0, 1, 4, 5][i]]}"/>` + P(`M${x - 24} ${100 + i * 14}H${x + 24}L${x} ${84 + i * 14}Z`, GOLD)).join('') + R_(270, 110, 260, 12, '#e2a93b') + R_(270, 200, 260, 12, '#e2a93b') + [290, 330, 375, 420, 465, 505].map((x, i) => `<circle cx="${x}" cy="${96 - i % 2 * 4}" r="14" fill="${COL[(i + 1) % 6]}"/>` + R_(x - 10, 168, 20, 32, COL[(i + 3) % 6], 'rx="6"')).join('') + floor('#6f4d6b', '#50344e'),
+  staj: () => planks('#7a4f2f', '#5a371e') + cut('M250 372V150L400 70L550 150V372Z', '#f0c98a') + P('M270 372V160L400 92L530 160V372Z', '#8fb4c9') + cloud(400, 190, .7) + cut('M270 372V300Q400 250 530 300V372Z', '#7ba354') + [0, 580].map(x => R_(x, 230, 220, 14, '#4d2f18') + R_(x, 290, 220, 14, '#4d2f18') + R_(x + 20, 210, 14, 170, '#4d2f18') + R_(x + 180, 210, 14, 170, '#4d2f18')).join('') + floor('#c49a4f', '#9c7430') + [[90, 386], [690, 390]].map(([x, y]) => cut(`M${x - 60} ${y}Q${x - 50} ${y - 60} ${x} ${y - 64}T${x + 60} ${y}Z`, '#e8c05e')).join(''),
+  kulis: () => R_(-200, -300, 1200, 700, '#36345c') + L_('M60-300V372M740-300V372', '#6b4528', 14) + `<g transform="rotate(-6 200 260)">` + cut('M100 372V210L190 130L280 210V372Z', '#c9653c') + R_(160, 240, 60, 60, '#ffe9a8') + '</g>' + tree(620, 372, 1.3, '#5f8440', '#45622c') + tree(540, 372, .9, '#2b7a78', '#1d5759') + moon(400, 110, 40) + L_('M330 372L370 180M430 372L390 180', '#c9a56a', 9) + [230, 280, 330].map(y => L_(`M${380 - (y - 180) * .22} ${y}H${380 + (y - 180) * .22}`, '#c9a56a', 6)).join('') + floor('#7b5c4a', '#593f31'),
+  plakat: () => sky('#5b4390', '#e08a6a', 'p') + cloud(150, 80, .8, '#ffd9b0') + cut('M-200 372V270H-20V220L40 180L100 220V260H200V190H300V372ZM500 372V230H560V160L620 110L680 160V250H780V210H1000V372Z', '#46366f') + [230, 280, 560, 610].map((x, i) => R_(x, 280 + i % 2 * 20, 22, 28, '#ffd66e', 'rx="3"')).join('') + floor('#8a6a5c', '#654a3e'),
+  posta: () => planks('#4c7f86', '#386268') + [...Array(24)].map((_, i) => R_(230 + i % 8 * 44, 70 + Math.floor(i / 8) * 54, 38, 46, '#28484d') + (i * 7 % 3 ? R_(236 + i % 8 * 44, 92 + Math.floor(i / 8) * 54, 26, 18, CREAM) + P(`M${236 + i % 8 * 44} ${92 + Math.floor(i / 8) * 54}h26l-13 10Z`, '#d6c096') : '')).join('') + lamp(120, 100) + lamp(690, 100) + floor('#a37a56', '#7d573a') + R_(200, 300, 400, 18, '#c9a56a') + R_(200, 318, 400, 70, '#a5763f'),
+  zrcadlo: () => drape(-200, 1200, '#8c2338', '#741b30') + `<circle cx="400" cy="200" r="250" fill="#ffd66e" opacity=".12"/>` + cut('M250 372V120Q400-20 550 120V372Z', '#c4902f') + P('M268 372V128Q400 6 532 128V372Z', '#6d86a5') + P('M300 372L460 80Q500 96 520 126L400 372Z', '#fff', 'opacity=".12"') + [...Array(9)].map((_, i) => { const a = Math.PI * (1 + i / 8); return `<circle cx="${400 + 150 * Math.cos(a)}" cy="${140 + 96 * Math.sin(a)}" r="9" fill="#ffe9a8"/>`; }).join('') + floor('#8a5a3a', '#6d4229'),
+  les: () => sky('#24506b', '#8fc0a8', 'l') + moon(610, 90, 30) + [40, 130, 230, 330, 440, 540, 640, 760].map((x, i) => tree(x, 350, 1.25 + i % 3 * .2, '#3b6f6b', '#2c5654')).join('') + floor('#5f7040', '#465530') + [-30, 90, 700, 810].map((x, i) => tree(x, 392, 1.7 + i % 2 * .3, '#4c7a3c', '#365a2a')).join(''),
+  rybnik: () => sky('#3b6f9c', '#f3d9a4', 'r') + cloud(180, 80, .9) + cloud(560, 110, .7) + cut('M-200 330Q100 250 380 300T1000 270V400H-200Z', '#5f8f5a') + cut('M-200 345Q0 320 400 326T1000 340V420H-200Z', '#4f9aa8') + L_('M80 350h60M240 344h90M480 352h70M620 346h50', '#cfeef0', 4) + [100, 130, 660, 700, 735].map((x, i) => L_(`M${x} 376Q${x + 6} 310 ${x + i % 2 * 12} ${250 + i * 8}`, '#45622c', 5) + `<ellipse cx="${x + i % 2 * 12}" cy="${246 + i * 8}" rx="6" ry="20" fill="#7b4a28"/>`).join('') + floor('#7a8a4a', '#5b6934'),
+  hrad: () => sky('#3e3a78', '#e39a77', 'h') + stars(4) + moon(130, 80, 26) + cut('M-200 372Q100 280 400 300T1000 330V400H-200Z', '#524a86') + cut('M210 372V170H190V130H214V148H236V130H260V148H282V130H306V170H290V230H350V200H372V218H394V200H416V218H438V200H460V230H520V120H500V80H524V98H546V80H570V98H592V80H616V120H600V372Z', '#7a6a9c') + P('M560 98H592V80H616V120H600V372H550Z', '#5f5080') + P('M372 372V300Q405 262 438 300V372Z', INK) + [[240, 200], [560, 160], [560, 230], [240, 270]].map(([x, y]) => P(`M${x - 9} ${y + 26}V${y + 8}Q${x} ${y - 6} ${x + 9} ${y + 8}V${y + 26}Z`, '#ffd66e')).join('') + L_('M558 80V34', INK, 4) + P('M560 34L600 46L560 58Z', '#a5283a') + floor('#8d7a86', '#6a5a66'),
+  hrbitov: () => sky('#1d2745', '#6f86a0', 'b') + stars(9) + moon(560, 100, 44) + cut('M-200 372Q120 300 420 330T1000 310V400H-200Z', '#3d4d5e') + L_('M150 372Q140 260 170 210M160 270Q120 240 110 190M162 250Q200 220 214 170M170 210Q160 170 176 140', '#2a2436', 11) + [[270, 1], [360, .8], [470, 1.1], [600, .9], [690, 1.05]].map(([x, s], i) => `<g transform="translate(${x} 376) scale(${s}) rotate(${i % 2 ? 5 : -4})">` + cut('M-26 0V-54Q0-84 26-54V0Z', '#8c97a8') + (i % 2 ? L_('M0-52V-22M-10-42H10', '#5b6472', 5) : L_('M-12-46H12M-12-34H12M-12-22H4', '#5b6472', 4)) + '</g>').join('') + floor('#56664f', '#3f4c3a'),
+  mlyn: () => sky('#4f8fb0', '#f6dfaa', 'm') + cloud(130, 70, .9) + cloud(700, 100, .7) + cut('M-200 340Q160 250 480 310T1000 290V400H-200Z', '#8fae5c') + cut('M470 372L496 170Q550 120 604 170L630 372Z', '#efe0c2') + P('M560 142Q590 150 604 170L630 372H580Z', '#cdb892') + cut('M486 176Q550 90 614 176Z', '#a5283a') + P('M534 372V320Q550 300 566 320V372Z', '#5b3b26') + `<g class="mlk" style="transform-origin:550px 170px">` + [0, 90, 180, 270].map(r => `<g transform="rotate(${r} 550 170)">` + R_(546, 60, 8, 112, '#6b4528') + R_(554, 64, 32, 88, '#fbf5e8', 'opacity=".9"') + L_('M554 86H586M554 108H586M554 130H586', '#c9a56a', 2) + '</g>').join('') + '</g>' + floor('#a59a4e', '#7e7534'),
+  pole: () => sky('#3f86b3', '#ffe3a8', 'o') + cloud(220, 90, 1) + cloud(590, 70, .8) + `<path d="M690 90V-600" stroke="#fff" stroke-opacity=".4" stroke-width="1.500"/>` + [...Array(12)].map((_, i) => P('M690 34L698 58H682Z', '#f0a030', `transform="rotate(${i * 30} 690 90)"`)).join('') + `<circle cx="690" cy="90" r="32" fill="#f6cf5a"/>` + cut('M-200 330Q100 260 420 310T1000 280V400H-200Z', '#c9a63e') + cut('M-200 352Q200 310 520 346T1000 330V400H-200Z', '#e0bd55') + [...Array(22)].map((_, i) => L_(`M${i * 40 - 20} 378Q${i * 40 - 16} 350 ${i * 40 - 22 + i % 3 * 6} 326`, '#b88f2c', 4) + `<ellipse cx="${i * 40 - 22 + i % 3 * 6}" cy="322" rx="4" ry="11" fill="#f0cf73"/>`).join('') + floor('#a5843c', '#7d6228')
+};
+const sceneSvg = id => `<svg class="scn" viewBox="0 0 800 450" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${(SCENE[id] || SCENE.namesti)()}</svg>`;
+
+/* domy na náměstí 120 × 130 (země na y = 126) */
+const roof = (x, y, w, h, c, d) => cut(`M${x - 8} ${y}L${x + w / 2} ${y - h}L${x + w + 8} ${y}Z`, c) + P(`M${x + w / 2} ${y - h}L${x + w + 8} ${y}H${x + w / 2}Z`, d, 'opacity=".55"');
+const win = (x, y, w = 14, h = 17) => R_(x, y, w, h, '#ffd66e', 'rx="2"') + `<path d="M${x + w / 2} ${y}v${h}M${x} ${y + h / 2}h${w}" stroke="${INK}" stroke-width="1.800" opacity=".6"/>`;
+const BLD = {
+  senk: () => R_(84, 18, 13, 34, '#7b4a28') + L_('M90 12q-8-8 0-14t2-12', '#fff', 4, 'opacity=".5"') + cut('M14 60H106V126H14Z', '#efe0c2') + P('M70 60H106V126H70Z', '#cdb892') + roof(14, 62, 92, 40, '#a5283a', '#6f1626') + win(24, 76) + win(78, 76) + P('M50 126V92Q60 80 70 92V126Z', '#5b3b26') + L_('M106 66H122', INK, 3) + `<rect x="110" y="70" width="17" height="17" rx="3" fill="${GOLD}"/><path d="M127 74q6 0 6 5t-6 5" stroke="${GOLD}" stroke-width="3" fill="none"/><rect x="109" y="66" width="19" height="6" rx="3" fill="#fffaf0"/>`,
+  jeviste: () => cut('M10 126V52Q60 4 110 52V126Z', '#e2a93b') + P('M60 28Q92 34 110 52V126H60Z', '#b98322', 'opacity=".6"') + P('M22 126V60Q60 26 98 60V126Z', '#2f2354') + P('M22 126V60Q34 48 44 44Q46 92 28 112L30 126ZM98 126V60Q86 48 76 44Q74 92 92 112L90 126Z', '#a5283a') + R_(14, 114, 92, 12, '#7b4a28') + `<circle cx="60" cy="16" r="9" fill="#a5283a"/><circle cx="60" cy="16" r="4" fill="${GOLD}"/>`,
+  propad: () => cut('M8 126V76Q60 6 112 76V126Z', '#6d7894') + P('M60 41Q90 42 112 76V126H60Z', '#525c76', 'opacity=".7"') + P('M26 126V84Q60 40 94 84V126Z', '#120f22') + [0, 1, 2, 3].map(i => R_(34 + i * 5, 118 - i * 10, 52 - i * 10, 8, '#8c97a8')).join('') + `<circle cx="50" cy="80" r="3.500" fill="${GOLD}"/><circle cx="62" cy="80" r="3.500" fill="${GOLD}"/>`,
+  truhlar: () => cut('M10 66H110V126H10Z', '#b98d57') + [26, 42, 58, 74, 90].map(x => R_(x, 66, 2, 60, '#7b5a30')).join('') + roof(10, 68, 100, 34, '#5f8440', '#334a1e') + P('M44 126V88H76V126Z', '#4d3218') + `<g transform="translate(60 40) rotate(-14)">` + P('M-34-8H20V8L-34 2Z', '#d5dbe0') + P('M-34 2l5 6l5-5l5 6l5-5l5 6l5-5l5 6l5-5l5 6l5-5l4 5V2Z', '#9aa5b0') + `<rect x="18" y="-11" width="17" height="21" rx="6" fill="#a5283a"/></g>` + win(20, 84, 15, 16) + win(86, 84, 15, 16),
+  vetes: () => cut('M14 70H106V112H14Z', '#5d4a8f') + P('M8 70Q60-6 112 70Z', '#2b7a78') + [0, 1, 2].map(i => P(`M${22 + i * 30} 70Q${46 + i * 12} 30 60 28Q${56 + i * 14} 44 ${38 + i * 30} 70Z`, i % 2 ? '#e2a93b' : CREAM)).join('') + [32, 88].map(x => `<circle cx="${x}" cy="114" r="13" fill="#7b4a28"/><circle cx="${x}" cy="114" r="6" fill="${GOLD}"/>`).join('') + R_(38, 78, 44, 24, '#ffd66e', 'rx="3"') + `<circle cx="50" cy="94" r="5" fill="#a5283a"/><circle cx="62" cy="92" r="6" fill="#2b7a78"/><circle cx="73" cy="95" r="4" fill="#c9653c"/>`,
+  staj: () => cut('M12 126V64L60 28L108 64V126Z', '#c9653c') + P('M60 28L108 64V126H60Z', '#964426', 'opacity=".7"') + P('M34 126V78H86V126Z', '#3a2018') + P('M48 126L52 100Q52 84 68 84L78 92L74 104L64 104L68 126Z', '#e0ae74') + eye(66, 92, 3.4) + L_('M12 64L60 28L108 64', CREAM, 6) + L_('M34 78H86', CREAM, 4) + `<circle cx="60" cy="56" r="8" fill="#ffd66e"/>`,
+  kulis: () => L_('M22 126V20M98 126V20M22 22H98M22 74H98M22 74L98 22M22 126L98 74', '#c9a56a', 7) + `<path d="M60 22V52" stroke="${CREAM}" stroke-width="2"/>` + P('M46 52H74V78H46Z', '#8b96a3') + P('M60 52H74V78H60Z', '#5b6472') + R_(30, 104, 34, 22, '#7b4a28') + R_(58, 94, 28, 32, '#a5763f') + L_('M30 104L64 126M58 94L86 126', '#c9a56a', 3),
+  plakat: () => cut('M32 126V38H88V126Z', '#e6d9b8') + P('M62 38H88V126H62Z', '#bca97e', 'opacity=".7"') + P('M24 40Q60 6 96 40Z', '#2b7a78') + `<circle cx="60" cy="16" r="6" fill="${GOLD}"/>` + R_(26, 114, 68, 12, '#1d5759') + R_(36, 48, 26, 34, '#a5283a') + R_(64, 54, 20, 40, '#e2a93b') + R_(38, 88, 24, 22, '#5d4a8f') + L_('M41 56H57M41 64H57M68 62H80M68 70H80M42 96H58', CREAM, 3),
+  posta: () => cut('M36 126V46H84V126Z', '#8fc0c4') + P('M60 46H84V126H60Z', '#5f949a') + roof(36, 48, 48, 38, '#dc9c2e', '#a16b12') + `<circle cx="60" cy="66" r="11" fill="${CREAM}"/>` + L_('M60 59V66L65 70', INK, 3) + R_(46, 88, 28, 18, CREAM) + P('M46 88H74L60 100Z', '#d6c096') + P('M88 60Q104 46 116 56Q106 58 108 68Q98 74 88 66Z', '#fbf5e8') + `<circle cx="110" cy="55" r="1.800" fill="${INK}"/>`,
+  loutka: () => cut('M20 126V40Q60-2 100 40V126Z', '#c4902f') + P('M29 126V44Q60 12 91 44V126Z', '#7f9ab8') + P('M44 126L74 30L90 46L62 126Z', '#fff', 'opacity=".2"') + `<circle cx="60" cy="72" r="16" fill="#e6bd8a"/><circle cx="54" cy="70" r="2.800" fill="${INK}"/><circle cx="66" cy="70" r="2.800" fill="${INK}"/>` + L_('M54 79Q60 83 66 79', INK, 2) + P('M40 126Q40 92 60 92T80 126Z', '#a5283a'),
+  namesti: () => cut('M4 126V80L28 58L52 80V126Z', '#e2a93b') + cut('M68 126V72L92 48L116 72V126Z', '#2b7a78') + cut('M38 126V54L60 24L82 54V126Z', '#a5283a') + win(53, 62) + win(20, 88, 12, 14) + win(86, 84, 12, 14) + P('M52 126V104Q60 94 68 104V126Z', INK)
+};
+const bldSvg = k => `<svg viewBox="0 -14 134 144" aria-hidden="true">${BLD[k]()}</svg>`;
+</script>
+<script id="text">
+/* ===== TEXTY ===== */
+// [název, zadání, kulisa, soupeř, kresba (číslo = loutka ze semínka), třída]
+const QST = [
+  ['Ztracená bota starosty', 'Starosta přišel o botu, když utíkal před voliči. Bota se mezitím osamostatnila a nechce zpátky do politiky.', 'hrad', 'Osamělá bota', 'bota', 'rvac'],
+  ['Kdo hejká v lese', 'Hejkal hejká každou noc od tří. Někdo mu musí vysvětlit, co je noční klid. Nejlíp ručně.', 'les', 'Nevyspalý hejkal', 'hejkal', 'kej'],
+  ['Poštmistr pod pokličkou', 'Vodník omylem zaklapl poštmistra do hrníčku. Pošta stojí a z hrníčku se ozývají stížnosti.', 'rybnik', 'Vodník Mokvánek', 'vodnik', 'rvac'],
+  ['Kdo sežral mouku', 'Mlynář tvrdí, že mouku sežraly krysy. Krysy tvrdí, že mlynář. Ty jsi nestranný a ozbrojený.', 'mlyn', 'Krysa s alibi', 'krysa', 'kej'],
+  ['Jedna hvězdička', 'Sova ze hřbitova napsala o našem guláši hroznou recenzi. Běž si s ní promluvit o stylu.', 'hrbitov', 'Sova recenzentka', 'sova', 'div'],
+  ['Půda k pronájmu', 'Na hradní půdě bydlí netopýr a tři roky neplatí nájem. Prý visí na lepší časy.', 'hrad', 'Netopýr neplatič', 'netopyr', 'kej'],
+  ['Světlo na scestí', 'Bludička svítí pocestným na cestu. Špatným směrem a bez povolení.', 'les', 'Bludička bez licence', 'svicka', 'div'],
+  ['Malá písmena', 'Kovář podepsal čertovi smlouvu a nečetl ji. Čert mu ji teď chodí předčítat. Každý večer. Celou.', 'pole', 'Čert předčítač', 'cert', 'rvac'],
+  ['Kožich na svobodě', 'Z vetešnictví utekl kožich a tváří se jako medvěd. Medvědi si stěžují na nekalou soutěž.', 'les', 'Falešný medvěd', 'kozich', 'rvac'],
+  ['Přepadení v pracovní době', 'Loupežník přepadává jen od devíti do pěti a má polední pauzu. Přijď v jednu, bude po obědě pomalý.', 'les', 'Loupežník na smlouvu', 41, 'rvac'],
+  ['Síť přes silnici', 'Pavouk přepletl silnici a vybírá mýtné v mouchách. Nikdo nemá drobné.', 'pole', 'Pavouk mýtný', 'pavouk', 'kej'],
+  ['Drak na špagátu', 'Děti vyrobily draka. Drak vyrobil nepořádek. Děti teď tvrdí, že ho v životě neviděly.', 'pole', 'Podomácku vyrobený drak', 'drak', 'rvac'],
+  ['Díry v kronice', 'Mol v hradním archivu sežral celé 14. století. Pospěš si, zakousl se do patnáctého.', 'hrad', 'Mol historik', 'mol', 'kej'],
+  ['Strašák dal výpověď', 'Strašák přešel k vránám a teď straší sedláky. Dělá to bohužel mnohem líp než předtím.', 'pole', 'Strašák zběh', 'strasak', 'div'],
+  ['Měsíc do půli', 'Někdo ukradl z noční scény půlku měsíce. Zbylá půlka je kvůli tomu protivná.', 'mlyn', 'Uražený půlměsíc', 'mesic', 'div'],
+  ['Most, který není jeho', 'Rytíř z lepenky vybírá mýtné na cizím mostě. Když prší, radši to nech na jindy, ať to má cenu.', 'rybnik', 'Rytíř z lepenky', 88, 'rvac'],
+  ['Vrzání v lavičce', 'V lavičce na kraji vsi bydlí červotoč. Včera si do ní nechal zavést druhý vchod.', 'pole', 'Červotoč stavebník', 'cerv', 'rvac'],
+  ['Paruka na útěku', 'Baronovi utekla paruka. Od té doby nevychází a na veřejnost posílá paruku.', 'hrad', 'Zdivočelá paruka', 'paruka', 'div'],
+  ['Výběrčí potlesku', 'Chodí po vsi, vybírá potlesk předem a pak nic nezahraje. Vrať lidem, co jim patří.', 'mlyn', 'Výběrčí potlesku', 133, 'div'],
+  ['Poledne o půl druhé', 'Polednice zaspala a teď straší až po obědě. Rozbíjí to celé vesnici rozvrh.', 'pole', 'Opožděná polednice', 'polednice', 'div'],
+  ['Tancovačka na hřbitově', 'Pan z ramínek pořádá na hřbitově tancovačku. Hrobník by rád spal, ostatní už spí.', 'hrbitov', 'Ramínkový tanečník', 'raminko', 'kej'],
+  ['Pořád ten samý vtip', 'Kašpar vypráví u mlýna vtip. Třetí hodinu. Ten samý. Mlýn se z toho přestal točit.', 'mlyn', 'Kašpar bez pointy', 'kaspar', 'kej'],
+  ['Bouřka na objednávku', 'Sedlák si objednal deštík, přišel hromový plech a odmítá odejít bez spropitného.', 'pole', 'Hromový plech', 'plech', 'div'],
+  ['Závaží na procházce', 'Z divadla uteklo závaží a kutálí se z kopce. Nahoru ho budeš muset přemluvit.', 'les', 'Tuláček Metrák', 'zavazi', 'rvac']
+];
+const HOSTE = [['Hostinská Dorna', 7, 1], ['Bába Hoblina', 26, 1], ['Strejda Klih', 16], ['Pan Nikdo', 34], ['Komtesa Dýha', 61, 1], ['Vysloužilec Suk', 52]];
+const NICKS = ['Pařez', 'Drtikolínko', 'KnedlíkZkázy', 'MamkaŘíkalaNe', 'TondaZHospody', 'Lord Komár', 'NečekanáVáza', 'Třískař', 'BabaNaKole', 'Sekerka98', 'PanVánek', 'Bezruký Franta', 'GulášMaster', 'Ztracený Ponožák', 'KrálTrubka', 'Rohlíková Víla', 'ŠnekTurbo', 'MocnýHonza', 'Kedlubna', 'TemnýZahradník', 'Vrtačka', 'SmutnýKnoflík', 'ProstěPetr', 'Prkýnko', 'Hromdopolívky', 'DěsnýDěda', 'Fialka', 'NezvanýStrýc', 'Mrkvosaurus', 'ZubatáŽába', 'KocourNaplech', 'TichýŘev', 'PotulnýLustr', 'Dvořák7', 'OstrýRohlík', 'Kapitán Lžíce', 'BramborNinja', 'Šroubek', 'LedováTchyně', 'Hoblinka', 'HoblíkBob', 'Cihla', 'Upovídaný Mim', 'Pánvička', 'ČernýKoláč', 'NeumíPlavat', 'Křupka', 'Velkej Špatnej', 'Švihák', 'Pozdě Chodící'];
+const CHAT = [['KnedlíkZkázy', 'prodám palici lvl 4 zn. spěchá'], ['Šroubek', 'má někdo hřebík? vrátím zítra'], ['Lord Komár', 'kdo mě vyzval na jevišti když jsem byl na záchodě'], ['ŠnekTurbo', 'laguje vám to taky??'], ['Kedlubna', 'nelaguje kup si lepší modem'], ['MocnýHonza', 'mamka volá na oběd, nebijte mě prosím 20 minut'],
+  ['Pařez', 'už týden mi padají jen palčáky. mám šestery palčáky'], ['Fialka', 'jak se dostanu přes pana Ramínka'], ['Třískař', 'přes Ramínka? víc výdrže a míň mluvit'], ['ProstěPetr', 'hraju jen 5 minut denně. dneska už počtvrté'], ['TichýŘev', 'A PROČ PÍŠEŠ VELKÝMA'], ['Prkýnko', 'kdo mi koupil lak na štěstí tomu děkuju, nefunguje'],
+  ['DěsnýDěda', 'za nás stála svíčka groš a svítila týden'], ['BabaNaKole', 'hledám parťáka na propadliště, musí mít mikrofon'], ['Vrtačka', 'tady není voice chat'], ['BabaNaKole', 'nevadí ale musí ho mít'], ['GulášMaster', 'v šenku zase guláš od úterka. dnes je pondělí'], ['Cihla', 'dneska padly zlacené boty!!! obě levé'],
+  ['Upovídaný Mim', '…'], ['OstrýRohlík', 'kdo je první na plakátu ten má určitě bota'], ['Křupka', 'jo, zlacenou'], ['Kapitán Lžíce', 'viděl jsem nahoře v provazišti ruku. nedělám si srandu'], ['NeumíPlavat', 'lol jakou ruku'], ['Kapitán Lžíce', 'velkou'], ['Pozdě Chodící', 'ahoj co jsem zmeškal']];
+const DEATH = ['Opona spadla dřív, než jsi čekal.', 'Obecenstvo si myslí, že to patřilo ke hře.', 'Nápověda šeptala „uhni“. Pozdě.', 'Truhlář už brousí hoblík.', 'Aspoň ten pád byl uvěřitelný.'];
+const WIN = ['Potlesk ve stoje. Někteří nemají sedačku.', 'Obecenstvo dupe. Prach ze stropu taky slaví.', 'Kritik v první řadě skoro zvedl obočí.', 'Přídavek! Ale až po svačině.', 'Někdo hodil kytku. S květináčem.'];
+</script>
+<script id="ui">
+/* ===== HRA ===== */
+const KEY = 'slava:v1', DEMO = /[?&]demo\b/.test(location.search);
+let S = null, UI = { v: 'namesti', q: 0, d: 0, h: 2, slide: true }, FT = null, MK = null;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => Math.round(n).toLocaleString('cs-CZ');
+const fmtS = n => n < 1e5 ? fmt(n) : n < 1e6 ? Math.floor(n / 1e3) + ' tis.' : (Math.floor(n / 1e5) / 10).toLocaleString('cs-CZ') + ' mil.';
+const dayKey = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const unit = () => S.fast ? 4000 : 60000;                    // kolik ms trvá jedna minuta svíčky
+const save = () => { if (!DEMO && S) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Hru se nepodařilo uložit – prohlížeč nemá místo.'); } };
+const clock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + x : m + ':' + x; };
+const waitTxt = min => S.fast ? clock(min * 4000) : min >= 60 ? (min / 60).toLocaleString('cs-CZ', { maximumFractionDigits: 1 }) + ' h' : Math.round(min) + ' min';
+
+const IC = {
+  g: `<svg viewBox="0 0 24 24" aria-label="groše"><circle cx="12" cy="12" r="10" fill="#c08a22"/><circle cx="11" cy="11" r="9" fill="${GOLD}"/><path d="M11 5l1.700 3.900 4.100.4-3.100 2.800.9 4.100L11 14.100 7.400 16.200l.9-4.100-3.100-2.800 4.100-.4z" fill="#a87318"/></svg>`,
+  h: `<svg viewBox="0 0 24 24" aria-label="hřebíky"><g transform="rotate(38 12 12)" stroke="#231b33" stroke-width="1"><rect x="6" y="2" width="12" height="4" rx="1.500" fill="#8fa7bd"/><path d="M10 6h4v11l-2 5-2-5z" fill="#c9d7e4"/><path d="M12 6h2v11l-2 5z" fill="#8fa7bd" stroke="none"/></g></svg>`,
+  c: `<svg viewBox="0 0 24 24" aria-label="svíčka"><path d="M12 1c3 3.500 3 6 0 7.500C9 7 9 4.500 12 1z" fill="#f0a030"/><rect x="8" y="9" width="8" height="11" rx="1.500" fill="#f6ead2"/><rect x="5" y="19" width="14" height="3.500" rx="1.700" fill="#c08a22"/></svg>`,
+  x: `<svg viewBox="0 0 24 24" aria-label="zkušenosti"><path d="M12 1.500l3.200 6.700 7.300.9-5.400 5 1.500 7.300L12 17.800l-6.600 3.600 1.500-7.300-5.400-5 7.300-.9z" fill="#2b7a78"/></svg>`,
+  t: `<svg viewBox="0 0 24 24" aria-label="čas"><circle cx="12" cy="12" r="9.500" fill="none" stroke="#5d5068" stroke-width="2.500"/><path d="M12 6.500V12l4 2.500" fill="none" stroke="#5d5068" stroke-width="2.500" stroke-linecap="round"/></svg>`,
+  o: `<svg viewBox="0 0 24 24" aria-label="ohlas"><path d="M7 21c-3-2-4.500-6-3-9l3-6c.6-1 2-.4 1.700.7L8 10l5-7c.8-1 2.300 0 1.700 1.100L12 9l4-5c.9-1 2.200.2 1.500 1.300L14 11l3.500-3.500c1-.9 2.200.3 1.400 1.300L15 14l3-1.500c1.200-.5 1.900 1 .9 1.700C16 17 13 23 7 21z" fill="#c9653c"/></svg>`,
+  set: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></svg>`,
+  s1: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>`,
+  s0: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/><path d="M16 9.500l5 5M21 9.500l-5 5"/></svg>`
+};
+const cost = (g, h) => `<span class="cost num">${g ? IC.g + fmt(g) : ''}${h ? IC.h + h : ''}</span>`;
+
+/* --- zvuk (vše syntetické) --- */
+let AC = null;
+function snd(k) {
+  if (!S || !S.snd) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+    const t = AC.currentTime;
+    const tone = (f, d, v = .12, type = 'triangle', at = 0, to) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t + at); if (to) o.frequency.exponentialRampToValueAtTime(to, t + at + d); g.gain.setValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(.0008, t + at + d); o.connect(g).connect(AC.destination); o.start(t + at); o.stop(t + at + d); };
+    const noise = (d, v, f, at = 0) => { const b = AC.createBuffer(1, AC.sampleRate * d, AC.sampleRate), c = b.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = (Math.random() * 2 - 1) * (1 - i / c.length); const s = AC.createBufferSource(), q = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.value = f; g.gain.value = v; s.connect(q).connect(g).connect(AC.destination); s.start(t + at); };
+    if (k === 'tuk') tone(420, .07, .08, 'triangle', 0, 260);
+    if (k === 'hit') { tone(210, .13, .2, 'triangle', 0, 85); noise(.07, .25, 1500); }
+    if (k === 'crit') { tone(150, .25, .28, 'square', 0, 50); noise(.18, .4, 900); }
+    if (k === 'miss') noise(.16, .16, 3200);
+    if (k === 'spec') { noise(.7, .35, 260); tone(90, .6, .2, 'sawtooth', 0, 40); }
+    if (k === 'coin') { tone(980, .1, .08); tone(1470, .2, .08, 'triangle', .07); }
+    if (k === 'clap') for (let i = 0; i < 26; i++) noise(.04, .13, 1100 + Math.random() * 1400, i * .05 + Math.random() * .05);
+    if (k === 'lose') { tone(300, .3, .12, 'triangle', 0, 220); tone(220, .5, .12, 'triangle', .28, 120); }
+    if (k === 'lvl') [523, 659, 784, 1047].forEach((f, i) => tone(f, .3, .1, 'triangle', i * .11));
+  } catch (e) { }
+}
+
+/* --- stav --- */
+const hero = () => S;                                        // S má stejná pole jako H v jádru
+const heroArt = (o = {}) => puppet({ wood: S.wood, face: S.face, ...eqLook(S.eq), str: S.free ? false : undefined, ...o });
+function newState(o) {
+  const s = { v: 1, name: o.name, cls: o.cls, wood: o.wood, face: o.face, lvl: 1, xp: 0, g: 40, h: 5, buy: {}, eq: {}, bag: [], lak: {}, candle: 100, ct: Date.now(), beer: 0, day: dayKey(), quests: null, run: null, work: null, mnt: null, ohlas: 100, arT: 0, arN: 0, opp: null, dun: [0, 0, 0], dunT: 0, bd: {}, mail: [], shop: null, t0: Date.now(), fast: o.fast, snd: true, free: 0, stat: { q: 0, w: 0, l: 0 } };
+  s.eq.zbran = genItem('zbran', o.cls, 1, 0); s.eq.trup = genItem('trup', o.cls, 1, 0);
+  return s;
+}
+function mail(sub, t, from = 'Principál Vrzal') { S.mail.unshift({ id: Date.now().toString(36) + ri(0, 999), sub, t, from, at: Date.now(), r: 0 }); S.mail.length = Math.min(S.mail.length, 40); }
+function welcome() {
+  mail('Vítej v souboru', `Milá loutko,\n\nvyřezali jsme tě včera a dnes už hraješ. Tak to u nás chodí.\n\nVýpravy zadávají hosté v Šenku. Za každou ti kus dohoří svíčka, a když je pryč, je pro dnešek konec – leda bys koupil novou za hřebík. Vydělané groše dej truhláři nebo do sebe (stránka Loutka).\n\nA nedívej se nahoru, kam vedou nitky. Nemáme to rádi.\n\nPrincipál Vrzal`);
+}
+function daily() {
+  const k = dayKey(); if (S.day === k) return false;
+  S.day = k; S.candle = Math.max(S.candle, 100); S.ct = Date.now(); S.beer = 0; S.arN = 0; S.shop = null; S.h += 1;
+  mail('Nový den, nová svíčka', 'Svíčka je zase celá, truhlář i vetešnice vyložili nové zboží a pod polštářem byl jeden hřebík. Neptej se, čí polštář.', 'Nápověda');
+  return true;
+}
+function gain(xp) {
+  let up = 0; S.xp += xp;
+  while (S.xp >= need(S.lvl)) { S.xp -= need(S.lvl); S.lvl++; up++; if (S.lvl % 5 === 0) S.h += 3; for (const d of DUN) if (d.req === S.lvl) mail(d.n + ' je otevřená'.replace('otevřená', d.id === 'satna' ? 'otevřená' : 'otevřené'), d.d + '\n\nVchod je na náměstí pod nápisem Podzemí.', 'Kulisáci'); }
+  return up;
+}
+const busy = () => S.work ? 'Máš směnu v kulisárně. Nejdřív ji dokonči, nebo z ní uteč.' : S.run ? 'Jsi na výpravě. Nejdřív ji dohraj v Šenku.' : '';
+const MOUNTS = [['prkno', 'Prkno na kolečkách', .1, 25, 0, 'Vrže, ale jede. Většinou rovně.'], ['kun', 'Houpací kůň', .2, 60, 0, 'Nepopojede ani o píď, a přesto jsi všude dřív.'], ['husa', 'Husa na kolečkách', .3, 90, 2, 'Kolemjdoucí uhýbají sami. Husu nikdo nechce potkat.'], ['drak', 'Papírový drak', .5, 90, 10, 'Létá. Za deště radši nevytahovat.']];
+const mntOn = () => S.mnt && S.mnt.end > Date.now() ? MOUNTS.find(m => m[0] === S.mnt.id) : null;
+
+/* --- spoluhráči (vymyšlení, počítají se z čísla) --- */
+const BN = 200; let botCache = null, botDay = '';
+function bots() {
+  if (botCache && botDay === S.day + S.t0) return botCache;
+  const days = Math.max(0, (Date.now() - S.t0) / 864e5); botDay = S.day + S.t0;
+  return botCache = [...Array(BN)].map((_, i) => {
+    const r = seeded(i * 7919 + 13), t = (BN - i) / BN, cls = ['rvac', 'kej', 'div'][Math.floor(r() * 3)];
+    const nm = NICKS[i % NICKS.length] + (i < NICKS.length ? '' : [' II', ' z Podhradí', '_2016'][Math.floor(i / NICKS.length) - 1]);
+    const L = Math.max(1, Math.round(1 + 27 * Math.pow(t, 1.5) + (r() - .5) * 3 + Math.pow(days, .85) * (.1 + .5 * t)));
+    return { i, n: nm, cls, L, o: Math.round(70 + 1500 * Math.pow(t, 1.7)), m: .88 + r() * .16, seed: i * 31 + 7 };
+  });
+}
+const botO = b => b.o + (S.bd[b.i] || 0);
+const ranking = () => [...bots().map(b => ({ b, o: botO(b) })), { me: 1, o: S.ohlas }].sort((a, b) => b.o - a.o || (a.me ? -1 : 1));
+const myRank = () => 1 + bots().filter(b => botO(b) > S.ohlas).length;
+function makeOpp() {
+  const r = ranking(), p = r.findIndex(x => x.me), pool = [];
+  for (const [a, b] of [[-14, -6], [-6, -1], [1, 9]]) { let c = []; for (let k = a; k <= b; k++) { const x = r[p + k]; if (x && !x.me && !pool.includes(x.b.i)) c.push(x.b.i); } if (!c.length) c = r.filter(x => !x.me && !pool.includes(x.b.i)).slice(p > 100 ? -12 : 0).slice(0, 12).map(x => x.b.i); pool.push(pick(c)); }
+  S.opp = pool;
+}
+
+/* --- obchody --- */
+const shopIt = s => genItem(s, S.cls, Math.max(1, S.lvl + ri(-1, 1)), rollQ(S.lvl));
+const TR = ['zbran', 'zbran', 'hlava', 'trup', 'ruce', 'nohy'], VE = ['privesek', 'prsten', 'talisman'];
+const shops = () => S.shop || (S.shop = { tr: TR.map(shopIt), ve: VE.map(shopIt) });
+const cmp = it => { const a = power(S), b = power({ ...S, eq: { ...S.eq, [it.s]: it } }); return b / a - 1; };
+const LAKN = ['Lak na sílu', 'Lak na mrštnost', 'Lak na důvtip', 'Lak na výdrž', 'Lak na štěstí'];
+const lakP = () => Math.round(gpm(S.lvl) * 14);
+
+/* --- výpravy --- */
+function makeQuests() {
+  const ids = []; while (ids.length < 3) { const i = ri(0, QST.length - 1); if (!ids.includes(i) && i !== S.lastQ) ids.push(i); }
+  const hs = []; while (hs.length < 3) { const i = ri(0, HOSTE.length - 1); if (!hs.includes(i)) hs.push(i); }
+  S.quests = ids.map((i, k) => { const n = questNums(S.lvl), q = { i, host: hs[k], ...n }; if (S.stat.q >= 1 && Math.random() < .2 || S.stat.q === 1 && k === 0) q.it = genItem(pick(SLOTS), S.cls, S.lvl, Math.min(3, rollQ(S.lvl, .06))); if (Math.random() < .1) q.h = 1; return q; });
+}
+const hostArt = i => { const p = seedPuppet(HOSTE[i][1]); p.wpn = null; if (HOSTE[i][2]) { p.face.u = 4; p.face.v = 3 + i % 4; } return puppet(p); };
+const foeArt = a => typeof a === 'number' ? puppet(seedPuppet(a)) : MON[a]();
+const NOFLIP = ['zavazi', 'ruka'];
+
+/* ===== VYKRESLOVÁNÍ ===== */
+const PAPER = { senk: '#f2dfb8', jeviste: '#f3cfc3', propad: '#cfd3e8', truhlar: '#ecdfae', vetes: '#dccff0', staj: '#d3e6c8', kulis: '#e8dccd', plakat: '#f8df9b', posta: '#cce5e6', loutka: '#f0dccb' };
+const PLACES = [['namesti', 'Náměstí'], ['loutka', 'Loutka'], ['senk', 'Šenk'], ['jeviste', 'Jeviště'], ['propad', 'Podzemí'], ['truhlar', 'Truhlář'], ['vetes', 'Vetešnice'], ['staj', 'Stáj'], ['kulis', 'Kulisárna'], ['plakat', 'Plakát'], ['posta', 'Pošta']];
+const stage = (sc, title, inner = '') => `<div class="stage idle ${UI.slide ? 'slide' : ''}">${sceneSvg(sc)}<h2>${title}</h2>${inner}</div>`;
+const act = (svg, x, o = '') => `<div class="act" style="left:${x}%;${o}">${svg}</div>`;
+const ced = (v, h) => `<div class="ced" style="--papir:${PAPER[v]}">${h}</div>`;
+const badge = v => v === 'posta' ? S.mail.filter(m => !m.r).length : v === 'senk' && S.run && S.run.end <= Date.now() ? '!' : v === 'kulis' && S.work && S.work.end <= Date.now() ? '!' : 0;
+const itBtn = (it, a, o = {}) => { const c = o.cmp === false ? 0 : cmp(it); return `<button class="it q${it.q}" data-a="${a}" aria-label="${esc(it.n)}">${itemSvg(it)}${c > .004 ? `<span class="up num">+${Math.max(1, Math.round(c * 100))} %</span>` : ''}${o.price ? `<span class="pr num">${IC.g}${fmt(it.p)}${it.h ? IC.h + it.h : ''}</span>` : ''}</button>`; };
+
+const V = {
+  namesti() {
+    const B = [['plakat', 5, 36, 2, 21], ['posta', 28, 36, 35, 21], ['kulis', 55, 36, 68, 21], ['staj', 78, 36, 2, 46], ['truhlar', 1.5, 65, 35, 46], ['senk', 21.5, 65, 2, 71], ['jeviste', 41.5, 65, 35, 71], ['propad', 61.5, 65, 68, 71], ['vetes', 81.5, 65, 68, 46]];
+    const c = Math.floor(Date.now() / 9e4) % (CHAT.length - 3), first = !S.stat.q;
+    return `<div class="town">${sceneSvg('namesti')}<div class="ter t1"></div><div class="ter t2"></div><h1>Dřevěná sláva<small>${first ? 'Začni v Šenku, čeká tam první výprava.' : esc(S.name) + ' · ' + myRank() + '. místo na plakátu'}</small></h1>` +
+      B.map(([k, x, y, px, py]) => `<button class="bld ${first && k === 'senk' ? 'hint' : ''}" data-a="go:${k}" style="--x:${x};--y:${y};--w:17;--px:${px};--py:${py};--pw:30">${bldSvg(k)}<span>${PLACES.find(p => p[0] === k)[1]}</span>${badge(k) ? `<i class="bdg num" style="font-style:normal">${badge(k)}</i>` : first && k === 'senk' ? '<i class="bdg" style="font-style:normal">!</i>' : ''}</button>`).join('') +
+      `</div><div class="sus"><h3>Šuškanda</h3>${CHAT.slice(c, c + 4).map(([n, t]) => `<div><b>${n}:</b> ${t}</div>`).join('')}</div>`;
+  },
+  senk() {
+    if (S.work) return stage('senk', 'Šenk', act(figSvg(hostArt(0)), 40)) + ced('senk', `<h3>Teď máš směnu</h3><p>Hosté počkají. Kulisy ne.</p><button class="btn mt" data-a="go:kulis">Do kulisárny</button>`);
+    if (S.run) {
+      const q = S.run.q, Q = QST[q.i], m = mntOn(), end = S.run.end <= Date.now();
+      return `<div class="stage go"><div class="walk">${sceneSvg(Q[2])}${sceneSvg(Q[2])}</div><h2>${Q[0]}</h2><div class="act" style="bottom:${m ? 9 : 3}%"><svg class="fig" viewBox="0 0 200 300">${m ? `<g transform="translate(0 -56)">${heroArt()}</g>${MNT[m[0]]()}` : heroArt()}</svg></div></div>` +
+        ced('senk', `<h3>${end ? 'Na místě!' : 'Na cestě'}</h3><div class="bar" style="height:18px;border-radius:9px"><i data-bar="${S.run.start},${S.run.end}" style="background:var(--opona)"></i></div><div class="row btw mt"><b class="num" style="font-size:22px" data-end="${S.run.end}">${clock(S.run.end - Date.now())}</b><div class="row">${end ? `<button class="btn" data-a="qfight">Do boje</button>` : `<button class="btn s" data-a="qcancel">Vzdát to</button><button class="btn g" data-a="qskip" ${S.h < 1 ? 'disabled' : ''}>Popohnat za ${cost(0, 1)}</button>`}</div></div><p class="mut mts">Můžeš si zatím projít obchody, výprava běží dál.</p>`);
+    }
+    if (!S.quests) { makeQuests(); save(); }
+    const q = S.quests[UI.q] || S.quests[0], Q = QST[q.i], no = S.candle < q.m;
+    return stage('senk', 'Šenk', S.quests.map((x, i) => `<button class="host ${i === UI.q ? 'on' : ''}" data-a="qsel:${i}" style="left:${[9, 38, 67][i]}%" aria-label="${HOSTE[x.host][0]}">${figSvg(hostArt(x.host), i === 2 ? 'flip' : '')}</button>`).join('')) +
+      ced('senk', `<div class="seg" style="margin-bottom:14px">${S.quests.map((x, i) => `<button class="${i === UI.q ? 'on' : ''}" data-a="qsel:${i}">${HOSTE[x.host][0]}</button>`).join('')}</div>
+      <h3>${Q[0]}</h3><p>${Q[1]}</p>
+      <div class="rew num"><span>${IC.x}${fmt(q.xp)} zk.</span><span>${IC.g}${fmt(q.g)}</span>${q.h ? `<span>${IC.h}1 hřebík</span>` : ''}<span>${IC.t}${waitTxt(q.m * (mntOn() ? 1 - mntOn()[2] : 1))}</span><span>${IC.c}−${q.m}</span></div>
+      ${q.it ? `<div class="row" style="margin-bottom:14px"><div style="width:74px">${itBtn(q.it, 'qit')}</div><div><b>${esc(q.it.n)}</b><div class="mut sml">Odměna navíc${S.bag.length >= 8 ? '. Truhla je plná, věc se rovnou prodá.' : ''}</div></div></div>` : ''}
+      <div class="row"><button class="btn big" data-a="qgo" ${no ? 'disabled' : ''}>Vyrazit</button>
+      ${S.candle <= 80 ? `<button class="btn g" data-a="beer" ${S.beer >= 5 || S.h < 1 ? 'disabled' : ''}>Nová svíčka +20 za ${cost(0, 1)}</button>` : ''}</div>
+      ${no ? `<p class="mts"><b>Svíčka na tohle nestačí.</b> ${S.fast ? 'Doroste sama, o jeden dílek za minutu.' : 'Celá bude zase zítra.'}</p>` : ''}${S.candle <= 80 ? `<p class="mut sml mts">Svíček se dnes prodá ještě ${5 - S.beer}.</p>` : ''}`);
+  },
+  jeviste() {
+    if (!S.opp) { makeOpp(); save(); }
+    const w = S.arT > Date.now(), B = bots();
+    return stage('jeviste', 'Jeviště', act(figSvg(heroArt()), 14) + `<div class="say" style="left:43%;top:26%">Vyber si, s kým dnes zahraješ. Lepší soupeř, větší ohlas.</div>`) + ced('jeviste', `<div class="row btw" style="margin-bottom:12px"><div class="kv num"><div><span>Ohlas</span> ${fmt(S.ohlas)}</div><div><span>Na plakátu</span> ${myRank()}.</div><div><span>Dnes s odměnou</span> ${Math.min(10, S.arN)}/10</div></div>${w ? `<div class="row"><b class="num" data-end="${S.arT}">${clock(S.arT - Date.now())}</b><button class="btn g" data-a="arskip" ${S.h < 1 ? 'disabled' : ''}>Hned za ${cost(0, 1)}</button></div>` : ''}</div>
+      <div class="opp">${S.opp.map(i => { const b = B[i]; return `<div>${figSvg(puppet(seedPuppet(b.seed, b.cls)))}<b>${esc(b.n)}</b><span class="mut sml">${CLS[b.cls].n}, úroveň ${b.L}</span><span class="cost num">${IC.o}${fmt(botO(b))}</span><button class="btn" data-a="arena:${i}" ${w ? 'disabled' : ''}>Vyzvat</button></div>`; }).join('')}</div><div class="mt"><button class="btn s" data-a="opp">Jiní soupeři</button></div>`);
+  },
+  propad() {
+    const d = DUN[UI.d], k = S.dun[UI.d], open = dunOpen(UI.d), all = k >= 8, w = S.dunT > Date.now(), b = d.b[Math.min(k, 7)];
+    return stage(d.id, d.n, open && !all ? act(figSvg(bossArt(UI.d, k), NOFLIP.includes(b[2]) ? '' : 'flip'), 38) : '') + ced('propad', `<div class="seg" style="margin-bottom:14px">${DUN.map((x, i) => `<button class="${i === UI.d ? 'on' : ''}" data-a="dun:${i}">${x.n}</button>`).join('')}</div>
+      ${!open ? `<h3>Zamčeno</h3><p>${d.d}</p><p class="mts"><b>Otevře se na ${d.req}. úrovni${UI.d === 2 ? ' a po vyčištění Propadliště' : ''}.</b></p>` : all ? `<h3>Vyčištěno</h3><p>${UI.d === 2 ? 'Nahoře je ticho. Nitky visí volně a nikdo za ně netahá.' : 'Tady už tě nikdo nečeká. Kulisáci sem chodí na svačinu.'}</p>` :
+      `<h3>${k + 1}. patro: ${b[0]}</h3><p>${CLS[b[3]].n}, úroveň ${b[1]}. ${b[1] > S.lvl + 3 ? 'Tohle ještě bolí. Zkus nejdřív pár výprav.' : b[1] > S.lvl ? 'Je o něco výš než ty, ale jde to.' : 'Na tohohle máš.'}</p>
+      <div class="rew num"><span>${IC.x}${fmt(dunXp(b[1]))} zk.</span><span>${IC.g}${fmt(gpm(b[1]) * 18)}</span><span>${IC.h}1</span><span>+ malovaná věc</span></div>
+      <div class="row">${w ? `<button class="btn" disabled>Vstoupit za <span class="num" data-end="${S.dunT}">${clock(S.dunT - Date.now())}</span></button><button class="btn g" data-a="boss" ${S.h < 1 ? 'disabled' : ''}>Hned za ${cost(0, 1)}</button>` : `<button class="btn big" data-a="boss">Vstoupit</button>`}</div>`}
+      <div class="fl mt">${d.b.map((x, i) => `<div class="${i < k ? 'done' : i === k && open ? 'cur' : 'hid'}" title="${i <= k && open ? x[0] : '?'}">${figSvg(bossArt(UI.d, i, true))}</div>`).join('')}</div>`);
+  },
+  truhlar() {
+    return stage('truhlar', 'Truhlář', act(figSvg(puppet({ wood: 'dub', face: { h: 1, e: 1, b: 0, n: 1, m: 0, v: 2, vc: 5, u: 2 }, trup: ['knof', 4, 0], nohy: [5, 0], wpn: ['sekera', 4, 0] })), 30) + `<div class="say" style="left:52%;top:20%">${pick(['Tohle je poctivé dřevo. Skoro všechno.', 'Vracet se dá do týdne. Peníze ne.', 'Měl jsem i štíty. Pak přišel červotoč.'])}</div>`) + ced('truhlar', `<div class="row btw" style="margin-bottom:12px"><h3 style="margin:0">Zbraně a zbroj</h3><button class="btn s" data-a="restock" ${S.h < 1 ? 'disabled' : ''}>Nové zboží za ${cost(0, 1)}</button></div><div class="slots shop">${shops().tr.map((it, i) => itBtn(it, 'item:tr:' + i, { price: 1 })).join('')}</div><p class="mut sml mts">Procenta říkají, o kolik by tě věc posílila proti tomu, co máš na sobě.</p>${bagHtml()}`);
+  },
+  vetes() {
+    return stage('vetes', 'Vetešnice', act(figSvg(puppet({ wood: 'tresen', face: { h: 2, e: 3, b: 2, n: 3, m: 0, v: 3, vc: 6, u: 4 }, hat: ['satek', 1, 0], trup: ['plast', 3, 2], nohy: [0, 0] })), 30) + `<div class="say" style="left:52%;top:20%">${pick(['Všechno je starožitné. I to, co jsem dělala ráno.', 'Podkova nosí štěstí. Ptej se koně, jak jemu.', 'Lak na výdrž? Drží. Hlavně na prstech.'])}</div>`) + ced('vetes', `<div class="row btw" style="margin-bottom:12px"><h3 style="margin:0">Cetky</h3><button class="btn s" data-a="restock" ${S.h < 1 ? 'disabled' : ''}>Nové zboží za ${cost(0, 1)}</button></div><div class="slots shop">${shops().ve.map((it, i) => itBtn(it, 'item:ve:' + i, { price: 1 })).join('')}</div>
+      <h3 class="mt">Laky</h3><p class="mut">Přelakuj se a máš na 24 hodin o 15 % víc.</p><div class="lst mts">${ST.map((k, i) => { const on = S.lak[k] > Date.now(); return `<div class="li"><div style="width:40px">${lakSvg(i)}</div><div class="g"><b>${LAKN[i]}</b><div class="mut sml">${on ? 'Schne ještě ' + Math.ceil((S.lak[k] - Date.now()) / 36e5) + ' h' : STN[k] + ' +15 %'}</div></div><button class="btn" data-a="lak:${k}" ${S.g < lakP() || on ? 'disabled' : ''}>${on ? 'Naneseno' : cost(lakP())}</button></div>`; }).join('')}</div>${bagHtml()}`);
+  },
+  staj() {
+    const m = mntOn();
+    return stage('staj', 'Stáj', `<div class="act" style="left:33%;bottom:6%"><svg class="fig" viewBox="0 0 200 300">${m ? `<g transform="translate(0 -56)">${heroArt()}</g>${MNT[m[0]]()}` : heroArt()}</svg></div>`) + ced('staj', `<h3>Vozítka na sedm dní</h3><p>Zkrátí každou cestu na výpravu.${m ? ` Teď máš <b>${m[1].toLowerCase()}</b>, ještě ${Math.ceil((S.mnt.end - Date.now()) / 864e5)} d.` : ''}</p><div class="lst mt">${MOUNTS.map(([id, n, p, g, h, d], i) => { const c = Math.round(gpm(S.lvl) * g), ok = S.g >= c && S.h >= h; return `<div class="li"><svg viewBox="-24 110 254 186" class="mv" style="width:92px;flex:none">${MNT[id]()}</svg><div class="g"><b>${n}</b> <span class="up2 num">−${p * 100} % času</span><div class="mut sml">${d}</div></div><button class="btn" data-a="mnt:${i}" ${ok ? '' : 'disabled'}>${cost(c, h)}</button></div>`; }).join('')}</div>`);
+  },
+  kulis() {
+    const w = S.work, pay = h => Math.round(gpm(S.lvl) * 9 * h);
+    return stage('kulis', 'Kulisárna', act(figSvg(heroArt()), 42)) + ced('kulis', w ? `<h3>${w.end <= Date.now() ? 'Směna skončila' : 'Tahám za provazy'}</h3><div class="bar" style="height:18px;border-radius:9px"><i data-bar="${w.start},${w.end}" style="background:var(--opona)"></i></div><div class="row btw mt"><b class="num" style="font-size:22px" data-end="${w.end}">${clock(w.end - Date.now())}</b>${w.end <= Date.now() ? `<button class="btn big" data-a="pay">Vyzvednout ${cost(w.g)}</button>` : `<button class="btn s" data-a="quit">Utéct bez výplaty</button>`}</div>`
+      : `<h3>Směna za scénou</h3><p>Když dohoří svíčka, pořád se dá tahat za provazy. Během směny nejde na výpravu, na jeviště ani do podzemí.</p><div class="seg mt">${[1, 2, 4, 6, 8, 10].map(h => `<button class="${UI.h === h ? 'on' : ''}" data-a="wh:${h}">${h} h</button>`).join('')}</div><div class="rew num"><span>${IC.g}${fmt(pay(UI.h))}</span><span>${IC.t}${waitTxt(UI.h * 60)}</span></div><button class="btn big" data-a="work" ${S.run ? 'disabled' : ''}>Začít směnu</button>${S.run ? '<p class="mts"><b>Nejdřív dokonči výpravu.</b></p>' : ''}`);
+  },
+  plakat() {
+    const r = ranking(), p = r.findIndex(x => x.me), idx = [...new Set([0, 1, 2, 3, 4, ...[-4, -3, -2, -1, 0, 1, 2, 3, 4].map(k => p + k)])].filter(i => i >= 0 && i < r.length).sort((a, b) => a - b);
+    let last = -1;
+    return stage('plakat', 'Plakát', act(figSvg(puppet(seedPuppet(r[0].me ? 7 : r[0].b.seed, r[0].me ? null : r[0].b.cls))), 40)) + ced('plakat', `<h3>Hvězdy sezóny 2016</h3><p class="mut">Pořadí podle ohlasu na jevišti.</p><div class="lst mt">${idx.map(i => { const x = r[i], gap = i > last + 1 ? '<div class="mut" style="text-align:center">· · ·</div>' : ''; last = i; return gap + (x.me ? `<div class="li me"><span class="rk num">${i + 1}.</span><div class="tw">${figSvg(heroArt())}</div><div class="g"><b>${esc(S.name)}</b><div class="mut sml">${CLS[S.cls].n}, úroveň ${S.lvl}</div></div><span class="cost num">${IC.o}${fmt(x.o)}</span></div>` : `<div class="li"><span class="rk num">${i + 1}.</span><div class="tw">${figSvg(puppet(seedPuppet(x.b.seed, x.b.cls)))}</div><div class="g"><b>${esc(x.b.n)}</b><div class="mut sml">${CLS[x.b.cls].n}, úroveň ${x.b.L}</div></div><span class="cost num">${IC.o}${fmt(x.o)}</span></div>`); }).join('')}</div>`);
+  },
+  posta() {
+    return stage('posta', 'Pošta', act(figSvg(puppet({ wood: 'briza', face: { h: 0, e: 0, b: 2, n: 0, m: 0, v: 1, vc: 2, u: 1 }, hat: ['klobouk', 1, 1], trup: ['knof', 1, 2], nohy: [1, 0] })), 40)) + ced('posta', S.mail.length ? `<div class="lst">${S.mail.map((m, i) => `<button class="li" data-a="mail:${i}"><div class="g"><b>${m.r ? '' : '● '}${esc(m.sub)}</b><div class="mut sml">${esc(m.from)}, ${new Date(m.at).toLocaleDateString('cs-CZ')}</div></div></button>`).join('')}</div>` : '<h3>Nic nepřišlo</h3><p>Ani účet. To je skoro dobrá zpráva.</p>');
+  },
+  loutka() {
+    const st = sumStats(S), f = fighter(S), d = foe('', S.lvl, 'rvac', 1);
+    return stage('zrcadlo', esc(S.name), act(figSvg(heroArt()), 50, 'transform:translateX(-50%)')) + ced('loutka', `<div class="duo"><div><h3>${CLS[S.cls].n}, úroveň ${S.lvl}</h3><p class="mut sml">${CLS[S.cls].d}</p><div class="mts">${ST.map(k => { const c = statCost(S.buy[k] || 0); return `<div class="stat"><span>${STN[k]}${CLS[S.cls].main === k ? ' ★' : ''}</span><b class="num">${fmt(st[k])}</b><button class="btn" data-a="stat:${k}" ${S.g < c ? 'disabled' : ''} aria-label="Zlepšit: ${STN[k]}">+1 ${cost(c)}</button></div>`; }).join('')}</div>
+      <div class="kv num mts"><div><span>Zdraví</span> ${fmt(f.max)}</div><div><span>Rána</span> ~${fmt(avgDmg(f))}</div><div><span>Zbroj</span> ${fmt(f.a)}</div><div><span>Kritická</span> ${Math.round(crit(f, d) * 100)} %</div></div><p class="mut sml mts">★ hlavní vlastnost, zvyšuje ránu. Výdrž přidává zdraví, štěstí kritické rány.</p></div>
+      <div><h3>Na sobě</h3><div class="slots" style="grid-template-columns:repeat(4,1fr)">${SLOTS.map(s => S.eq[s] ? itBtn(S.eq[s], 'item:eq:' + s, { cmp: false }) : `<div class="it"><em>${SLOTN[s]}</em></div>`).join('')}</div>${bagHtml()}</div></div>
+      <div class="kv num mt sml"><div><span>Výpravy</span> ${S.stat.q}</div><div><span>Vyhrané zápasy</span> ${S.stat.w}</div><div><span>Prohrané</span> ${S.stat.l}</div></div>`);
+  }
+};
+const bagHtml = () => `<h3 class="mt">Truhla <span class="mut sml num">${S.bag.length}/8</span></h3><div class="slots" ${UI.v === 'loutka' ? 'style="grid-template-columns:repeat(4,1fr)"' : ''}>${[...Array(8)].map((_, i) => S.bag[i] ? itBtn(S.bag[i], 'item:bag:' + i) : '<div class="it"></div>').join('')}</div>`;
+const dunOpen = i => S.lvl >= DUN[i].req && (i < 2 || S.dun[1] >= 8);
+const dunXp = L => Math.round(xpMin(L) * 20);
+const bossArt = (d, i) => { const k = DUN[d].b[i][2]; return k === 'zaskok' ? puppet({ wood: S.wood, face: { ...S.face, b: 1, m: 2 }, ...eqLook(S.eq), sc: '#a9a4b8', sd: '#6d6880', hc: '#4a4560' }) : MON[k](); };
+
+function renderTop() {
+  $('#top').innerHTML = `<a class="ico" href="../aplikace.html" aria-label="Zpět na rozcestník"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></a><span class="brand">Dřevěná sláva</span><div class="lvl" title="Zkušenosti ${fmt(S.xp)} / ${fmt(need(S.lvl))}"><b class="num">${S.lvl}</b><div class="bar"><i style="width:${S.xp / need(S.lvl) * 100}%"></i></div></div><span class="sp"></span><span class="res num" title="Groše: ${fmt(S.g)}">${IC.g}${fmtS(S.g)}</span><span class="res num" title="Hřebíky">${IC.h}${S.h}</span><span class="res num" title="Svíčka">${IC.c}${Math.floor(S.candle)}</span><button class="ico sndb" data-a="snd" aria-label="${S.snd ? 'Vypnout zvuk' : 'Zapnout zvuk'}">${S.snd ? IC.s1 : IC.s0}</button><button class="ico" data-a="set" aria-label="Nastavení">${IC.set}</button>`;
+}
+function renderNav() {
+  const mob = ['namesti', 'loutka', 'senk', 'jeviste', 'propad'];
+  $('#nav').innerHTML = PLACES.map(([k, n]) => `<button class="${UI.v === k ? 'on' : ''} ${mob.includes(k) ? '' : 'dsk'}" data-a="go:${k}" ${UI.v === k ? 'aria-current="page"' : ''}>${bldSvg(k)}<span>${n}</span>${badge(k) ? `<i class="bdg num" style="font-style:normal">${badge(k)}</i>` : ''}</button>`).join('');
+}
+function render() {
+  if (!S) return renderNew();
+  $('#new').hidden = true; $('#app').hidden = false;
+  renderTop(); renderNav(); $('#main').innerHTML = V[UI.v](); UI.slide = false; tick(true);
+}
+function go(v) { UI.v = v; UI.slide = true; render(); scrollTo(0, 0); }
+
+/* --- hodiny: odpočty bez překreslování --- */
+let lastDone = '';
+function tick(quiet) {
+  if (!S) return;
+  const now = Date.now();
+  if (S.fast && S.candle < 100) { const n = Math.floor((now - S.ct) / 60000); if (n > 0) { S.candle = Math.min(100, S.candle + n); S.ct += n * 60000; save(); if (!quiet && !FT) { renderTop(); if (UI.v === 'senk' && !S.run) return render(); } } } else S.ct = now;
+  if (!quiet && !FT && daily()) { save(); render(); return; }
+  document.querySelectorAll('[data-end]').forEach(e => e.textContent = clock(+e.dataset.end - now));
+  document.querySelectorAll('[data-bar]').forEach(e => { const [a, b] = e.dataset.bar.split(',').map(Number); e.style.width = clamp((now - a) / (b - a) * 100, 0, 100) + '%'; });
+  const st = [S.run && S.run.end <= now, S.work && S.work.end <= now, S.arT <= now, S.dunT <= now].join();
+  if (st !== lastDone) { const was = lastDone; lastDone = st; if (was && !quiet && !FT && !$('#dlg').open) { render(); } }
+  document.title = S.run && !FT ? (S.run.end > now ? clock(S.run.end - now) + ' – na cestě' : 'Na místě! – Dřevěná sláva') : 'Dřevěná sláva';
+  if (!quiet && !FT && UI.v === 'senk' && S.run && S.run.end <= now && !document.hidden && !$('#dlg').open) questFight();
+}
+setInterval(tick, 500);
+
+/* --- okna --- */
+let toastT; function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2600); }
+const dlg = h => { const d = $('#dlg'); d.innerHTML = `<div class="dl">${h}</div>`; if (!d.open) d.showModal(); d.scrollTop = 0; };
+const closeDlg = () => $('#dlg').close();
+function itemInfo(it, eqd) {
+  const o = S.eq[it.s], cur = !eqd && o ? o : null, line = (n, v, old) => `<div>${n} <b class="num">${v}</b>${cur && old !== v ? ` <span class="${v > old ? 'up2' : 'dn2'} num">(${v > old ? '+' : '−'}${Math.abs(v - old)})</span>` : ''}</div>`;
+  let h = `<div class="hd"><div class="it q${it.q}">${itemSvg(it)}</div><div><h3>${esc(it.n)}</h3><div class="mut">${SLOTN[it.s]}, ${QN[it.q]} zboží, úroveň ${it.L}</div></div></div>`;
+  if (it.w) h += line('Rána', Math.round((it.w[0] + it.w[1]) / 2), cur ? Math.round((cur.w[0] + cur.w[1]) / 2) : 0);
+  if (it.a) h += line('Zbroj', it.a, cur ? cur.a : 0);
+  for (const k of ST) if (it.st[k] || cur && cur.st[k]) h += line(STN[k], it.st[k] || 0, cur ? cur.st[k] || 0 : 0);
+  if (!eqd) { const c = cmp(it); h += `<p class="mts"><b class="${c >= 0 ? 'up2' : 'dn2'}">${Math.abs(c) < .003 ? 'Skoro stejné jako to, co máš na sobě.' : `Celkově tě ${c > 0 ? 'posílí' : 'oslabí'} o ${Math.max(1, Math.round(Math.abs(c) * 100))} %.`}</b>${cur ? ` <span class="mut">Teď nosíš: ${esc(cur.n)}.</span>` : ''}</p>`; }
+  return h;
+}
+function openItem(src, i) {
+  const it = src === 'eq' ? S.eq[i] : src === 'bag' ? S.bag[i] : S.shop[src][i]; if (!it) return;
+  const b = src === 'bag' ? `<button class="btn" data-a="wear:${i}">Obléct</button><button class="btn s" data-a="sell:${i}">Prodat za ${cost(sellP(it))}</button>` : src === 'eq' ? `<button class="btn s" data-a="off:${i}" ${S.bag.length >= 8 ? 'disabled' : ''}>Sundat do truhly</button>` : `<button class="btn" data-a="buy:${src}:${i}:1" ${S.g < it.p || S.h < (it.h || 0) ? 'disabled' : ''}>Koupit a obléct ${cost(it.p, it.h)}</button><button class="btn s" data-a="buy:${src}:${i}:0" ${S.g < it.p || S.h < (it.h || 0) || S.bag.length >= 8 ? 'disabled' : ''}>Jen do truhly</button>`;
+  dlg(itemInfo(it, src === 'eq') + `<div class="row mt">${b}<button class="btn s" data-a="close">Zavřít</button></div>`);
+}
+function wear(it) { const o = S.eq[it.s]; S.eq[it.s] = it; if (o) { if (S.bag.length < 8) S.bag.push(o); else { S.g += sellP(o); toast('Stará věc šla rovnou do prodeje.'); } } }
+function settings() {
+  dlg(`<h3>Nastavení</h3><h3 class="mt" style="font-size:18px">Tempo</h3><div class="seg"><button class="${S.fast ? 'on' : ''}" data-a="tempo:1">Svižné</button><button class="${S.fast ? '' : 'on'}" data-a="tempo:0">Jako tenkrát</button></div><p class="mut sml mts">${S.fast ? 'Výpravy trvají vteřiny a svíčka dorůstá o dílek za minutu.' : 'Výpravy trvají skutečné minuty, směny hodiny a svíčka je jedna na den.'}</p>
+  <h3 class="mt" style="font-size:18px">Zvuk</h3><div class="seg"><button class="${S.snd ? 'on' : ''}" data-a="snds:1">Zapnutý</button><button class="${S.snd ? '' : 'on'}" data-a="snds:0">Vypnutý</button></div><h3 class="mt" style="font-size:18px">O hře</h3><p class="sml">Ostatní hráče i jejich řeči si hra vymýšlí. Všechno běží a ukládá se jen v tomhle prohlížeči. Hřebíky se nedají koupit za skutečné peníze a nikdy nepůjdou.</p><div class="row mt"><button class="btn" data-a="close">Hotovo</button><button class="btn s" data-a="wipe">Začít znovu</button></div>`);
+}
+
+/* ===== SOUBOJ ===== */
+function fight(o) {                                          // { foe, art, noflip, scene, done(win) → { t, p, h, it } }
+  const A = fighter(S), B = o.foe, el = $('#fight'), first = Math.random() < .5;
+  FT = { A, B, o, a: first, want: 0, sp: 1, over: 0 };
+  el.innerHTML = `${sceneSvg(o.scene)}<div class="deck idle"><div class="f a"><div class="bx">${figSvg(heroArt())}</div></div><div class="f b"><div class="bx">${figSvg(o.art, o.noflip ? '' : 'flip')}</div></div></div>
+    ${['a', 'b'].map(k => { const f = k === 'a' ? A : B; return `<div class="hpb ${k}"><div class="nm"><span>${esc(f.name)}</span><small class="num">${f.L}</small></div><div class="bar"><i></i><span class="num"></span></div><div class="bar pot" title="Potlesk"><i></i></div></div>`; }).join('')}
+    <div class="aud">${'<i></i>'.repeat(innerWidth > 800 ? 22 : 11)}</div><div class="fbt"><button class="btn g sp1" data-a="fsp" disabled>${CLS[S.cls].sp}</button><button class="btn s" data-a="ffast">Rychleji</button><button class="btn s" data-a="fskip">Přeskočit</button></div><div class="opn l"></div><div class="opn r"></div>`;
+  el.className = 'on'; updF(); snd('tuk'); const me = FT;
+  setTimeout(() => el.classList.add('open'), 260); setTimeout(() => FT === me && step(), 1300);
+}
+function updF() {
+  if (!FT) return; const { A, B } = FT;
+  [['a', A], ['b', B]].forEach(([k, f]) => { const e = $('.hpb.' + k); $('.bar i', e).style.width = f.hp / f.max * 100 + '%'; $('.bar span', e).textContent = fmt(f.hp) + ' / ' + fmt(f.max); $('.pot i', e).style.width = f.pot + '%'; $('.f.' + k).classList.toggle('stun', !!f.stun); });
+  const b = $('.sp1'); if (b) { b.disabled = A.pot < 100 || FT.want || FT.over; }
+}
+function pop(k, t, c = '') { const e = document.createElement('div'); e.className = 'dmg ' + c; e.textContent = t; $('.f.' + k).append(e); setTimeout(() => e.remove(), 950); }
+const flash = (k, c, ms) => { const e = $('.f.' + k); e.classList.remove(c); void e.offsetWidth; e.classList.add(c); setTimeout(() => e.classList.remove(c), ms); };
+function step() {
+  const F = FT; if (!F || F.over) return;
+  if (F.A.hp <= 0 || F.B.hp <= 0) return endF();
+  const meT = F.a, A = meT ? F.A : F.B, D = meT ? F.B : F.A, ak = meT ? 'a' : 'b', dk = meT ? 'b' : 'a';
+  const sp = A.pot >= 100 && (!meT || F.want); if (meT && sp) F.want = 0;
+  const ev = turn(A, D, sp), v = 1 / F.sp; let t = 0;
+  for (const e of ev) {
+    setTimeout(() => { if (FT !== F || F.over === 2) return;
+      if (e.t === 'stun') pop(ak, 'Kouká', 'm');
+      else if (e.t === 'special') { pop(ak, CLS[A.cls].sp + '!', 'm c'); snd('spec'); $('.aud').classList.remove('clap'); void $('.aud').offsetWidth; $('.aud').classList.add('clap'); }
+      else if (e.t === 'heal') pop(ak, '+' + fmt(e.d), 'm h');
+      else { flash(ak, 'att', 190 * v + 60); if (e.t === 'hit') { flash(dk, 'hurt', 340); pop(dk, fmt(e.d), e.c ? 'c' : ''); snd(e.c ? 'crit' : 'hit'); } else { flash(dk, 'miss', 260); pop(dk, e.t === 'block' ? 'Vykryto' : 'Vedle', 'm'); snd('miss'); } }
+      updF(); }, t * v);
+    t += e.t === 'special' ? 420 : 300;
+  }
+  F.a = !F.a; setTimeout(() => FT === F && step(), (t + 480) * v);
+}
+function endF(skip) {
+  const F = FT; if (!F || F.over) return; F.over = skip ? 2 : 1;
+  const win = F.A.hp > 0; updF(); S.stat[win ? 'w' : 'l']++;
+  $('.f.' + (win ? 'b' : 'a')).classList.add('ko'); if (win) { snd('clap'); $('.aud').classList.add('clap'); } else snd('lose');
+  const r = F.o.done(win); save();
+  setTimeout(() => { if (FT !== F) return; $('.fbt').remove(); const d = document.createElement('div'); d.className = 'res1'; d.innerHTML = `<h2>${r.t || (win ? 'Výhra' : 'Prohra')}</h2><p>${r.p || pick(win ? WIN : DEATH)}</p>${r.h || ''}${r.up ? `<p><b>Nová úroveň: ${S.lvl}!</b></p>` : ''}<button class="btn big mts" data-a="fend">${r.b || 'Pokračovat'}</button>`; $('#fight').append(d); if (r.up) snd('lvl'); else if (win) snd('coin'); $('.btn', d).focus({ preventScroll: true }); F.next = r.next; }, skip ? 350 : 1100);
+}
+const rewH = (xp, g, h, it, extra = '') => `<div class="rew num">${xp ? `<span>${IC.x}+${fmt(xp)}</span>` : ''}${g ? `<span>${IC.g}+${fmt(g)}</span>` : ''}${h ? `<span>${IC.h}+${h}</span>` : ''}${extra}</div>${it ? `<div class="it q${it.q}">${itemSvg(it)}</div><p><b>${esc(it.n)}</b></p>` : ''}`;
+const stash = it => { if (!it) return ''; if (S.bag.length < 8) { S.bag.push(it); return ''; } S.g += sellP(it); return `<p class="mut sml">Truhla je plná, věc se prodala za ${fmt(sellP(it))}.</p>`; };
+
+function questFight() {
+  const q = S.run.q, Q = QST[q.i];
+  fight({ foe: foe(Q[3], S.lvl, Q[5], q.f), art: foeArt(Q[4]), noflip: NOFLIP.includes(Q[4]), scene: Q[2], done(win) {
+    S.run = null; S.quests = null; S.lastQ = q.i; UI.q = 0; S.stat.q++;
+    if (!win) return { h: '<p class="mut">Odměna propadla. Zkus vylepšit loutku nebo koupit lepší zbraň.</p>' };
+    const up = gain(q.xp); S.g += q.g; S.h += q.h || 0; const x = stash(q.it); return { up, h: rewH(q.xp, q.g, q.h, q.it) + x };
+  } });
+}
+function arena(i) {
+  const b = bots()[i], mine = S.ohlas, his = botO(b);
+  fight({ foe: foe(b.n, b.L, b.cls, Math.min(.97, ease(b.L) + .03) * b.m), art: puppet(seedPuppet(b.seed, b.cls)), scene: 'jeviste', done(win) {
+    S.arT = Date.now() + 10 * unit(); S.opp = null;
+    const d = clamp(Math.round(14 + (his - mine) / 14), 6, 34);
+    if (!win) { const l = Math.min(S.ohlas, Math.round(clamp(14 - (his - mine) / 14, 4, 20))); S.ohlas -= l; S.bd[i] = (S.bd[i] || 0) + 4; return { h: `<div class="rew num"><span>${IC.o}−${l}</span></div>` }; }
+    S.ohlas += d; S.bd[i] = (S.bd[i] || 0) - Math.round(d / 2); S.arN++; let xp = 0, g = 0, up = 0;
+    if (S.arN <= 10) { xp = Math.round(need(S.lvl) * .02) + 2; g = Math.round(gpm(S.lvl) * 2); up = gain(xp); S.g += g; }
+    if (myRank() === 1 && !S.first) { S.first = 1; S.h += 10; mail('První místo', 'Tvoje jméno je na plakátu úplně nahoře. Lepič plakátů si stěžuje, že tak vysoko nemá žebřík. V obálce je deset hřebíků.', 'Lepič plakátů'); }
+    return { up, h: rewH(xp, g, 0, null, `<span>${IC.o}+${d}</span>`) };
+  } });
+}
+function boss() {
+  const d = UI.d, k = S.dun[d], b = DUN[d].b[k], last = d === 2 && k === 7;
+  fight({ foe: bossF(d, k), art: bossArt(d, k), noflip: NOFLIP.includes(b[2]), scene: DUN[d].id, done(win) {
+    S.dunT = Date.now() + 60 * unit();
+    if (!win) return { p: 'Hlídač patra tě vynesl zpátky na světlo. Zkus to znovu silnější.' };
+    S.dun[d]++; const L = b[1], xp = dunXp(L), g = Math.round(gpm(L) * 18), it = genItem(pick(SLOTS), S.cls, Math.max(L, S.lvl - 2), k === 7 ? 3 : 2);
+    const up = gain(xp); S.g += g; S.h += 1; const x = stash(it);
+    if (last) { S.free = Date.now(); mail('Nitky', 'Ráno jsem přišel na jeviště a ty jsi tam stála sama. Bez nitek.\n\nTřicet let vodím loutky a tohle jsem ještě neviděl. Role ti nechávám. Hraj si je, jak chceš.\n\nPrincipál Vrzal'); return { t: 'Nitky povolily', p: 'Ruka se rozevřela a nitky spadly na prkna. Chvíli čekáš, že se sesypeš. Nesesypeš. Uděláš krok a je tvůj.', up, h: rewH(xp, g, 1, it) + x, b: 'Uklonit se' }; }
+    return { t: k === 7 ? DUN[d].n + ' je volná'.replace('volná', d ? 'volné' : 'volná') : 'Patro je volné', up, h: rewH(xp, g, 1, it) + x };
+  } });
+}
+
+/* ===== TVORBA LOUTKY ===== */
+function renderNew() {
+  MK = MK || { name: '', cls: 'rvac', wood: 'lipa', face: { h: 0, e: 0, b: 0, n: 0, m: 0, v: 1, vc: 1, u: 0 }, fast: true };
+  $('#app').hidden = true; const n = $('#new'); n.hidden = false; const c = MK.cls;
+  const seg = (k, o) => `<div class="seg">${Object.entries(o).map(([id, v]) => `<button class="${MK[k] === id ? 'on' : ''}" data-a="mk:${k}:${id}">${v.n}</button>`).join('')}</div>`;
+  const look = { hat: null, trup: { rvac: ['plat', 0, 0], kej: ['kosy', 1, 0], div: ['plast', 3, 0] }[c], nohy: [{ rvac: 0, kej: 1, div: 3 }[c], 0], wpn: [CLS[c].wk[0], 2, 1] };
+  n.innerHTML = `<h1>Dřevěná sláva</h1><p class="lead">Loutkové RPG do prohlížeče, jaké se hrávalo kolem roku 2016: ráno výprava, v poledne souboj, večer nové boty.</p><div class="mk"><div class="stage idle">${sceneSvg('zrcadlo')}${act(figSvg(puppet({ ...MK, ...look })), 50, 'transform:translateX(-50%)')}</div><div class="ced">
+    <label><h3>Jméno</h3><input class="inp" id="nm" maxlength="18" placeholder="Jak ti budou tleskat?" autocomplete="off" value="${esc(MK.name)}"></label>
+    <h3 class="mt">Povolání</h3>${seg('cls', CLS)}<p class="mts">${CLS[c].d} <span class="mut">Výstup při plném potlesku: ${CLS[c].sp}. ${CLS[c].spd}</span></p>
+    <h3 class="mt">Dřevo</h3>${seg('wood', WOOD)}<p class="mts mut">${Object.entries(WOOD[MK.wood].b).map(([k, v]) => STN[k] + ' +' + v).join(', ')}</p>
+    <div class="row btw mt"><h3 style="margin:0">Obličej</h3><button class="btn s" data-a="mkr">Vyřezat náhodně</button></div><div class="ft mts">${Object.keys(FACEN).map(k => `<div><button data-a="mkf:${k}:-1" aria-label="${FACEN[k]}: předchozí">‹</button><span>${FACEN[k]}</span><button data-a="mkf:${k}:1" aria-label="${FACEN[k]}: další">›</button></div>`).join('')}</div>
+    <h3 class="mt">Tempo</h3><div class="seg"><button class="${MK.fast ? 'on' : ''}" data-a="mkt:1">Svižné</button><button class="${MK.fast ? '' : 'on'}" data-a="mkt:0">Jako tenkrát</button></div><p class="mut mts">${MK.fast ? 'Výpravy trvají vteřiny.' : 'Výpravy trvají skutečné minuty a svíčka je jedna na den.'} Dá se kdykoli změnit.</p>
+    <button class="btn big mt" data-a="start">Na jeviště</button></div></div>`;
+}
+
+/* ===== OVLÁDÁNÍ ===== */
+const ACT = {
+  go: v => { closeDlg(); go(v); }, close: closeDlg, set: settings,
+  snd() { S.snd = !S.snd; save(); renderTop(); snd('coin'); },
+  snds(v) { S.snd = v === '1'; save(); renderTop(); snd('coin'); settings(); },
+  mk(k, v) { MK[k] = v; renderNew(); }, mkf(k, d) { MK.face[k] = (MK.face[k] + +d + FACE[k]) % FACE[k]; renderNew(); }, mkr() { MK.face = rndFace(); renderNew(); }, mkt(v) { MK.fast = v === '1'; renderNew(); },
+  start() { const n = MK.name.trim(); if (!n) { $('#nm').focus(); toast('Loutka potřebuje jméno.'); return; } S = newState({ ...MK, name: n }); botCache = null; welcome(); save(); snd('clap'); go('namesti'); },
+  qsel(i) { UI.q = +i; snd('tuk'); render(); },
+  qit() { dlg(itemInfo(S.quests[UI.q].it) + `<div class="row mt"><button class="btn s" data-a="close">Zavřít</button></div>`); },
+  qgo() { const q = S.quests[UI.q], b = busy(); if (b) return toast(b); if (S.candle < q.m) return; S.candle -= q.m; S.ct = Date.now(); const m = mntOn(), t = Date.now(); S.run = { q, start: t, end: t + q.m * unit() * (m ? 1 - m[2] : 1) }; lastDone = ''; save(); snd('tuk'); go('senk'); },
+  qskip() { if (S.h < 1) return; S.h--; S.run.end = Date.now(); save(); questFight(); }, qfight() { questFight(); },
+  qcancel() { S.run = null; S.quests = null; UI.q = 0; save(); toast('Otočil ses na patě. Svíčka už dohořela.'.replace('Otočil ses', 'Otáčíš se')); render(); },
+  beer() { if (S.h < 1 || S.beer >= 5) return; S.h--; S.beer++; S.candle += 20; save(); snd('coin'); render(); },
+  arena(i) { const b = busy(); if (b) return toast(b); if (S.arT <= Date.now()) arena(+i); }, arskip() { if (S.h < 1) return; S.h--; S.arT = 0; save(); render(); }, opp() { makeOpp(); save(); render(); },
+  dun(i) { UI.d = +i; UI.slide = true; render(); }, boss() { const b = busy(); if (b) return toast(b); if (S.dunT > Date.now()) { if (S.h < 1) return; S.h--; } boss(); },
+  stat(k) { const c = statCost(S.buy[k] || 0); if (S.g < c) return; S.g -= c; S.buy[k] = (S.buy[k] || 0) + 1; save(); snd('tuk'); render(); },
+  item: (s, i) => openItem(s, i),
+  wear(i) { const it = S.bag.splice(+i, 1)[0]; wear(it); save(); snd('tuk'); closeDlg(); render(); }, sell(i) { const it = S.bag.splice(+i, 1)[0]; S.g += sellP(it); save(); snd('coin'); closeDlg(); render(); },
+  off(s) { if (S.bag.length >= 8) return; S.bag.push(S.eq[s]); delete S.eq[s]; save(); closeDlg(); render(); },
+  buy(s, i, w) { const it = S.shop[s][i]; if (S.g < it.p || S.h < (it.h || 0)) return; S.g -= it.p; S.h -= it.h || 0; S.shop[s][i] = shopIt(it.s); if (w === '1') wear(it); else S.bag.push(it); save(); snd('coin'); closeDlg(); render(); },
+  restock() { if (S.h < 1) return; S.h--; S.shop = null; shops(); save(); snd('tuk'); render(); },
+  lak(k) { const c = lakP(); if (S.g < c) return; S.g -= c; S.lak[k] = Date.now() + 864e5; save(); snd('coin'); render(); },
+  mnt(i) { const m = MOUNTS[i], c = Math.round(gpm(S.lvl) * m[3]); if (S.g < c || S.h < m[4]) return; S.g -= c; S.h -= m[4]; S.mnt = { id: m[0], end: Date.now() + 7 * 864e5 }; save(); snd('coin'); render(); },
+  wh(h) { UI.h = +h; render(); }, work() { if (S.run) return; const t = Date.now(); S.work = { start: t, end: t + UI.h * 60 * unit(), g: Math.round(gpm(S.lvl) * 9 * UI.h) }; lastDone = ''; save(); render(); },
+  pay() { S.g += S.work.g; S.work = null; save(); snd('coin'); render(); }, quit() { S.work = null; save(); render(); },
+  mail(i) { const m = S.mail[i]; m.r = 1; save(); dlg(`<h3>${esc(m.sub)}</h3><p class="mut">${esc(m.from)}</p><p class="mt" style="white-space:pre-line">${esc(m.t)}</p><div class="row mt"><button class="btn" data-a="close">Zavřít</button><button class="btn s" data-a="mdel:${i}">Vyhodit</button></div>`); render(); },
+  mdel(i) { S.mail.splice(+i, 1); save(); closeDlg(); render(); },
+  tempo(v) { const f = v === '1'; if (f !== S.fast) { const k = f ? 1 / 15 : 15, n = Date.now(), sc = o => { if (o && o.end > n) { o.start = n - (n - o.start) * k; o.end = n + (o.end - n) * k; } }; sc(S.run); sc(S.work); for (const x of ['arT', 'dunT']) if (S[x] > n) S[x] = n + (S[x] - n) * k; S.fast = f; S.ct = n; save(); render(); } settings(); },
+  wipe() { dlg(`<h3>Začít znovu?</h3><p>${esc(S.name)} i s výbavou a postupem nenávratně zmizí.</p><div class="row mt"><button class="btn" data-a="wipe2">Smazat loutku</button><button class="btn s" data-a="close">Nechat</button></div>`); },
+  wipe2() { if (!DEMO) localStorage.removeItem(KEY); S = null; MK = null; closeDlg(); render(); scrollTo(0, 0); },
+  fsp() { if (FT && FT.A.pot >= 100) { FT.want = 1; snd('tuk'); updF(); } }, ffast() { if (FT) { FT.sp = FT.sp === 1 ? 2.2 : 1; $('[data-a=ffast]').textContent = FT.sp === 1 ? 'Rychleji' : 'Pomaleji'; } },
+  fskip() { const F = FT; if (!F || F.over) return; for (let i = 0; i < 500 && F.A.hp > 0 && F.B.hp > 0; i++) { const A = F.a ? F.A : F.B, D = F.a ? F.B : F.A; turn(A, D, A.pot >= 100); F.a = !F.a; } $('#fight').classList.add('open'); endF(true); },
+  fend() { FT = null; $('#fight').className = ''; $('#fight').innerHTML = ''; UI.slide = true; render(); scrollTo(0, 0); }
+};
+document.addEventListener('click', e => {
+  if (e.target === $('#dlg')) return closeDlg();
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const [a, ...r] = b.dataset.a.split(':'); if (ACT[a]) ACT[a](...r);
+});
+document.addEventListener('input', e => { if (e.target.id === 'nm') MK.name = e.target.value; });
+document.addEventListener('keydown', e => { if (e.target.id === 'nm' && e.key === 'Enter') ACT.start(); if (FT && e.key === ' ' && !FT.over && !e.target.closest('button')) { e.preventDefault(); ACT.fsp(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+// druhé okno se stejnou hrou: převzít novější stav, ať se navzájem nepřepisují
+addEventListener('storage', e => { if (e.key === KEY && !DEMO && !FT) { S = e.newValue ? JSON.parse(e.newValue) : null; render(); } });
+
+function demo() {
+  S = newState({ name: 'Ukázková Loutka', cls: 'kej', wood: 'briza', face: { h: 0, e: 0, b: 2, n: 1, m: 1, v: 3, vc: 4, u: 4 }, fast: true });
+  Object.assign(S, { lvl: 18, xp: 900, g: 8200, h: 24, buy: { mrs: 62, vyd: 58, ste: 24 }, ohlas: 620, dun: [8, 2, 0], stat: { q: 74, w: 96, l: 17 }, mnt: { id: 'husa', end: Date.now() + 5 * 864e5 }, t0: Date.now() - 9 * 864e5 });
+  SLOTS.forEach((s, i) => S.eq[s] = genItem(s, 'kej', 17, i % 3 + 1)); for (let i = 0; i < 4; i++) S.bag.push(genItem(pick(SLOTS), 'kej', 18, i % 4)); welcome();
+}
+if (DEMO) demo(); else { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; } if (S && S.v !== 1) S = null; if (S) { botCache = null; daily(); save(); } }
+render();
+</script>
+</body>
+</html>
