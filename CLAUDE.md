@@ -51,6 +51,8 @@ Správce (přehled uživatelů, ikona vedle nastavení) = účet, který má dok
 
 **Hledání cviků** (`exSearch`, `searchInput`): pole se při psaní nepřekresluje, mění se jen seznam (`#lib-list`, `#pick-list`) – jinak na telefonu přeskakuje klávesnice.
 
+**Vizualizace cviků** (`EX[].a`, `solve`/`solveFront`, `figSvg`, `drawFig`): postava ze dvou krajních poloh `A` a `B` (volitelně `M` = střední poloha, `Mb` = střední poloha při návratu – chůze, skok). Boční pohled, `front` = zepředu; vzdálené končetiny mají příponu 2 (`hand2`, `foot2`, `th2`…), `ul`/`fl` = zkrácená paže směřující do strany, `kn` = koleno na zemi. Stroje: `props` (lavice, polstry `pad`, rám), `stacks` (závaží, které se zvedá), `levers` (ramena stroje z osy k madlu), `bpad` (opěrka jedoucí se zády), `cable`, `land` (T-bar), `eqN` (válec přiložený k holeni). Kladka musí vést ze správné strany. Po úpravě vykreslit A i B (a střed) a ověřit, že ruce a nohy dosáhnou na cíl a nic není pod podlahou (y 150). Stejné kosti kreslí i karta ke sdílení.
+
 **Vzhled:** „liquid glass“ vrstva je samostatný `<style id="glass">` za základními styly – barvy dál řídí `THEMES`.
 
 Offline režim: `projects/posilovna-sw.js` (scope `./posilovna`, jiné stránky v `projects/` neovlivní). Stránka jde přes síť s 3,5s limitem a pak z mezipaměti (stahování doběhne na pozadí pro příští spuštění), takže změny v `posilovna.html` se projeví bez zásahu do SW. Při přidání/změně ikon, manifestů nebo knihoven z CDN uprav seznam v SW a zvyš `VERSION`. Manifesty a ikony (180/192/512) pro každou barevnou variantu jsou v `projects/posilovna-icons/`.

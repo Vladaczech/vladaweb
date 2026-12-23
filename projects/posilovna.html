@@ -276,17 +276,21 @@ label.btn{cursor:pointer}
 .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted2)}
 
 /* figures */
-svg.fig .floor{stroke:#1e1e1e;stroke-width:2}
-svg.fig .prop{stroke:#3a3a3a;stroke-width:4;stroke-linecap:round;fill:none}
+svg.fig .floor{stroke:#2a2a2a;stroke-width:2}
+svg.fig .prop{stroke:#4c4c4c;stroke-width:4;stroke-linecap:round;fill:none}
 svg.fig .arr{stroke:var(--neon);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;fill:none;opacity:.5;animation:arrp 1.4s ease-in-out infinite}
 @keyframes arrp{0%,100%{opacity:.25}50%{opacity:.75}}
-svg.fig .propf{fill:#1a1a1a;stroke:#3a3a3a;stroke-width:2}
+svg.fig .propf{fill:#1a1a1a;stroke:#4c4c4c;stroke-width:2}
+svg.fig .padl{stroke:#5a5a5a;stroke-width:8;stroke-linecap:round;fill:none}
+svg.fig .lever{stroke:#7a7a7a;stroke-width:4;stroke-linecap:round;fill:none}
+svg.fig .thin{stroke:#4c4c4c;stroke-width:1.5;fill:none}
+svg.fig .stk{fill:#8a8a8a}
 svg.fig .b{stroke:var(--neon);stroke-width:6;stroke-linecap:round;fill:none}
 svg.fig .far .b{stroke:var(--neon-d)}
 svg.fig .hd{fill:var(--bg);stroke:var(--neon);stroke-width:5}
 svg.fig .glow{filter:drop-shadow(0 0 4px rgba(var(--neon-rgb),.55))}
 svg.fig .eq{stroke:#d7d7d7;stroke-width:3;fill:var(--bg);stroke-linecap:round}
-svg.fig .eqh{fill:#d7d7d7}
+svg.fig .eqh{fill:#d7d7d7}svg.fig .plate{fill-opacity:.35}
 svg.fig .cable{stroke:#6a6a6a;stroke-width:1.5;stroke-dasharray:3 3}
 svg.fig .pul{fill:var(--bg);stroke:#6a6a6a;stroke-width:2}
 
@@ -908,163 +912,163 @@ const STAND = { H: [95, 70], t: 180, foot: [95, 146] };
 const EX = [
   { id: 'bench', n: 'Bench press', g: 'Hrudník', eq: 'barbell', lo: 5, hi: 8, m: ['chest'], m2: ['triceps', 'delts'],
     tips: ['Lopatky stáhni k sobě a dolů, drž je tak celou sérii.', 'Spouštěj na spodní část hrudníku, lokty zhruba 45° od těla.', 'Chodidla pevně na zemi, zadek zůstává na lavici.'],
-    a: { eq: 'barbell', props: [['bench', 40, 112, 100]], A: { H: [118, 106], t: -90, hand: [72, 52], foot: [150, 146] }, B: { hand: [84, 92] } } },
+    a: { eq: 'barbell', props: [['bench', 40, 112, 100], ['line', 40, 150, 40, 58], ['line', 40, 58, 47, 58]], A: { H: [118, 106], t: -90, hand: [72, 52], foot: [150, 146] }, B: { hand: [80, 95], ul: 18 } } },
   { id: 'incline', n: 'Tlaky s jednoručkami na šikmé', g: 'Hrudník', eq: 'dumbbell', lo: 8, hi: 12, m: ['chest', 'delts'], m2: ['triceps'],
     tips: ['Lavice na 30–45°, víc už přebírají ramena.', 'Jednoručky spouštěj do protažení, předloktí kolmo k zemi.', 'Nahoře je nesrážej – drž napětí v prsou.'],
-    a: { eq: 'dumbbell', props: [['line', 126, 113, 72, 76], ['line', 96, 113, 146, 113], ['line', 118, 113, 118, 150]], A: { H: [120, 106], t: -125, hand: [82, 26], foot: [158, 146] }, B: { hand: [94, 66] } } },
+    a: { eq: 'dumbbell', props: [['pad', 114, 112, 61, 74], ['pad', 118, 113, 142, 113], ['line', 122, 116, 122, 150], ['line', 84, 92, 84, 150]], A: { H: [120, 106], t: -125, hand: [82, 26], foot: [158, 146] }, B: { hand: [92, 64], ul: 16 } } },
   { id: 'pushup', n: 'Kliky', g: 'Hrudník', eq: 'bw', lo: 10, hi: 25, m: ['chest'], m2: ['triceps', 'delts', 'abs'],
     tips: ['Tělo v jedné linii – zpevni břicho i hýždě.', 'Dolů až hrudníkem těsně nad zem.', 'Lokty šikmo dozadu, ne do stran.'],
     a: { A: { H: [110, 114], t: 112, hand: [153, 150], foot: [40, 144], ft: 60 }, B: { H: [114, 133], t: 98 } } },
   { id: 'dips', n: 'Dipy na bradlech', g: 'Hrudník', eq: 'bw', lo: 6, hi: 12, m: ['chest', 'triceps'], m2: ['delts'],
     tips: ['Mírný předklon = víc prsa, vzpřímeně = víc triceps.', 'Dolů, dokud rameno není zhruba v úrovni lokte.', 'Ramena drž dole od uší.'],
-    a: { props: [['line', 80, 84, 125, 84], ['line', 122, 84, 122, 150]], A: { H: [98, 78], t: 178, hand: [100, 84], th: 30, sh: -80 }, B: { H: [94, 102], t: 168 } } },
+    a: { props: [['line', 70, 84, 128, 84], ['line', 122, 84, 122, 150], ['line', 74, 84, 74, 150]], A: { H: [98, 78], t: 178, hand: [100, 84], th: 30, sh: -80 }, B: { H: [94, 102], t: 168 } } },
 
   { id: 'pullup', n: 'Shyby', al: 'přítahy na hrazdě hrazda', g: 'Záda', eq: 'bw', lo: 5, hi: 10, m: ['lats'], m2: ['biceps', 'forearms', 'traps'],
     tips: ['Začni z plného visu, lopatky nejdřív stáhni dolů.', 'Táhni lokty k bokům, bradou nad hrazdu.', 'Bez švihu – dolů pomalu a pod kontrolou.'],
-    a: { front: true, eo: 1, props: [['line', 30, -14, 170, -14], ['line', 36, -14, 36, 150], ['line', 164, -14, 164, 150]], A: { H: [100, 90], t: 180, hand: [133, -14], th: 3, sh: 1 }, B: { H: [100, 46] } } },
+    a: { front: true, vb: 1, eo: 1, props: [['line', 30, -32, 170, -32], ['line', 36, -32, 36, 150], ['line', 164, -32, 164, 150]], A: { H: [100, 64], hand: [134, -32], th: 3, sh: 1 }, B: { H: [100, 24] } } },
   { id: 'deadlift', n: 'Mrtvý tah', g: 'Záda', eq: 'barbell', lo: 3, hi: 6, m: ['hamstrings', 'glutes', 'lowerback'], m2: ['quads', 'traps', 'forearms', 'lats'],
     tips: ['Činka nad středem chodidla, drž ji těsně u nohou.', 'Neutrální záda – hrudník nahoru, zpevněný trup.', 'Tlač nohama do země, kyčle a ramena stoupají spolu.'],
-    a: { eq: 'barbell', A: { H: [76, 96], t: 112, hand: [102, 137], foot: [95, 146] }, B: { H: [92, 70], t: 178, hand: [97, 78] } } },
+    a: { eq: 'barbell', A: { H: [64, 103], t: 115, hand: [102, 137], foot: [95, 146] }, M: { H: [70, 80], t: 112, hand: [104, 112] }, B: { H: [92, 70], t: 178, hand: [98, 78] } } },
   { id: 'row', n: 'Přítahy v předklonu', g: 'Záda', eq: 'barbell', lo: 6, hi: 10, m: ['lats', 'traps'], m2: ['biceps', 'delts', 'lowerback'],
     tips: ['Předklon asi 45°, záda rovná, kolena mírně pokrčená.', 'Táhni k pupíku, lokty podél těla.', 'Nahoře stáhni lopatky, nehoupej trupem.'],
     a: { eq: 'barbell', A: { H: [78, 76], t: 125, hand: [113, 102], foot: [95, 146] }, B: { hand: [100, 80] } } },
   { id: 'latpull', n: 'Stahování kladky', g: 'Záda', eq: 'cable', lo: 8, hi: 12, m: ['lats'], m2: ['biceps', 'traps'],
     tips: ['Úchop o něco širší než ramena.', 'Hrudník nahoru, táhni tyč k hornímu hrudníku.', 'Nahoře nech lopatky vyjet a protáhni se.'],
-    a: { eq: 'handle', cable: [92, -34], props: [['bench', 58, 112, 44]], A: { H: [82, 106], t: 176, hand: [92, 8], foot: [122, 146] }, B: { t: 170, hand: [106, 54] } } },
+    a: { eq: 'handle', cable: [92, -26], stacks: [[172, -32]], props: [['bench', 58, 112, 44], ['line', 92, -32, 172, -32], ['pad', 102, 97, 114, 97], ['line', 114, 97, 163, 97]], A: { H: [82, 106], t: 176, hand: [92, 8], foot: [122, 146] }, B: { t: 170, hand: [106, 54] } } },
   { id: 'cablerow', n: 'Veslování na kladce', g: 'Záda', eq: 'cable', lo: 8, hi: 12, m: ['lats', 'traps'], m2: ['biceps', 'delts'],
     tips: ['Sed vzpřímeně, kolena lehce pokrčená.', 'Přitahuj k břichu, lokty těsně u těla.', 'Na konci stáhni lopatky, trupem moc nehoupej.'],
-    a: { eq: 'handle', cable: [182, 98], props: [['bench', 36, 128, 62], ['line', 142, 112, 142, 148]], A: { H: [70, 122], t: 150, hand: [140, 96], foot: [136, 132], ft: 150 }, B: { t: 183, hand: [96, 100] } } },
+    a: { eq: 'handle', cable: [178, 98], stacks: [[196, 60]], props: [['bench', 36, 128, 62], ['line', 142, 112, 142, 148], ['line', 98, 146, 187, 146], ['line', 180, 98, 187, 98]], A: { H: [70, 122], t: 150, hand: [140, 96], foot: [136, 132], ft: 150 }, B: { t: 183, hand: [96, 100] } } },
 
   { id: 'squat', n: 'Dřep s velkou činkou', g: 'Nohy', eq: 'barbell', lo: 5, hi: 8, m: ['quads', 'glutes'], m2: ['hamstrings', 'lowerback', 'abs'],
     tips: ['Chodidla na šíři ramen, špičky lehce ven.', 'Kolena jdou ve směru špiček, paty na zemi.', 'Dolů aspoň do paralely, hrudník drž nahoře.'],
     a: { eq: 'barbell', A: { H: [95, 70], t: 180, ua: -20, fa: 165, foot: [95, 146] }, B: { H: [72, 108], t: 140, ua: -55, fa: 125 } } },
   { id: 'legpress', n: 'Legpress', g: 'Nohy', eq: 'machine', lo: 8, hi: 12, m: ['quads', 'glutes'], m2: ['hamstrings'],
     tips: ['Spodní část zad drž přitisknutou k opěrce.', 'Dolů, dokud se pánev neodlepuje.', 'Nahoře kolena úplně nezamykej.'],
-    a: { eq: 'sled', eqAt: 'A', props: [['line', 22, 84, 62, 124], ['line', 30, 126, 92, 126]], A: { H: [60, 118], t: -130, ua: 40, fa: 80, foot: [100, 84], ft: 150 }, B: { foot: [124, 64] } } },
+    a: { eq: 'press', eqAt: 'A', props: [['pad', 58, 127, 6, 83], ['line', 34, 110, 34, 150], ['line', 60, 130, 90, 122], ['line', 90, 122, 172, 40], ['line', 90, 122, 90, 150], ['line', 172, 40, 172, 150]], A: { H: [60, 118], t: -130, ua: 40, fa: 80, foot: [96, 92], ft: -135 }, B: { foot: [117, 71] } } },
   { id: 'rdl', n: 'Rumunský mrtvý tah', g: 'Nohy', eq: 'barbell', lo: 6, hi: 10, m: ['hamstrings', 'glutes'], m2: ['lowerback', 'forearms'],
     tips: ['Kolena jen mírně pokrčená, pohyb jde z kyčlí.', 'Zadek posílej dozadu, činka klouže po stehnech.', 'Dolů jen dokud udržíš rovná záda.'],
-    a: { eq: 'barbell', A: { H: [92, 70], t: 178, hand: [97, 78], foot: [95, 146] }, B: { H: [76, 74], t: 105, hand: [118, 112] } } },
+    a: { eq: 'barbell', A: { H: [92, 70], t: 178, hand: [98, 78], foot: [95, 146] }, B: { H: [68, 78], t: 105, hand: [104, 118] } } },
   { id: 'lunge', n: 'Bulharské výpady / výpady', g: 'Nohy', eq: 'dumbbell', lo: 8, hi: 12, m: ['quads', 'glutes'], m2: ['hamstrings', 'calves'],
     tips: ['Krok dost dlouhý, aby přední pata zůstala na zemi.', 'Zadní koleno jde těsně nad zem.', 'Trup vzpřímeně, váha na přední noze.'],
-    a: { eq: 'dumbbell', A: { H: [90, 72], t: 180, hand: [93, 80], foot: [120, 146], foot2: [58, 140], ft2: 20 }, B: { H: [88, 106], t: 178, hand: [91, 114] } } },
+    a: { eq: 'dumbbell', props: [['bench', 18, 112, 40]], A: { H: [94, 74], t: 178, hand: [97, 82], foot: [114, 146], foot2: [46, 107], ft2: -80 }, B: { H: [90, 104], t: 172, hand: [98, 112] } } },
   { id: 'legext', n: 'Předkopávání', g: 'Nohy', eq: 'machine', lo: 10, hi: 15, m: ['quads'], m2: [],
     tips: ['Kolenní kloub v ose otáčení stroje.', 'Nahoře na chvíli zastav a zatni stehna.', 'Dolů pomalu, nepouštěj závaží.'],
-    a: { eq: 'roller', eqAt: 'A', props: [['bench', 46, 108, 62], ['line', 50, 108, 56, 48]], A: { H: [70, 102], t: 174, hand: [70, 108], th: 90, sh: 10, ft: 100 }, B: { sh: 82, ft: 170 } } },
+    a: { eq: 'roller', eqAt: 'A', eqN: 9, stacks: [[24, 20]], levers: [[108, 102]], props: [['bench', 54, 110, 54], ['pad', 61, 104, 66, 50]], A: { H: [70, 102], t: 174, hand: [70, 108], th: 90, sh: 10, ft: 100 }, B: { sh: 82, ft: 170 } } },
   { id: 'legcurl', n: 'Zakopávání', g: 'Nohy', eq: 'machine', lo: 10, hi: 15, m: ['hamstrings'], m2: ['calves'],
     tips: ['Boky drž přitisknuté k lavici.', 'Paty táhni co nejblíž k hýždím.', 'Spouštěj pomalu, 2–3 sekundy.'],
-    a: { eq: 'roller', eqAt: 'A', props: [['bench', 30, 106, 130]], A: { H: [95, 100], t: 90, hand: [166, 112], th: -90, sh: -90, ft: 0 }, B: { sh: -165, ft: -75 } } },
+    a: { eq: 'roller', eqAt: 'A', eqN: -9, stacks: [[192, 40]], levers: [[57, 100]], props: [['bench', 60, 106, 104], ['line', 160, 112, 168, 122]], A: { H: [95, 100], t: 90, hand: [166, 120], th: -90, sh: -90, ft: 0 }, B: { sh: -192, ft: -102 } } },
   { id: 'calf', n: 'Výpony na lýtka', g: 'Nohy', eq: 'dumbbell', dbn: 1, lo: 10, hi: 15, m: ['calves'], m2: [],
     tips: ['Dole pořádně protáhni, paty pod úroveň schodu.', 'Nahoře vteřinu podrž.', 'Kolena propnutá, bez houpání.'],
-    a: { eq: 'dumbbell', props: [['step', 92, 146, 40]], A: { H: [95, 70], t: 180, hand: [97, 78], foot: [95, 142], ft: 70 }, B: { H: [95, 60], hand: [97, 68], foot: [95, 132], ft: 20 } } },
+    a: { eq: 'dumbbell', props: [['step', 100, 136, 40], ['line', 136, 30, 136, 136], ['line', 130, 42, 136, 42]], A: { H: [95, 64], t: 180, hand: [97, 71], hand2: [130, 42], foot: [96, 138.6], ft: 115 }, B: { H: [100, 49], hand: [102, 56], foot: [101.4, 124], ft: 25 } } },
   { id: 'hipthrust', n: 'Hip thrust', g: 'Nohy', eq: 'barbell', lo: 8, hi: 12, m: ['glutes'], m2: ['hamstrings', 'quads'],
     tips: ['Lopatky o hranu lavice, brada ke hrudníku.', 'Nahoře tělo v linii, zatni hýždě.', 'Holeně nahoře kolmo k zemi.'],
-    a: { eq: 'barbell', props: [['bench', 8, 104, 46]], A: { H: [80, 130], t: -139, hand: [84, 118], foot: [118, 146] }, B: { H: [96, 98], t: -90, hand: [98, 86] } } },
+    a: { eq: 'barbell', props: [['bench', 8, 104, 46]], A: { H: [80, 130], t: -139, hand: [84, 118], foot: [132, 146] }, B: { H: [96, 98], t: -90, hand: [98, 86] } } },
 
   { id: 'ohp', n: 'Tlaky nad hlavu', g: 'Ramena', eq: 'barbell', lo: 5, hi: 8, m: ['delts'], m2: ['triceps', 'traps', 'abs'],
     tips: ['Zpevni hýždě a břicho, neprohýbej se v bedrech.', 'Činka jde svisle, hlavu nahoře lehce prostrč.', 'Lokty pod činkou, ne za ní.'],
-    a: { eq: 'barbell', A: { H: [95, 70], t: 180, hand: [103, 22], foot: [95, 146] }, B: { t: 181, hand: [96, -28] } } },
+    a: { eq: 'barbell', vb: 1, A: { H: [95, 70], t: 180, hand: [105, 20], foot: [95, 146] }, B: { t: 181, hand: [96, -28] } } },
   { id: 'latraise', n: 'Upažování s jednoručkami', g: 'Ramena', eq: 'dumbbell', inc: 1, lo: 12, hi: 20, m: ['delts'], m2: ['traps'],
     tips: ['Lokty lehce pokrčené, vedou pohyb.', 'Zvedej do výšky ramen, ne výš.', 'Bez švihu – raději lehčí váha a čistý pohyb.'],
     a: { front: true, eq: 'dumbbell', A: { H: [100, 70], t: 180, ua: 8, fa: 6, th: 4, sh: 1 }, B: { ua: 86, fa: 82 } } },
   { id: 'facepull', n: 'Face pull', g: 'Ramena', eq: 'cable', lo: 12, hi: 20, m: ['delts', 'traps'], m2: ['biceps'],
     tips: ['Kladka ve výšce obličeje, lano nadhmatem.', 'Táhni k očím a rozevři lano do stran.', 'Lokty vysoko, na konci vytoč ruce ven.'],
-    a: { eq: 'handle', cable: [198, 14], ab: -1, A: { H: [92, 70], t: 181, hand: [146, 18], foot: [95, 146] }, B: { t: 184, hand: [110, 6] } } },
+    a: { eq: 'handle', cable: [182, 14], stacks: [[198, 4]], ab: -1, A: { H: [92, 70], t: 181, hand: [146, 18], foot: [95, 146] }, B: { t: 184, hand: [103, 4], ul: 14 } } },
 
   { id: 'curl', n: 'Bicepsový zdvih s jednoručkami', al: 'bicepsovy zdvih biceps', g: 'Paže', eq: 'dumbbell', inc: 1, lo: 8, hi: 12, m: ['biceps'], m2: ['forearms'],
     tips: ['Lokty u těla, nehýbou se.', 'Nahoře zatni, dolů pomalu do propnutí.', 'Bez švihu trupem.'],
     a: { eq: 'dumbbell', A: { ...STAND, ua: 3, fa: 3 }, B: { ua: -8, fa: 160 } } },
   { id: 'hammer', n: 'Kladivové zdvihy', g: 'Paže', eq: 'dumbbell', inc: 1, lo: 8, hi: 12, m: ['biceps', 'forearms'], m2: [],
     tips: ['Neutrální úchop – palce nahoru.', 'Lokty u těla.', 'Klidně střídavě, ale bez houpání.'],
-    a: { eq: 'dumbbell', A: { ...STAND, ua: 3, fa: 3 }, B: { ua: -6, fa: 150 } } },
+    a: { eq: 'dbside', eqRot: 1, A: { ...STAND, ua: 3, fa: 3 }, B: { ua: -6, fa: 150 } } },
   { id: 'pushdown', n: 'Stahování kladky na triceps', g: 'Paže', eq: 'cable', lo: 10, hi: 15, m: ['triceps'], m2: [],
     tips: ['Lokty u boků, hýbou se jen předloktí.', 'Dole úplně propni a zatni.', 'Nahoru jen po úroveň hrudníku.'],
-    a: { eq: 'handle', cable: [112, -34], A: { H: [92, 70], t: 174, ua: -4, fa: 150, foot: [95, 146] }, B: { fa: 4 } } },
+    a: { eq: 'handle', cable: [112, -26], props: [['line', 112, -32, 162, -32]], stacks: [[162, -32]], A: { H: [92, 70], t: 174, ua: -4, fa: 150, foot: [95, 146] }, B: { fa: 4 } } },
 
   { id: 'plank', n: 'Plank', g: 'Core', eq: 'bw', unit: 's', inc: 10, lo: 30, hi: 90, m: ['abs'], m2: ['obliques', 'delts'],
     tips: ['Lokty pod rameny, tělo v jedné linii.', 'Zatni hýždě a podsaď pánev.', 'Dýchej, nezadržuj dech.'],
-    a: { A: { H: [100, 124], t: 98, hand: [168, 148], foot: [30, 144], ft: 60 }, B: { H: [100, 121] } } },
+    a: { A: { H: [100, 124], t: 98, hand: [168, 148], foot: [27, 144], ft: 60 }, B: { H: [100, 121] } } },
   { id: 'hlr', n: 'Zvedání nohou ve visu', g: 'Core', eq: 'bw', lo: 8, hi: 15, m: ['abs'], m2: ['obliques', 'forearms'],
     tips: ['Nehoupej se – začni z klidného visu.', 'Podsaď pánev, nejen zvedni nohy.', 'Dolů pomalu.'],
-    a: { props: [['bar', 60, 140, -26]], A: { H: [100, 76], t: 180, hand: [100, -24], th: 2, sh: 2, ft: 80 }, B: { th: 95, sh: 92, ft: 170 } } },
+    a: { vb: 1, props: [['bar', 60, 140, -36]], A: { H: [100, 64], t: 180, hand: [100, -35], th: 2, sh: 2, ft: 60 }, B: { th: 95, sh: 92, ft: 170 } } },
   { id: 'crunch', n: 'Zkracovačky', g: 'Core', eq: 'bw', lo: 12, hi: 20, m: ['abs'], m2: ['obliques'],
     tips: ['Bedra zůstávají na zemi.', 'Zvedni jen lopatky, vydechni nahoře.', 'Netahej se rukama za hlavu.'],
     a: { A: { H: [100, 143], t: -90, hand: 'head', foot: [140, 146], ft: 80 }, B: { t: -122 } } },
   /* ── Doplněno podle vybavení REGYM (stroje GYMGUN, silová, glute a Hyrox zóna) ── */
   { id: 'dbbench', n: 'Tlaky s jednoručkami na vodorovné lavici', al: 'bench s jednoručkami rovná lavice', g: 'Hrudník', eq: 'dumbbell', lo: 6, hi: 10, m: ['chest'], m2: ['triceps', 'delts'],
     tips: ['Jednoručky spouštěj do hlubšího protažení než s velkou činkou.', 'Lokty asi 45° od těla, předloktí kolmo k zemi.', 'Nahoře jednoručky nesrážej, drž napětí.'],
-    a: { eq: 'dumbbell', props: [['bench', 40, 112, 100]], A: { H: [118, 106], t: -90, hand: [72, 52], foot: [150, 146] }, B: { hand: [80, 90] } } },
+    a: { eq: 'dumbbell', props: [['bench', 40, 112, 100]], A: { H: [118, 106], t: -90, hand: [72, 52], foot: [150, 146] }, B: { hand: [82, 91], ul: 18 } } },
   { id: 'chestpress', n: 'Tlaky na stroji – rovné', al: 'tlaky na stroji vsedě vodorovné', g: 'Hrudník', eq: 'machine', lo: 8, hi: 12, m: ['chest'], m2: ['triceps', 'delts'],
     tips: ['Sedačku nastav tak, aby madla byla ve výšce středu hrudníku.', 'Lopatky drž u opěrky, netlač rameny dopředu.', 'Vpředu lokty úplně nezamykej.'],
-    a: { eq: 'handle', props: [['bench', 50, 112, 40], ['line', 54, 112, 48, 50]], A: { H: [70, 106], t: 178, hand: [90, 60], foot: [110, 146] }, B: { hand: [124, 60] } } },
+    a: { eq: 'handle', stacks: [[22, -8]], levers: [[100, -8]], props: [['bench', 50, 112, 40], ['pad', 60, 106, 62, 44], ['line', 22, -8, 100, -8]], A: { H: [70, 106], t: 178, hand: [92, 64], ul: 12, foot: [110, 146] }, B: { hand: [124, 62], ul: 28 } } },
   { id: 'pecdeck', n: 'Peck deck – rozpažky', g: 'Hrudník', eq: 'machine', lo: 10, hi: 15, m: ['chest'], m2: ['delts'],
     tips: ['Lokty mírně pokrčené a ve výšce ramen.', 'Uprostřed madla stiskni a vteřinu podrž.', 'Zpátky jen do mírného protažení prsou.'],
-    a: { front: true, fly: true, thl: 14, eq: 'vhandle', props: [['bench', 70, 104, 60], ['line', 60, 104, 60, -14], ['line', 140, 104, 140, -14], ['line', 56, -14, 144, -14]], A: { H: [100, 100], t: 180, k: 1, th: 0, sh: 0 }, B: { k: -0.22 } } },
+    a: { front: true, fly: true, thl: 14, eq: 'vhandle', stacks: [[186, -14]], levers: [[122, -14]], props: [['rect', 84, 40, 32, 62], ['bench', 70, 101, 60], ['line', 60, -14, 186, -14], ['line', 60, -14, 60, 150]], A: { H: [100, 96], k: 1, th: 0, sh: 0 }, B: { k: -0.22 } } },
   { id: 'inclinepress', n: 'Tlaky na stroji – šikmé', g: 'Hrudník', eq: 'machine', lo: 8, hi: 12, m: ['chest', 'delts'], m2: ['triceps'],
     tips: ['Sedák nastav tak, aby madla byla v úrovni horní části hrudníku.', 'Tlač šikmo nahoru, lopatky drž u opěrky.', 'Dolů pomalu do protažení, nahoře lokty nezamykej.'],
-    a: { eq: 'handle', props: [['bench', 48, 112, 40], ['line', 62, 114, 25, 52]], A: { H: [66, 106], t: -150, hand: [64, 60], foot: [104, 146] }, B: { hand: [84, 18] } } },
+    a: { eq: 'handle', stacks: [[2, 10]], levers: [[20, 10]], props: [['bench', 48, 112, 40], ['pad', 58, 108, 28, 55], ['line', 11, 10, 20, 10], ['line', 42, 84, 42, 150]], A: { H: [66, 106], t: -150, hand: [64, 60], ul: 12, foot: [104, 146] }, B: { hand: [81, 31], ul: 28 } } },
   { id: 'crossover', n: 'Kabelové křížení', g: 'Hrudník', eq: 'cable', lo: 10, hi: 15, m: ['chest'], m2: ['delts'],
     tips: ['Krok vpřed, mírný předklon, lokty lehce pokrčené.', 'Ruce veď obloukem dolů před tělo.', 'Pohyb vychází z prsou, ne z rukou.'],
-    a: { front: true, eq: 'handle', cables: [190, -24], A: { H: [100, 70], t: 180, ua: 128, fa: 118, th: 6, sh: 0 }, B: { ua: 22, fa: -8 } } },
+    a: { front: true, eq: 'handle', cables: [180, -24], stacks: [[196, -30], [4, -30]], A: { H: [100, 70], ua: 128, fa: 118, th: 6, sh: 0 }, B: { ua: 22, fa: -8 } } },
 
   { id: 'tbar', n: 'T-bar přítahy', g: 'Záda', eq: 'barbell', lo: 6, hi: 10, m: ['lats', 'traps'], m2: ['biceps', 'lowerback'],
     tips: ['Hrudník nahoru, záda rovná, předklon asi 45°.', 'Táhni lokty dozadu k bokům.', 'Nahoře stáhni lopatky, dolů pomalu.'],
-    a: { eq: 'barbell', A: { H: [78, 80], t: 135, hand: [112, 106], foot: [96, 146] }, B: { hand: [100, 86] } } },
+    a: { eq: 'barbell', eqAt: 'land', land: [16, 147, 22], A: { H: [74, 80], t: 128, hand: [106, 104], foot: [92, 146] }, B: { hand: [96, 84] } } },
   { id: 'dbrow', n: 'Přítah jednoručky v opoře', g: 'Záda', eq: 'dumbbell', dbn: 1, lo: 8, hi: 12, m: ['lats'], m2: ['biceps', 'traps', 'delts'],
     tips: ['Koleno a ruku opři o lavici, záda rovnoběžně se zemí.', 'Táhni jednoručku k boku, ne k rameni.', 'Trup netoč, pohyb jde jen z paže a lopatky.'],
-    a: { eq: 'dumbbell', props: [['bench', 20, 104, 60]], A: { H: [72, 90], t: 95, hand: [118, 140], foot: [96, 146], foot2: [36, 100], ft2: -90 }, B: { hand: [104, 100] } } },
+    a: { eq: 'dumbbell', props: [['bench', 34, 116, 102]], A: { H: [74, 74], t: 95, hand: [112, 124], hand2: [126, 114], foot: [90, 146], th2: 8, sh2: -90, ft2: -90 }, B: { hand: [102, 84] } } },
   { id: 'hyperext', n: 'Hyperextenze', g: 'Záda', eq: 'bw', lo: 10, hi: 15, m: ['lowerback', 'glutes'], m2: ['hamstrings'],
     tips: ['Opěrka těsně pod kyčlemi, ať se ohýbáš v kyčlích.', 'Nahoru jen do roviny s nohama, nezaklánět.', 'Pro větší zátěž drž kotouč na hrudníku.'],
-    a: { props: [['line', 50, 148, 104, 98], ['line', 92, 90, 110, 72], ['line', 44, 144, 58, 132]], A: { H: [100, 80], t: 20, hand: 'chest', foot: [52, 140], ft: 140 }, B: { t: 141 } } },
+    a: { props: [['pad', 91.5, 105, 102.5, 91], ['line', 98, 99, 104, 148], ['line', 40, 149, 122, 149], ['line', 47, 143, 62, 149], ['line', 50, 128, 44, 149], ['disc', 50, 128, 5]], A: { H: [100, 80], t: 20, hand: 'chest', foot: [52, 140], ft: 51 }, B: { t: 141 } } },
   { id: 'shrug', n: 'Krčení ramen', g: 'Záda', eq: 'dumbbell', lo: 10, hi: 15, m: ['traps'], m2: ['forearms'],
     tips: ['Ramena táhni rovně nahoru k uším.', 'Nahoře vteřinu podrž, ramena nekruž.', 'Paže zůstávají propnuté.'],
-    a: { eq: 'dumbbell', A: { H: [95, 70], t: 180, hand: [97, 78], foot: [95, 146] }, B: { H: [95, 64], hand: [97, 66] } } },
+    a: { eq: 'dumbbell', A: { H: [95, 70], t: 180, hand: [97, 78], foot: [95, 146], sy: 0 }, B: { hand: [97, 70], sy: -8 } } },
 
   { id: 'hacksquat', n: 'Hackenschmidt dřep', g: 'Nohy', eq: 'machine', lo: 6, hi: 10, m: ['quads', 'glutes'], m2: ['hamstrings'],
     tips: ['Záda a hlava celou dobu na opěrce.', 'Chodidla na šíři ramen uprostřed plošiny.', 'Dolů do hloubky, kterou zvládneš bez odlepení pánve.'],
-    a: { props: [['line', 56, 6, 100, 128], ['line', 96, 146, 126, 134]], A: { H: [84, 62], t: -160, ua: 20, fa: 160, foot: [106, 138], ft: 100 }, B: { H: [98, 100] } } },
+    a: { bpad: 1, props: [['line', 44, -8, 101, 149], ['line', 99, 141, 128, 130], ['line', 120, 133, 126, 150], ['line', 44, -8, 44, 150], ['line', 44, 149, 126, 149], ['disc', 60, 118, 11]], A: { H: [84, 62], t: -160, ua: 20, fa: 160, foot: [108, 132], ft: 110 }, B: { H: [95, 92] } } },
   { id: 'goblet', n: 'Goblet dřep s kettlebellem', g: 'Nohy', eq: 'kettlebell', lo: 8, hi: 12, m: ['quads', 'glutes'], m2: ['abs', 'hamstrings'],
     tips: ['Kettlebell drž u hrudníku, lokty dolů.', 'Lokty jdou mezi kolena, trup zůstává vzpřímený.', 'Paty na zemi, dolů co nejhlouběji.'],
     a: { eq: 'kettlebell', A: { H: [95, 70], t: 180, hand: 'chest', foot: [95, 146] }, B: { H: [76, 110], t: 155 } } },
   { id: 'abduction', n: 'Abdukce na stroji', al: 'dedukce deddukce unožování roznožování vsedě vnější stehna', g: 'Nohy', eq: 'machine', lo: 12, hi: 20, m: ['glutes'], m2: [],
     tips: ['Opři se dozadu a drž se madel.', 'Kolena tlač ven, ve vnějším bodě podrž.', 'Zpátky pomalu, závaží nepouštěj.'],
-    a: { front: true, thl: 20, eq: 'kpad', eqAt: 'K', eqOff: 7, props: [['bench', 66, 104, 68], ['line', 70, 104, 70, 40], ['line', 130, 104, 130, 40], ['arr', 132, 86, 152, 86], ['arr', 68, 86, 48, 86]], A: { H: [100, 100], t: 180, ua: 12, fa: 2, th: 14, sh: 2 }, B: { th: 72, sh: 26 } } },
+    a: { front: true, thl: 20, eq: 'kpad', eqAt: 'K', eqOff: 7, stacks: [[190, 20]], levers: [[106, 112]], props: [['rect', 84, 34, 32, 60], ['bench', 66, 97, 68], ['line', 62, 60, 62, 97], ['line', 138, 60, 138, 97], ['arr', 140, 78, 160, 78], ['arr', 60, 78, 40, 78]], A: { H: [100, 92], ua: 12, fa: 2, th: 14, sh: 2 }, B: { th: 72, sh: 26 } } },
   { id: 'kickback', n: 'Zanožování na kladce', g: 'Nohy', eq: 'cable', lo: 10, hi: 15, m: ['glutes'], m2: ['hamstrings'],
     tips: ['Mírný předklon, drž se rámu.', 'Nohu veď dozadu a nahoru, bez prohnutí v bedrech.', 'Nahoře zatni hýždě.'],
-    a: { cable: [10, 142], cableAt: 'A', props: [['line', 142, 36, 142, 150]], A: { H: [90, 74], t: 140, hand: [140, 80], foot: [94, 142], foot2: [100, 146], ft: 80 }, B: { foot: [30, 100], ft: 10 } } },
+    a: { cable: [134, 142], cableAt: 'A', stacks: [[162, 20]], props: [['line', 134, 147, 153, 147], ['line', 140, 80, 153, 80]], A: { H: [90, 74], t: 148, hand: [140, 78], foot: [96, 142], foot2: [100, 146], ft: 80 }, B: { t: 142, foot: [43, 130], ft: 50 } } },
   { id: 'stepup', n: 'Výstupy na plyobox', g: 'Nohy', eq: 'dumbbell', lo: 8, hi: 12, m: ['quads', 'glutes'], m2: ['hamstrings', 'calves'],
     tips: ['Celé chodidlo na boxu, koleno nad špičkou.', 'Vytlač se přední nohou, zadní neodrážej.', 'Dolů pomalu a pod kontrolou.'],
-    a: { eq: 'dumbbell', props: [['step', 96, 112, 48]], A: { H: [86, 72], t: 180, hand: [88, 126], foot: [112, 108], foot2: [80, 146] }, B: { H: [108, 40], hand: [110, 94], foot2: [100, 104] } } },
+    a: { eq: 'dumbbell', props: [['step', 96, 118, 48]], A: { H: [86, 72], t: 176, hand: [90, 80], foot: [112, 114], foot2: [80, 146] }, M: { H: [100, 56], t: 168, hand: [110, 64], foot2: [80, 116] }, B: { H: [110, 40], t: 180, hand: [112, 48], foot2: [104, 114] } } },
 
   { id: 'machshoulder', n: 'Tlaky na ramena na stroji', g: 'Ramena', eq: 'machine', lo: 8, hi: 12, m: ['delts'], m2: ['triceps', 'traps'],
     tips: ['Madla na startu zhruba ve výšce brady.', 'Záda opřená, bedra neprohýbej.', 'Nahoře lokty nezamykej.'],
-    a: { eq: 'handle', props: [['bench', 50, 112, 40], ['line', 54, 112, 48, 50]], A: { H: [70, 106], t: 178, hand: [84, 52], foot: [110, 146] }, B: { hand: [80, 8] } } },
+    a: { eq: 'handle', stacks: [[4, 30]], levers: [[24, 30]], props: [['bench', 50, 112, 40], ['pad', 60, 106, 62, 44], ['line', 13, 30, 24, 30]], A: { H: [70, 106], t: 178, hand: [84, 50], ul: 14, foot: [110, 146] }, B: { hand: [80, 8], ul: 28 } } },
   { id: 'revfly', n: 'Reverse peck deck – zadní ramena', g: 'Ramena', eq: 'machine', lo: 12, hi: 20, m: ['delts', 'traps'], m2: [],
     tips: ['Hrudník opřený o opěrku, ruce ve výšce ramen.', 'Veď pohyb lokty dozadu a do stran.', 'Lopatky na konci stáhni, nehoupej se.'],
-    a: { front: true, fly: true, thl: 14, eq: 'vhandle', props: [['bench', 70, 104, 60], ['line', 60, 104, 60, -14], ['line', 140, 104, 140, -14], ['line', 56, -14, 144, -14]], A: { H: [100, 100], t: 180, k: -0.22, th: 0, sh: 0 }, B: { k: 1 } } },
+    a: { front: true, fly: true, thl: 14, eq: 'vhandle', stacks: [[186, -14]], levers: [[122, -14]], props: [['rect', 84, 40, 32, 62], ['bench', 70, 101, 60], ['line', 60, -14, 186, -14], ['line', 60, -14, 60, 150]], A: { H: [100, 96], k: -0.22, th: 0, sh: 0 }, B: { k: 1 } } },
 
   { id: 'preacher', n: 'Zdvih na Scottově lavici', g: 'Paže', eq: 'barbell', lo: 8, hi: 12, m: ['biceps'], m2: ['forearms'],
     tips: ['Paže celou délkou na opěrce.', 'Dole skoro propni, ale nepouštěj váhu.', 'Nahoře zatni, zápěstí drž rovně.'],
-    a: { eq: 'barbell', props: [['bench', 52, 112, 36], ['line', 92, 70, 122, 102]], A: { H: [70, 106], t: 175, ua: 60, fa: 64, foot: [108, 146] }, B: { fa: 172 } } },
+    a: { eq: 'barbell', props: [['bench', 52, 112, 36], ['pad', 80, 77, 105, 101], ['line', 98, 96, 98, 150]], A: { H: [70, 106], t: 175, ua: 45, fa: 50, foot: [110, 146] }, B: { fa: 165 } } },
   { id: 'skull', n: 'Francouzský tlak vleže', g: 'Paže', eq: 'barbell', lo: 8, hi: 12, m: ['triceps'], m2: [],
     tips: ['Lokty míří ke stropu a nehýbou se.', 'Činku spouštěj za temeno, ne na obličej.', 'Nahoře propni a zatni triceps.'],
-    a: { eq: 'barbell', props: [['bench', 40, 112, 100]], A: { H: [118, 106], t: -90, ua: -168, fa: -172, foot: [150, 146] }, B: { fa: -55 } } },
+    a: { eq: 'barbell', props: [['bench', 40, 112, 100]], A: { H: [118, 106], t: -90, ua: -168, fa: -172, foot: [150, 146] }, B: { fa: -72 } } },
   { id: 'ohtri', n: 'Triceps nad hlavou na kladce', g: 'Paže', eq: 'cable', lo: 10, hi: 15, m: ['triceps'], m2: [],
     tips: ['Postav se zády ke kladce, výpadový postoj.', 'Lokty u hlavy, hýbou se jen předloktí.', 'Dole pořádně protáhni, vpředu propni.'],
-    a: { eq: 'handle', cable: [14, 36], A: { H: [92, 72], t: 160, ua: 155, fa: -10, foot: [104, 146], foot2: [70, 146] }, B: { fa: 150 } } },
+    a: { eq: 'handle', cable: [26, 36], stacks: [[6, 10]], props: [['line', 15, 36, 26, 36]], A: { H: [92, 72], t: 160, ua: 155, fa: -10, foot: [104, 146], foot2: [70, 146] }, B: { fa: -210 } } },
 
   { id: 'abwheel', n: 'Kolečko na břicho', g: 'Core', eq: 'bw', lo: 6, hi: 12, m: ['abs'], m2: ['lats', 'obliques'],
     tips: ['Podsaď pánev a drž kulatá záda.', 'Vyjeď jen tak daleko, dokud se nepropadáš v bedrech.', 'Zpátky táhni břichem, ne rukama.'],
-    a: { eq: 'wheel', A: { H: [76, 108], t: 135, hand: [114, 140], foot: [26, 146], ft: -100 }, B: { H: [90, 126], t: 100, hand: [180, 140] } } },
+    a: { eq: 'wheel', A: { H: [76, 109], t: 115, hand: [120, 141], kn: [66, 146], foot: [28, 146], ft: -90 }, B: { H: [100, 129], t: 97, hand: [194, 141] } } },
   { id: 'cablecrunch', n: 'Zkracovačky na kladce vkleče', g: 'Core', eq: 'cable', lo: 10, hi: 15, m: ['abs'], m2: ['obliques'],
     tips: ['Lano drž u hlavy, kyčle se nehýbou.', 'Stáčej se v páteři – lokty ke kolenům.', 'Nahoru pomalu, drž napětí.'],
-    a: { cable: [112, -30], A: { H: [80, 104], t: 168, hand: 'head', foot: [30, 146], ft: -100 }, B: { t: 100 } } },
+    a: { cable: [112, -26], props: [['line', 112, -32, 162, -32]], stacks: [[162, -32]], A: { H: [70, 108], t: 165, hand: 'head', kn: [78, 146], foot: [40, 146], ft: -90 }, B: { t: 100 } } },
   /* ── Břicho a střed těla ── */
   { id: 'sideplank', n: 'Boční plank', al: 'bocni plank side plank sikme', g: 'Core', eq: 'bw', unit: 's', inc: 10, lo: 20, hi: 60, m: ['obliques', 'abs'], m2: ['glutes', 'delts'],
     tips: ['Loket přesně pod ramenem, chodidla na sobě (lehčí: spodní koleno na zemi).', 'Boky vytlač nahoru – tělo v jedné linii od hlavy k patám.', 'Výdrž dej na obě strany; zapisuj čas jedné strany.'],
-    a: { A: { H: [100, 124], t: 100, hand: [166, 148], foot: [30, 145], ft: 60 }, B: { H: [100, 116], t: 96 } } },
+    a: { A: { H: [100, 132], t: 108, hand: [152, 148], fl: 8, ul: 28, hand2: [146, 66], foot: [26, 144], ft: 85 }, B: { H: [100, 123], t: 98, hand2: [146, 65] } } },
   { id: 'deadbug', n: 'Dead bug', al: 'mrtvy brouk', g: 'Core', eq: 'bw', lo: 8, hi: 16, m: ['abs'], m2: ['obliques'],
     tips: ['Vleže na zádech, paže ke stropu, kolena nad kyčlemi, bérce vodorovně.', 'Bedra přitiskni k zemi a drž je tam celou dobu.', 'Pomalu natahuj protilehlou ruku a nohu nad zem – počítej opakování obou stran dohromady.'],
-    a: { A: { H: [116, 143], t: -90, ua: 180, fa: 180, th: 180, sh: 90, ft: 160 }, B: { ua: 240, fa: 248, th: 108, sh: 100, ft: 120 } } },
+    a: { A: { H: [116, 143], t: -90, ua: 180, fa: 180, ua2: 180, fa2: 180, th: 180, sh: 90, ft: 160, th2: 180, sh2: 90, ft2: 160 }, B: { ua: 240, fa: 248, th2: 105, sh2: 97, ft2: 140 } } },
   { id: 'hollow', n: 'Hollow hold', al: 'lodicka banan', g: 'Core', eq: 'bw', unit: 's', inc: 5, lo: 20, hi: 45, m: ['abs'], m2: ['obliques'],
     tips: ['Bedra přitiskni k zemi, lopatky a nohy zvedni nad zem.', 'Paže natažené za hlavou (lehčí: podél těla nebo pokrčená kolena).', 'Jakmile se bedra odlepí, skonči – výdrž počítej jen v dobré pozici.'],
     a: { A: { H: [104, 142], t: -103, ua: -106, fa: -102, th: 103, sh: 98, ft: 120 }, B: { t: -100, th: 100, sh: 96, ua: -102, fa: -98 } } },
@@ -1082,117 +1086,121 @@ const EX = [
     a: { A: { H: [104, 143], t: -112, hand: 'head', foot: [154, 132], foot2: [120, 104], ft: 120, ft2: 140 }, B: { foot: [120, 104], foot2: [154, 132], ft: 140, ft2: 120 } } },
   { id: 'mountain', n: 'Horolezec', al: 'horolezec mountain climbers', g: 'Core', eq: 'bw', unit: 's', inc: 5, lo: 20, hi: 45, m: ['abs'], m2: ['quads', 'delts', 'obliques'],
     tips: ['Opora na dlaních pod rameny, tělo v linii jako u kliku.', 'Střídavě přitahuj kolena k hrudníku, boky drž dole.', 'Svižně, ale ramena zůstávají nad rukama.'],
-    a: { A: { H: [108, 114], t: 112, hand: [150, 150], foot: [40, 145], foot2: [92, 132], ft: 60, ft2: 70 }, B: { foot: [92, 132], foot2: [40, 145], ft: 70, ft2: 60 } } },
+    a: { A: { H: [108, 114], t: 112, hand: [150, 150], foot: [40, 145], foot2: [106, 134], ft: 60, ft2: 60 }, B: { foot: [106, 134], foot2: [40, 145] } } },
   { id: 'kneeraise', n: 'Přitahování kolen v opoře', al: 'kapitanske kreslo captains chair zvedani kolen bradla', g: 'Core', eq: 'bw', lo: 10, hi: 20, m: ['abs'], m2: ['obliques'],
     tips: ['Předloktí na opěrkách, záda opřená, ramena dole.', 'Přitáhni kolena k hrudníku a nahoře podsaď pánev.', 'Dolů pomalu, bez houpání (těžší: natažené nohy).'],
-    a: { props: [['line', 76, -4, 76, 150], ['line', 76, 50, 126, 50]], A: { H: [88, 70], t: 180, hand: [120, 50], th: 4, sh: 2, ft: 70 }, B: { H: [88, 66], hand: [120, 48], th: 95, sh: 8, ft: 100 } } },
+    a: { props: [['line', 68, -10, 68, 150], ['line', 50, 149, 110, 149], ['pad', 76, 4, 76, 52], ['pad', 84, 49, 116, 49], ['line', 68, 56, 116, 56], ['line', 120, 50, 122, 36]], A: { H: [88, 60], t: 180, hand: [120, 42], th: 4, sh: 2, ft: 70 }, B: { H: [88, 59], th: 95, sh: 8, ft: 100 } } },
   { id: 'abmachine', n: 'Zkracovačky na stroji', al: 'stroj na brucho ab crunch', g: 'Core', eq: 'machine', lo: 10, hi: 15, m: ['abs'], m2: ['obliques'],
     tips: ['Sedák nastav tak, aby osa stroje byla zhruba v úrovni pupku.', 'Stáčej se v páteři – hrudník k pánvi, ne jen předklon v kyčlích.', 'Dole vydechni a zatni, nahoru pomalu.'],
-    a: { eq: 'handle', props: [['bench', 50, 112, 40], ['line', 54, 112, 48, 50]], A: { H: [70, 106], t: 176, hand: 'head', foot: [110, 146] }, B: { t: 126 } } },
+    a: { eq: 'handle', stacks: [[22, 10]], levers: [[56, 100]], props: [['bench', 50, 112, 40], ['pad', 60, 106, 62, 44]], A: { H: [70, 106], t: 176, hand: 'head', foot: [110, 146] }, B: { t: 126 } } },
   { id: 'pallof', n: 'Pallof press', al: 'pallof anti rotace kladka', g: 'Core', eq: 'cable', lo: 8, hi: 15, m: ['obliques', 'abs'], m2: ['glutes'],
     tips: ['Postav se bokem ke kladce ve výšce hrudníku, madlo u hrudní kosti.', 'Natáhni ruce před sebe a nenech se kladkou pootočit.', 'Vpředu 2 s podrž, pak zpět. Udělej obě strany.'],
-    a: { eq: 'handle', cable: [200, 52], A: { H: [92, 72], t: 180, hand: [114, 54], foot: [95, 146] }, B: { hand: [146, 54] } } },
+    a: { front: true, same: true, eo: -1, eq: 'handle', cable: [174, 48], stacks: [[194, 0]], props: [['line', 176, 48, 185, 48]], A: { H: [100, 70], hand: [100, 46], ul: 26, fl: 20, th: 8, sh: 2 }, B: { hand: [100, 48], ul: 14, fl: 14 } } },
   { id: 'woodchop', n: 'Dřevorubec na kladce', al: 'drevorubec woodchopper rotace kladka', g: 'Core', eq: 'cable', lo: 10, hi: 15, m: ['obliques', 'abs'], m2: ['delts'],
     tips: ['Horní kladka, postav se bokem, madlo oběma rukama.', 'Táhni šikmo dolů přes tělo, rotuj trupem a pivotuj zadní nohou.', 'Paže zůstávají natažené, zpátky pod kontrolou. Udělej obě strany.'],
-    a: { eq: 'handle', cable: [-4, -26], A: { H: [96, 72], t: 182, hand: [64, 8], foot: [104, 146], foot2: [74, 146] }, B: { t: 168, hand: [136, 110] } } },
+    a: { front: true, same: true, eq: 'handle', cable: [18, -20], stacks: [[2, -30]], A: { H: [100, 71], hand: [68, 0], th: 12, sh: 4 }, B: { hand: [122, 66] } } },
 
   { id: 'kbswing', n: 'Kettlebell swing', g: 'Kondice', eq: 'kettlebell', lo: 12, hi: 20, m: ['glutes', 'hamstrings'], m2: ['lowerback', 'delts', 'forearms'],
     tips: ['Pohyb jde z kyčlí – zadek dozadu, ne dřep.', 'Nahoře prudce propni kyčle a zatni hýždě.', 'Paže jen vedou, zvon do výšky hrudníku.'],
-    a: { eq: 'kettlebell', A: { H: [76, 74], t: 110, hand: [96, 112], foot: [95, 146] }, B: { H: [94, 70], t: 182, hand: [148, 28] } } },
+    a: { eq: 'kettlebell', eqRot: 1, A: { H: [72, 80], t: 110, hand: [84, 106], foot: [95, 146] }, B: { H: [94, 70], t: 182, hand: [148, 28] } } },
   { id: 'sled', n: 'Tlačení saní', g: 'Kondice', eq: 'sled', unit: 'm', lo: 20, hi: 50, m: ['quads', 'glutes'], m2: ['calves', 'abs'],
     tips: ['Ruce na tyčích, tělo v silném předklonu.', 'Krátké rychlé kroky přes špičky.', 'Záda rovná, tlač nohama, ne rukama.'],
-    a: { props: [['step', 138, 128, 44], ['line', 142, 58, 146, 128]], A: { H: [80, 92], t: 122, hand: [140, 70], foot: [118, 146], foot2: [50, 138], ft: 80, ft2: 20 }, B: { foot: [50, 138], foot2: [118, 146], ft: 20, ft2: 80 } } },
+    a: { props: [['step', 150, 130, 50], ['line', 166, 50, 170, 130], ['disc', 186, 118, 12]], A: { H: [80, 92], t: 122, hand: [166, 88], foot: [118, 146], foot2: [50, 138], ft: 80, ft2: 20 }, M: { foot: [84, 146], foot2: [90, 130] }, Mb: { foot: [90, 130], foot2: [84, 146] }, B: { foot: [50, 138], foot2: [118, 146], ft: 20, ft2: 80 } } },
   { id: 'skierg', n: 'SkiErg', g: 'Kondice', eq: 'cardio', unit: 's', lo: 30, hi: 90, m: ['lats', 'triceps'], m2: ['abs', 'delts'],
     tips: ['Táhni celým tělem – předklon v kyčlích, pokrčit kolena.', 'Ruce dolů až k bokům.', 'Nahoru se vrať plynule a nadechni se.'],
-    a: { eq: 'handle', cable: [118, -32], A: { H: [95, 70], t: 180, hand: [108, -22], foot: [95, 146] }, B: { H: [84, 78], t: 140, hand: [112, 96] } } },
+    a: { eq: 'handle', cable: [118, -24], props: [['line', 150, -30, 150, 150], ['line', 118, -30, 150, -30], ['line', 126, 149, 174, 149], ['disc', 150, -14, 12], ['rect', 138, 30, 10, 16]], A: { H: [95, 70], t: 178, hand: [110, -20], foot: [95, 146] }, B: { H: [84, 78], t: 140, hand: [104, 95] } } },
   { id: 'battlerope', n: 'Battle ropes', g: 'Kondice', eq: 'cardio', unit: 's', lo: 20, hi: 45, m: ['delts', 'forearms'], m2: ['abs', 'quads'],
     tips: ['Podřep, rovná záda, váha na celých chodidlech.', 'Rychlé vlny střídavě oběma rukama.', 'Dýchej rytmicky, ramena drž dole.'],
-    a: { cable: [206, 146], A: { H: [82, 92], t: 160, hand: [140, 68], foot: [98, 146], foot2: [64, 146] }, B: { hand: [142, 104] } } },
+    a: { rope: [206, 146], A: { H: [82, 92], t: 160, hand: [138, 60], hand2: [130, 90], foot: [98, 146], foot2: [64, 146] }, B: { hand: [130, 90], hand2: [138, 60] } } },
   { id: 'boxjump', n: 'Skoky na plyobox', g: 'Kondice', eq: 'bw', lo: 5, hi: 10, m: ['quads', 'glutes'], m2: ['calves'],
     tips: ['Odraz z podřepu se švihem paží.', 'Dopadni měkce na celé chodidlo, kolena ven.', 'Dolů raději sestup, ne seskok.'],
-    a: { props: [['step', 100, 108, 50]], A: { H: [64, 104], t: 140, hand: [60, 120], foot: [70, 146] }, B: { H: [116, 72], t: 160, hand: [150, 60], foot: [124, 106] } } },
+    a: { props: [['step', 100, 108, 50]], A: { H: [64, 104], t: 140, hand: [50, 100], foot: [70, 146] }, M: { H: [94, 42], t: 168, hand: [140, 0], foot: [92, 98], ft: 45 }, B: { H: [112, 74], t: 150, hand: [170, 44], foot: [124, 104] } } },
   /* ── Stroje z fotek REGYM ── */
   { id: 'rowmachine', n: 'Veslování na stroji s opěrkou hrudníku', g: 'Záda', eq: 'machine', lo: 8, hi: 12, m: ['lats', 'traps'], m2: ['biceps', 'delts'],
     tips: ['Sedák nastav tak, aby madla byla ve výšce spodní části hrudníku.', 'Hrudník celou dobu na opěrce – záda nehoupou.', 'Táhni lokty dozadu a na konci stáhni lopatky.'],
-    a: { eq: 'handle', props: [['bench', 44, 114, 40], ['line', 88, 48, 92, 92]], A: { H: [64, 108], t: 168, hand: [124, 62], foot: [104, 146] }, B: { hand: [92, 72] } } },
+    a: { eq: 'handle', stacks: [[188, 20]], levers: [[110, 147]], props: [['bench', 44, 114, 40], ['pad', 87, 46, 90, 88], ['line', 91, 84, 130, 150], ['line', 60, 149, 179, 149]], A: { H: [64, 108], t: 168, hand: [124, 62], foot: [104, 146] }, B: { hand: [92, 72] } } },
   { id: 'beltsquat', n: 'Belt squat (dřep s opaskem)', g: 'Nohy', eq: 'machine', lo: 8, hi: 12, m: ['quads', 'glutes'], m2: ['hamstrings', 'adductors'],
     tips: ['Opasek na bocích, řetěz krátký tak, aby nahoře bylo napětí.', 'Drž se madla jen pro rovnováhu, trup vzpřímeně.', 'Záda nejsou zatížená – můžeš jít hluboko a s vyšším objemem.'],
-    a: { cable: [95, 152], cableAt: 'H', props: [['step', 58, 140, 76], ['line', 124, 140, 124, 36], ['line', 112, 36, 130, 36]], A: { H: [95, 62], t: 180, hand: [120, 38], foot: [95, 138] }, B: { H: [86, 100], t: 174 } } },
+    a: { eq: 'belt', eqAt: 'H', cable: [97, 145], cableAt: 'H', stacks: [[158, 30]], props: [['step', 58, 142, 76], ['line', 128, 142, 128, 36], ['line', 116, 38, 128, 38]], A: { H: [95, 63], t: 180, hand: [118, 38], foot: [97, 138] }, B: { H: [78, 102], t: 162 } } },
   { id: 'adduction', n: 'Addukce na stroji', al: 'přitahování stehen snožování vnitřní stehna', g: 'Nohy', eq: 'machine', lo: 12, hi: 20, m: ['adductors'], m2: ['glutes'],
     tips: ['Stejný stroj jako abdukce – jen přehodíš opěrky dovnitř kolen.', 'Stehna stahuj k sobě a uprostřed vteřinu podrž.', 'Ven jen do příjemného protažení, pomalu.'],
-    a: { front: true, thl: 20, eq: 'kpad', eqAt: 'K', eqOff: -7, props: [['bench', 66, 104, 68], ['line', 70, 104, 70, 40], ['line', 130, 104, 130, 40], ['arr', 146, 86, 126, 86], ['arr', 54, 86, 74, 86]], A: { H: [100, 100], t: 180, ua: 12, fa: 2, th: 72, sh: 26 }, B: { th: 10, sh: 2 } } },
+    a: { front: true, thl: 20, eq: 'kpad', eqAt: 'K', eqOff: -7, stacks: [[190, 20]], levers: [[106, 112]], props: [['rect', 84, 34, 32, 60], ['bench', 66, 97, 68], ['line', 62, 60, 62, 97], ['line', 138, 60, 138, 97], ['arr', 160, 78, 140, 78], ['arr', 40, 78, 60, 78]], A: { H: [100, 92], ua: 12, fa: 2, th: 72, sh: 26 }, B: { th: 14, sh: 2 } } },
   { id: 'seatedcalf', n: 'Výpony vsedě', al: 'výpony v sedě lýtka', g: 'Nohy', eq: 'machine', lo: 12, hi: 20, m: ['calves'], m2: [],
     tips: ['Opěrka těsně na kolenou, špičky na hraně plošiny.', 'Dole pořádně protáhni, nahoře vteřinu podrž.', 'Vsedě pracuje hlavně hlubší sval lýtka (šikmý) – doplněk ke stojným výponům.'],
-    a: { eq: 'pad', eqAt: 'K', props: [['bench', 30, 110, 44], ['step', 92, 144, 24]], A: { H: [60, 104], t: 178, hand: [100, 92], th: 90, sh: 2, ft: 80 }, B: { H: [60, 97], th: 88, ft: 15, hand: [100, 85] } } },
+    a: { eq: 'pad', eqAt: 'K', levers: [[150, 104, 'K', 0, -10]], props: [['bench', 30, 110, 44], ['step', 104, 144, 26], ['line', 150, 104, 150, 150], ['disc', 132, 100, 9]], A: { H: [60, 104], t: 176, hand: [98, 88], foot: [99.7, 143], ft: 100 }, B: { hand: [98, 78], foot: [102, 134], ft: 40 } } },
   /* ── Hýždě a nohy – stroje glute zóny a cviky s oporou ve studiích ── */
   { id: 'hipthrustm', n: 'Hip thrust na stroji', g: 'Nohy', eq: 'machine', lo: 8, hi: 12, m: ['glutes'], m2: ['hamstrings', 'quads'],
     tips: ['Opěrka pod lopatkami, pás nebo polstr přes kyčle, chodidla na šíři boků.', 'Nahoře propni kyčle do linie s trupem a vteřinu zatni hýždě – bez prohnutí v bedrech.', 'Na stroji odpadá balancování s činkou, takže se dá bezpečně jít blíž k selhání.'],
-    a: { eq: 'pad', eqAt: 'H', props: [['bench', 8, 104, 46], ['line', 150, 146, 150, 60]], A: { H: [80, 130], t: -139, hand: [84, 120], foot: [118, 146] }, B: { H: [96, 98], t: -90, hand: [98, 90] } } },
+    a: { eq: 'pad', eqAt: 'H', levers: [[156, 140, 'H', 0, -10]], props: [['bench', 8, 104, 46], ['step', 116, 147, 34], ['line', 156, 140, 156, 150], ['line', 30, 149, 170, 149]], A: { H: [80, 130], t: -139, hand: [84, 120], foot: [132, 143] }, B: { H: [96, 98], t: -90, hand: [98, 90] } } },
   { id: 'seatedcurl', n: 'Zakopávání vsedě', g: 'Nohy', eq: 'machine', lo: 10, hi: 15, m: ['hamstrings'], m2: ['calves'],
     tips: ['Kolena v ose otáčení stroje, polstr pevně přes stehna.', 'Trup mírně předkloň – hamstringy se víc protáhnou. Vsedě rostly ve studii víc než vleže.', 'Paty táhni pod sedák, nahoru pomalu do plného propnutí.'],
-    a: { eq: 'roller', eqAt: 'A', props: [['bench', 46, 108, 62], ['line', 50, 108, 56, 48], ['line', 82, 94, 114, 94]], A: { H: [70, 102], t: 168, hand: [98, 104], th: 90, sh: 76, ft: 160 }, B: { sh: -18, ft: 70 } } },
+    a: { eq: 'roller', eqAt: 'A', eqN: -9, stacks: [[24, 20]], levers: [[108, 102]], props: [['bench', 54, 110, 50], ['pad', 61, 104, 58, 50], ['pad', 90, 93, 102, 93], ['line', 102, 93, 118, 84]], A: { H: [70, 102], t: 172, hand: [96, 92], th: 90, sh: 78, ft: 160 }, B: { sh: -18, ft: 70 } } },
   { id: 'glutekickm', n: 'Zanožování na stroji', g: 'Nohy', eq: 'machine', lo: 10, hi: 15, m: ['glutes'], m2: ['hamstrings'],
     tips: ['Hrudník nebo předloktí opři o polstr, stojná noha mírně pokrčená.', 'Tlač chodidlem (patou) dozadu a nahoru, pohyb jde z kyčle, ne z beder.', 'Nahoře zatni hýždi, dolů pomalu až do protažení – tam roste nejvíc.'],
-    a: { eq: 'roller', eqAt: 'A', props: [['line', 118, 56, 134, 86], ['line', 140, 40, 140, 150]], A: { H: [90, 76], t: 128, hand: [134, 72], foot: [96, 136], foot2: [102, 146], ft: 50 }, B: { foot: [28, 96], ft: 10 } } },
+    a: { eq: 'roller', eqAt: 'A', eqN: -9, levers: [[96, 78]], stacks: [[170, 20]], props: [['pad', 112, 71, 130, 57], ['line', 122, 66, 161, 96], ['line', 146, 66, 161, 66], ['line', 96, 78, 130, 90]], A: { H: [90, 76], t: 128, hand: [146, 66], foot: [100, 140], foot2: [102, 146], ft: 70 }, B: { foot: [36, 114], ft: 35 } } },
   { id: 'pendulum', n: 'Pendulum dřep', g: 'Nohy', eq: 'machine', lo: 8, hi: 12, m: ['quads', 'glutes'], m2: ['adductors'],
     tips: ['Ramena pod polstry, záda celou dobu na opěrce.', 'Stroj vede dráhu po oblouku – kolena můžou jít přes špičky, jdi do plné hloubky.', 'Hluboký dřep zatěžuje stehna i hýždě v protažení, což podporuje růst.'],
-    a: { props: [['line', 98, 146, 132, 132], ['line', 30, -20, 120, -20], ['line', 40, -20, 76, 40]], A: { H: [84, 66], t: -168, ua: 22, fa: 162, foot: [110, 136], ft: 100 }, B: { H: [94, 108], t: -150 } } },
+    a: { bpad: 1, levers: [[8, 36, 'S', -9, 4]], props: [['line', 8, 36, 8, 150], ['line', 8, 149, 134, 149], ['line', 100, 145, 130, 134], ['line', 120, 138, 126, 150], ['disc', 26, 40, 11]], A: { H: [84, 66], t: -168, ua: 22, fa: 162, foot: [110, 136], ft: 110 }, B: { H: [90, 98], t: -153 } } },
   { id: 'smithsquat', n: 'Dřep v multipressu', g: 'Nohy', eq: 'machine', inc: 2.5, lo: 6, hi: 10, m: ['quads', 'glutes'], m2: ['hamstrings', 'adductors'],
     tips: ['Chodidla kousek před tělem, ať můžeš jít hluboko s rovnými zády.', 'Kolena ve směru špiček, paty celou dobu na zemi.', 'Pojistky nastav těsně pod spodní pozici – můžeš bezpečně jet blíž k selhání.'],
-    a: { eq: 'barbell', props: [['line', 91, -30, 91, 150]], A: { H: [92, 70], t: 180, ua: -20, fa: 165, foot: [104, 146] }, B: { H: [74, 106], t: 156 } } },
+    a: { eq: 'barbell', props: [['line', 90, -30, 90, 150], ['line', 76, 149, 134, 149], ['line', 76, -30, 104, -30], ['line', 90, 92, 97, 92]], A: { H: [92, 70], t: 180, ua: -20, fa: 165, foot: [104, 146] }, B: { H: [74, 106], t: 156 } } },
   { id: 'frontsquat', n: 'Čelní dřep', g: 'Nohy', eq: 'barbell', lo: 4, hi: 8, m: ['quads', 'glutes'], m2: ['abs', 'lowerback', 'adductors'],
     tips: ['Činka na předních ramenou, lokty vysoko dopředu, prsty jen přidržují.', 'Trup zůstává vzpřímenější než u dřepu vzadu – víc stehna, míň záda.', 'Dolů pod paralelu, kolena tlač ven nad špičky.'],
-    a: { eq: 'barbell', A: { H: [95, 70], t: 180, hand: [106, 26], foot: [95, 146] }, B: { H: [80, 110], t: 166, hand: [101, 69] } } },
+    a: { eq: 'barbell', A: { H: [95, 70], t: 180, ua: 80, fa: -100, fl: 18, foot: [95, 146] }, B: { H: [78, 108], t: 162, ua: 84 } } },
   { id: 'sumodl', n: 'Sumo mrtvý tah', g: 'Nohy', eq: 'barbell', lo: 3, hi: 6, m: ['glutes', 'quads', 'adductors'], m2: ['hamstrings', 'lowerback', 'traps', 'forearms'],
     tips: ['Široký postoj, špičky ven, úchop uvnitř kolen.', 'Trup vzpřímenější než u klasiky – tlač kolena ven a „rozevírej“ podlahu.', 'Činka těsně u holení, nahoře propni kyčle a zatni hýždě.'],
-    a: { eq: 'barbell', A: { H: [82, 102], t: 130, hand: [100, 137], foot: [95, 146] }, B: { H: [92, 70], t: 178, hand: [97, 82] } } },
+    a: { front: true, fbar: 1, eo: -1, A: { H: [100, 112], tl: 26, hand: [110, 137], kn: [146, 114], foot: [148, 146] }, B: { H: [100, 82], tl: 46, hand: [112, 89], kn: [127, 114], foot: [148, 146] } } },
   { id: 'slrdl', n: 'Rumunský mrtvý tah na jedné noze', g: 'Nohy', eq: 'dumbbell', dbn: 1, lo: 8, hi: 12, m: ['hamstrings', 'glutes'], m2: ['lowerback', 'adductors'],
     tips: ['Stojná noha mírně pokrčená, volná noha jde dozadu v linii s trupem.', 'Pánev drž rovně – nevytáčej kyčel volné nohy ke stropu.', 'Jednoručku drž v protější ruce, dolů jen s rovnými zády.'],
-    a: { eq: 'dumbbell', A: { H: [95, 70], t: 180, hand: [97, 82], foot: [95, 146], foot2: [90, 146], ft2: 70 }, B: { H: [90, 73], t: 98, hand: [126, 122], foot2: [20, 74], ft2: 0 } } },
+    a: { eq: 'dumbbell', A: { H: [95, 70], t: 180, hand: [97, 78], foot: [95, 146], foot2: [90, 146], ft2: 70 }, B: { H: [90, 73], t: 98, hand: [130, 119], foot2: [15, 78], ft2: 0 } } },
   { id: 'nordic', n: 'Nordic hamstring curl', g: 'Nohy', eq: 'bw', lo: 3, hi: 8, m: ['hamstrings'], m2: ['glutes', 'calves'],
     tips: ['Kotníky zaklesni pod opěrku nebo je nech držet partnera, pod kolena podložku.', 'Tělo v jedné linii od kolen k hlavě, padej dopředu co nejpomaleji.', 'Na konci se zachyť rukama a odraz zpátky. Pravidelně zařazovaný snižuje riziko zranění hamstringů zhruba o polovinu.'],
-    a: { eq: 'pad', eqAt: 'A', A: { H: [80, 106], t: 180, hand: 'chest', th: 0, sh: -90, ft: -90 }, B: { H: [112, 126], t: 120, th: -58 } } },
+    a: { eq: 'pad', eqAt: 'A', props: [['line', 42, 124, 42, 134], ['line', 20, 124, 42, 124], ['line', 20, 124, 20, 150]], A: { H: [80, 106], t: 180, hand: 'chest', th: 0, sh: -90, ft: -90 }, B: { H: [112, 126], t: 122, th: -58 } } },
   { id: 'sissy', n: 'Sissy dřep', g: 'Nohy', eq: 'bw', lo: 8, hi: 15, m: ['quads'], m2: ['abs'],
     tips: ['Drž se tyče, postav se na špičky a zakloň trup v linii se stehny.', 'Kolena jdou daleko dopředu, kyčle zůstávají propnuté.', 'Silně protahuje přímý sval stehenní – začni s malým rozsahem.'],
-    a: { props: [['line', 142, 30, 142, 150]], A: { H: [92, 68], t: 182, hand: [140, 58], foot: [96, 140], ft: 80 }, B: { H: [104, 102], t: -156 } } },
+    a: { props: [['line', 128, 10, 128, 150]], A: { H: [94, 67], t: 182, hand: [128, 50], foot: [98, 141], ft: 40 }, B: { H: [108, 98], t: 214, hand: [128, 64], foot: [100, 138], ft: 30 } } },
   { id: 'pullthrough', n: 'Pull-through na kladce', g: 'Nohy', eq: 'cable', lo: 10, hi: 15, m: ['glutes', 'hamstrings'], m2: ['lowerback'],
     tips: ['Zády ke spodní kladce, lano mezi nohama, krok vpřed.', 'Zadek posílej dozadu, záda rovná, kolena jen lehce pokrčená.', 'Nahoru vytlač kyčle dopředu a zatni hýždě – nezakláněj se.'],
-    a: { cable: [8, 140], props: [['line', 4, 30, 4, 150]], A: { H: [78, 72], t: 108, hand: [86, 118], foot: [96, 146] }, B: { H: [92, 70], t: 180, hand: [98, 104] } } },
+    a: { eq: 'handle', cable: [22, 140], stacks: [[2, 30]], props: [['line', 11, 146, 22, 146]], A: { H: [70, 76], t: 108, hand: [84, 105], foot: [92, 146] }, B: { H: [92, 70], t: 181, hand: [102, 75] } } },
   { id: 'cableabd', n: 'Unožování na kladce', g: 'Nohy', eq: 'cable', inc: 1.25, lo: 12, hi: 20, m: ['glutes'], m2: [],
     tips: ['Manžeta na kotníku vnější nohy, druhou rukou se drž rámu.', 'Unožuj do strany a lehce dozadu, špička míří dopředu.', 'Cílí na střední hýžďový sval (boky) – trup drž rovně, nenakláněj se.'],
-    a: { front: true, one: true, cable: [6, 146], cableAt: 'A', props: [['line', 2, 20, 2, 150]], A: { H: [100, 70], t: 180, ua: 8, fa: 4, th: 3, sh: 1 }, B: { th: 38, sh: 36 } } },
+    a: { front: true, one: true, eo: -1, cable: [24, 142], cableAt: 'A', stacks: [[6, 20]], props: [['line', 15, 147, 24, 147], ['line', 15, 52, 44, 52]], A: { H: [100, 70], hand: [116, 72], handL: [46, 52], ul: 28, fl: 26, th: 3, sh: 1 }, B: { th: 38, sh: 36 } } },
   { id: 'standcalf', n: 'Výpony vestoje na stroji', g: 'Nohy', eq: 'machine', lo: 8, hi: 15, m: ['calves'], m2: [],
     tips: ['Ramena pod polstry, špičky na hraně plošiny, kolena propnutá.', 'Dole vteřinu podrž v plném protažení – lýtka rostou hlavně v protažení.', 'Nahoru do plné špičky, bez houpání.'],
-    a: { eq: 'spad', eqAt: 'S', props: [['step', 92, 146, 40], ['line', 76, 12, 76, 150]], A: { H: [95, 70], t: 180, hand: [104, 30], foot: [95, 142], ft: 70 }, B: { H: [95, 60], hand: [104, 20], foot: [95, 132], ft: 20 } } },
+    a: { eq: 'spad', eqAt: 'S', stacks: [[28, 6]], levers: [[44, 12, 'S', 0, -3]], props: [['step', 100, 136, 40], ['line', 37, 12, 44, 12]], A: { H: [95, 64], t: 180, hand: [106, 22], foot: [96, 138.6], ft: 115 }, B: { H: [100, 49], hand: [111, 7], foot: [101.4, 124], ft: 25 } } },
   { id: 'hyper45', n: 'Hyperextenze 45° na hýždě', g: 'Nohy', eq: 'bw', lo: 12, hi: 20, m: ['glutes'], m2: ['hamstrings', 'lowerback'],
     tips: ['Opěrku posuň níž (pod kyčle), špičky vytoč ven.', 'Horní záda drž mírně kulatá a bradu u hrudníku – práci tak převezmou hýždě místo beder.', 'Nahoře zatni hýždě, kyčle tlač do opěrky. Zátěž: kotouč nebo jednoručka na hrudníku.'],
-    a: { props: [['line', 50, 148, 104, 98], ['line', 92, 90, 110, 72], ['line', 44, 144, 58, 132]], A: { H: [100, 80], t: 24, hand: 'chest', foot: [52, 140], ft: 140 }, B: { t: 136 } } },
+    a: { props: [['pad', 91.5, 105, 102.5, 91], ['line', 98, 99, 104, 148], ['line', 40, 149, 122, 149], ['line', 47, 143, 62, 149], ['line', 50, 128, 44, 149], ['disc', 50, 128, 5]], A: { H: [100, 80], t: 24, hand: 'chest', foot: [52, 140], ft: 51 }, B: { t: 136 } } },
 
   /* ── Kardio na čas (stopky, rychlost nepovinná) ── */
   { id: 'treadmill', n: 'Chůze / běh na pásu', al: 'běžecký pás treadmill chůze běh kardio', g: 'Kondice', eq: 'cardio', unit: 't', lo: 600, hi: 1800, cd: { v: 'km/h', inc: true }, m: ['quads', 'calves'], m2: ['glutes', 'hamstrings'],
     tips: ['Spusť stopky a jdi. Rychlost a sklon můžeš doplnit potom – jsou nepovinné.', 'Rychlá chůze do kopce (sklon 8–12 %) zapojí hýždě a šetří klouby víc než běh.', 'Madel se nedrž, ruce nech volně pracovat.'],
-    a: { props: [['step', 30, 140, 128], ['line', 152, 140, 146, 66], ['line', 146, 66, 128, 66]], A: { H: [92, 72], t: 178, hand: [112, 98], foot: [112, 140], foot2: [74, 140], ft: 80, ft2: 55 }, B: { hand: [76, 100], foot: [74, 140], foot2: [112, 140], ft: 55, ft2: 80 } } },
+    a: { props: [['step', 30, 142, 128], ['line', 152, 142, 146, 62], ['line', 146, 66, 130, 66], ['rect', 138, 44, 8, 18]], A: { H: [92, 70], t: 174, hand: [76, 66], hand2: [120, 52], foot: [114, 138], foot2: [70, 134], ft: 85, ft2: 40 }, M: { H: [92, 67], foot: [94, 138], foot2: [86, 122], ft: 80, ft2: 55 }, Mb: { H: [92, 67], foot: [86, 122], foot2: [94, 138], ft: 55, ft2: 80 }, B: { hand: [120, 52], hand2: [76, 66], foot: [70, 134], foot2: [114, 138], ft: 40, ft2: 85 } } },
   { id: 'stairs', n: 'Chůze do schodů', al: 'schody schodiště stairmaster stepper', g: 'Kondice', eq: 'cardio', unit: 't', lo: 300, hi: 1200, cd: { v: 'úroveň' }, m: ['quads', 'glutes'], m2: ['calves', 'hamstrings'],
     tips: ['Došlapuj celým chodidlem a odtlač se patou – víc zapojíš hýždě.', 'Do madel se neopírej, jen se jich lehce drž kvůli rovnováze.', 'Rychlost (úroveň stroje nebo kroky za minutu) je nepovinná.'],
-    a: { props: [['step', 60, 132, 42], ['step', 102, 114, 42], ['step', 144, 96, 40], ['line', 118, 80, 168, 52]], A: { H: [100, 66], t: 176, hand: [128, 76], foot: [120, 114], foot2: [84, 132], ft: 80, ft2: 60 }, B: { H: [104, 60], foot: [84, 132], foot2: [120, 114], ft: 60, ft2: 80 } } },
+    a: { props: [['step', 60, 132, 42], ['step', 102, 114, 42], ['step', 144, 96, 40], ['line', 112, 68, 168, 40], ['line', 156, 46, 156, 96]], A: { H: [100, 60], t: 172, hand: [126, 60], foot: [120, 110], foot2: [84, 128], ft: 80, ft2: 70 }, M: { foot: [102, 119], foot2: [98, 100] }, Mb: { foot: [98, 100], foot2: [102, 119] }, B: { foot: [84, 128], foot2: [120, 110], ft: 70, ft2: 80 } } },
   /* ── Další stroje a varianty ── */
   { id: 'standcurl', n: 'Zakopávání vestoje na stroji', al: 'zakopávání ve stoje jednonož', g: 'Nohy', eq: 'machine', lo: 10, hi: 15, m: ['hamstrings'], m2: ['calves'],
     tips: ['Stehno opři o polstr, koleno v ose otáčení stroje.', 'Patu táhni k hýždi, nahoře vteřinu podrž.', 'Dolů pomalu do plného propnutí – pánev nevytáčej.'],
-    a: { eq: 'roller', eqAt: 'A', props: [['line', 114, 62, 114, 104], ['line', 134, 40, 134, 150], ['line', 122, 66, 134, 66]], A: { H: [92, 72], t: 174, hand: [128, 66], th: 6, sh: 4, ft: 70, foot2: [96, 146], ft2: 70 }, B: { th: 12, sh: -118, ft: -40 } } },
+    a: { eq: 'roller', eqAt: 'A', eqN: -9, stacks: [[160, 20]], levers: [[96, 110]], props: [['pad', 106, 82, 107, 104], ['line', 108, 93, 151, 93], ['line', 128, 66, 151, 66]], A: { H: [92, 72], t: 172, hand: [128, 66], th: 6, sh: 4, ft: 70, foot2: [96, 146], ft2: 70 }, B: { th: 6, sh: -115, ft: -40 } } },
   { id: 'machbench', n: 'Tlaky na stroji vleže (vodorovná lavice)', al: 'bench na stroji tlaky vleže rovná lavice', g: 'Hrudník', eq: 'machine', lo: 8, hi: 12, m: ['chest'], m2: ['triceps', 'delts'],
     tips: ['Lehni si tak, aby madla byla nad spodní částí hrudníku.', 'Lopatky stáhni k sobě a dolů, chodidla pevně na zemi.', 'Stroj vede dráhu – můžeš bezpečně jet blíž k selhání.'],
-    a: { eq: 'handle', props: [['bench', 40, 112, 100], ['line', 62, 150, 62, 24], ['line', 62, 24, 100, 24]], A: { H: [118, 106], t: -90, hand: [72, 52], foot: [150, 146] }, B: { hand: [84, 92] } } },
+    a: { eq: 'handle', stacks: [[4, 40]], levers: [[22, 90]], props: [['bench', 40, 112, 100], ['line', 13, 90, 22, 90], ['line', 22, 90, 22, 150]], A: { H: [118, 106], t: -90, hand: [72, 52], foot: [150, 146] }, B: { hand: [83, 92], ul: 18 } } },
   { id: 'dbshoulder', n: 'Tlaky na ramena s jednoručkami', al: 'tlaky nad hlavu s jednoručkami vsedě', g: 'Ramena', eq: 'dumbbell', lo: 8, hi: 12, m: ['delts'], m2: ['triceps', 'traps'],
     tips: ['Opěrka svisle nebo lehce skloněná, záda celou dobu opřená.', 'Jednoručky dole zhruba v úrovni uší, lokty lehce před tělem.', 'Nahoru je jen přibliž k sobě, nesrážej je.'],
-    a: { eq: 'dumbbell', props: [['bench', 50, 112, 40], ['line', 54, 112, 48, 50]], A: { H: [70, 106], t: 178, hand: [84, 56], foot: [110, 146] }, B: { hand: [78, 8] } } },
+    a: { eq: 'dumbbell', props: [['bench', 50, 112, 40], ['pad', 60, 106, 62, 44]], A: { H: [70, 106], t: 178, hand: [78, 44], ul: 12, foot: [110, 146] }, B: { hand: [76, 8], ul: 28 } } },
   { id: 'bbcurl', n: 'Bicepsový zdvih s osou', al: 'bicepsovy zdvih s velkou činkou volná osa ez osa biceps', g: 'Paže', eq: 'barbell', bar: false, lo: 8, hi: 12, m: ['biceps'], m2: ['forearms'],
     tips: ['Úchop na šíři ramen (rovná osa) nebo na lomené části (EZ osa).', 'Lokty u těla, trupem nehoupej.', 'Dolů pomalu až do propnutí.'],
     a: { eq: 'barbell', A: { ...STAND, ua: 3, fa: 3 }, B: { ua: -8, fa: 160 } } },
   { id: 'cablecurl', n: 'Bicepsový zdvih na kladce', al: 'biceps kladka', g: 'Paže', eq: 'cable', lo: 10, hi: 15, m: ['biceps'], m2: ['forearms'],
     tips: ['Spodní kladka, rovná tyč nebo lano, krok od stroje.', 'Kladka drží napětí i dole – nepouštěj ho.', 'Lokty u boků, nahoře zatni.'],
-    a: { eq: 'handle', cable: [116, 150], A: { ...STAND, ua: 3, fa: 3 }, B: { ua: -8, fa: 160 } } },
+    a: { eq: 'handle', cable: [130, 142], stacks: [[156, 20]], props: [['line', 130, 147, 147, 147]], A: { ...STAND, ua: 3, fa: 3 }, B: { ua: -8, fa: 160 } } },
 ];
-EX.forEach(e => { if (e.a) e.a.B = { ...e.a.A, ...e.a.B }; });
+EX.forEach(e => {
+  const a = e.a; if (!a) return;
+  a.A = { ul: 28, fl: 26, ft: 70, ft2: 70, ...a.A }; a.B = { ...a.A, ...a.B };
+  for (const k of ['M', 'Mb']) if (a[k]) a[k] = { ...lerpPose(a.A, a.B, .5), ...a[k] };
+});
 
 /* ═══════════════════════════════════════════════════════════════
    STAV, POMOCNÉ FUNKCE
@@ -1727,41 +1735,60 @@ function lerpPose(A, B, p) {
   }
   return o;
 }
-function solve(an, p) {
-  const P = lerpPose(an.A, an.B, p);
-  const H = P.H, S = add(H, V(P.t, LEN.to)), Hd = add(S, V(P.t, LEN.nk));
+// klíčové polohy: A → (M) → B; Mb = jiná střední poloha při návratu (chůze, schody)
+function poseAt(an, p, back) {
+  const M = back && an.Mb || an.M;
+  return !M ? lerpPose(an.A, an.B, p) : p < .5 ? lerpPose(an.A, M, p * 2) : lerpPose(M, an.B, p * 2 - 1);
+}
+// ul/fl = zkrácená paže/předloktí (jde do strany, ne v rovině obrázku), sy = zdvih ramen, kn = pevné koleno, *2 = vzdálená končetina
+function solve(an, p, back) {
+  const P = poseAt(an, p, back);
+  const H = P.H, S0 = add(H, V(P.t, LEN.to)), S = add(S0, [0, P.sy || 0]), Hd = add(S0, V(P.t, LEN.nk));
   let E, Wr;
-  if (P.hand === 'head') [E, Wr] = ik(S, add(Hd, [-4, 0]), LEN.ua, LEN.fa, an.ab ?? 1);
-  else if (P.hand === 'chest') [E, Wr] = ik(S, add(add(S, [(H[0] - S[0]) * .22, (H[1] - S[1]) * .22]), V(P.t - 90, 10)), LEN.ua, LEN.fa, an.ab ?? 1);
-  else if (P.hand) [E, Wr] = ik(S, P.hand, LEN.ua, LEN.fa, an.ab ?? 1);
-  else { E = add(S, V(P.ua, LEN.ua)); Wr = add(E, V(P.fa, LEN.fa)); }
+  if (P.hand === 'head') [E, Wr] = ik(S, add(Hd, [-4, 0]), P.ul, P.fl, an.ab ?? 1);
+  else if (P.hand === 'chest') [E, Wr] = ik(S, add(add(S, [(H[0] - S[0]) * .22, (H[1] - S[1]) * .22]), V(P.t - 90, 10)), P.ul, P.fl, an.ab ?? 1);
+  else if (P.hand) [E, Wr] = ik(S, P.hand, P.ul, P.fl, an.ab ?? 1);
+  else { E = add(S, V(P.ua, P.ul)); Wr = add(E, V(P.fa, P.fl)); }
   let K, A;
-  if (P.foot) [K, A] = ik(H, P.foot, LEN.th, LEN.sh, an.lb ?? -1);
+  if (P.kn) { K = P.kn; A = P.foot; }
+  else if (P.foot) [K, A] = ik(H, P.foot, LEN.th, LEN.sh, an.lb ?? -1);
   else { K = add(H, V(P.th, LEN.th)); A = add(K, V(P.sh, LEN.sh)); }
   const T = add(A, V(P.ft ?? 70, LEN.ft));
   const o = { H, S, Hd, E, W: Wr, K, A, T };
-  if (P.foot2) { const [K2, A2] = ik(H, P.foot2, LEN.th, LEN.sh, an.lb ?? -1); o.K2 = K2; o.A2 = A2; o.T2 = add(A2, V(P.ft2 ?? 70, LEN.ft)); }
+  if (P.foot2) [o.K2, o.A2] = ik(H, P.foot2, LEN.th, LEN.sh, an.lb ?? -1);
+  else if (P.th2 != null) { o.K2 = add(H, V(P.th2, LEN.th)); o.A2 = add(o.K2, V(P.sh2, LEN.sh)); }
+  if (o.K2) o.T2 = add(o.A2, V(P.ft2 ?? 70, LEN.ft));
+  if (P.hand2) [o.E2, o.W2] = ik(S, P.hand2, LEN.ua, LEN.fa, an.ab2 ?? an.ab ?? 1);
+  else if (P.ua2 != null) { o.E2 = add(S, V(P.ua2, LEN.ua)); o.W2 = add(o.E2, V(P.fa2, LEN.fa)); }
+  if (an.land) { const [x, y, ext] = an.land, d = Math.hypot(Wr[0] - x, Wr[1] - y) || 1; o.land = add(Wr, [(Wr[0] - x) / d * ext, (Wr[1] - y) / d * ext]); }
+  // opěrka, která jede se zády (hacken, pendulum)
+  if (an.bpad) { const u = V(P.t, 1), n = [u[1] * 9, -u[0] * 9]; o.bp = [add(add(H, n), V(P.t, -4)), add(add(S0, n), V(P.t, 24))]; o.bs = [add(add(S0, n), V(P.t, 7)), add(S0, V(P.t, 7))]; }
+  // střed náčiní; eqN = odsazení kolmo k holeni (válec leží na noze, ne v ní)
+  o.eq = o[an.eqAt || 'W'] || o.W;
+  if (an.eqN) { const L = Math.hypot(A[0] - K[0], A[1] - K[1]) || 1; o.eq = add(o.eq, [(A[1] - K[1]) / L * an.eqN, -(A[0] - K[0]) / L * an.eqN]); }
   return o;
 }
-function solveFront(an, p) {
-  const P = lerpPose(an.A, an.B, p);
-  const H = P.H, S = add(H, [0, -LEN.to]), Hd = add(S, [0, -LEN.nk]);
+function solveFront(an, p, back) {
+  const P = poseAt(an, p, back);
+  const H = P.H, to = P.tl ?? LEN.to, S = add(H, [0, -to]), Hd = add(S, [0, -LEN.nk]);
+  const mir = (q, sg) => [100 + sg * (q[0] - 100), q[1]];
   const side = sg => {
     const Sx = add(S, [13 * sg, 2]), Hx = add(H, [7 * sg, 0]);
     // fly: paže ve výšce ramen, k = průmět do strany (1 = upaženo, záporné = ruce před hrudníkem)
+    // hand = cíl ruky (zrcadlí se; same = obě ruce na jednom místě), handL = levá ruka zvlášť; loket dopočítá IK, eo = loket ven
     let E, W;
-    // hand = cíl ruky (např. hrazda) → loket dopočítá IK, eo = loket ven
-    if (Array.isArray(P.hand)) [E, W] = ik(Sx, [100 + sg * (P.hand[0] - 100), P.hand[1]], LEN.ua, LEN.fa, sg * (an.eo ?? 1));
+    const hd = sg < 0 && P.handL ? P.handL : P.hand && (an.same ? P.hand : mir(P.hand, sg));
+    if (hd) [E, W] = ik(Sx, hd, P.ul, P.fl, sg * (an.eo ?? 1));
     else { E = an.fly ? add(Sx, [sg * LEN.ua * P.k, 3]) : add(Sx, V(P.ua * sg, LEN.ua)); W = an.fly ? add(E, [sg * LEN.fa * P.k, 3]) : add(E, V(P.fa * sg, LEN.fa)); }
     // one: pohybuje se jen pravá noha, levá zůstává ve výchozí pozici
     const L0 = an.one && sg < 0 ? an.A : P;
-    const K = add(Hx, V(L0.th * sg, an.thl ?? LEN.th)), A = add(K, V(L0.sh * sg, LEN.sh)), T = add(A, [6 * sg, 3]);
+    const K = P.kn ? mir(P.kn, sg) : add(Hx, V(L0.th * sg, an.thl ?? LEN.th)), A = P.foot ? mir(P.foot, sg) : add(K, V(L0.sh * sg, LEN.sh)), T = add(A, [6 * sg, 3]);
     return { Sx, Hx, E, W, K, A, T };
   };
   return { H, S, Hd, R: side(1), L: side(-1) };
 }
 function eqShape(t) {
-  if (t === 'barbell') return '<circle class="eq" r="13"/><circle class="eqh" r="3"/>';
+  if (t === 'barbell') return '<circle class="eq plate" r="13"/><circle class="eqh" r="3"/>';
   if (t === 'dumbbell') return '<circle class="eq" r="6.5"/><circle class="eqh" r="2"/>';
   if (t === 'vhandle') return '<line class="eq" x1="0" y1="-9" x2="0" y2="9"/>';
   if (t === 'handle') return '<line class="eq" x1="-8" y1="0" x2="8" y2="0"/>';
@@ -1771,11 +1798,17 @@ function eqShape(t) {
   if (t === 'pad') return '<rect class="eq" x="-15" y="-13" width="30" height="7" rx="3"/>';
   if (t === 'kettlebell') return '<path class="eq" d="M-4,2 Q0,-6 4,2" style="fill:none;stroke-width:2.5"/><circle class="eq" cy="8" r="7"/>';
   if (t === 'wheel') return '<circle class="eq" r="8"/><circle class="eqh" r="2.5"/>';
-  if (t === 'sled') return '<line class="eq" x1="-6" y1="-16" x2="12" y2="14" style="stroke-width:5"/>';
+  if (t === 'dbside') return '<line class="eq" x1="-8" y1="0" x2="8" y2="0"/><rect class="eqh" x="-12" y="-5.5" width="6" height="11" rx="2"/><rect class="eqh" x="6" y="-5.5" width="6" height="11" rx="2"/>';
+  if (t === 'belt') return '<line class="eq" x1="-6" y1="0" x2="6" y2="0" style="stroke-width:6"/>';
+  if (t === 'press') return '<line class="eq" x1="-14" y1="-15" x2="12" y2="11" style="stroke-width:5"/><circle class="eq plate" cx="17" cy="-6" r="8"/><circle class="eqh" cx="17" cy="-6" r="2"/>';
   return '';
 }
 function propSvg(pr) {
   const [t, ...a] = pr;
+  if (t === 'pad') return `<line class="padl" x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}"/>`;
+  if (t === 'cab') return `<line class="cable" x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}"/>`;
+  if (t === 'disc') return `<circle class="propf" cx="${a[0]}" cy="${a[1]}" r="${a[2]}"/><circle class="stk" cx="${a[0]}" cy="${a[1]}" r="2"/>`;
+  if (t === 'rect') return `<rect class="propf" x="${a[0]}" y="${a[1]}" width="${a[2]}" height="${a[3]}" rx="5"/>`;
   if (t === 'line') return `<line class="prop" x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}"/>`;
   if (t === 'bench') { const [x, y, w] = a; return `<line class="prop" x1="${x + 8}" y1="${y + 4}" x2="${x + 8}" y2="150"/><line class="prop" x1="${x + w - 8}" y1="${y + 4}" x2="${x + w - 8}" y2="150"/><rect class="propf" x="${x}" y="${y}" width="${w}" height="7" rx="3"/>`; }
   if (t === 'bar') { const [x1, x2, y] = a; return `<line class="prop" x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><line class="prop" x1="${x1}" y1="${y}" x2="${x1}" y2="150" style="stroke-width:3;opacity:.6"/><line class="prop" x1="${x2}" y1="${y}" x2="${x2}" y2="150" style="stroke-width:3;opacity:.6"/>`; }
@@ -1783,48 +1816,71 @@ function propSvg(pr) {
   if (t === 'step') { const [x, y, w] = a; return `<rect class="propf" x="${x}" y="${y}" width="${w}" height="${150 - y}" rx="2"/>`; }
   return '';
 }
+// sloup se závažím: cihly se při záběru zvedají
+const stackSvg = ([x, y], i) => `<rect class="propf" x="${x - 9}" y="${y}" width="18" height="${150 - y}" rx="2" style="fill:none"/><line class="thin" x1="${x}" y1="${y}" x2="${x}" y2="116"/>${[122, 129, 136, 143].map(v => `<rect class="stk" x="${x - 6}" y="${v}" width="12" height="5" rx="1" style="opacity:.45"/>`).join('')}<g data-k="stk${i}">${[101, 108, 115].map(v => `<rect class="stk" x="${x - 6}" y="${v}" width="12" height="5" rx="1"/>`).join('')}</g>`;
+const LIFT = 24;
 function figSvg(ex, cls = '') {
   const an = ex.a;
   if (!an) return `<svg class="fig ${cls}" viewBox="-10 -36 220 192"><text x="100" y="70" text-anchor="middle" fill="#3a3a3a" font-family="Inter" font-size="14">${esc(ex.g)}</text><line class="floor" x1="0" y1="150" x2="200" y2="150"/></svg>`;
-  const L = k => `<line class="b" data-k="${k}"/>`;
-  const props = (an.props || []).map(propSvg).join('');
-  const pul = an.cable ? `<line class="cable" data-k="cab"/><circle class="pul" cx="${an.cable[0]}" cy="${an.cable[1]}" r="5"/>` : '';
-  const eq = an.eq ? `<g data-k="eq">${eqShape(an.eq)}</g>` : '';
+  const L = (k, c = 'b') => `<line class="${c}" data-k="${k}"/>`, D = (k, n = 1) => Array.from({ length: n }, (_, i) => `<path class="cable" data-k="${k}${i}" style="fill:none;stroke-dasharray:none;stroke-width:3"/>`).join('');
+  const head = `<svg class="fig ${cls}" viewBox="${an.vb ? '-10 -50 220 206' : '-10 -36 220 192'}" data-ex="${ex.id}"><line class="floor" x1="0" y1="150" x2="200" y2="150"/>`;
+  const props = (an.stacks || []).map(stackSvg).join('') + (an.props || []).map(propSvg).join('');
+  const pul = an.cable ? `${L('cab', 'cable')}<circle class="pul" cx="${an.cable[0]}" cy="${an.cable[1]}" r="5"/>` : '';
+  const lev = (an.levers || []).map(([x, y], i) => an.front
+    ? L('lvR' + i, 'lever') + L('lvL' + i, 'lever') + `<circle class="pul" cx="${x}" cy="${y}" r="3"/><circle class="pul" cx="${200 - x}" cy="${y}" r="3"/>`
+    : L('lv' + i, 'lever') + `<circle class="pul" cx="${x}" cy="${y}" r="3.5"/>`).join('');
   if (an.front) {
-    const fp = an.cables ? ['R', 'L'].map((s, i) => { const x = i ? 200 - an.cables[0] : an.cables[0]; return `<line class="cable" data-k="cab${s}"/><circle class="pul" cx="${x}" cy="${an.cables[1]}" r="5"/>`; }).join('') : '';
-    return `<svg class="fig ${cls}" viewBox="-10 -36 220 192" data-ex="${ex.id}"><line class="floor" x1="0" y1="150" x2="200" y2="150"/>${props}${fp}${pul}
+    const fp = an.cables ? ['R', 'L'].map((s, i) => { const x = i ? 200 - an.cables[0] : an.cables[0]; return `${L('cab' + s, 'cable')}<circle class="pul" cx="${x}" cy="${an.cables[1]}" r="5"/>`; }).join('') : '';
+    return `${head}${props}${fp}${pul}${lev}
       <g class="glow">${L('to')}${L('sl')}${L('hl')}${['R', 'L'].map(s => L('ua' + s) + L('fa' + s) + L('th' + s) + L('sh' + s) + L('ft' + s)).join('')}<circle class="hd" r="9" data-k="hd"/></g>
+      ${an.fbar ? '<g data-k="fb"><line class="eq" x1="-64" y1="0" x2="64" y2="0"/><rect class="eq plate" x="-57" y="-13" width="7" height="26" rx="2"/><rect class="eq plate" x="50" y="-13" width="7" height="26" rx="2"/></g>' : ''}
       ${an.eq ? `<g data-k="eqR">${eqShape(an.eq)}</g><g data-k="eqL">${eqShape(an.eq)}</g>` : ''}</svg>`;
   }
-  return `<svg class="fig ${cls}" viewBox="-10 -36 220 192" data-ex="${ex.id}"><line class="floor" x1="0" y1="150" x2="200" y2="150"/>${props}${pul}
-    <g class="far">${an.A.foot2 ? L('th2') + L('sh2') + L('ft2') : ''}</g>
-    <g class="glow">${L('th')}${L('sh')}${L('ft')}${L('to')}${L('nk')}<circle class="hd" r="9" data-k="hd"/>${L('ua')}${L('fa')}</g>${eq}</svg>`;
+  return `${head}${props}${pul}${an.rope ? D('rp', 2) : ''}${lev}${an.bpad ? L('bp', 'padl') + L('bs', 'padl') : ''}
+    <g class="far">${an.A.foot2 || an.A.th2 != null ? L('th2') + L('sh2') + L('ft2') : ''}${an.A.hand2 || an.A.ua2 != null ? L('ua2') + L('fa2') : ''}</g>${an.land ? L('ld', 'lever') : ''}
+    <g class="glow">${L('th')}${L('sh')}${L('ft')}${L('to')}${L('nk')}<circle class="hd" r="9" data-k="hd"/>${L('ua')}${L('fa')}</g>${an.eq ? `<g data-k="eq">${eqShape(an.eq)}</g>` : ''}</svg>`;
 }
 function setL(el, a, b) { if (!el) return; el.setAttribute('x1', a[0].toFixed(1)); el.setAttribute('y1', a[1].toFixed(1)); el.setAttribute('x2', b[0].toFixed(1)); el.setAttribute('y2', b[1].toFixed(1)); }
-function drawFig(svg, ex, p) {
+// lano battle ropes: vlna, která k ukotvení slábne
+function ropeD(a, b, amp) {
+  let d = `M${a[0].toFixed(1)} ${a[1].toFixed(1)}`;
+  for (let i = 1; i <= 24; i++) { const q = i / 24; d += `L${(a[0] + (b[0] - a[0]) * q).toFixed(1)} ${Math.min(149, a[1] + (b[1] - a[1]) * Math.sqrt(q) + Math.sin(q * 12.6) * amp * (1 - q)).toFixed(1)}`; }
+  return d;
+}
+function drawFig(svg, ex, p, back) {
   const an = ex.a; if (!an) return;
   const g = svg._k || (svg._k = Object.fromEntries($$('[data-k]', svg).map(e => [e.dataset.k, e])));
+  const put = (el, at, rot) => el.setAttribute('transform', `translate(${at[0].toFixed(1)} ${at[1].toFixed(1)})${rot ? ` rotate(${rot.toFixed(1)})` : ''}`);
+  (an.stacks || []).forEach((_, i) => put(g['stk' + i], [0, -LIFT * p]));
   if (an.front) {
-    const o = solveFront(an, p);
+    const o = solveFront(an, p, back);
     setL(g.to, o.H, o.S); setL(g.sl, o.R.Sx, o.L.Sx); setL(g.hl, o.R.Hx, o.L.Hx);
     g.hd.setAttribute('cx', o.Hd[0]); g.hd.setAttribute('cy', o.Hd[1] + 4);
     for (const s of ['R', 'L']) {
-      const q = o[s];
+      const q = o[s], sg = s === 'R' ? 1 : -1;
       setL(g['ua' + s], q.Sx, q.E); setL(g['fa' + s], q.E, q.W); setL(g['th' + s], q.Hx, q.K); setL(g['sh' + s], q.K, q.A); setL(g['ft' + s], q.A, q.T);
       if (g['cab' + s]) setL(g['cab' + s], [s === 'R' ? an.cables[0] : 200 - an.cables[0], an.cables[1]], q.W);
-      if (g['eq' + s]) { const at = an.eqAt === 'K' ? add(q.K, [(s === 'R' ? 1 : -1) * (an.eqOff || 0), 0]) : q.W; g['eq' + s].setAttribute('transform', `translate(${at[0].toFixed(1)} ${at[1].toFixed(1)})`); }
+      const at = an.eqAt === 'K' ? add(q.K, [sg * (an.eqOff || 0), 0]) : q.W;
+      if (g['eq' + s]) put(g['eq' + s], at);
+      (an.levers || []).forEach(([x, y], i) => setL(g['lv' + s + i], [100 + sg * (x - 100), y], at));
     }
+    if (g.fb) put(g.fb, [100, o.R.W[1]]);
     if (g.cab) setL(g.cab, an.cable, an.cableAt === 'A' ? o.R.A : o.R.W);
     return;
   }
-  const o = solve(an, p);
+  const o = solve(an, p, back);
   setL(g.to, o.H, o.S); setL(g.nk, o.S, add(o.S, [(o.Hd[0] - o.S[0]) * .3, (o.Hd[1] - o.S[1]) * .3]));
   g.hd.setAttribute('cx', o.Hd[0].toFixed(1)); g.hd.setAttribute('cy', o.Hd[1].toFixed(1));
   setL(g.ua, o.S, o.E); setL(g.fa, o.E, o.W);
   setL(g.th, o.H, o.K); setL(g.sh, o.K, o.A); setL(g.ft, o.A, o.T);
-  if (o.K2) { setL(g.th2, o.H, o.K2); setL(g.sh2, o.K2, o.A2); setL(g.ft2, o.A2, o.T2); }
-  if (g.cab) setL(g.cab, an.cable, an.cableAt === 'A' ? o.A : an.cableAt === 'H' ? o.H : o.W);
-  if (g.eq) { const at = an.eqAt === 'A' && an.eq === 'sled' ? o.T : o[an.eqAt || 'W'] || o.W; g.eq.setAttribute('transform', `translate(${at[0].toFixed(1)} ${at[1].toFixed(1)})`); }
+  if (g.th2) { setL(g.th2, o.H, o.K2); setL(g.sh2, o.K2, o.A2); setL(g.ft2, o.A2, o.T2); }
+  if (g.ua2) { setL(g.ua2, o.S, o.E2); setL(g.fa2, o.E2, o.W2); }
+  if (g.bp) { setL(g.bp, ...o.bp); setL(g.bs, ...o.bs); }
+  if (g.ld) setL(g.ld, an.land, o.land);
+  (an.levers || []).forEach(([x, y, k, dx, dy], i) => setL(g['lv' + i], [x, y], add(o[k || 'eq'], [dx || 0, dy || 0])));
+  if (g.rp0) { const amp = (p - .5) * 26; g.rp0.setAttribute('d', ropeD(o.W2, an.rope, -amp)); g.rp1.setAttribute('d', ropeD(o.W, an.rope, amp)); }
+  if (g.cab) setL(g.cab, an.cable, o[an.cableAt || 'W']);
+  if (g.eq) put(g.eq, o.eq, an.eqRot ? Math.atan2(o.W[1] - o.E[1], o.W[0] - o.E[0]) * 180 / Math.PI - 90 : 0);
 }
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const PERIOD = 2800;
@@ -1840,7 +1896,7 @@ function animLoop(t) {
     const r = svg.getBoundingClientRect();
     if (r.bottom < -50 || r.top > innerHeight + 50 || !r.width) continue;
     const ex = svg._ex || (svg._ex = getEx(svg.dataset.ex));
-    drawFig(svg, ex, svg.classList.contains('static') ? 0.55 : phase(t));
+    drawFig(svg, ex, svg.classList.contains('static') ? 0.55 : phase(t), t % PERIOD > PERIOD / 2);
   }
   requestAnimationFrame(animLoop);
 }
@@ -2549,9 +2605,22 @@ async function renderShareCard(w, o = {}) {
       if (t === 'line') { g.beginPath(); g.moveTo(...P2([a1, a2])); g.lineTo(...P2([a3, a4])); g.stroke(); }
       if (t === 'bench') { for (const lx of [a1 + 8, a1 + a3 - 8]) { g.beginPath(); g.moveTo(...P2([lx, a2 + 4])); g.lineTo(...P2([lx, 150])); g.stroke(); } const [x0, y0] = P2([a1, a2]); g.fillStyle = 'rgba(255,255,255,.1)'; g.beginPath(); g.roundRect(x0, y0, a3 * FS, 7 * FS, 3 * FS); g.fill(); }
       if (t === 'step') { const [x0, y0] = P2([a1, a2]); g.fillStyle = 'rgba(255,255,255,.08)'; g.beginPath(); g.roundRect(x0, y0, a3 * FS, (150 - a2) * FS, 2 * FS); g.fill(); }
+      if (t === 'pad') { g.save(); g.lineWidth = 8 * FS; g.strokeStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.moveTo(...P2([a1, a2])); g.lineTo(...P2([a3, a4])); g.stroke(); g.restore(); }
       if (t === 'bar') { g.beginPath(); g.moveTo(...P2([a1, a3])); g.lineTo(...P2([a2, a3])); g.stroke(); }
     }
     g.beginPath(); g.moveTo(...P2([0, 150])); g.lineTo(...P2([200, 150])); g.stroke();
+    // sloupy se závažím, ramena strojů, kladky a pohyblivá opěrka
+    const fo = hero.a.front ? solveFront(hero.a, .55) : solve(hero.a, .55), gl = (a2, b2, wd = 3, al = .22) => { g.strokeStyle = `rgba(255,255,255,${al})`; g.lineWidth = wd; g.beginPath(); g.moveTo(...P2(a2)); g.lineTo(...P2(b2)); g.stroke(); };
+    for (const [x, y0] of hero.a.stacks || []) { for (const d of [-9, 9]) gl([x + d, y0], [x + d, 150], 3, .13); gl([x - 9, y0], [x + 9, y0], 3, .13); for (const v of [88, 95, 102, 122, 129, 136, 143]) gl([x - 4, v], [x + 4, v], 4 * FS, .16); }
+    if (hero.a.front) {
+      for (const [q, sg] of [[fo.R, 1], [fo.L, -1]]) { const at = hero.a.eqAt === 'K' ? add(q.K, [sg * (hero.a.eqOff || 0), 0]) : q.W; for (const [x, y] of hero.a.levers || []) gl([100 + sg * (x - 100), y], at, 5); if (hero.a.cables) gl([100 + sg * (hero.a.cables[0] - 100), hero.a.cables[1]], q.W); }
+      if (hero.a.cable) gl(hero.a.cable, hero.a.cableAt === 'A' ? fo.R.A : fo.R.W);
+    } else {
+      for (const [x, y, k, dx, dy] of hero.a.levers || []) gl([x, y], add(fo[k || 'eq'], [dx || 0, dy || 0]), 5);
+      if (fo.bp) { gl(...fo.bp, 8 * FS, .16); gl(...fo.bs, 8 * FS, .16); }
+      if (fo.land) gl(hero.a.land, fo.land, 5);
+      if (hero.a.cable) gl(hero.a.cable, fo[hero.a.cableAt || 'W']);
+    }
     const seg = (a2, b2, col, wd) => { g.strokeStyle = col; g.lineWidth = wd; g.beginPath(); g.moveTo(...P2(a2)); g.lineTo(...P2(b2)); g.stroke(); };
     const head = (c2, r2) => { g.beginPath(); g.arc(...P2(c2), r2 * FS, 0, 7); g.fillStyle = BG; g.fill(); g.lineWidth = 9; g.stroke(); };
     const weight = p2 => { if (!['barbell', 'dumbbell', 'kettlebell'].includes(hero.a.eq)) return; const [x2, y2] = P2(p2), r2 = (hero.a.eq === 'barbell' ? 13 : 7) * FS; g.shadowBlur = 0; g.beginPath(); g.arc(x2, y2, r2, 0, 7); g.fillStyle = BG; g.fill(); g.strokeStyle = '#d7d7d7'; g.lineWidth = 5; g.stroke(); };
@@ -2561,14 +2630,16 @@ async function renderShareCard(w, o = {}) {
       seg(o.H, o.S, A, 10); seg(o.R.Sx, o.L.Sx, A, 10); seg(o.R.Hx, o.L.Hx, A, 10);
       for (const q of [o.R, o.L]) { seg(q.Sx, q.E, A, 10); seg(q.E, q.W, A, 10); seg(q.Hx, q.K, A, 10); seg(q.K, q.A, A, 10); seg(q.A, q.T, A, 10); }
       g.strokeStyle = A; head([o.Hd[0], o.Hd[1] + 4], 9);
+      if (hero.a.fbar) { const y = o.R.W[1]; seg([36, y], [164, y], '#d7d7d7', 6); for (const x of [46, 154]) seg([x, y - 12], [x, y + 12], '#d7d7d7', 12); }
       weight(o.R.W); weight(o.L.W);
     } else {
       const o = solve(hero.a, .55);
       if (o.K2) { seg(o.H, o.K2, `rgba(${RGB},.4)`, 9); seg(o.K2, o.A2, `rgba(${RGB},.4)`, 9); }
+      if (o.E2) { seg(o.S, o.E2, `rgba(${RGB},.4)`, 9); seg(o.E2, o.W2, `rgba(${RGB},.4)`, 9); }
       g.shadowColor = A; g.shadowBlur = 22;
       for (const [a2, b2] of [[o.H, o.K], [o.K, o.A], [o.A, o.T], [o.H, o.S], [o.S, add(o.S, [(o.Hd[0] - o.S[0]) * .3, (o.Hd[1] - o.S[1]) * .3])], [o.S, o.E], [o.E, o.W]]) seg(a2, b2, A, 10);
       g.strokeStyle = A; head(o.Hd, 9);
-      weight(hero.a.eqAt === 'A' ? o.A : o.W);
+      weight(o.eq);
     }
     g.restore();
   }
