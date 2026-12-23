@@ -17,7 +17,7 @@
 <!--
   Průser na Žižkově: klikací adventura v duchu českých adventur z konce devadesátek. Příběh, postavy, kresby i hudba jsou vlastní.
   Bloky: art = kresby (postavy CH, prostředí BG, předměty IT), audio = zvuky a hudba (vše syntéza), engine = scéna, chůze, řeč, inventář,
-  story = místa SCN, rozhovory, kombinace, nápověda HINTS a konce.
+  story = místa SCN, rozhovory, kombinace, nápověda RADY a konce, cheb = výlet Zažít Chebství (vlastní kresby, místa, zápisník povídaček POV se zdroji).
   Postup jen v zařízení (localStorage `pruser:v1`). Pro testy: window.pruser.
 -->
 <style>
@@ -214,6 +214,30 @@ svg { display: block; }
 .nov .btn { font-family: var(--f); }
 .nov .st { font: 700 14.500px/1.4 var(--f); border-top: 3px solid #1b1712; padding-top: 10px; margin: 14px 0 12px; }
 
+/* Zažít Chebství: duchové a zápisník */
+.vlaj { animation: vlaj 3.6s ease-in-out infinite alternate; }
+@keyframes vlaj { from { transform: translateY(0); } to { transform: translateY(-11px); } }
+#b-zap { width: auto; min-width: 44px; padding: 0 9px 0 7px; display: flex; align-items: center; gap: 5px; }
+#b-zap b { font-weight: 800; font-size: 15px; padding-top: 3px; color: var(--jantar); font-variant-numeric: tabular-nums; }
+#b-zap b::after { content: ' %'; font-size: 12px; }
+#toast small { font-weight: 600; font-size: 13px; }
+#toast span { line-height: 1.15; }
+.zap { width: min(720px, 100%); margin: auto; background: #f6ecd2; color: #221b12; border: 4px solid var(--ink); border-left: 20px solid #7a2f4a; border-radius: 8px 20px 20px 8px; padding: 20px clamp(16px, 4vw, 30px) 20px; }
+.zap h2 { font: 400 34px/1.1 var(--neon); color: #7a2f4a; margin-bottom: 10px; }
+.zap h3 { font-weight: 800; font-size: 19px; margin: 18px 0 8px; padding-bottom: 3px; border-bottom: 3px solid #221b12; }
+.zap h4 { font-weight: 800; font-size: 17px; line-height: 1.25; }
+.zap article { margin-bottom: 12px; }
+.zap article p { font-size: 15.5px; line-height: 1.4; }
+.zap article.no { color: #6f6249; }
+.zap a { color: #7a2f4a; font-weight: 700; }
+.zap em { font-style: normal; font-size: 12.5px; padding: 3px 8px 1px; border-radius: 7px; margin-left: 4px; white-space: nowrap; color: #fff; background: #2c6e49; }
+.zap em.p { background: #5b3f86; } .zap em.k { background: #b3222a; }
+.pb { position: relative; height: 30px; border: 3px solid var(--ink); border-radius: 9px; background: #e2d3ac; overflow: hidden; }
+.pb i { position: absolute; inset: 0 auto 0 0; background: var(--jantar); }
+.pb b { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 3px; font-weight: 800; font-size: 14.5px; }
+@media (max-width: 440px) { #hud.ch #kurv span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .vlaj { animation: none; } }
+
 @media (max-width: 700px) and (orientation: portrait) {
   #panel { flex-direction: column; align-items: stretch; gap: 10px; padding-top: 12px; }
   #stat { flex: none; min-height: 58px; }
@@ -238,6 +262,7 @@ svg { display: block; }
     <button class="hb" id="b-menu" aria-label="Nabídka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></svg></button>
     <div id="kurv" title="Kolik sprostých slov už zaznělo"><span>Kurvometr</span><b>0</b></div>
     <span class="sp"></span>
+    <button class="hb" id="b-zap" hidden aria-label="Zápisník povídaček" title="Zápisník: Zažít Chebství"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.500h12v17H7zM4.500 7h4M4.500 12h4M4.500 17h4M12 8h4M12 12h4"/></svg><b>0</b></button>
     <button class="hb" id="b-show" aria-label="Ukázat, na co jde klepnout" title="Na co jde klepnout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M10.500 8v5M8 10.500h5"/></svg></button>
     <button class="hb" id="b-hint" aria-label="Zeptat se jater na radu" title="Rada od jater"><svg viewBox="0 0 24 24"><path d="M2.500 9.500C3 5.500 7 4 12 4.500s9.500 1 9.500 4.500c0 4-4 4.500-6.500 6.500s-4 4.500-7.500 4c-4-.5-5.500-5.500-5-10z" fill="#b8473f" stroke="#0e121b" stroke-width="1.600"/><circle cx="8.500" cy="10" r="1.300" fill="#0e121b"/><circle cx="13.500" cy="10" r="1.300" fill="#0e121b"/><path d="M8.500 14q2.500-1.800 5-.3" fill="none" stroke="#0e121b" stroke-width="1.500" stroke-linecap="round"/></svg></button>
   </div>
@@ -613,7 +638,7 @@ function musTick() {
     const lf = nt(m.le[i]); if (lf && (AU.step / m.ba.length) % 4 >= 1) tone(lf, t, d * 2.4, { w: m.lw, v: m.lw === 'sine' ? .2 : .07, lp: 2100, b });
     const h = m.ch && m.ch[i]; if (h) h.split(' ').forEach(x => tone(nt(x), t, d * 6, { w: m.cw, v: .055, a: .08, lp: 900, b }));
     if (m.up && i % 2 === 0 && i % 4 === 2) m.up[Math.floor(i / 8) * 8].split(' ').forEach(x => tone(nt(x), t, d * .9, { w: m.cw, v: .05, lp: 1500, b }));
-    if (m.up3 && i % 3) tone(nt(m.ba[i - i % 3]) * (i % 3 === 1 ? 2 : 2.4), t, d, { w: 'sine', v: .07, b });
+    if (m.up3 && i % 3) tone(nt(m.ba[i - i % 3]) * (i % 3 === 1 ? 2 : m.tr3 || 2.4), t, d, { w: 'sine', v: .07, b });
     if (on(m.hat, i)) noise(t, .045, { f: 8000, v: .1, ft: 'highpass', b }); if (on(m.kick, i)) tone(135, t, .16, { w: 'sine', v: .8, to: 42, b }); if (on(m.sn, i)) noise(t, .12, { f: 1900, v: .3, b });
     AU.step++; AU.next += d;
   }
@@ -702,7 +727,7 @@ function loop(t) {
   requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); last = t; if (!SC || !playing) return; S.t += dt;
   if (mv) {
     const { a, x, y, v } = mv, dx = x - a.x, dy = y - a.y, d = Math.hypot(dx, dy * 1.6), s = v * dt;
-    if (d <= s) { a.x = x; a.y = y; const r = mv.res; mv = null; place(a); r(true); } else { a.x += dx / d * s; a.y += dy / d * s; place(a); if ((stepT += dt) > .26) { stepT = 0; sfx('krok'); } }
+    if (d <= s) { a.x = x; a.y = y; const r = mv.res; mv = null; place(a); r(true); } else { a.x += dx / d * s; a.y += dy / d * s; place(a); if (a.def.ch && (stepT += dt) > .26) { stepT = 0; sfx('krok'); } }
   }
   const g = camGoal(); if (Math.abs(g - cam) > .4) { cam += (g - cam) * Math.min(1, dt * 5.5); drawCam(); if (bubFor) placeBub(); }
 }
@@ -747,7 +772,7 @@ function inv() {
   const e = $('#inv'); e.innerHTML = S.inv.length ? S.inv.map(id => `<button class="it${sel === id ? ' on' : ''}" data-id="${id}" aria-label="${ITN[id][0]}" title="${ITN[id][0]}">${svgIt(id)}</button>`).join('') : '<span class="empty">Kapsy prázdný. Jako výplatní páska.</span>'; stat();
 }
 function stat(h) {
-  const e = $('#stat'); if (sel) e.innerHTML = `<b>${ITN[sel][0]}</b>${ITN[sel][1]}`; else e.innerHTML = `<b>${SC ? SC.n : ''}</b>${goal()}`;
+  const e = $('#stat'); if (sel) e.innerHTML = `<b>${ITN[sel][0]}</b>${ITN[sel][1]}`; else e.innerHTML = `<b>${SC ? SC.n : ''}</b>${CHMIST[S.sc] ? chgoal() : goal()}`; chHud();
 }
 let toT; async function give(id, tichy) {
   if (!has(id)) S.inv.push(id); inv(); const b = document.querySelector(`.it[data-id="${id}"]`); if (b) { b.classList.add('new'); if (b.scrollIntoView && !HRA.fast) b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }
@@ -1009,7 +1034,7 @@ const SCN = {
       { id: 'pr', n: 'Portrét', r: [500, 110, 150, 196], at: [400, 655, 1], vb: 'Obdivovat', look: () => me('Bůček jako král. Malíř dostal zaplaceno tím, že směl odejít.'), act: () => me('Teď ne. Mám před sebou nabitej argument.') },
       { id: 'dr', n: 'Plukovník Drbal', r: [470, 290, 180, 360], at: [330, 660, 1], talk: 1, vb: 'Promluvit', look: () => me(f('gun') ? 'Ruce nahoře, morálka dole.' : 'Plukovník Drbal. S bouchačkou v ruce konečně vypadá, že na něčem pracuje.'), act: () => f('gun') ? rec(['drb', 'Škváro, my dva se přece domluvíme. Bibione! Polopenze!'], ['skv', 'Pouta. Kam jsem kurva dal ty pouta…']) : rec(['skv', 'Pane plukovníku, dejte to dolů, než si ustřelíte důchod.'], ['drb', 'Disketu, Škváro! Počítám do tří. A nejsem si jistej, co je po dvojce!']),
         use: { pistole: () => f('gun') ? me('Už stačí. Ať si nevšimne, že se mi třese ruka.') : standoff(), disketa: () => rec(['skv', '(To určitě. Dám mu disketu a dostanu kulku. Potřebuju nějakej protiargument. Kovovej.)', { th: 1 }]), pouta: () => f('gun') ? spoutat() : me('Nejdřív by musel pustit tu bouchačku. A z dobroty srdce to ten zmrd neudělá.'), petka: () => say('drb', 'Úplatek pět korun?! Já mám tarif, ty socko!') } },
-      { id: 'bc', n: 'Bůček', r: [760, 130, 250, 280], at: [400, 660, 1], talk: 1, vb: 'Promluvit', look: () => me('Postrach Žižkova. Momentálně smrká do kravaty.'), act: () => rec(['buc', 'Ty… ty jsi na mě byl HNUSNEJ!'], ['skv', 'Na mě byl hnusnej celej svět a taky nebrečím.'], ['skv', '(Brečím.)', { th: 1 }]), use: { pistole: () => me('Bůček už je vyřízenej. Teď ten, co na mě míří.'), pouta: () => spoutat() } }
+      { id: 'bc', n: 'Bůček', r: [760, 130, 250, 280], at: [400, 660, 1], talk: 1, vb: 'Promluvit', look: () => me('Postrach Žižkova. Momentálně smrká do kravaty.'), act: () => rec(['buc', 'Ty… ty jsi na mě byl HNUSNEJ!'], ['skv', 'Na mě byl hnusnej celej svět a taky nebrečím.'], ['skv', '(Brečím.)', { th: 1 }]), use: { pistole: () => me('Bůček už je vyřízenej. Teď ten, co na mě míří.'), pouta: () => spoutat(), lahvacz: () => me('Ještě ne. Dokud nemá pouta, tak by mi to chrstnul do ksichtu.') } }
     ]
   }
 };
@@ -1036,12 +1061,13 @@ const URAZKY = [
 const TRAPNY = ['Sám seš!', 'No… tvoje máma!', 'To teda ne! Teda jo. Teda ne.', 'Hele, to už je trochu osobní.', 'A hovno!', 'To řeknu plukovníkovi. …Aha.', 'Můžeš to zopakovat? Zapisuju si to.'];
 const shuf = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 async function duel() {
+  const mx = has('diplom') ? 5 : 3; if (mx > 3) await me('(V kapse mám diplom Čestnýho Chebáka. Dneska mě nerozhodí ani hovno.)', { th: 1 });
   for (;;) {
-    let b = 4, s = 3; const fr = shuf(URAZKY); let i = 0;
+    let b = 4, s = mx; const fr = shuf(URAZKY); let i = 0;
     while (b > 0 && s > 0) {
       const u = fr[i++ % fr.length]; await say('buc', u[0]);
       const o = shuf([u[1], ...shuf(URAZKY.filter(x => x !== u)).slice(0, 2).map(x => x[1]), pick(TRAPNY)]);
-      const k = await ask(o.map(t => ({ t })), `<div id="duel"><div>Moje nervy<i><u style="width:${s / 3 * 100}%"></u></i></div><div>Bůčkovo ego<i><u style="width:${b / 4 * 100}%"></u></i></div></div><p id="urz">„${u[0]}“</p>`);
+      const k = await ask(o.map(t => ({ t })), `<div id="duel"><div>Moje nervy<i><u style="width:${s / mx * 100}%"></u></i></div><div>Bůčkovo ego<i><u style="width:${b / 4 * 100}%"></u></i></div></div><p id="urz">„${u[0]}“</p>`);
       await me(o[k]); if (o[k] === u[1]) { b--; sfx('rana'); if (b) await say('buc', pick(['Au.', 'To… to nebylo hezký.', 'Kdo ti to na mě řek?!', 'Hele, to se mě trochu dotklo.', 'Drž hubu! Já mám silný kosti!'])); } else { s--; sfx('ne'); if (s) await say('buc', pick(['Cha! To má bejt všechno?', 'Tohle ti psal kdo, desetiletá neteř?', 'Slabý jak pivo u Bédy!'])); }
     }
     if (!b) return; await rec(['buc', 'Chachá! Seš vyřízenej, fízle!'], ['skv', 'Počkej, počkej. Ještě jednou. To jsem se jenom rozcvičoval.'], ['drb', 'Já to snad zastřelím voba.']);
@@ -1067,9 +1093,10 @@ async function spoutat() {
 const KONCE = [
   ['Dát ji novinářům. Ať celej Žižkov ví, co je to za zmrdy.', { t: 'Trpaslík položil žižkovskou mafii!', p: ['Díky disketě ukryté v sádrovém trpaslíkovi putovali za mříže boss Bůček i plukovník Drbal. Tedy na jedno odpoledne.', 'Vyšetřování pak trvalo jedenáct let a skončilo promlčením. Bůček vydal kuchařku, Drbal pobírá výsluhu. Kapitán Škvára dostal písemnou pochvalu a fakturu za jednoho trpaslíka.', '„Spravedlnost zvítězila,“ řekl náš zdroj a začal se tak smát, že musel přijet doktor.'], f: 0, j: 'Poctivej debil' }],
   ['Nechat si ji. Čtyřicet táců měsíčně a Bibione, to nezní blbě.', { t: 'Las Vegas má nového majitele!', p: ['Hernu na Žižkově převzal podnikatel Š., dříve policista. Na otázku, kde na to vzal, odpověděl: „Do prdele, stačilo pivo.“', 'Za rok už měl fialové sako, vilu v Průhonicích a vlastního účetního. Ten si včera koupil sádrového trpaslíka.', 'Policie případ sleduje. Zatím hlavně z okna té vily.'], f: 1, j: 'Novej Bůček' }],
-  ['Dát ji Inženýrovi. Ten jedinej ví, co s aktivama.', { t: 'Z průchodu rovnou na vrchol!', p: ['Inženýr Klouček se vrátil do byznysu. S jedinou disketou v ruce obešel všechny, kdo na ní byli, a do jara vlastnil hernu, zastavárnu i hospodu. Popelnici si nechal ze sentimentu.', 'Prvním rozhodnutím nového majitele byla amnestie na sekeru kapitána Škváry. Druhým bylo, že má Škvára u Bédy do smrti pivo zdarma.', 'Podle lékařů se tím to datum výrazně přiblížilo.'], f: 2, j: 'Návrat inženýra' }]
+  ['Dát ji Inženýrovi. Ten jedinej ví, co s aktivama.', { t: 'Z průchodu rovnou na vrchol!', p: ['Inženýr Klouček se vrátil do byznysu. S jedinou disketou v ruce obešel všechny, kdo na ní byli, a do jara vlastnil hernu, zastavárnu i hospodu. Popelnici si nechal ze sentimentu.', 'Prvním rozhodnutím nového majitele byla amnestie na sekeru kapitána Škváry. Druhým bylo, že má Škvára u Bédy do smrti pivo zdarma.', 'Podle lékařů se tím to datum výrazně přiblížilo.'], f: 2, j: 'Návrat inženýra' }],
+  ['Nalít Bůčkovi zlatýho starovaru. Ať taky jednou v životě něco rozdá.', { t: 'Mafián přes noc rozdal celej majetek!', p: ['Postrach Žižkova vypil v poutech jedno chebské pivo, rozbrečel se štěstím a do rána rozdal hernu, kasu i jedenáct trpaslíků. Jolana dostala klíče od kanceláře, Béda omluvu za ruku a kapr svobodu.', 'Plukovník Drbal si lokl po něm. Majetek měl napsaný na manželku, a tak aspoň rozdal jména. Bylo jich čtyřicet sedm a na dvou ministerstvech přestali brát telefon.', 'Prázdnou lahev si kapitán Škvára odvezl do Chebu. V muzeu ji prý vystavili hned vedle vycpaného koně.'], f: 3, j: 'Čistý štěstí' }, () => has('lahvacz')]
 ];
-async function konec() { const i = await ask(KONCE.map(k => ({ t: k[0] }))); await me(['Ať si to přečtou všichni. Aspoň ti, co uměj číst.', 'Každej máme svou cenu. A já byl moc dlouho ve slevě.', 'Hej, Inženýre! Mám pro vás kupón. A tenhle fakt platí.'][i]); S.f.kon = i + 1; save(); noviny(i); }
+async function konec() { const jde = KONCE.map((k, i) => i).filter(i => !KONCE[i][2] || KONCE[i][2]()), i = jde[await ask(jde.map(i => ({ t: KONCE[i][0] })))]; await me(['Ať si to přečtou všichni. Aspoň ti, co uměj číst.', 'Každej máme svou cenu. A já byl moc dlouho ve slevě.', 'Hej, Inženýre! Mám pro vás kupón. A tenhle fakt platí.', 'Na, Bůčku. Vod Chebu, s láskou. A pěkně do dna.'][i]); S.f.kon = i + 1; save(); noviny(i); }
 
 /* ── Co dál (řádek dole) a rady od jater ─────────── */
 const goal = () => !f('tel') ? 'Zvoní telefon. Zvedni ho, ať to kurva přestane.' : !f('mrt') ? 'Najdi Bůčkova trpaslíka. Začni u mrtvýho účetního před hernou.' : !f('trp') ? 'Cifrův trpaslík je v zastavárně. Potřebuješ celej lístek a prachy.' : has('trpaslik') ? 'V trpaslíkovi něco chrastí. Dostaň to ven.' : !f('dis') ? 'Zjisti, co je na disketě.' : !f('kod') ? 'Dostaň se za hernou do Bůčkovy kanceláře. Kód: prsty, buňky, roky.' : 'Hlavně se nenech zastřelit.';
@@ -1101,7 +1128,7 @@ const RADY = () => [
   [true, 'My už si jen přejem v klidu dožít.', 'Nech nás bejt.']
 ];
 async function rada() {
-  if (busy || !playing) return; closeCoin(); const r = RADY(), i = r.findIndex(x => x[0]), z = S.hl[i]; S.hl[i] = 1; S.f.rad = (S.f.rad || 0) + 1; busy++;
+  if (busy || !playing) return; closeCoin(); const ch = CHMIST[S.sc], r = ch ? RADYCH() : RADY(), i = r.findIndex(x => x[0]), hk = (ch ? 'c' : '') + i, z = S.hl[hk]; S.hl[hk] = 1; S.f.rad = (S.f.rad || 0) + 1; busy++;
   try { await say('skv', 'Tady játra. ' + r[i][z ? 2 : 1], { jat: 1 }); } finally { busy--; save(); }
 }
 
@@ -1138,10 +1165,10 @@ function zamek() {
 const cas = t => `${Math.floor(t / 60)} min ${Math.floor(t % 60)} s`;
 function foto(i) {
   const g = (c, x, y, s, st = {}, d = 1) => `<g transform="translate(${x} ${y}) scale(${s * d} ${s})">${CH[c].svg(st)}</g>`, sako = s => s.replaceAll('#7a4525', '#7b2fae').replaceAll('#8a5230', '#8a38c2').replaceAll('#5a3019', '#5a1f86').replaceAll('#4a2a17', '#5a1f86');
-  return `<svg viewBox="0 0 640 300">${R(0, 0, 640, 300, ['#8fa3b5', '#b58fb0', '#b5ab8f'][i], 0)}${i === 0 ? mix(9, k => L(`M${40 + k * 70} 0v300`, '#c9d3de', 3)) + g('buc', 420, 330, .84, { r: 1 }) + g('drb', 190, 400, 1.05, { c: 1 }) + mix(9, k => L(`M${20 + k * 75} 0v300`, '#39424f', 11)) : i === 1 ? F('M330 300V120l90 -60 170 60v180z', '#f4efe2') + R(390, 150, 40, 50, '#2f5fa0', 4) + R(500, 150, 40, 50, '#2f5fa0', 4) + sako(g('skv', 200, 400, 1.12)) + TRP('#3b78c4', '#d8362f', 'transform="translate(390 292) scale(1.25)"') + TRP('#4caf6a', '#ffb52e', 'transform="translate(560 292) scale(1.1)"') : R(360, 60, 230, 120, '#2a3a2c', 5) + L('M375 165l50 -30 40 14 50 -52 60 -24', '#7fe39a', 7) + g('ink', 200, 330, 1.05) + g('bed', 470, 400, .85) + `<g transform="translate(300 300)">${PR.pop.svg({})}</g>`}</svg>`;
+  return `<svg viewBox="0 0 640 300">${R(0, 0, 640, 300, ['#8fa3b5', '#b58fb0', '#b5ab8f', '#a9c4d6'][i], 0)}${i === 0 ? mix(9, k => L(`M${40 + k * 70} 0v300`, '#c9d3de', 3)) + g('buc', 420, 330, .84, { r: 1 }) + g('drb', 190, 400, 1.05, { c: 1 }) + mix(9, k => L(`M${20 + k * 75} 0v300`, '#39424f', 11)) : i === 1 ? F('M330 300V120l90 -60 170 60v180z', '#f4efe2') + R(390, 150, 40, 50, '#2f5fa0', 4) + R(500, 150, 40, 50, '#2f5fa0', 4) + sako(g('skv', 200, 400, 1.12)) + TRP('#3b78c4', '#d8362f', 'transform="translate(390 292) scale(1.25)"') + TRP('#4caf6a', '#ffb52e', 'transform="translate(560 292) scale(1.1)"') : i === 3 ? R(20, 40, 210, 60, '#f4efe2', 5) + T(125, 80, 'VŠE ZDARMA', 27, O) + g('jol', 520, 420, .95) + g('buc', 330, 330, .84, { r: 1 }) + TRP('#3b78c4', '#d8362f', 'transform="translate(80 292) scale(1.25)"') + TRP('#4caf6a', '#ffb52e', 'transform="translate(170 292) scale(1.1)"') : R(360, 60, 230, 120, '#2a3a2c', 5) + L('M375 165l50 -30 40 14 50 -52 60 -24', '#7fe39a', 7) + g('ink', 200, 330, 1.05) + g('bed', 470, 400, .85) + `<g transform="translate(300 300)">${PR.pop.svg({})}</g>`}</svg>`;
 }
 function noviny(i) {
-  sfx('fanf'); music('polka'); const k = KONCE[i][1]; playing = false; const o = ovl(`<div class="nov"><div class="tit">Žižkovská drbna</div><div class="dt"><span>listopad 1997</span><span>cena 5 Kč, nebo dvě flašky</span></div><h2>${k.t}</h2><div class="ph">${foto(k.f)}</div>${k.p.map(t => `<p>${t}</p>`).join('')}<div class="st">Konec ${i + 1} ze 3: ${k.j}<br>Čas ${cas(S.t)} · sprostých slov ${S.kv} · rad od jater ${S.f.rad || 0}</div><button class="btn" data-k="j">Zkusit jinej konec</button><button class="btn b2" data-k="t">Na začátek</button></div>`); o.scrollTop = 0;
+  sfx('fanf'); music('polka'); const k = KONCE[i][1]; playing = false; const o = ovl(`<div class="nov"><div class="tit">Žižkovská drbna</div><div class="dt"><span>listopad 1997</span><span>cena 5 Kč, nebo dvě flašky</span></div><h2>${k.t}</h2><div class="ph">${foto(k.f)}</div>${k.p.map(t => `<p>${t}</p>`).join('')}<div class="st">Konec ${i + 1} ze ${KONCE.length}: ${k.j}<br>${i !== 3 && !has('lahvacz') ? 'Čtvrtej konec se vaří v Chebu. Autobus jede od herny.<br>' : ''}Čas ${cas(S.t)} · sprostých slov ${S.kv} · rad od jater ${S.f.rad || 0}</div><button class="btn" data-k="j">Zkusit jinej konec</button><button class="btn b2" data-k="t">Na začátek</button></div>`); o.scrollTop = 0;
   o.onclick = e => { const b = e.target.closest('.btn'); if (!b) return; o.onclick = null; o.hidden = true; if (b.dataset.k === 't') titul(); else { playing = true; music('boss'); busy++; konec().finally(() => busy--); } };
 }
 
@@ -1154,7 +1181,7 @@ function menu() {
 function titul() {
   playing = false; const s = load(), t = $('#title'), po = innerHeight > innerWidth, ly = po ? -275 : 0; $('#ov').hidden = true; $('#dlg').hidden = true; $('#bub').hidden = true; music('noir'); AU.rain = 1; audioVol();
   t.innerHTML = `<svg viewBox="${po ? '800 -270 480 1090' : '0 0 1280 720'}" preserveAspectRatio="${po ? 'xMidYMax' : 'xMaxYMax'} slice" aria-hidden="true">${R(0, -500, 1280, 1500, '#27323f', 0)}${mix(29, r => mix(14, i => R(i * 100 - (r % 2 ? 50 : 0), (r - 11) * 36, 94, 30, ['#33404f', '#2f3b49', '#384656'][(i * 7 + r * 3) % 3], 0, 3)))}${po ? GL(900, -80, 330, 260, 'ruz', .6) + GL(960, 60, 330, 180, 'zel', .3) : GL(300, 190, 620, 330, 'ruz', .5) + GL(420, 330, 560, 260, 'zel', .28)}${GL(1060, 300, 430, 470, 'jan', .6)}${F('M0 640H1280V1000H0z', '#1a222d')}${L('M0 640H1280', O, 6)}${E(1060, 676, 260, 24, '#4a3a24', 0, 'opacity=".7"')}<g transform="translate(${po ? 90 : 0} ${ly})">${P('M1010 0h100l20 46h-140z', '#39424f')}${E(1060, 50, 52, 12, '#ffe9b8', 3)}</g>${F(`M${po ? 1100 : 1010} ${50 + ly}L820 690H1290L${po ? 1200 : 1110} ${50 + ly}z`, 'url(#l-kuz)', 'opacity=".8"')}<g transform="translate(1072 706) scale(-1.72 1.72)">${CH.skv.svg()}</g>${TRP('#3b78c4', '#d8362f', 'transform="translate(902 700) scale(1.7)"')}</svg><div class="rain" style="position:absolute;inset:0;z-index:2"><i></i></div>
-  <a class="bk" href="../aplikace.html">← Rozcestník</a><h1><span>Průser</span><span>na Žižkově</span></h1><div class="sub">Kapitán Škvára, mrtvej účetní a trpaslík, co moc věděl.</div>
+  <a class="bk" href="../aplikace.html">← Rozcestník</a><h1><span>Průser</span><span>na Žižkově</span></h1><div class="sub">Kapitán Škvára, mrtvej účetní a trpaslík, co moc věděl. Nově i zájezd do Chebu.</div>
   <div class="mn">${s ? '<button class="btn" data-k="c">Pokračovat v průseru</button>' : ''}<button class="btn ${s ? 'b2' : ''}" data-k="n">Nová hra</button><p class="warn">Od 18 let. Mluví se tu sprostě a policie nic nevyřeší. Postavy jsou vymyšlený, podobnost s devadesátkama ne.</p></div>`; t.hidden = false;
   const h = t.querySelector('h1'), sb = t.querySelector('.sub'), pos = () => { sb.style.top = h.offsetTop + h.offsetHeight + 12 + 'px'; }; pos(); if (document.fonts) document.fonts.ready.then(pos); addEventListener('resize', pos);
   t.onclick = e => { audioOn(); const b = e.target.closest('.btn'); if (!b) return; t.hidden = true; t.innerHTML = ''; removeEventListener('resize', pos); start(b.dataset.k === 'c' ? s : null); };
@@ -1169,7 +1196,463 @@ function zvon() { if (!playing || f('tel') || S.sc !== 'urad') return; if (!docu
 
 $('#b-menu').onclick = () => { audioOn(); if ($('#ov').hidden) menu(); }; $('#b-show').onclick = () => { audioOn(); ukaz(); }; $('#b-hint').onclick = () => { audioOn(); if (skipSay) skipSay(); else rada(); };
 window.pruser = { get S() { return S; }, HRA, SCN, A, go: enter, start, doit, combine, konec, noviny, get busy() { return busy; }, hs: id => SC.hs.find(h => h.id === id && (!h.if || h.if())), get SC() { return SC; }, refresh, odejdi };
-layout(); requestAnimationFrame(loop); titul();
 </script>
+<script id="cheb">
+'use strict';
+/* ── Zažít Chebství: výlet do Chebu (náměstí, Valdštejnova ložnice, hrad) ──
+   Kresby, postavy, místa a zápisník povídaček. Historky POV mají skutečný základ, viz ZDROJE. */
+
+/* Postavy: duchové jsou průsvitní a vznášejí se (třída vlaj) */
+const duch = (s, o = .88) => `<ellipse cx="0" cy="0" rx="46" ry="8" fill="#9fd8ff" opacity=".22"/><g opacity="${o}"><g class="vlaj">${s}</g></g>`;
+Object.assign(CH, {
+  /* průvodkyně s deštníkem */
+  ohr: { vb: [-110, -350, 230, 362], hd: -318, svg: () => `${stin(56)}<g class="bre">
+    ${P('M-24 -60h18v52h-20zM6 -60h18l2 52h-20z', '#e3b08e', 3)}${P('M-30 -10h26v10h-32zM6 -10h26l6 10h-32z', '#7a2f4a', 3)}
+    ${P('M-40 -204Q-62 -120 -54 -50h108Q62 -120 40 -204 0 -222 -40 -204z', '#2aa39a')}${L('M0 -196V-54M-34 -110h22M14 -110h22', '#177068', 4)}${mix(4, i => E(8, -176 + i * 32, 4, 4, '#ffe08a', 2))}
+    ${P('M-24 -214L0 -184 24 -214z', '#ffd24a', 3)}${R(-38, -166, 30, 20, '#fff', 2.5, 3)}${T(-23, -151, 'OHŘE', 9, '#177068')}
+    <g class="hd">${P('M-44 -244Q-66 -258 -50 -282 -58 -308 -28 -308 -10 -326 12 -312 42 -318 46 -286 66 -268 46 -244 46 -218 26 -220H-26Q-46 -218 -44 -244z', '#c8562c')}
+      ${P('M-32 -262Q-36 -294 0 -296 36 -294 32 -262 28 -216 0 -212 -28 -216 -32 -262z', '#f0bd9a')}${P('M-34 -270Q-30 -300 0 -300 32 -300 34 -270 14 -286 -6 -282 -24 -280 -34 -270z', '#d9683a', 3)}
+      ${E(-14, -260, 14, 13, '#fff', 3.5)}${E(15, -260, 14, 13, '#fff', 3.5)}${L('M0 -260h2', O, 4)}<g class="eye"><circle cx="-12" cy="-259" r="4.500" fill="${O}"/><circle cx="17" cy="-259" r="4.500" fill="${O}"/></g>${L('M-26 -278q10 -6 18 -2M8 -280q10 -5 18 2', '#8c3a1a', 4)}
+      ${L('M0 -250q7 7 0 9', '#b3765a', 3)}${E(-24, -242, 6, 4, '#f08a8a', 0)}${E(25, -242, 6, 4, '#f08a8a', 0)}<g class="m0">${L('M-10 -230q11 8 22 0', '#a8283c', 5)}</g>${mouth(1, -229, 12, 9)}</g>
+    ${P('M-38 -196Q-72 -160 -56 -108l22 -2 2 -68z', '#239088')}${E(-46, -100, 11, 11, '#f0bd9a', 3)}${P('M-62 -98h36v30h-36z', '#fff6e0', 3)}${L('M-56 -90h24M-56 -82h24M-56 -74h14', '#8c7a4a', 2)}
+    ${P('M38 -198Q78 -210 80 -262l-22 -2 -18 34z', '#239088')}${E(70, -270, 12, 12, '#f0bd9a', 3)}${L('M70 -240V-338', O, 8)}${L('M70 -240V-338', '#c9d3de', 3)}${P('M60 -330Q62 -290 70 -280 78 -290 80 -330 70 -344 60 -330z', '#d8362f', 3)}${L('M70 -240q0 14 12 10', O, 6)}
+  </g>` },
+
+  /* Helmut: rodák, co se vrací */
+  hel: { vb: [-90, -325, 190, 337], hd: -300, svg: () => `${stin(52)}<g class="bre">
+    ${P('M-32 -112L-28 -14h26L0 -112zM0 -112L4 -14h26L34 -112z', '#6b6458')}${P('M-34 -14h34v14h-38q-2 -10 4 -14zM4 -14h30q10 4 10 14h-40z', '#4a3322')}
+    ${P('M-42 -204Q-56 -150 -48 -98q48 12 96 0Q56 -150 42 -204 0 -222 -42 -204z', '#dcc9a0')}${L('M0 -204v104M-34 -130h20M14 -130h20', '#a8916a', 4)}${P('M-20 -212L0 -186 20 -212z', '#7fa3c4', 3)}
+    ${L('M-28 -206Q-20 -150 -2 -146M30 -206Q24 -150 6 -146', '#2a1a10', 4)}${R(-14, -158, 32, 22, '#2a2f3a', 3, 4)}${E(2, -147, 8, 8, '#8fb6c6', 3)}
+    <g class="hd">${P('M-32 -252Q-36 -294 0 -296 38 -294 34 -252 30 -208 0 -204 -28 -208 -32 -252z', '#ecc0a0')}${P('M-36 -254Q-44 -282 -26 -290 -10 -302 10 -298 40 -296 38 -254 30 -262 32 -276 10 -286 -26 -276 -28 -262 -36 -254z', '#f2efe6')}
+      ${E(-35, -248, 7, 11, '#ecc0a0', 3)}${E(35, -248, 7, 11, '#ecc0a0', 3)}${L('M-26 -262q8 -6 16 0M8 -262q8 -6 16 0', '#d9d5c8', 5)}${eye(-15, -250, 7, 2, '#dba983')}${eye(15, -250, 7, 2, '#dba983')}${L('M-26 -238q6 5 12 2M14 -236q6 3 12 -2', '#b98a6c', 2.5)}
+      ${P('M-5 -244q12 2 10 14 -8 6 -14 0z', '#e09a7c', 3)}<g class="m0">${L('M-8 -220q9 4 18 0', O, 3)}</g>${mouth(1, -219, 9, 6)}</g>
+    ${P('M-40 -198Q-66 -150 -52 -104l20 0 2 -66z', '#cdb98e')}${E(-44, -96, 11, 11, '#ecc0a0', 3)}${P('M-68 -96q24 -18 50 0l4 10h-58z', '#5d6a4b', 3)}${L('M-62 -90h46', '#c9b27a', 3)}
+    ${P('M40 -198Q66 -150 54 -104l-20 0 -2 -66z', '#cdb98e')}${E(48, -96, 11, 11, '#ecc0a0', 3)}${L('M48 -92V-4', O, 9)}${L('M48 -92V-4', '#7a4a22', 4)}${L('M34 -98q14 -10 22 4', O, 8)}
+  </g>` },
+
+  /* Venca: k = má šálu Unionu */
+  ven: { vb: [-100, -325, 200, 337], hd: -304, svg: s => `${stin(62)}<g class="bre">
+    ${P('M-40 -112L-36 -14h32L0 -112zM0 -112L4 -14h32L42 -112z', '#2f4f86')}${P('M-42 -14h40v14h-46q-2 -10 6 -14zM4 -14h34q12 4 12 14h-46z', '#23272f')}
+    ${P('M-50 -206Q-76 -150 -60 -96q60 22 120 0Q76 -150 50 -206 0 -226 -50 -206z', '#d9d4c4')}${P('M-46 -170L-50 -92q50 18 100 0L46 -170 24 -166V-206h-10v40h-28v-40h-10v40z', '#3b66a8')}${R(-16, -154, 32, 24, '#2f4f86', 3, 3)}${E(-19, -166, 4, 4, '#ffcf3a', 2)}${E(19, -166, 4, 4, '#ffcf3a', 2)}
+    ${s.k ? P('M-40 -218Q0 -190 40 -218l8 16Q0 -172 -48 -202z', '#2f5fa0', 3) + P('M16 -196l22 -4 8 70 -24 4z', '#f4f4f0', 3) + L('M20 -178l22 -4M22 -160l22 -4M24 -142l22 -4', '#2f5fa0', 6) : ''}
+    <g class="hd">${P('M-36 -252Q-40 -292 0 -294 42 -292 38 -252 36 -204 0 -200 -34 -204 -36 -252z', '#e2a07e')}${E(-38, -248, 8, 11, '#e2a07e', 3)}${E(39, -248, 8, 11, '#e2a07e', 3)}
+      ${P('M-42 -262Q-46 -304 0 -306 46 -304 42 -262 0 -280 -42 -262z', '#4f7a5a')}${P('M-40 -264Q-70 -262 -62 -252 -30 -258 6 -268z', '#3c5f46', 3)}${T(6, -280, 'JZD', 13, '#ffe08a')}
+      ${eye(-15, -248, 7, -2, '#c98a68')}${eye(15, -248, 7, -2, '#c98a68')}${P('M-12 -240q12 -10 24 0 4 16 -12 16t-12 -16z', '#d8604c')}${L('M-26 -262l16 4M28 -262l-16 4', '#5a4030', 5)}
+      <g class="m0">${L('M-8 -211q9 -4 18 0', O, 3.5)}</g>${mouth(1, -210, 10, 7)}${P('M-26 -222Q-10 -232 0 -224 10 -232 28 -222 22 -212 0 -217 -20 -212 -26 -222z', '#8a7a68', 3)}</g>
+    ${P('M-48 -198Q-90 -150 -56 -116l44 -6 -2 -20 -28 -2 10 -36z', '#e6e1d2')}${P('M48 -198Q90 -150 58 -112l-46 -8 2 -20 30 -2 -10 -38z', '#e6e1d2')}
+    ${s.k ? '' : P('M-9 -104v-34q0 -8 5 -11v-22h9v22q5 3 5 11v34z', '#6b3a18', 3) + R(-9, -134, 19, 18, '#f4efe2', 2) + T(.5, -121, 'CHEB', 6.5, '#b3222a')}${E(-10, -122, 13, 11, '#e2a07e', 3)}${E(14, -112, 13, 11, '#e2a07e', 3)}
+  </g>` },
+
+  /* pan Tran: inženýr se stánkem */
+  tra: { vb: [-90, -325, 180, 335], hd: -300, svg: () => `<g class="bre">
+    ${P('M-38 -204Q-50 -120 -44 -10h88Q50 -120 38 -204 0 -220 -38 -204z', '#e9ecef')}${P('M-38 -204Q-50 -120 -44 -10h34L-10 -150 -20 -210zM38 -204Q50 -120 44 -10h-34L10 -150 20 -210z', '#34506e')}${P('M-5 -204h11l-2 10 5 38 -8 10 -8 -10 5 -38z', '#b3222a', 3)}${R(16, -170, 18, 22, '#2a4058', 2.5, 2)}${L('M21 -176v12M27 -178v14', '#ffcf3a', 3)}
+    <g class="hd">${P('M-31 -252Q-34 -292 0 -294 36 -292 32 -252 28 -206 0 -202 -28 -206 -31 -252z', '#e6b98a')}${E(-33, -248, 7, 11, '#e6b98a', 3)}${E(33, -248, 7, 11, '#e6b98a', 3)}
+      ${P('M-35 -254Q-42 -302 -4 -304 44 -306 37 -254 34 -272 24 -278 0 -270 -20 -282 -32 -274 -35 -254z', '#17191f')}${L('M-14 -296q12 -4 22 0', '#4a4f5c', 3)}
+      ${R(-27, -260, 23, 18, '#eaf6fa', 3, 6)}${R(5, -260, 23, 18, '#eaf6fa', 3, 6)}${L('M-4 -252h9', O, 3)}<g class="eye"><circle cx="-14" cy="-251" r="4" fill="${O}"/><circle cx="18" cy="-251" r="4" fill="${O}"/></g>${L('M-26 -268q10 -4 18 -1M8 -269q10 -3 18 1', '#17191f', 4)}
+      ${L('M0 -244q7 7 -1 9', '#b3845a', 3)}<g class="m0">${L('M-8 -221q9 5 18 0', O, 3)}</g>${mouth(1, -220, 9, 6)}${L('M32 -262l12 -10', '#ffcf3a', 4)}</g>
+    ${P('M-38 -196Q-68 -140 -34 -106l34 4 0 -20 -24 -6 6 -36z', '#dfe4e8')}${P('M38 -196Q68 -140 34 -106l-34 4 0 -20 24 -6 -6 -36z', '#dfe4e8')}${P('M-32 -124L0 -116 32 -124V-88L0 -80 -32 -88z', '#7a2f4a', 3)}${L('M0 -116v36', O, 3)}${T(-16, -100, 'DPH', 9, '#ffe08a')}${E(-30, -102, 9, 9, '#e6b98a', 3)}${E(30, -102, 9, 9, '#e6b98a', 3)}
+  </g>` },
+
+  /* Valdštejn v noční košili, s dírou */
+  wal: { vb: [-110, -345, 220, 357], hd: -322, svg: () => duch(`
+    ${P('M-46 -206Q-74 -120 -66 -40q12 -14 24 0t24 0 24 0 24 0 24 0 12 0Q74 -120 46 -206 0 -226 -46 -206z', '#dcecff')}${L('M-30 -190Q-44 -110 -38 -56M30 -190Q44 -110 38 -56M0 -120v60', '#9fbfe6', 4)}
+    ${P('M-12 -170l8 6 8 -8 8 9 10 -2 -4 12 6 10 -12 2 -8 9 -8 -9 -12 0 5 -11z', '#0c1830', 3)}${F('M-6 -140q-4 26 2 44 6 -4 6 -22t4 -20z', '#c23a48', 'opacity=".9"')}${P('M-30 -216Q0 -186 30 -216l6 14Q0 -170 -36 -202z', '#f4faff', 3)}
+    <g class="hd">${P('M-36 -258Q-54 -200 -30 -196 -34 -230 -28 -262zM36 -258Q54 -200 30 -196 34 -230 28 -262z', '#3f4a66')}${P('M-32 -258Q-34 -302 0 -304 36 -302 32 -258 26 -212 0 -204 -24 -212 -32 -258z', '#cfe0f4')}
+      ${P('M-36 -262Q-42 -316 0 -318 42 -316 36 -262 28 -290 0 -292 -28 -290 -36 -262z', '#3f4a66')}${L('M-28 -272l20 5M28 -272l-20 5', '#2a3350', 6)}${eye(-14, -260, 7, 1, '#a9c2e0')}${eye(15, -260, 7, 1, '#a9c2e0')}
+      ${P('M-4 -256q14 4 9 17 -8 5 -15 0z', '#b7cde8', 3)}${P('M-26 -232Q-10 -242 0 -236 10 -242 26 -232 14 -228 0 -230 -14 -228 -26 -232z', '#3f4a66', 3)}<g class="m0">${L('M-7 -222h15', O, 3)}</g>${mouth(0, -221, 9, 6)}${P('M-8 -212h16l-8 26z', '#3f4a66', 3)}</g>
+    ${P('M-44 -200Q-86 -160 -70 -112l24 0 6 -50z', '#cfe2fa')}${E(-58, -104, 11, 11, '#cfe0f4', 3)}${P('M44 -200Q92 -190 92 -232l-22 -2 -24 20z', '#cfe2fa')}${E(82, -240, 11, 11, '#cfe0f4', 3)}${R(75, -274, 14, 28, '#f4efe2', 3)}<g class="fla">${P('M82 -298q9 12 0 22 -9 -10 0 -22z', '#ffd34a', 2.5)}</g>`) },
+
+  /* stráž z roku 1634 */
+  str: { vb: [-120, -372, 240, 384], hd: -318, svg: () => duch(`
+    ${L('M66 -14V-356', O, 11)}${L('M66 -14V-356', '#8a6a48', 5)}${P('M66 -368l9 34 -9 18 -9 -18zM56 -326q-30 -4 -30 24 14 -10 30 -6zM76 -324q16 8 20 -4l-6 26 -14 -6z', '#c9d8e8', 3)}
+    ${P('M-34 -112L-38 -30h32L0 -112zM0 -112L8 -30h32L36 -112z', '#6f8a7a')}${P('M-40 -44h34v44h-40zM8 -44h34l6 44h-40z', '#3a3f4e')}
+    ${P('M-48 -206Q-66 -150 -52 -100q52 16 104 0Q66 -150 48 -206 0 -226 -48 -206z', '#a9bccf')}${L('M0 -214v112M-44 -170q44 16 88 0', '#7a90a8', 4)}${P('M-54 -112q54 16 108 0l6 22q-60 18 -120 0z', '#6f8a7a', 3)}${P('M-36 -216q36 22 72 0l4 14q-40 24 -80 0z', '#eef6ff', 3)}
+    <g class="hd">${P('M-30 -252Q-32 -284 0 -286 34 -284 31 -252 28 -208 0 -204 -26 -208 -30 -252z', '#c4d8ea')}${P('M-56 -266Q-30 -272 -30 -290 -22 -326 0 -328 24 -326 30 -290 32 -272 58 -266 30 -250 0 -262 -30 -250 -56 -266z', '#8fa6bd')}${P('M-6 -326q6 -14 14 0l4 60h-20z', '#a9bccf', 3)}
+      ${eye(-13, -248, 7, 2)}${eye(14, -248, 7, 2)}${P('M-5 -242q13 4 9 15 -7 5 -13 0z', '#a9c2dc', 3)}${P('M-24 -222Q0 -236 24 -222 32 -200 20 -190 0 -206 -20 -190 -32 -200 -24 -222z', '#b06a3c')}<g class="m0">${L('M-8 -214h16', O, 3)}</g>${mouth(0, -213, 9, 6)}</g>
+    ${P('M-48 -200Q-86 -160 -60 -116l24 -4 2 -48z', '#8fa6bd')}${E(-46, -108, 12, 11, '#c4d8ea', 3)}${P('M48 -200Q88 -180 78 -138l-26 -2 -6 -34z', '#8fa6bd')}${E(66, -136, 13, 12, '#c4d8ea', 3)}`) },
+
+  /* kat Huss */
+  hus: { vb: [-105, -350, 210, 362], hd: -326, svg: () => duch(`
+    ${L('M-58 -236L34 -96', O, 14)}${L('M-58 -236L34 -96', '#c9d8e8', 7)}${L('M-72 -222l28 -20M-58 -236l-10 -16', '#c9a33a', 7)}
+    ${P('M-28 -110L-26 -14h24L0 -110zM0 -110L4 -14h24L30 -110z', '#4a5866')}${P('M-30 -14h30v14h-36q0 -10 6 -14zM4 -14h26q10 4 10 14h-36z', '#232a36')}
+    ${P('M-42 -206Q-60 -130 -56 -40L-22 -56 0 -110 22 -56 56 -40Q60 -130 42 -206 0 -224 -42 -206z', '#33445a')}${P('M-18 -212L0 -122 18 -212z', '#e8f2ea', 3)}${P('M-16 -210q16 14 32 0l-4 24q-12 10 -24 0z', '#f6fbff', 3)}${mix(3, i => E(-22, -170 + i * 22, 4, 4, '#c9a33a', 2) + E(22, -170 + i * 22, 4, 4, '#c9a33a', 2))}
+    <g class="hd">${P('M-40 -256Q-50 -196 -26 -192L26 -192Q50 -196 40 -256z', '#e4e9ec')}${P('M-31 -256Q-34 -294 0 -296 36 -294 32 -256 28 -210 0 -206 -28 -210 -31 -256z', '#d0e2d6')}${P('M-52 -278h104v12q-52 10 -104 0zM-34 -278l4 -56q30 -10 60 0l4 56z', '#26303f')}${L('M-32 -288h64', '#b3222a', 7)}
+      ${eye(-14, -254, 7, 1)}${eye(14, -254, 7, 1)}${L('M-24 -265l16 -2M8 -267l16 2', '#b9c4c0', 5)}${P('M-4 -250q12 4 8 16 -8 5 -13 0z', '#b4ccbc', 3)}<g class="m0">${L('M-9 -224q10 6 20 -1', O, 3)}</g>${mouth(1, -223, 10, 7)}</g>
+    ${P('M-40 -198Q-70 -150 -52 -110l22 -2 0 -54z', '#3f546e')}${E(-42, -102, 11, 11, '#d0e2d6', 3)}${P('M40 -198Q74 -170 62 -134l-44 4 -2 -20 26 -6z', '#3f546e')}${E(14, -138, 11, 11, '#d0e2d6', 3)}${P('M6 -160h14v-12h-14zM2 -160h22l4 34h-30z', '#7fe39a', 3)}${T(13, -136, '✚', 13, '#fff')}`) },
+
+  /* alchymista Wann i s oknem kaple */
+  wan: { vb: [-90, -250, 180, 262], hd: -196, svg: () => `${P('M-70 0V-150Q-66 -226 0 -232 66 -226 70 -150V0z', '#8a8578')}${P('M-52 0V-148Q-48 -208 0 -212 48 -208 52 -148V0z', '#0f1a26')}${GL(0, -80, 90, 110, 'zel', .8)}
+    <g opacity=".93"><g class="bre">${P('M-44 0Q-48 -74 -24 -84h48Q48 -74 44 0z', '#5b3f86')}${mix(4, i => T(-30 + i * 20, -22 - (i % 2) * 24, '★', 15, '#ffcf3a'))}
+      <g class="hd">${P('M-26 -124Q-28 -156 0 -158 30 -156 27 -124 24 -88 0 -84 -22 -88 -26 -124z', '#cfe6d4')}${P('M-27 -112Q-34 -50 0 -28 34 -50 28 -112 16 -98 0 -100 -16 -98 -27 -112z', '#eef4ee')}${P('M-30 -136Q-30 -168 0 -194 34 -166 30 -136 0 -150 -30 -136z', '#5b3f86')}${T(1, -150, '☾', 18, '#ffcf3a')}
+        ${eye(-11, -124, 7, 1)}${eye(12, -124, 7, 1)}${L('M-20 -136l14 3M22 -136l-14 3', '#eef4ee', 5)}<g class="m0">${L('M-7 -92h14', O, 3)}</g>${mouth(0, -91, 9, 6)}</g>
+      ${P('M22 -30h10v-24h12v24h10l14 26q2 8 -8 8h-44q-10 0 -8 -8z', '#bff0dccc', 3)}${F('M20 -12h36l8 12h-54z', '#ffcf3a')}${E(34, -62, 4, 4, '#ffe08a', 2)}${E(44, -76, 5, 5, '#ffe08a', 2)}</g></g>
+    ${R(-80, -6, 160, 16, '#a8a294', 4)}` }
+});
+Object.assign(HLAS, { ohr: 285, hel: 140, ven: 112, tra: 175, wal: 105, str: 125, hus: 88, wan: 210 });
+
+/* Rekvizity */
+Object.assign(PR, {
+  /* zastávka zájezdu na Žižkově */
+  zst: { vb: [-60, -330, 120, 342], svg: () => `${stin(24)}${L('M0 0V-316', O, 12)}${L('M0 0V-316', '#c9d3de', 6)}${P('M-46 -322h92v128h-92z', '#ffe08a')}${P('M-46 -322h92v30h-92z', '#2aa39a', 3)}${T(0, -302, 'ZÁJEZD', 17, '#fff')}${T(0, -270, 'ZAŽÍT', 19, O)}${T(0, -248, 'CHEBSTVÍ', 16.5, '#b3222a')}${T(0, -226, 'řízek v ceně', 12, O)}${T(0, -208, 'odjezd, až se plní', 9.5, '#6b5a3a')}` },
+  bus: { vb: [-190, -262, 380, 275], svg: () => `<ellipse cx="0" cy="0" rx="180" ry="13" fill="#000" opacity=".3"/>${P('M-184 -30V-216Q-184 -246 -154 -246H150Q176 -246 182 -214L184 -120V-30z', '#f2ead6')}${P('M-184 -116H184V-84H-184z', '#d8362f', 3)}${P('M-184 -78H184V-66H-184z', '#2aa39a', 0)}${mix(4, i => R(-168 + i * 66, -216, 58, 74, '#9fd0e6', 4, 6) + F(`M${-160 + i * 66} -208h18l-18 44z`, '#fff', 'opacity=".45"'))}
+    ${P('M104 -216H166Q172 -190 174 -142H104z', '#9fd0e6')}${R(104, -140, 52, 108, '#d9cfb8', 4, 3)}${L('M130 -138v104', O, 3)}${T(-40, -91, 'CK OHŘÁLKOVÁ', 24, '#fff')}${P('M-184 -34H184V-20H-184z', '#3a3f4a', 3)}${E(-116, -20, 28, 28, '#1a1e28')}${E(-116, -20, 13, 13, '#c9d3de', 3)}${E(62, -20, 28, 28, '#1a1e28')}${E(62, -20, 13, 13, '#c9d3de', 3)}${E(172, -58, 8, 10, '#ffe9a8', 3)}${R(-160, -240, 200, 18, '#2a3a2c', 3, 4)}${T(-60, -227, 'PRAHA – CHEB – A ZPÁTKY SNAD', 11.5, '#ffd34a')}` },
+  /* kašna: k = který pán na ní stojí */
+  kas: { vb: [-120, -330, 240, 342], svg: s => `<ellipse cx="0" cy="0" rx="112" ry="13" fill="#000" opacity=".28"/>${P('M-104 -62L-92 0H92L104 -62z', '#b3a48c')}${E(0, -62, 104, 20, '#c9bca4')}${E(0, -62, 90, 14, '#6fb7d6')}${L('M-60 -62q14 -6 28 0M20 -58q16 -6 30 0', '#dff3fb', 3)}${L('M-52 -44l4 38M0 -40v38M52 -44l-4 38', '#8f8068', 4)}${P('M-20 -62l5 -76h30l5 76z', '#a89a82')}${P('M-28 -138h56v-14h-56z', '#c9bca4')}
+    ${L('M-16 -112Q-46 -110 -52 -70M16 -112Q46 -110 52 -70', '#bfe6f6', 5, 'opacity=".9"')}
+    ${s.k === 'wst' ? `${P('M-18 -152l4 -46h12l2 46zM2 -152l0 -46h12l4 46z', '#9a9486', 3)}${P('M-22 -240Q-28 -206 -20 -194h40q8 -12 2 -46 -22 -12 -44 0z', '#b0aa9a')}${L('M0 -244v48', '#8a8474', 3)}${E(0, -262, 14, 16, '#b9b3a4')}${P('M-18 -266q2 -22 18 -22t18 22q-18 -8 -36 0z', '#9a9486', 3)}${L('M-6 -262h2M5 -262h2', O, 3)}${L('M-6 -253h12', O, 2.5)}${L('M24 -234L40 -206V-312', O, 10)}${L('M24 -234L40 -206', '#b0aa9a', 6)}${L('M40 -160V-316', '#6b5a48', 5)}${P('M41 -314l34 8 -34 14z', '#d8362f', 2.5)}${P('M-46 -230h26v28q-2 14 -13 18 -11 -4 -13 -18z', '#c9a33a', 3)}`
+      : `${P('M-18 -152l2 -46h14l0 46zM2 -152l0 -46h14l4 46z', '#b9ac92', 3)}${P('M-24 -240Q-30 -206 -20 -192h40q10 -14 4 -48 -24 -12 -48 0z', '#cabda2')}${P('M-24 -200q24 -12 48 0l14 12 -22 6 -6 14 -16 -8 -14 8z', '#e4d9c0', 3)}${E(0, -262, 14, 16, '#cabda2')}${P('M-18 -262Q-22 -286 0 -286 22 -286 18 -262 26 -236 0 -232 -26 -236 -18 -262 -8 -272 0 -270 10 -272 18 -262z', '#a8987c', 3)}${L('M-6 -260h2M5 -260h2', O, 3)}${L('M24 -232L48 -262', O, 12)}${L('M24 -232L48 -262', '#cabda2', 7)}${P('M42 -258L58 -318q12 -8 18 4L54 -252z', '#c9a33a', 3)}${P('M-54 -206h32v32q-2 14 -16 18 -14 -4 -16 -18z', '#c9a33a', 3)}${T(-38, -180, 'CH', 13, O)}`}` },
+  /* stánek s trpaslíky */
+  sta: { vb: [-150, -368, 300, 380], svg: () => `<ellipse cx="0" cy="0" rx="140" ry="13" fill="#000" opacity=".28"/>${L('M-126 0V-290M126 0V-290', O, 11)}${L('M-126 0V-290M126 0V-290', '#c9d3de', 5)}<g transform="translate(0 -56)">
+    ${mix(8, i => P(`M${-144 + i * 36} -282h36v44q-18 16 -36 0z`, i % 2 ? '#fff6e0' : '#d8362f', 3))}${P('M-140 -304h280v26h-280z', '#2f5fa0')}${T(0, -285, 'TRPASLÍCI · TEPLÁKY · ŠÁLY', 16.5, '#fff')}
+    ${L('M-120 -222h52', O, 4)}${P('M-116 -220h20l2 54h-24zM-90 -220h20l2 54h-24z', '#5a37a0', 3)}${L('M-108 -218v50M-82 -218v50', '#19c7b8', 3)}${P('M74 -222h12v60h-12zM90 -222h12v66h-12zM106 -222h12v58h-12z', '#2f5fa0', 3)}${L('M74 -206h12M74 -190h12M90 -206h12M90 -188h12M106 -206h12M106 -190h12', '#fff', 5)}</g>
+    ${P('M-138 -96h276v96h-276z', '#8a6238')}${P('M-146 -108h292v18h-292z', '#c2925a')}${R(-52, -76, 104, 54, '#fff6e0', 3)}${T(0, -54, 'ÚČTENKA', 17, '#b3222a')}${T(0, -34, 'S DPH', 17, O)}${TRP('#4caf6a', '#d8362f', 'transform="translate(-112 -106) scale(.72)"')}${TRP('#3b78c4', '#ffb52e', 'transform="translate(108 -106) scale(.72)"')}${TRP('#a35ac0', '#3b78c4', 'transform="translate(70 -106) scale(.6)"')}` },
+  /* provaz s cedulí v muzeu */
+  prv: { vb: [420, 540, 480, 130], svg: () => `${mix(3, i => { const x = 450 + i * 200; return L(`M${x} 650V572`, O, 11) + L(`M${x} 650V572`, '#c9a33a', 6) + E(x, 568, 9, 9, '#c9a33a', 3) + E(x, 654, 20, 6, '#c9a33a', 3); })}${L('M450 578Q550 636 650 578 750 636 850 578', O, 12)}${L('M450 578Q550 636 650 578 750 636 850 578', '#b3222a', 7)}` }
+});
+
+Object.assign(PR, {
+  /* Valdštejn konečně spí (počátek = střed postele) */
+  wsp: { vb: [-170, -140, 340, 180], hd: -96, svg: () => `<g opacity=".92"><g class="bre">${P('M-150 20Q-140 -34 -60 -30 20 -44 96 -22L110 24z', '#dcecff')}${L('M-110 6q50 -20 90 -6M10 -8q40 -8 70 4', '#9fbfe6', 4)}</g><g transform="translate(116 -30)"><g class="hd">${P('M-34 -6Q-46 26 -20 32L24 32Q48 26 38 -8z', '#3f4a66', 3)}${E(0, 0, 32, 30, '#cfe0f4')}${P('M-34 -6Q-34 -38 0 -38 36 -38 36 -6 18 -24 0 -22 -20 -24 -34 -6z', '#3f4a66', 3)}${L('M-20 0q7 6 14 0M8 0q7 6 14 0', O, 3.5)}${P('M-20 16Q-8 8 0 13 10 8 22 16 12 20 0 18 -12 20 -20 16z', '#3f4a66', 3)}<g class="m0">${E(1, 22, 5, 3, O, 0)}</g>${mouth(1, 22, 8, 6)}</g></g></g><g class="zzz">${T(150, -78, 'Z', 26, '#dcecff')}</g>` },
+  /* vycpanej kůň */
+  kun: { vb: [-170, -350, 330, 360], svg: () => `<ellipse cx="0" cy="0" rx="150" ry="12" fill="#000" opacity=".3"/>${P('M-140 -34H130V0H-140z', '#4e2c19')}${R(-56, -26, 104, 18, '#c9a33a', 2.5)}${T(-4, -12, 'LÜTZEN 1632', 12.5, O)}
+    ${P('M-70 -36l6 -96h22l-4 96zM-36 -36l4 -92h20l0 92zM52 -36l-2 -96h22l6 96zM84 -36l-8 -100 22 0 10 100z', '#7a5234')}${P('M96 -196Q132 -190 128 -120 124 -80 136 -58 108 -66 108 -110 110 -150 92 -164z', '#2a1a10')}
+    ${P('M-84 -170Q-82 -218 -30 -212 40 -222 92 -204 118 -186 104 -146 92 -118 30 -124 -40 -112 -70 -128 -88 -146 -84 -170z', '#8f6240')}${P('M-86 -150Q-104 -210 -96 -262L-58 -300 -24 -214Q-46 -160 -70 -140z', '#8f6240')}
+    ${P('M-60 -302Q-30 -290 -18 -214 -34 -200 -42 -214 -44 -262 -70 -290z', '#2a1a10')}${P('M-62 -300Q-90 -316 -106 -290L-150 -246Q-156 -224 -136 -222L-92 -244Q-66 -252 -58 -282z', '#8f6240')}${P('M-76 -302l-2 -26 18 20zM-60 -300l8 -24 8 28z', '#7a5234', 3)}
+    ${E(-98, -272, 12, 13, '#fff', 3)}<circle cx="-104" cy="-266" r="4.500" fill="${O}"/>${E(-76, -278, 9, 10, '#fff', 3)}<circle cx="-72" cy="-284" r="4" fill="${O}"/>${E(-140, -236, 4, 5, O, 0)}${P('M-146 -226q14 8 28 -4l-4 14q-12 4 -20 0z', '#f4efe2', 3)}${L('M-134 -224v8M-126 -226v8', O, 2)}
+    ${L('M-30 -206Q-10 -170 -26 -126M-34 -190l14 -4M-28 -170l14 -2M-28 -150l14 0', '#3a2113', 3.5)}${E(30, -166, 15, 15, '#5a3a22', 0)}${L('M20 -176l20 20M40 -176l-20 20', '#f4efe2', 4)}${P('M62 -140l14 -4 -2 26 -10 6z', '#e9d9a8', 2.5)}` }
+});
+
+/* Prostředí */
+const DENLG = `<defs>${lg('c-neb', '#5fa9dc', '#ffe6bd')}${lg('c-stin', '#00000000', '#1d2a3a66')}${lg('c-noc', '#101a36', '#4a4470')}${lg('c-kam', '#4a4b52', '#2c2d33')}<clipPath id="c-br"><path d="M300 210H620V560H300z"/></clipPath><clipPath id="c-ve"><path d="M760 -20H1010V560H760z"/></clipPath></defs>`;
+const oknd = (x, y, w, h, c = '#fff8e8') => `${R(x, y, w, h, c, 3)}${R(x + 5, y + 5, w - 10, h - 10, '#7fa9c4', 2)}${L(`M${x + w / 2} ${y + 5}v${h - 10}M${x + 5} ${y + h * .42}h${w - 10}`, c, 4)}${F(`M${x + 8} ${y + 8}h${w * .24}l${-w * .24} ${h * .34}z`, '#fff', 'opacity=".45"')}`;
+const stit = (x, w, t, c, rf) => `${P(`M${x - 8} ${t}L${x + w * .16} ${t - 46}h${w * .12}V${t - 82}h${w * .14}L${x + w / 2} ${t - 118}L${x + w * .58} ${t - 82}h${w * .14}V${t - 46}h${w * .12}L${x + w + 8} ${t}z`, c)}${P(`M${x - 8} ${t - 4}h${w + 16}v12h${-w - 16}z`, rf, 3)}${E(x + w / 2, t - 62, 11, 13, '#5f7f95', 3)}`;
+const dumc = (x, w, t, c, rf, n = 3, r = 2) => `${R(x, t, w, 560 - t, c, 4)}${stit(x, w, t, c, rf)}${mix(r, j => mix(n, i => oknd(x + (i + .5) * w / n - 21, t + 26 + j * 84, 42, 58)))}`;
+/* hrázděný dům ve Špalíčku */
+const hraz = (x, w, t, c, k) => { const tr = '#5a3a26', u = []; for (let y = t + 8, j = 0; y < 430; y += 56, j++) { u.push(L(`M${x} ${y + 56}h${w}`, tr, 7)); u.push((j + k) % 2 ? L(`M${x + 6} ${y + 52}L${x + w - 6} ${y + 4}M${x + 6} ${y + 4}L${x + w - 6} ${y + 52}`, tr, 5) : R(x + w / 2 - 12, y + 12, 24, 32, '#e9f1f2', 3) + R(x + w / 2 - 7, y + 17, 14, 22, '#5f859c', 0)); } return `${R(x, t, w, 560 - t, c, 4)}${u.join('')}${L(`M${x + 4} ${t}V440M${x + w - 4} ${t}V440`, tr, 7)}${P(`M${x - 6} ${t + 2}L${x + w / 2} ${t - 72}L${x + w + 6} ${t + 2}z`, ['#a8452f', '#8f3a2a', '#b9553a'][k % 3])}${R(x + w / 2 - 7, t - 32, 14, 18, '#2a3a48', 3)}${P(`M${x + 8} 560V478Q${x + w / 2} 440 ${x + w - 8} 478V560z`, ['#6b4a2e', '#4a5f52', '#7a3a3a'][k % 3], 3)}${R(x + w / 2 - 14, 484, 28, 40, '#ffe0a0', 3)}`; };
+const vez = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${P('M-62 0V-330H62V0z', '#34353d')}${mix(11, r => mix(4, i => R(-58 + i * 30 - (r % 2 ? 8 : 0), -326 + r * 30, 27, 26, ['#3d3e47', '#2e2f36', '#46474f'][(i * 5 + r * 3) % 3], 0, 3)))}${P('M-72 -330h144v-20h-144z', '#4a4b52')}${P('M-66 -350L0 -412 66 -350z', '#8f3a2a')}${R(-10, -270, 20, 40, '#101318', 3, 6)}${R(-10, -160, 20, 36, '#101318', 3, 6)}</g>`;
+
+Object.assign(BG, {
+  cna: () => `${DENLG}${R(0, 0, 2660, 720, 'url(#c-neb)', 0)}${E(1010, 90, 46, 46, '#fff6d0', 0)}${GL(1010, 90, 260, 200, 'bil', .9)}${mix(6, i => `<g opacity=".8" transform="translate(${180 + i * 460} ${70 + (i * 37) % 80}) scale(${.8 + (i % 3) * .25})">${F('M-60 0q0 -22 26 -22 8 -24 36 -18 26 -10 34 14 26 0 24 26z', '#fff')}</g>`)}
+    ${vez(2560, 470, .74)}${F('M2380 560V430Q2470 380 2660 420V560z', '#5d7a4c')}${F('M2420 560V470Q2540 430 2660 470V560z', '#6f9058')}
+    <g>${P('M420 560V150h76v410zM556 560V150h76v410z', '#a89c8c')}${P('M496 560V250h60v310z', '#958a7a')}${P('M412 152L458 112 504 152zM548 152L594 112 640 152z', '#5a5a62')}${mix(2, i => mix(2, j => R(446 + i * 136, 190 + j * 96, 24, 52, '#3a3a44', 3, 11)))}${hodiny(458, 172, 0, 1, 2)}</g>
+    ${dumc(-20, 170, 210, '#e9b98a', '#a8452f')}${dumc(150, 150, 170, '#cfe0c0', '#8f5a3a')}${dumc(300, 160, 230, '#f0d79a', '#a8452f', 3, 2)}${dumc(460, 170, 280, '#d9b3b0', '#8f5a3a', 3, 1)}
+    ${R(640, 130, 340, 430, '#e3c07a', 4)}${P('M628 134H992L960 66Q930 40 900 60L810 20 720 60Q690 40 660 66z', '#e9cc90')}${P('M628 128H992V142H628z', '#a8452f', 3)}${E(810, 86, 18, 20, '#5f7f95', 3)}${mix(2, j => mix(5, i => oknd(658 + i * 64, 164 + j * 88, 46, 62)))}
+    ${P('M700 330H920V376H700z', '#7a2f4a')}${T(810, 350, 'MUZEUM', 21, '#ffe9a8')}${T(810, 369, 'Tady umřel Valdštejn! 20 Kč', 14, '#fff')}${P('M744 560V452Q748 388 810 384 872 388 876 452V560z', '#b9a888')}${P('M760 560V456Q764 404 810 400 856 404 860 456V560z', '#4e2c19')}${L('M810 402V560', O, 4)}${mix(4, i => L(`M768 ${456 + i * 26}h36M816 ${456 + i * 26}h36`, '#3a2113', 4))}${E(802, 490, 5, 5, '#ffcf3a', 2)}${oknd(660, 420, 60, 84)}${oknd(900, 420, 60, 84)}
+    ${dumc(990, 130, 250, '#bcd3dc', '#a8452f', 2, 2)}
+    ${hraz(1130, 58, 236, '#f2e4c0', 0)}${hraz(1188, 54, 190, '#e9c9a0', 1)}${hraz(1242, 60, 222, '#d9dcb8', 2)}${hraz(1302, 50, 174, '#f0d0b0', 0)}
+    ${P('M1352 560V160h46v400z', '#1f242e')}${F('M1358 560V230h34v330z', '#2c3442')}${L('M1362 540l26 -8M1362 500l26 -8M1362 452l26 -8', '#3a4456', 4)}${R(1352, 300, 46, 22, '#1f4f9c', 3)}${T(1375, 315, '160 cm', 11, '#fff')}
+    ${hraz(1398, 56, 206, '#e6d2a4', 2)}${hraz(1454, 60, 170, '#f2e4c0', 1)}${hraz(1514, 52, 228, '#dcb894', 0)}${hraz(1566, 56, 196, '#e9dcc0', 1)}${P('M1400 446h112v24h-112z', '#ff9fb8', 3)}${T(1456, 464, 'CUKRÁRNA', 18, O)}
+    ${dumc(1650, 200, 190, '#e6a0a0', '#8f3a2a', 3, 2)}${P('M1664 392H1836V426H1664z', '#ffcf3a')}${T(1750, 416, 'WECHSELSTUBE', 21, O)}${N(1750, 456, 'ZIMMER FREI', 22, '#d8362f', 'stroke="#d8362f" stroke-width=".6"')}${dvere(1712, 474, 62, 86, '#7a4a2a')}
+    ${P('M1850 560V200h86v360z', '#3a3a44')}${F('M1862 560V240h62v320z', '#23252e')}${P('M1850 200q43 -40 86 0z', '#4a4a55', 3)}${R(1846, 344, 94, 44, '#1f4f9c', 3, 3)}${T(1893, 362, 'ULIČKA', 13, '#fff')}${T(1893, 379, 'ZAVRAŽDĚNÝCH', 11.5, '#fff')}
+    ${dumc(1940, 200, 220, '#c4d9a8', '#a8452f', 3, 2)}${oknd(1966, 440, 52, 74)}${dvere(2052, 452, 56, 108, '#3f5d86')}${dumc(2140, 280, 256, '#f0d79a', '#8f5a3a', 5, 1)}
+    ${F('M0 556H2660V640H0z', '#c9b48c')}${L('M0 556H2660', O, 5)}${mix(34, i => L(`M${i * 84} 556l-22 84`, '#a8946e', 3))}${L('M0 594H2660', '#a8946e', 3)}${F('M0 640H2660V720H0z', '#b09a74')}${mix(3, r => mix(38, i => E(i * 72 + (r % 2) * 36, 656 + r * 24, 30, 9, ['#bda880', '#a48e68', '#b7a27a'][(i + r) % 3], 0)))}
+    ${R(0, 500, 2660, 60, 'url(#c-stin)', 0)}
+    <g>${L('M560 560V440M640 560V440', O, 9)}${P('M540 380H660V470H540z', '#6b4a2e')}${R(550, 390, 100, 70, '#fff6e0', 3)}${T(600, 406, 'SLAVNÍ CHEBÁCI', 11, '#b3222a')}${T(576, 434, '+', 30, O)}${T(624, 434, '−', 30, O)}${L('M560 446h80', '#8c7a4a', 3)}</g>
+    <g>${L('M2470 560V420', O, 10)}${L('M2470 560V420', '#8a6238', 5)}${P('M2420 414h92l18 18 -18 18h-92z', '#fff6e0')}${T(2466, 439, 'HRAD', 20, O)}</g>`,
+
+  cmu: () => `${DENLG}${R(0, 0, 1600, 720, '#5a3f3a', 0)}${mix(20, i => R(i * 84, 96, 42, 460, '#634742', 0))}${R(0, 0, 1600, 96, '#3a2618', 0)}${mix(10, i => P(`M${i * 180 - 30} 0h54v100h-54z`, '#4e3220', 3))}${L('M0 98H1600', O, 6)}${F('M0 556H1600V720H0z', '#6b4a2e')}${L('M0 556H1600', O, 5)}${mix(8, i => L(`M0 ${568 + i * i * 3}H1600`, '#523722', 3))}
+    ${GL(980, 260, 420, 330, 'mod', .5)}${R(480, 140, 150, 210, '#d9cfb8', 5)}${R(492, 152, 126, 186, 'url(#c-noc)', 3)}${mix(6, i => E(506 + (i * 43) % 100, 170 + (i * 29) % 90, 2, 2, '#fff', 0))}${E(588, 190, 16, 16, '#fff2cf', 0)}${L('M555 152v186M492 236h126', '#d9cfb8', 7)}${F('M492 338l20 -30 22 14 24 -40 24 40 20 -16 16 32z', '#141a2c')}
+    ${dvere(60, 214, 126, 342, '#6b4125')}${T(123, 300, 'VÝCHOD', 15, '#e9c96a')}${T(123, 320, 'přes suvenýry', 12, '#e9c96a')}
+    ${P('M212 420H400V556H212z', '#3f5d86')}${P('M202 402H410v22H202z', '#c2925a')}${R(232, 340, 74, 62, '#d8dde4', 4, 5)}${R(244, 350, 50, 18, '#2a3a2c', 2)}${T(269, 364, '20,-', 14, '#7fe39a')}${mix(6, i => R(244 + (i % 3) * 18, 374 + Math.floor(i / 3) * 12, 13, 8, '#5d6b76', 0, 2))}${P('M326 402v-34h64v34z', '#ffcf3a', 3)}${T(358, 391, 'KASA', 16, O)}${T(306, 500, 'DĚTI A VOJÁCI', 15, '#fff')}${T(306, 520, 'POLOVIC', 19, '#ffcf3a')}
+    ${P('M212 146H424V316H212z', '#c9a33a', 5)}${R(226, 160, 184, 142, '#2a1c18', 3)}${GL(320, 220, 100, 80, 'jan', .8)}${P('M250 302l12 -64q18 -22 34 0l8 64z', '#3b4a6b', 3)}${E(278, 224, 13, 14, '#e3a57e', 3)}${L('M300 250L352 228', '#c9d3de', 6)}${P('M344 302q-6 -60 18 -74 24 12 20 74z', '#f4efe2', 3)}${E(362, 214, 13, 15, '#e3a57e', 3)}${F('M352 246q10 -6 14 4t-8 20z', '#d8362f')}${T(318, 334, 'tak nějak to bylo', 13, '#e9c96a')}
+    ${P('M446 420H640V556H446z', '#5a3a26')}${R(436, 372, 214, 54, '#bfe0f2aa', 4, 3)}${P('M470 418q20 -24 44 -10 14 -14 26 -2l22 -2 -14 12z', '#8a7a5a', 3)}${E(484, 408, 3, 3, O, 0)}${L('M560 414q30 -6 44 -22', '#8a7a5a', 5)}${T(543, 468, 'CHAMELEÓN', 17, '#ffe9a8')}${T(543, 490, 'z Dolnic', 14, '#ffe9a8')}${T(543, 514, '26 000 000 let', 14, '#fff')}${F('M444 378h40l-20 44h-20z', '#fff', 'opacity=".3"')}
+    ${P('M900 556V130H916V556zM1226 556V130H1242V556z', '#4e2c19')}${P('M884 118H1258V150H884z', '#6b3a20')}${P('M892 150Q920 260 900 400L948 400Q960 240 940 150zM1250 150Q1222 260 1242 400L1194 400Q1182 240 1202 150z', '#7a2434')}${P('M910 440H1232V540H910z', '#6b3a20')}${P('M914 430Q1070 390 1230 430V486H914z', '#e6ddc8')}${P('M1130 392q50 -18 92 6v34h-92z', '#f6f1e4')}${F('M1000 424q26 -14 52 2t-14 30 -44 -6z', '#8f2430', 'opacity=".85"')}${mix(7, i => P(`M${914 + i * 46} 150h46q-23 34 -46 0z`, '#94304a', 3))}
+    ${P('M660 556V230H790V556z', '#4e2c19')}${R(674, 246, 102, 310, '#6b4125', 3)}${F('M690 330q14 -20 26 -2 22 -8 20 16 14 24 -8 26l-4 44q-6 10 -8 -6l-2 -36q-22 4 -20 -18 -14 -10 -4 -24z', '#8f2430', 'opacity=".9"')}${E(762, 408, 6, 6, '#c9a33a', 3)}${R(684, 256, 82, 28, '#fff6e0', 2)}${T(725, 275, 'pravá krev', 14, '#b3222a')}
+    ${R(1330, 190, 200, 76, '#fff6e0', 4)}${T(1430, 222, 'VALDŠTEJNŮV KŮŇ', 18, O)}${T(1430, 248, 'prosíme nekrmit', 15, '#b3222a')}${R(0, 96, 1600, 70, 'url(#l-tmah)', 0)}`,
+
+  chr: () => `${DENLG}${R(0, 0, 2120, 720, 'url(#c-neb)', 0)}${mix(4, i => `<g opacity=".75" transform="translate(${260 + i * 540} ${90 + (i * 43) % 70})">${F('M-60 0q0 -22 26 -22 8 -24 36 -18 26 -10 34 14 26 0 24 26z', '#fff')}</g>`)}
+    ${F('M0 470Q300 380 620 440T1300 420 2120 440V600H0z', '#7f9c68')}${F('M1440 520q200 -40 680 -20v60h-680z', '#5fa0c4')}${L('M1500 530q30 -8 60 0M1700 524q30 -8 60 0M1960 534q30 -8 60 0', '#dff3fb', 4)}
+    ${P('M-10 300H300V560H-10z', '#a59a86')}${mix(5, r => mix(6, i => R(i * 58 - (r % 2 ? 26 : 0), 306 + r * 50, 52, 44, ['#b0a590', '#998e7a', '#a89d88'][(i + r * 2) % 3], 0, 4)))}${mix(5, i => P(`M${-6 + i * 64} 300v-26h36v26z`, '#a59a86', 3))}
+    ${F('M300 560V210H620V560z', '#b3a892')}<g clip-path="url(#c-br)">${mix(6, r => mix(7, i => R(306 + i * 54 - (r % 2 ? 20 : 0), 218 + r * 56, 48, 50, ['#bcb19c', '#a69b86', '#b3a892'][(i * 2 + r) % 3], 0, 4)))}</g>${P('M300 560V210H620V560z', 'none')}${mix(5, i => P(`M${298 + i * 68} 210v-32h40v32z`, '#b3a892', 3))}${P('M372 560V400Q376 304 460 300 544 304 548 400V560z', '#6b5f50')}${P('M390 560V404Q394 322 460 318 526 322 530 404V560z', '#26231f')}${mix(6, i => L(`M${402 + i * 24} 330v92`, '#4a4b52', 6))}${L('M392 372h136M392 410h136', '#4a4b52', 6)}${mix(6, i => P(`M${396 + i * 24} 420l6 16 6 -16z`, '#4a4b52', 2))}${R(400, 236, 120, 40, '#fff6e0', 3)}${T(460, 263, 'CHEBSKÝ HRAD', 15.5, O)}
+    ${P('M620 420H760V560H620z', '#a59a86')}${mix(3, r => mix(3, i => R(626 + i * 46, 426 + r * 46, 40, 40, ['#b0a590', '#998e7a'][(i + r) % 2], 0, 4)))}
+    ${P('M760 560V-20H1010V560z', '#2f3037')}<g clip-path="url(#c-ve)">${mix(17, r => mix(6, i => R(764 + i * 44 - (r % 2 ? 18 : 0), -18 + r * 34, 40, 30, ['#3d3e47', '#2a2b32', '#474852', '#34353d'][(i * 5 + r * 3) % 4], 0, 4)))}</g>${L('M760 560V-20M1010 560V-20', O, 5)}${R(866, 60, 38, 74, '#0e1016', 4, 16)}${R(866, 226, 38, 70, '#0e1016', 4, 16)}${P('M838 560V452Q842 416 885 414 928 416 932 452V560z', '#14161c')}${R(780, 356, 210, 34, '#fff6e0', 3)}${T(885, 379, 'ČERNÁ VĚŽ, pozor na hlavu', 15, O)}
+    ${P('M1110 560V250H1420V560z', '#c4b698')}${P('M1096 254L1265 130 1434 254z', '#8f3a2a')}${P('M1356 200v-66h28v88z', '#c4b698', 3)}${mix(3, i => L(`M1112 ${330 + i * 76}h306`, '#a89a7c', 4))}${P('M1140 560V470Q1142 436 1172 434 1202 436 1204 470V560z', '#4e2c19')}${T(1172, 424, 'KAPLE', 15, O)}${R(1144, 290, 30, 70, '#3a4a5c', 4, 14)}${R(1366, 290, 30, 70, '#3a4a5c', 4, 14)}
+    ${mix(3, i => `<g transform="translate(${1052 + i * 28} ${566 + (i % 2) * 14}) rotate(${-7 + i * 6})">${P('M-13 0V-42Q0 -58 13 -42V0z', '#9a9486', 3)}${i ? L('M0 -44v22M-7 -36h14', '#5d584c', 3) : ''}</g>`)}
+    ${P('M1480 560V300h46v-24h60v34h44v-20h70v-40h50v70h40v240z', '#c9a98a')}${mix(4, i => P(`M${1504 + i * 72} 480V410Q${1506 + i * 72} 384 ${1526 + i * 72} 382 ${1546 + i * 72} 384 ${1548 + i * 72} 410V480z`, '#8fc0dc', 3) + L(`M${1526 + i * 72} 384v96`, '#c9a98a', 5))}${L('M1482 346h300M1482 512h300', '#a88a6c', 5)}
+    ${P('M1836 560V380H2090V560z', '#efe2c4')}${P('M1818 384L1963 268 2108 384z', '#8f3a2a')}${L('M1840 384V560M1902 384V560M2024 384V560M2086 384V560M1838 470h250M1842 466l58 -78M2028 388l56 78', '#5a3a26', 8)}${R(1926, 402, 74, 50, '#ffe0a0', 4)}${L('M1963 402v50', O, 4)}${P('M1930 560V484h66v76z', '#4e2c19')}${R(1934, 318, 58, 28, '#26231f', 3)}${T(1963, 338, 'KAT', 18, '#ff8a6a')}
+    ${F('M0 556H2120V640H0z', '#b5a27c')}${L('M0 556H2120', O, 5)}${F('M0 640H2120V720H0z', '#8fa063')}${mix(42, i => L(`M${i * 52 + 10} ${664 + (i * 17) % 40}l6 -14 6 14`, '#6f8248', 3))}${mix(22, i => E(i * 100 + 30, 584 + (i * 23) % 44, 26, 7, '#a3906a', 0))}${L('M0 640H2120', '#7a8a52', 6)}`
+});
+
+/* Předměty */
+Object.assign(IT, {
+  partyzana: L('M8 44L34 14', O, 6) + L('M8 44L34 14', '#8a6a48', 3) + P('M44 3L38 20 30 22 27 13z', '#c9d8e8', 2.5) + P('M26 12q-10 -4 -14 6 8 -2 12 2zM35 21q6 10 -4 14 2 -8 -3 -11z', '#c9d8e8', 2.5) + F('M42 6l-4 10 -3 0z', '#b3222a'),
+  krabicka: R(7, 16, 34, 24, '#8a9aa6', 2.5, 3) + P('M5 10h38v9h-38z', '#a9b8c4', 2.5) + T(24, 34, 'KEKSE', 8.5, '#7a2f4a') + F('M10 22q6 2 4 8l-4 2z', '#a8632f'),
+  marky: R(3, 12, 42, 25, '#6f8fc4', 2.5, 2) + R(7, 16, 34, 17, '#a9c0e6', 0) + E(16, 24, 6, 7, '#4a6aa0', 1.5) + T(31, 29, '100', 11, O),
+  sala: P('M6 8h12v28h-12zM26 8h12v34h-12z', '#2f5fa0', 2.5) + P('M6 8q16 -8 32 0l0 8q-16 -7 -32 0z', '#f4f4f0', 2.5) + L('M7 22h10M7 30h10M27 22h10M27 30h10M27 37h10', '#fff', 3) + L('M7 40v4M12 40v4M17 40v4', '#2f5fa0', 2),
+  lahvac: P('M16 45V24q0 -7 5 -9V4h7v11q5 2 5 9v21z', '#6b3a18', 2.5) + R(16, 25, 17, 13, '#f4efe2', 2) + T(24.5, 34, 'CHEB', 6.5, '#b3222a') + R(20, 2, 9, 5, '#c9a33a', 2, 1),
+  lahvacz: GL(24, 24, 24, 24, 'jan', 1) + P('M16 45V24q0 -7 5 -9V4h7v11q5 2 5 9v21z', '#e8a93a', 2.5) + R(16, 25, 17, 13, '#fff6e0', 2) + T(24.5, 34, 'CHEB', 6.5, '#b3222a') + R(20, 2, 9, 5, '#ffcf3a', 2, 1) + T(9, 14, '★', 10, '#ffcf3a') + T(40, 20, '★', 8, '#ffcf3a'),
+  denar: E(24, 25, 17, 16, '#c9d3de', 2.5) + E(24, 25, 12, 11, 'none', 0, 'stroke="#7f8c9a" stroke-width="1.500"') + P('M24 16l3 6 8 -2 -5 7 4 5 -8 -1 -2 5 -2 -5 -8 1 4 -5 -5 -7 8 2z', '#8f9aa8', 1.5),
+  kapka: P('M18 16h12v-8h-12zM14 16h20l5 24q0 5 -5 5h-20q-5 0 -5 -5z', '#7fe39a', 2.5) + R(16, 4, 16, 6, '#8a6238', 2, 1) + T(24, 36, '✚', 15, '#fff'),
+  diplom: P('M6 8h36v30h-36z', '#fff6e0', 2.5) + T(24, 19, 'ČESTNEJ', 7.5, '#b3222a') + T(24, 28, 'CHEBÁK', 9, O) + L('M12 33h14', '#8c7a4a', 2) + E(35, 35, 6, 6, '#d8362f', 2) + P('M31 40l-2 7 6 -3 5 3 -1 -7z', '#d8362f', 1.5)
+});
+
+/* ── Hudba a zvuky Chebu ─────────────────────────── */
+Object.assign(MUS, {
+  cheb: { bpm: 176, sw: 0, bar: 24, tr3: 2.5, up3: 1, ba: sq('c3 . . g2 . . c3 . . g2 . . f2 . . c3 . . g2 . . c3 . .'), le: sq('e4 . g4 c5 . . h4 . a4 g4 . . a4 . c5 g4 . e4 f4 . d4 c4 . .'), lw: 'square' },
+  duch: { bpm: 66, sw: 0, ba: sq('d2 . . . . . a2 . a#2 . . . . . a2 . g2 . . . . . d2 . c#3 . . . a2 . . .'), le: sq('. . a4 . f4 . . . . . a#4 . g4 . . . . . d5 . a#4 . g4 . . . a4 . c#5 . . .'), ch: { 0: 'd3 f3 a3', 8: 'a#2 d3 g3', 16: 'g3 a#3 d4', 24: 'a2 c#3 g3' }, lw: 'sine', cw: 'sine' }
+});
+Object.assign(SFX, {
+  bus: t => { for (let i = 0; i < 14; i++) tone(58 + i * 1.6, t + i * .11, .16, { w: 'sawtooth', v: .2, lp: 300 }); noise(t + 1.6, .5, { f: 2600, v: .16 }); [330, 415].forEach(q => tone(q, t + .3, .4, { w: 'square', v: .05, lp: 1400 })); },
+  zap: t => { noise(t, .1, { f: 3400, to: 1700, v: .16 }); noise(t + .12, .13, { f: 2300, to: 3800, v: .14 }); [784, 988].forEach((q, i) => tone(q, t + .2 + i * .09, .3, { w: 'sine', v: .11 })); },
+  cak: t => { for (let i = 0; i < 6; i++) tone(500 + Math.random() * 900, t + i * .07, .09, { w: 'sine', v: .13, to: 260 }); noise(t, .35, { f: 1200, v: .16 }); },
+  harm: t => [[523, 0], [659, .32], [784, .64], [659, .96], [587, 1.28], [523, 1.6]].forEach(([q, k]) => { tone(q, t + k, .36, { w: 'square', v: .04, lp: 1900, a: .05 }); tone(q * 1.26, t + k, .36, { w: 'square', v: .025, lp: 1900, a: .05 }); })
+});
+
+/* ── Zápisník: povídačky ─────────────────────────────
+   [název, kdo ji ví, druh (f fakt, p pověst, k kec), poznámka, zdroj] */
+const ZD = 'http://encyklopedie.cheb.cz/cz/', ZW = 'https://cs.wikipedia.org/wiki/';
+const POV = {
+  spal: ['Špalíček visí na železe', 'paní Ohřálková na náměstí', 'f', 'Jedenáct domů stojí na místě krámků ze 13. století. Kolem roku 1960 je málem zbourali a řešilo se i zalití zdí betonem. Zachránili je, ale dnes je to fasáda pověšená na ocelové kostře.', ZD + 'encyklopedie/spalicek'],
+  smet: ['Vyprodáno: čtyři lidi', 'paní Ohřálková na náměstí', 'f', 'Bedřich Smetana měl v Chebu roku 1847 klavírní koncert. Přišli čtyři posluchači.', 'https://www.demokratickystred.cz/cheb-jimava-kulisa-velikosti/'],
+  nez: ['Samostatný Chebsko', 'paní Ohřálková na náměstí', 'f', 'Chebsko vyhlásilo samostatnost 27. října 1918, den před vznikem Československa. V prosinci přišli legionáři a bylo po ní.', ZW + 'Cheb'],
+  herk: ['Divej muž v kašně', 'kašna před Špalíčkem', 'f', 'Říká se mu Herkules i divý muž. Opírá se o štít s městským znakem a kdysi na jeho místě stála dřevěná socha.', ZD + 'encyklopedie/kasna-se-sochou-herkula'],
+  wast: ['Rytíř jménem Wastl', 'Helmut u uličky', 'f', 'Roland z horní kašny hlídal trhová práva. Místní mu neřekli jinak než Wastl. Venku stojí kopie, originál má muzeum.', ZW + 'Cheb'],
+  plus: ['Plus a minus', 'cedule Slavní Chebáci', 'f', 'Johannes Widmann z Chebu použil v roce 1489 ve své počtářské knize jako první v tisku znaménka + a −.', ZD + 'casova-osa'],
+  pivo: ['Poslední starovar', 'Venca na náměstí', 'f', 'Akciový pivovar vařil od roku 1873 a jeho chloubou byla třináctka Chebský starovar. Koncem roku 1994 musel přestat, za rok ho rozebrali.', ZD + 'encyklopedie/prvni-akciovy-pivovar'],
+  uni: ['Čtvrtý v lize', 'Venca na náměstí', 'f', 'FC Union Cheb skončil v sezoně 1993/94 čtvrtý v nejvyšší soutěži. V roce 1996 zkrachoval.', ZW + 'FC_Union_Cheb'],
+  tal: ['Talíře pod letištěm', 'Venca na náměstí', 'k', 'Tajná podzemní továrna na létající talíře je mýtus. Rozjel ho hlavně Ludvík Souček románem Případ Jantarové komnaty.', 'https://chebsky.denik.cz/zpravy-region/cheb-za-valky-pribeh-tovarny-bombardovani-a-tragedie-francouzskych-zajatcu-20250/'],
+  most: ['Jednou ukradnou i most', 'Venca na náměstí', 'f', 'Venca to v roce 1997 jen plácnul. V roce 2008 ale zloději na Chebsku opravdu rozebrali a odvezli čtyřtunový železniční most.', 'https://medium.seznam.cz/clanek/tereza-braun-nepochopitelne-bizarni-kradez-zlodeji-na-chebsku-pred-lety-ukradli-ctyrtunovy-zeleznicni-most-151959'],
+  drag: ['Kasárna plný trpaslíků', 'pan Tran u stánku', 'f', 'V bývalých kasárnách Dragoun vznikla kolem roku 1994 tržnice, tehdy asi největší vietnamská v zemi.', 'https://migraceonline.cz/cz/e-knihovna/mesto-a-trziste'],
+  vald: ['Smrt v noční košili', 'Valdštejn v muzeu', 'f', 'Albrechta z Valdštejna probodl 25. února 1634 rytmistr Deveroux partyzánou, protože kord už měl zlomený. Mrtvého ho stáhli ze schodů za nohy.', 'https://www.denik.cz/historie/albrecht-z-valdstejna-smrt/'],
+  hes: ['Špatný heslo', 'Valdštejn v muzeu', 'f', 'Hrabě Trčka se probil z vražedné hostiny až k bráně hradu. Stráži řekl staré heslo „Svatý Jakub“. Platilo ale „Dům rakouský“.', 'https://www.denik.cz/historie/albrecht-z-valdstejna-smrt/'],
+  kun: ['Nejstarší vycpanina v Čechách', 'Valdštejn v muzeu', 'f', 'V chebském muzeu stojí Valdštejnův kůň, zastřelený roku 1632 u Lützenu. Prý je to nejstarší vycpané zvíře v Čechách.', 'https://muzeumcheb.cz/expozice/'],
+  koc: ['Kočár o půlnoci', 'Valdštejn v muzeu', 'p', 'Vévoda prý v noci přijíždí na hrad černým kočárem. Krčmář, co tomu nevěřil, uviděl uvnitř sám sebe a do rána dodýchal.', 'https://turistickamapa.cz/hrad-cheb/povesti/'],
+  cham: ['Chameleón z Dolnic', 'vitrína v muzeu', 'f', 'U Dolnic se našla zkamenělina jednoho z nejstarších známých chameleonů na světě. Je stará asi 26 milionů let.', ZW + 'Cheb'],
+  vez: ['Věž ze sopky', 'Černá věž na hradě', 'f', 'Černá věž je z tmavého tufu ze sopky Komorní hůrka. V přízemí má zdi tlusté přes tři metry.', ZD + 'encyklopedie/chebsky-hrad-2194'],
+  zas: ['Město v zástavě', 'kat Huss na hradě', 'f', 'Ludvík Bavor dal v roce 1322 Cheb do zástavy českému králi. Nikdo ho nikdy nevyplatil, a tak už zůstal.', ZD + 'encyklopedie/chebsky-hrad-2194'],
+  ciz: ['Vzpoura cizoložníků', 'kat Huss na hradě', 'f', 'V roce 1589 trestalo město nevěru: několik lidí oběsili, městský sluha dostal pruty a asi třicet dalších radši uteklo. Akt se zachoval jako „vzpoura“.', 'https://www.novinky.cz/clanek/cestovani-tipy-na-vylety-v-chebu-tvrde-ztrestali-cizolozniky-akt-byl-nazvan-vzpourou-40391405'],
+  kli: ['Purkmistr Klinkervogl', 'kat Huss na hradě', 'f', 'Stavěl si domy z obecního dřeva a cihel, řemeslníky platil z městských daní a chybějící tašky nechal sundat z pastoušky. V říjnu 1592 ho zatkli.', 'https://tic.cheb.cz/kronika/dalsi-pokracovani-predchoziho-a-co-je-jeste-pozoruhodneho-stalo-az-do-roku-1600/'],
+  hus: ['Kat, co léčil', 'kat Huss na hradě', 'f', 'Karel Huss (1761–1838) poprvé popravoval v necelých patnácti. V Chebu pak hlavně léčil, sbíral mince a psal kroniku. Sbírku odvezl na čtyřech vozech na Kynžvart.', ZD + 'biograficky-slovnik/karl-huss-16761'],
+  wan: ['Uvařený štěstí', 'alchymista Wann na hradě', 'p', 'Zikmund Wann byl skutečný boháč z 15. století. Že na hradě uvařil štěstí měšťanu Jurovi, to už je pověst.', 'https://turistickamapa.cz/hrad-cheb/povesti/']
+};
+const PK = Object.keys(POV), povN = () => PK.filter(k => S.pov && S.pov[k]).length, CHMIST = { cna: 1, cmu: 1, chr: 1 };
+const proc = () => Math.round(povN() / PK.length * 100);
+let povT;
+function povi(k) {
+  S.pov = S.pov || {}; if (S.pov[k]) return; S.pov[k] = 1; sfx('zap'); chHud(); const t = $('#toast'); t.hidden = true; void t.offsetWidth; t.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true">${P('M10 6h26v36h-26z', '#fff6e0', 2.5)}${L('M16 15h14M16 22h14M16 29h9', '#8c7a4a', 2.5)}${L('M6 12h7M6 20h7M6 28h7M6 36h7', O, 2.5)}</svg><span>${POV[k][0]}<br><small>povídačka ${povN()} z ${PK.length}</small></span>`;
+  t.hidden = false; clearTimeout(toT); clearTimeout(povT); povT = setTimeout(() => t.hidden = true, 2600); save();
+}
+function chHud() { const b = $('#b-zap'); if (!b) return; b.hidden = !(S.f && S.f.chb); b.querySelector('b').textContent = proc(); $('#hud').classList.toggle('ch', !b.hidden); }
+function zapisnik() {
+  const n = povN(), dr = { f: 'fakt', p: 'pověst', k: 'kec' }, skupiny = [['Na náměstí', /náměstí|Špalíčkem|uličky|Chebáci|stánku/], ['V muzeu', /muzeu/], ['Na hradě', /hradě/]];
+  const o = ovl(`<div class="zap"><h2>Zažít Chebství</h2><div class="pb"><i style="width:${proc()}%"></i><b>${proc()} % Chebství</b></div>${skupiny.map(([t, re]) => `<h3>${t}</h3>${PK.filter(k => re.test(POV[k][1])).map(k => { const p = POV[k]; return S.pov && S.pov[k] ? `<article><h4>${p[0]} <em class="${p[2]}">${dr[p[2]]}</em></h4><p>${p[3]} <a href="${p[4]}" target="_blank" rel="noopener">zdroj</a></p></article>` : `<article class="no"><h4>???</h4><p>Ví to ${p[1]}.</p></article>`; }).join('')}`).join('')}<button class="btn">Zaklapnout</button></div>`);
+  o.scrollTop = 0; o.onclick = e => { if (e.target.closest('.btn') || e.target === o) { o.onclick = null; o.hidden = true; } };
+  return n;
+}
+
+/* ── Předměty, kombinace ─────────────────────────── */
+Object.assign(ITN, {
+  denar: ['Stříbrnej denár', 'Chebskej, ze středověku. Vylovenej z kašny.'], kapka: ['Kapky na dnu', 'Od kata. Z čeho jsou, radši nechci vědět.'], partyzana: ['Partyzána', 'Dlouhá, ostrá, s hákem. A vražedná zbraň z roku 1634.'],
+  krabicka: ['Plechovka od sušenek', 'Čekala na trámu jednapadesát let.'], marky: ['Sto marek', 'Tvrdá měna. Na rozdíl ode mě.'], sala: ['Šála Unionu', 'Fotbalovej klub už není, šála jo. I s účtenkou.'],
+  lahvac: ['Poslední Chebskej starovar', 'Jediná flaška na světě. Neotvírat. NEOTVÍRAT.'], lahvacz: ['Zlatej starovar', 'Čistý štěstí. Kdo se napije, rozdá všechno, co má.'], diplom: ['Diplom Čestnýho Chebáka', 'S nárokem na řízek. Dělá divy s nervama.']
+});
+Object.assign(KOMBO, {
+  'lahvac+projimadlo': () => me('Fofrlax do posledního starovaru? Za to by mě v Chebu oběsili. A měli by pravdu.'), 'lahvac+rum': () => me('Tohle se nemíchá. Tohle se uctívá.'), 'lahvacz+projimadlo': () => me('Štěstí s okamžitým účinkem? Ne. To už by bylo moc štěstí najednou.'),
+  'marky+petset': () => me('Dvě měny. Ještě založit fond a zdrhnout na Bahamy.'), 'diplom+odznak': () => me('Čestnej Chebák a nečestnej policajt. Kompletní osobnost.'), 'partyzana+trpaslik': () => me('Napíchnout trpaslíka na partyzánu? To už by byl špíz, ne vyšetřování.'),
+  'partyzana+krabicka': () => me('Tu plechovku otvírat nebudu. Není moje. Jo, já vím. Taky se divím.'), 'denar+petka': () => me('Osm set let mezi nima a obě mají hodnotu piva.')
+});
+
+/* ── Zastávka zájezdu na Žižkově ─────────────────── */
+SCN.uli.ent.cna = [2060, 640, -1];
+{
+  const ac = SCN.uli.ac; SCN.uli.ac = () => [...ac(), { id: 'zst', pr: 'zst', x: 2118, y: 624 }];
+  SCN.uli.hs.push({ id: 'zst', n: 'Zájezd do Chebu', r: [2066, 290, 106, 336], at: [2050, 640, 1], vb: 'Nastoupit', look: () => me(f('chb') ? 'Autobus do Chebu. Jezdí, i když nejede.' : '„Zájezd ZAŽÍT CHEBSTVÍ. Řízek v ceně.“ Zadarmo je v tomhle státě jenom průser. A teď i Cheb.'),
+    act: async () => {
+      if (!f('chb')) await rec(['skv', 'Zájezd do Chebu zadarmo. To je buď podvod, nebo předváděčka hrnců. Nejspíš oboje.'], ['skv', 'A co vyšetřování?'], ['skv', '…Říkali řízek.']);
+      sfx('bus'); mkActor('bus', { pr: 'bus', x: 300, y: 714 }); focus = null; await walk(1850, 714, { who: 'bus', v: 1300 }); sfx('dvere');
+      if (!f('chb')) { await say('ohr', 'Nastupovat! Poslední volný místo je vedle hajzlu!', { at: [1990, 490] }); await me('Konečně něco na úrovni.'); }
+      await go('cna');
+    } });
+}
+
+/* ── Cheb ────────────────────────────────────────── */
+Object.assign(SCN, {
+  /* ── Náměstí ── */
+  cna: {
+    n: 'Cheb, náměstí', W: 2660, mus: 'cheb', fl: [60, 2610, 604, 692], ent: { def: [360, 650, 1], uli: [360, 650, 1], cmu: [810, 612, 1], chr: [2540, 630, -1] },
+    ac: () => [{ id: 'bus', pr: 'bus', x: 175, y: 634, s: .92 }, { id: 'ohr', ch: 'ohr', x: 460, y: 624 }, { id: 'kh', pr: 'kas', x: 1228, y: 648, s: .84, st: { k: 'her' } }, { id: 'hel', ch: 'hel', x: 1452, y: 612, dir: -1 }, { id: 'ven', ch: 'ven', x: 1590, y: 626, st: { k: !!f('cve') } }, { id: 'kw', pr: 'kas', x: 2006, y: 646, s: .84, st: { k: 'wst' } }, { id: 'tra', ch: 'tra', x: 2290, y: 607, s: .87, z: 610 }, { id: 'sta', pr: 'sta', x: 2290, y: 622 }],
+    on: async from => {
+      if (f('chb') || from !== 'uli') return;
+      await rec(['skv', 'Vyjížděli jsme v noci a je poledne. Buď je to daleko, nebo řidič bloudil.'], ['ohr', 'Vítejte v Chebu! Ohřálková, průvodkyně. Celou cestu nikdo nezvracel, to je rekord!'], ['skv', 'Já jo. Ale diskrétně.'], ['ohr', 'Řízek bude, až zažijete Chebství.'], ['skv', 'To je nakažlivý?'], ['ohr', 'Doufám! Tady máte zápisník. Každej vám tu něco nakecá a vy si to zapíšete.'], ['skv', 'Takže výslech. To umím.'], ['ohr', 'Za plnej zápisník je diplom. A pozor: půlka těch povídaček je pravda. A ta druhá taky.']);
+      S.f.chb = 1; chHud(); sfx('zap'); await me(`${PK.length} povídaček za jeden řízek. Vyšetřoval jsem i za míň.`);
+    },
+    hs: [
+      { id: 'bs', n: 'Autobus zpátky na Žižkov', r: [6, 398, 330, 240], at: [350, 660, -1], exit: 'uli' },
+      { id: 'kos', n: 'Kostel svatýho Mikuláše', r: [412, 112, 230, 100], at: [600, 620, 1], vb: 'Pomodlit se', look: () => me('Dvě věže bez špiček. O ty přišly za války a nový jim od tý doby jenom slibujou.'), act: () => me('Pane Bože, ať mi neteče do bot. Amen.') },
+      { id: 'oh', n: 'Paní Ohřálková', r: [400, 300, 122, 326], at: [606, 650, -1], talk: 1, vb: 'Promluvit', look: () => me('Průvodkyně Ohřálková. Deštník nosí, i když neprší. Asi je to rozvodna energie.'),
+        act: () => talk('ohr', () => [
+          ['chb', 'Co je to kurva to Chebství?', () => rec(['ohr', 'To je, když stojíte na nejkrásnějším náměstí v republice a víte, že půlku chtěli zbourat a druhou prodat.'], ['ohr', 'A stejně byste za něj dal někomu přes hubu.'], ['skv', 'Takže jako Žižkov. Jenom s hradem.'])],
+          ['spa', 'Co je to tam za barabizny?', async () => { await rec(['ohr', 'Barabizny?! To je Špalíček! Jedenáct domečků, vod třináctýho století se o sebe opíraj jak vožralí z hospody!'], ['ohr', 'Kolem šedesátýho roku je chtěli zbourat. Pak že je teda zalejou betonem, že budou jako socha.'], ['skv', 'Kterej kokot to vymyslel?'], ['ohr', 'Odborník.'], ['ohr', 'Nakonec přežily. Jenže uvnitř je železo a fasáda na něm jenom visí.'], ['skv', 'To znám. Zvenku historie, uvnitř ani hovno. Máme takovýho ministra.']); povi('spal'); }],
+          ['kul', 'Je tady nějaká kultura?', async () => { await rec(['ohr', 'Obrovská! V osmnáct set čtyřicet sedm tu hrál sám Smetana!'], ['skv', 'A vyprodáno?'], ['ohr', 'Přišli čtyři lidi.'], ['skv', 'To je víc než na mojí svatbě.']); povi('smet'); }],
+          ['nez', 'Čím se liší Chebák od normálního člověka?', async () => { await rec(['ohr', 'Dvacátýho sedmýho října osmnáct vyhlásilo Chebsko samostatnost. Den před Československem!'], ['skv', 'A co se stalo dvacátýho osmýho?'], ['ohr', 'Konkurence.'], ['ohr', 'V prosinci přišli legionáři a bylo po srandě.']); povi('nez'); }],
+          ['hra', 'Jak se dostanu na hrad?', () => rec(['ohr', 'Po náměstí doprava. Akorát v bráně stojí strážnej z třicetiletý války a chce heslo.'], ['skv', 'Duch?'], ['ohr', 'No brigádník to není. Ten by chtěl prachy.'], ['ohr', 'Zkuste Valdštejna v muzeu. Toho to heslo mrzí ze všech nejvíc.']), () => !f('csk')],
+          ['dip', 'Zápisník je plnej. Kde mám ten řízek?', diplom, () => povN() === PK.length && !f('cdi')],
+          ['riz', 'Tak co ten řízek?', () => rec(['ohr', 'Řízek byl v autobuse. Seděl jste na něm.'], ['skv', '…To vysvětluje ty kalhoty.']), () => !!f('cdi')]
+        ]),
+        use: { diplom: () => say('ohr', 'Zarámovat a pověsit! Ne na hajzl!'), lahvac: () => rec(['ohr', 'Ježišmarjá! Starovar! Schovejte to, nebo tu bude srocení!']), marky: () => say('ohr', 'Dýška beru, ale až po diplomu. Nejsme v Praze.') } },
+      { id: 'ta', n: 'Tabule Slavní Chebáci', r: [538, 376, 126, 100], at: [640, 640, -1], vb: 'Přečíst', look: () => me('„Slavní Chebáci.“ Počtář, barokní stavitel a chlap, co vyřezal Hurvínka.'), act: async () => { await me('Johannes Widmann. Čtrnáct set osmdesát devět. První na světě dal do knížky plus a minus.'); await me('Plus neznám. Ale to minus mám vod tý doby na kontě.'); povi('plus'); } },
+      { id: 'mz', n: 'Cedule muzea', r: [694, 326, 232, 54], at: [900, 625, -1], vb: 'Přečíst', look: () => me('„Tady umřel Valdštejn, dvacet korun.“ U nás se umírá zadarmo a nikdo na to nestojí frontu.'), act: () => me('Kdyby se takhle platilo za každou vraždu, tak je Žižkov Monako.') },
+      { id: 'dm', n: 'Muzeum', r: [738, 384, 144, 178], at: [810, 608, 1], exit: 'cmu' },
+      { id: 'hk', n: 'Kašna s divým mužem', r: [1134, 384, 192, 264], at: [1346, 668, -1], vb: 'Prohlídnout', look: () => me('Chlap s kyjem. Někdo říká Herkules, někdo divej muž. Záleží, kolik kdo vypil.'), act: async () => { await me('Zlatej kyj, v ruce znak města a ksicht, jako když mu došlo pivo.'); await me('Kdysi tu stál dřevěnej. Pak ho radši udělali z kamene. Dřevo se dá totiž ukrást a spálit.'); povi('herk'); } },
+      { id: 'sp', n: 'Špalíček', r: [1130, 130, 212, 250], at: [1330, 640, -1], vb: 'Zaklepat', look: () => me('Špalíček. Domečky namačkaný na sebe jak my v kanclu, akorát hezčí.'), act: () => me('Zní to dutě. Buď je to fasáda, nebo jsem si zaklepal na čelo.') },
+      { id: 'ul', n: 'Kramářská ulička', r: [1338, 160, 72, 400], at: [1372, 620, 1], vb: 'Vlézt dovnitř', look: () => me('Metr šedesát na šířku. Kredenc by se tu zasek a museli by kolem něj postavit muzeum.'),
+        act: () => me(f('ckr') ? 'Už tam nic není. Jenom tma, holubi a trám.' : f('chk') ? 'Vidím to! Nahoře na trámu leží plechovka. Jenže na ni nedosáhnu ani na špičkách. Chtělo by to něco dlouhýho. A s hákem.' : 'Úzký, tmavý a smrdí to kočkama. Skoro jako doma. Nahoře na trámu něco je.'),
+        use: { partyzana: async () => { if (f('ckr')) return me('Dolovat holuby nebudu.'); if (!f('chk')) return me('Něco tam nahoře leží. Ale rejpat do památky jen tak, to dělaj jenom úřady.'); S.f.ckr = 1; take('partyzana'); const g = give('krabicka'); sfx('rozbit'); await g; await me('*CINK!* Mám ji! Plechovka od sušenek. A partyzána zůstala viset na trámu.'); await me('Vražedná zbraň z roku šestnáct set čtyřiatřicet. Ztracená. To je zatím nejstarší důkaz, co jsem kdy posral.'); }, '*': () => me('Na to je to krátký.') } },
+      { id: 'he', n: () => f('hel0') ? 'Helmut' : 'Děda s hůlkou', r: [1408, 310, 100, 304], at: [1330, 672, 1], talk: 1, vb: 'Promluvit', look: () => me(f('che') ? 'Helmut. Kouká do plechovky a je mu čtrnáct.' : 'Děda s hůlkou. Kouká do uličky, jako by mu tam něco zůstalo.'),
+        act: async () => {
+          if (!f('hel0')) { S.f.hel0 = 1; await rec(['hel', 'Grüß Gott. Nemáte náhodou něco dlouhýho?'], ['skv', 'Pane, takhle se mě naposled ptali v protokolu.'], ['hel', 'Myslím tyč.']); }
+          await talk('hel', () => [
+            ['kdo', 'Co tu hledáte?', async () => { S.f.chk = 1; await rec(['hel', 'Svoji plechovku. Narodil jsem se tu. V šestačtyřicátým nás odsunuli. Padesát kilo na hlavu a do vlaku.'], ['hel', 'To nejcennější jsem den předtím schoval sem do uličky. Nahoru na trám. Vylez jsem tam jak veverka.'], ['skv', 'A teď?'], ['hel', 'Teď mám umělou kyčel.']); await me('(Něco dlouhýho, s hákem…)', { th: 1 }); }, () => !f('che')],
+            ['wst', 'Kdo je ten rytíř na druhý kašně?', async () => { await rec(['hel', 'Roland. Ale tady mu nikdo neřek jinak než Wastl.'], ['hel', 'Tenhle je kopie. Pravej je v muzeu, aby mu nebyla zima.'], ['skv', 'Stojí na místě, nic nedělá a má na to zástupce. Ten by to u nás dotáh na generála.']); povi('wast'); }],
+            ['dom', 'Jaký to je, vrátit se?', () => rec(['hel', 'Barák stojí, lípa stojí. Jenom na zvonku je jiný jméno.'], ['hel', 'Pozvali mě na kafe. Bylo strašný. Ale pozvali.'], ['skv', '…'], ['hel', 'Já si nejdu pro barák, pane. Já si jdu pro plechovku.'])],
+            ['har', 'Zahrajete něco?', async () => { sfx('harm'); await rec(['hel', '*fíí-dy-dý*'], ['skv', 'Hezký. U nás hraje na city jenom exekutor.']); }, () => !!f('che')]
+          ]);
+        },
+        use: { krabicka: async () => { take('krabicka'); S.f.che = 1; const g = give('marky', 1); sfx('harm'); await g; await rec(['hel', 'Ach Gott. To je vona.'], ['skv', 'Co v ní je? Zlato?'], ['hel', 'Foukací harmonika. Kulička. A fotka Líny vod řezníků. Byla do mě blázen.'], ['hel', '…Nebo já do ní.'], ['skv', 'Do prdele, vy tu máte prachu. Úplně mi z toho tečou voči.'], ['hel', 'Tady máte sto marek. A sušenku.'], ['skv', 'Z roku šestačtyřicet?'], ['hel', 'Je německá. Vydrží.']); sfx('kruc'); await me('*KŘUP.* …Ty vole. Vydržela.'); }, partyzana: () => rec(['hel', 'Ja! To je vono! Zkuste to s tím v uličce, já na to nemám kyčel.']), '*': () => say('hel', 'To je od vás milý. Ale já čekám na plechovku.') } },
+      { id: 'we', n: 'Wechselstube', r: [1664, 386, 172, 84], at: [1760, 630, 1], vb: 'Zeptat se na kurz', look: () => me('„Wechselstube, Zimmer frei.“ Půlka baráku mění marky a ta druhá postele.'), act: () => me('Kurz je jako já. Oficiálně stabilní, ve skutečnosti v hajzlu.'), use: { marky: () => me('Vyměnit marky za koruny? To je můžu rovnou spláchnout.') } },
+      { id: 've', n: 'Venca', r: [1524, 320, 130, 306], at: [1700, 652, -1], talk: 1, vb: 'Promluvit', look: () => me(f('cve') ? 'Venca se šálou na krku. Vypadá o dvacet let mladší a o jednu flašku chudší.' : 'Montérky, kšiltovka z JZD a v ruce flaška, kterou drží jak miminko. Z téhle mateřský se nevrátí.'),
+        act: async () => {
+          if (!f('ven0')) { S.f.ven0 = 1; await rec(['ven', 'Co čumíš na tu flašku?'], ['skv', 'Ze zvyku.'], ['ven', 'Na tuhle ani nesahej. To je poslední Chebskej starovar na světě.']); }
+          await talk('ven', () => [
+            ['piv', 'Proč poslední?', async () => { await rec(['ven', 'Sto dvacet let se tu vařilo pivo. A koncem čtyřiadevadesátýho přišlo, že dost. Do roka to rozebrali do posledního šroubku.'], ['ven', 'Já tam dělal devatenáct let. Ten den brečel i komín.'], ['skv', 'Upřímnou soustrast. Myslím to vážně, u piva nežertuju.']); povi('pivo'); }],
+            ['uni', 'A co fotbal?', async () => { S.f.cvs = 1; await rec(['ven', 'Union Cheb! V čtyřiadevadesátým čtvrtej v lize! ČTVRTEJ, KURVA!'], ['skv', 'A letos?'], ['ven', 'Letos neexistujem.'], ['ven', 'Loni to zkrachovalo. A na posledním zápase mi nějaká svině ukradla šálu. Za tu bych dal cokoliv.'], ['skv', 'I tu flašku?'], ['ven', '…To je podpásovka, fízle. Ale jo. I tu flašku.']); povi('uni'); }],
+            ['tal', 'Děje se tu někdy něco divnýho?', async () => { await rec(['ven', 'Pod letištěm je tajná fabrika na lítající talíře. Ještě vod války. Švagrův brácha jeden viděl.'], ['skv', 'A byl střízlivej?'], ['ven', 'Jasně. Vožralej by viděl dva.'], ['skv', 'Tuhle logiku mi u soudu ještě nikdo nevyvrátil.']); povi('tal'); }],
+            ['kra', 'Krade se tady hodně?', async () => { await rec(['ven', 'Všechno. Okapy, kanály, dráty. Já ti říkám, jednou tu někdo ukradne i most.'], ['skv', 'Most? Jak bys asi odvez most?'], ['ven', 'V montérkách a s papírem v ruce. S papírem v ruce ti projde všechno.'], ['skv', 'To je pravda. Takhle jsem se dostal k policii.']); povi('most'); }]
+          ]);
+        },
+        use: { sala: async () => { take('sala'); S.f.cve = 1; A.ven.st = { k: true }; drawActor(A.ven); place(A.ven); await rec(['ven', 'To je… to je vona! Kdes ji vzal?!'], ['skv', 'Na trhu. Mám na ni dokonce účtenku.'], ['ven', 'Já nebrečím. To mi jenom tečou voči vod chmele.']); await give('lahvac'); await rec(['ven', 'Na. Poslední. Ale koukej s ní udělat něco velkýho, nebo si tě najdu.'], ['skv', 'Vypít ji v kanclu u fikusu není něco velkýho?'], ['ven', 'NE.']); }, pivo: () => say('ven', 'Pražský pivo? To mi radši nalej do ostřikovačů.'), flasky: () => say('ven', 'Prázdný flašky mám doma svoje. Každou znám jménem.'), rum: () => say('ven', 'Rum? Vod Čech? No… ne. Držím smutek.'), lahvacz: () => say('ven', 'Ona… svítí. Fízle, tys z ní udělal svatou.'), marky: () => say('ven', 'Tahle flaška není na prodej. Ani za marky. Zmiz, než si to rozmyslím.') } },
+      { id: 'uz', n: 'Ulička Zavražděných', r: [1846, 200, 94, 200], at: [1892, 612, 1], vb: 'Přečíst', look: async () => { await me('Ulička Zavražděných. V březnu třináct set padesát tu lidi povraždili svoje židovský sousedy. Desítky lidí.'); await me('Tohle do zápisníku nepatří. Ale zapomenout se to taky nemá.'); }, act: () => me('Ne. Tady si vtipy nechám v kapse.') },
+      { id: 'kw', n: 'Kašna s rytířem', r: [1912, 384, 190, 264], at: [2120, 676, -1], vb: 'Šmátrat ve vodě', look: () => me('Kamennej rytíř s mečem a praporkem. Tváří se, že hlídá náměstí. Kolem něj stojí tři ukradený kola.'),
+        act: async () => { if (f('cde')) return me('Zbytek jsou pfennigy, koruny a něčí zub. Ty nechám kolegům.'); if (!f('cmi')) return me('Na dně se blejská něco stříbrnýho. Ale voda je ledová jak pohled exekutora. Jen tak do toho pracku nestrčím.'); S.f.cde = 1; const g = give('denar'); sfx('cak'); await g; await me('KURVA, TO STUDÍ! …Ale mám ho. Stříbrnej, křivej, starej jak Drbalovy vtipy.'); await me('Promiň, Wastle. Někdo si něco přál a splní se to mně.'); } },
+      { id: 'tn', n: 'Pan Tran', r: [2226, 354, 128, 160], at: [2110, 662, 1], talk: 1, vb: 'Promluvit', look: () => me('Pan Tran. Jedinej člověk na celým náměstí, co má kravatu i šanon.'),
+        act: async () => {
+          if (!f('tra0')) { S.f.tra0 = 1; await rec(['tra', 'Dobrý den. Přejete si trpaslíka, nebo budete jen ukazovat prstem?'], ['skv', 'Vy mluvíte česky líp než já.'], ['tra', 'To není těžké, pane. Strojní fakulta v Brně, červený diplom.']); }
+          await talk('tra', () => [
+            ['drg', 'Jak se inženýr dostane ke stánku?', async () => { await rec(['tra', 'Pozvala mě fabrika. Fabrika zkrachovala. Tak jsem si otevřel vlastní.'], ['tra', 'Na Dragounu máme kasárna plná stánků. Dřív tam pochodovali vojáci, dnes Bavoráci s igelitkami.'], ['skv', 'A výpalný platíte?'], ['tra', 'Dvakrát. Jednou jim a jednou finančnímu úřadu.'], ['tra', 'Ti první aspoň pozdraví.']); povi('drag'); }],
+            ['trp', 'Kdo ty trpaslíky proboha kupuje?', () => rec(['tra', 'Bavoráci na zahradu. A jeden tlustý pán z Prahy. Devět prstů, chtěl výhradně duté.'], ['skv', 'Bůček!'], ['tra', 'Ptal jsem se, na co duté. Prý na spoření.'], ['skv', 'Takže odsud se vzal ten zasranej trpaslík. Případ zavřenej. Teda skoro.'])],
+            ['sal', 'Nemáte šálu Unionu?', () => rec(['tra', 'Poslední. Sto marek.'], ['skv', 'Sto marek za šálu klubu, kterej neexistuje?!'], ['tra', 'Právě proto. Kdyby existoval, dám vám slevu.']), () => !!f('cvs') && !f('csa')]
+          ]);
+        },
+        use: { marky: async () => { if (!f('cvs')) return me('Sto marek mám, ale nevím za co. Nejdřív zjistím, po čem se tu komu stejská.'); take('marky'); S.f.csa = 1; const g = give('sala'); sfx('mince'); await g; await rec(['tra', 'Šála Unionu. A tady máte účtenku.'], ['skv', 'Účtenku? V devadesátým sedmým? Na trhu?!'], ['tra', 'Včetně DPH.'], ['skv', 'Vy jste tady asi jedinej normální člověk.'], ['tra', 'Já vím. Je to únavné.']); }, odznak: () => rec(['tra', 'Kontrola? Šanony jsou vzadu, seřazené podle let.'], ['skv', 'Ježišikriste. On má šanony.']), trpaslik: () => rec(['tra', 'Náš model, jaro devadesát šest. Dutý.'], ['tra', 'Chrastí. Co v něm je, na to se zásadně neptám.']), petset: () => say('tra', 'Na šálu málo, na trpaslíka moc. Zkuste to v markách.'), pouta: () => say('tra', 'Tyhle prodávám taky. Moje se neotvírají samy.') } },
+      { id: 'st', n: 'Stánek', r: [2144, 514, 292, 108], at: [2110, 662, 1], vb: 'Přehrabovat', look: () => me('Trpaslíci, tepláky, šály. Celý devadesátky na jednom pultě. A všechno má cenovku.'), act: () => rec(['tra', 'Nepřehrabovat, prosím. Mám to srovnané podle abecedy.'], ['skv', 'Tepláky podle abecedy?'], ['tra', 'Adidos, Adimas, Adidav.']) },
+      { id: 'eh', n: 'Na hrad', r: [2440, 330, 220, 300], at: [2570, 620, 1], exit: 'chr' }
+    ]
+  },
+
+  /* ── Muzeum ── */
+  cmu: {
+    n: 'Valdštejnova ložnice', W: 1600, mus: 'duch', fl: [90, 1510, 664, 695], ent: { def: [150, 668, 1] },
+    ac: () => [{ id: 'prv', pr: 'prv', z: 650 }, { id: 'kun', pr: 'kun', x: 1430, y: 640, z: 640 }, f('cka') ? { id: 'wal', pr: 'wsp', x: 1070, y: 440, z: 500, wx: 116 } : { id: 'wal', ch: 'wal', x: 950, y: 646, dir: -1 }],
+    hs: [
+      { id: 'ex', n: 'Ven na náměstí', r: [48, 204, 150, 352], at: [130, 668, -1], exit: 'cna' },
+      { id: 'ob', n: 'Obraz', r: [212, 146, 212, 172], at: [330, 672, -1], vb: 'Posoudit', look: () => me('„Tak nějak to bylo.“ Chlap s kopím, chlap v košili a spousta červený. Přesně takhle kreslím protokoly já.'), act: () => me('Podle úhlu dopadu to byl pravák, vysokej, naštvanej. A šlo mu o prachy. Vono jde vždycky vo prachy.') },
+      { id: 'ka', n: 'Pokladna', r: [202, 340, 210, 216], at: [440, 672, -1], vb: 'Zaplatit', look: () => me('„Děti a vojáci polovic.“ A co policajti? Ti asi musej mít příplatek.'), act: () => me('Nikde nikdo. Tak já tu těch dvacet korun nechám. …Teda příště.'), use: { petka: () => me('Pětikorunu mám schovanou na horší věci než kulturu.') } },
+      { id: 'ch', n: 'Vitrína s chameleónem', r: [436, 366, 216, 190], at: [560, 672, -1], vb: 'Přečíst', look: () => me('Zkamenělej chameleón. Splynul s okolím tak dokonale, že ho našli až po dvaceti šesti milionech let.'), act: async () => { await me('„Dolnice u Chebu.“ Šestadvacet milionů let tady měli chameleóny!'); await me('Dneska jsou všichni na radnici. Taky pokaždý jiná barva.'); povi('cham'); } },
+      { id: 'ok', n: 'Okno', r: [480, 140, 150, 210], at: [560, 672, 1], vb: 'Vykouknout', look: () => me('Venku je poledne, ale za tímhle voknem je furt půlnoc. Buď strašidla, nebo levný žárovky.'), act: () => me('Z dálky slyším koně. A smrdí to sírou. Nebo to jsou zase moje ponožky.') },
+      { id: 'dk', n: 'Dveře s krví', r: [656, 226, 138, 330], at: [730, 672, 1], vb: 'Přičichnout', look: () => me('Dveře s flekem. „Pravá krev.“ Kolikrát ji asi vod tý doby malovali?'), act: () => me('Třísložková. Krev, kečup a grant z ministerstva.') },
+      { id: 'wa', n: 'Valdštejn', r: [872, 316, 150, 330], at: [800, 676, 1], talk: 1, vb: 'Promluvit', if: () => !f('cka'), look: () => me('Albrecht z Valdštejna. Vojevůdce, vévoda, v noční košili a s dírou. Vypadá jak já v pondělí.'), act: () => valdak(), use: { kapka: async () => {
+        take('kapka'); S.f.cka = 1; await rec(['skv', 'Na. Na tu nohu. Neptejte se, vod koho to je.'], ['wal', '*glo glo glo*'], ['wal', 'Ono to… nebolí. ONO TO KURVA NEBOLÍ!'], ['skv', 'Vévodo! Dámy a děti!'], ['wal', 'Tři sta šedesát tři let jsem se nevyspal! Víš, jak se teď vyspím?!'], ['wal', 'Na, tohle si vem. Už to nechci nikdy vidět.']); await give('partyzana');
+        await rec(['skv', 'Vražedná zbraň! Poprvý v životě mám v ruce opravdovej důkaz!'], ['skv', '…A je to promlčený.']); $('#fade').classList.add('on'); await sleep(280); if (A.wal) { A.wal.el.remove(); delete A.wal; } refresh(); $('#fade').classList.remove('on'); await sleep(200); await say('wal', 'Chrrr… Švédi… nechte mi toho koně… chrrr…');
+      }, rum: () => rec(['wal', 'Alkohol na dnu? Můj lékař říkal, že z něj ji mám.'], ['skv', 'Tak na co čekáte, už ji stejně máte.']), odznak: () => rec(['wal', 'Císařský zatykač?!'], ['skv', 'Klid. Promlčecí lhůta vám běží.']), petset: () => say('wal', 'Já razil vlastní mince, člověče.'), '*': () => say('wal', 'To mi od bolesti nepomůže. Leda že bys mě tím praštil.') } },
+      { id: 'wp', n: 'Spící Valdštejn', r: [900, 370, 340, 170], at: [840, 676, 1], talk: 1, vb: 'Šťouchnout', if: () => !!f('cka'), look: () => me('Spí. Poprvý po třech stoletích. Slintá jak Franta, akorát urozeně.'), act: async () => { await rec(['skv', 'Vévodo? Ještě pár votázek do protokolu.'], ['wal', 'Hmmm… jenom rychle… chrrr…']); await valdak(); } },
+      { id: 'po', n: 'Postel s nebesy', r: [1030, 116, 228, 250], at: [1160, 676, -1], vb: 'Zkusit matraci', look: () => me('Postel s nebesama. Nebesa byla v ceně, ale až pozdějc.'), act: () => me('V posteli umřít chce každej. Jenom s jinejma lidma.') },
+      { id: 'ku', n: 'Vycpanej kůň', r: [1280, 300, 296, 330], at: [1250, 680, 1], vb: 'Poplácat', look: () => me('Vycpanej kůň. Jedno voko na Aš, druhý na Sokolov.'), act: () => rec(['skv', 'Klid, chlapče. *vypadla mu piliňa*'], ['wal', 'NESAHAT! To je válečnej veterán!']) }
+    ]
+  },
+
+  /* ── Hrad ── */
+  chr: {
+    n: 'Chebskej hrad', W: 2120, mus: 'duch', get fl() { return f('csk') ? [60, 2060, 604, 692] : [60, 500, 604, 692]; }, ent: { def: [120, 646, 1] },
+    ac: () => [f('csk') ? { id: 'str', ch: 'str', x: 330, y: 604 } : { id: 'str', ch: 'str', x: 610, y: 636, dir: -1 }, { id: 'wan', ch: 'wan', x: 1285, y: 500, z: 300 }, { id: 'hus', ch: 'hus', x: 1790, y: 624, dir: -1 }],
+    hs: [
+      { id: 'ex', n: 'Na náměstí', r: [0, 330, 130, 300], at: [80, 646, -1], exit: 'cna' },
+      { id: 'br', n: 'Hradní brána', r: [376, 220, 172, 330], at: [450, 624, 1], vb: 'Prohlídnout', look: () => me('Císařská falc. Postavil ji Barbarossa a je v celejch Čechách jediná. Takže reklamace neuznávaj.'), act: () => me('Mříž je nahoře vod dvanáctýho století. Jestli spadne teď, tak se fakt naseru.') },
+      { id: 'sg', n: 'Strážnej', r: [540, 280, 140, 356], at: [480, 650, 1], talk: 1, vb: 'Promluvit', if: () => !f('csk'), look: () => me('Strážnej z roku šestnáct set čtyřiatřicet. Nikdo mu neřek, že už mu skončila směna.'), act: () => straz(), use: { odznak: () => rec(['str', 'Tohle neznám. Je to pravý?'], ['skv', 'Bohužel.'], ['str', 'Tak heslo.']), rum: () => rec(['str', 'Ve službě nepiju.'], ['skv', 'Tak ty seš fakt z jiný doby.']), '*': () => say('str', 'Dary neberu. Heslo!') } },
+      { id: 'dl', n: 'Dál do hradu', r: [690, 60, 1000, 500], at: [480, 650, 1], vb: 'Projít', if: () => !f('csk'), look: () => me('Černá věž, kaple, zříceniny. A mezi tím a mnou chlap s píchadlem.'), act: () => straz() },
+      { id: 'sr', n: 'Strážnej', r: [262, 246, 136, 356], at: [450, 640, -1], talk: 1, vb: 'Promluvit', if: () => !!f('csk'), look: () => me('Pořád stojí. Tomu říkám pracovní morálka. U nás by dostal psychologa.'), act: () => say('str', pick(['Volno mi nikdo nedal. Tak stojím.', 'Hlásím: nic. Už tři sta šedesát tři let nic.', 'Nevíš, jestli mi běží důchod?', 'Včera prošel turista s heslem „kde je hajzl“. Pustil jsem ho. Měl to naléhavý.'])) },
+      { id: 'cv', n: 'Černá věž', r: [746, 20, 278, 540], at: [885, 624, 1], vb: 'Osahat', if: () => !!f('csk'), look: () => me('Černá jak moje plíce. A stejně tak v ní všechno ozvěnou kašle.'), act: async () => { await me('„Sopečnej tuf z Komorní hůrky.“ Počkat. Z HŮRKY? Voni tu maj za městem SOPKU?!'); await me('A zdi přes tři metry. To je Kredenc z profilu.'); povi('vez'); } },
+      { id: 'hr', n: 'Náhrobky', r: [1030, 504, 90, 90], at: [1074, 634, 1], vb: 'Přečíst', if: () => !!f('csk'), look: () => me('Kaple stojí na starým pohřebišti. Sloupy maj nohy rovnou mezi kostma. Tomu říkám základ.'), act: () => me('Nechám je bejt. Jsou to první lidi za celej den, co mi neodmlouvaj.') },
+      { id: 'wn', n: () => f('wan0') ? 'Alchymista Wann' : 'Někdo v okně kaple', r: [1204, 262, 162, 250], at: [1290, 640, 1], talk: 1, vb: 'Promluvit', if: () => !!f('csk'), look: () => me('V okně kaple něco bublá a svítí to zeleně. Buď elixír, nebo Bédův guláš.'),
+        act: async () => {
+          if (!f('wan0')) { S.f.wan0 = 1; await rec(['wan', 'Hledáš zlato, synu?'], ['skv', 'Hledám pivo.'], ['wan', 'No konečně někdo rozumnej!']); }
+          await talk('wan', () => [
+            ['kdo', 'Kdo seš?', async () => { await rec(['wan', 'Zikmund Wann. Měšťan, boháč a podle sousedů alchymista.'], ['wan', 'Jednou za mnou přišel radní Jura. Měl všechno, jenom ne štěstí. Tak jsem mu ho uvařil.'], ['skv', 'A?'], ['wan', 'Druhej den rozdal celej majetek a chodil po městě vysmátej jak lečo.'], ['skv', 'U nás se tomu říká exekuce. Akorát se u toho míň směje.']); povi('wan'); }],
+            ['ste', 'Uvařil bys mi to štěstí taky?', () => { S.f.cwa = 1; return rec(['wan', 'Uvařil. Ale chybí mi základ. Poctivej Chebskej starovar.'], ['wan', 'A ten už se, k mýmu věčnýmu smutku, nevaří.'], ['skv', 'Jedna flaška prej ještě existuje. A znám ožralu, co ji hlídá jak korunovační klenoty.']); }, () => !f('czl')],
+            ['zla', 'A zlato vyrobit umíš?', () => rec(['wan', 'Umím. Jeden gram vyjde na dva.'], ['skv', 'To máš jak kupónovou privatizaci.'])]
+          ]);
+        },
+        use: { lahvac: async () => { take('lahvac'); S.f.czl = 1; await rec(['wan', 'STAROVAR! Dej sem, dej sem, dej sem!'], ['wan', 'Špetka měsíce, dvě kapky zapomnění… a teď ustup.']); sfx('kruc'); await sleep(700); sfx('ano'); await give('lahvacz'); await rec(['wan', 'Čistý štěstí. Kdo se napije, rozdá všechno, co má.'], ['skv', 'Já nemám hovno.'], ['wan', 'Tak to s tebou nic neudělá. Dej to někomu, kdo má moc a pořád je mu to málo.'], ['skv', 'Hm. O jednom takovým vím. Má devět prstů.']); }, pivo: () => say('wan', 'Tohle že je pivo? To je odvar ze smutku.'), pivox: () => rec(['wan', '*čichá* Tady už někdo čaroval. A byl to amatér.']), rum: () => say('wan', 'Tuzemák! Jediný zlato, co jste v Čechách kdy vyrobili.'), lahvacz: () => say('wan', 'Mně ne, já už všechno rozdal. Hlavně kosti.'), '*': () => say('wan', 'Z tohohle štěstí neuvařím. Leda polívku.') } },
+      { id: 'pa', n: 'Zbytky paláce', r: [1480, 276, 230, 284], at: [1600, 634, 1], vb: 'Prohledat', if: () => !!f('csk'), look: () => me('Tady hodovali Valdštejnovi lidi. Předkrm, hlavní chod, vražda. Dezert už nestihli.'), act: () => me('Žádný stopy. Po tři sta šedesáti třech letech je to pořád lepší výsledek než u nás po tejdnu.') },
+      { id: 'hu', n: 'Kat Huss', r: [1730, 296, 118, 328], at: [1660, 652, 1], talk: 1, vb: 'Promluvit', if: () => !!f('csk'), look: () => me('Kat. Na zádech meč, v ruce lahvička. Buď tě uzdraví, nebo zkrátí. Tomu říkám komplexní péče.'),
+        act: async () => {
+          if (!f('hus0')) { S.f.hus0 = 1; await rec(['hus', 'Dobrý den. Popravit, nebo vyléčit?'], ['skv', 'To se ptáte každýho?'], ['hus', 'Je to stejná ordinace. Jenom jiné dveře.']); }
+          await talk('hus', () => [
+            ['lek', 'Máte něco na dnu?', async () => { S.f.cmi = 1; await rec(['hus', 'Kapky. Vlastní recept, neptejte se z čeho.'], ['skv', 'Kolik?'], ['hus', 'Peníze neberu. Beru staré mince. Čím starší, tím lepší.']); await me('(Stará mince… V kašně u Wastla se něco blejskalo.)', { th: 1 }); }, () => !!f('cdn') && !f('ckp')],
+            ['kat', 'Jak se člověk stane katem?', async () => { await rec(['hus', 'Po tatínkovi. Prvního zloděje jsem oběsil v necelých patnácti.'], ['skv', 'Já v patnácti kradl jabka.'], ['hus', 'Tak to jsme se málem potkali.'], ['hus', 'Jenže mě víc bavilo lidi léčit. A sbírat mince. I Goethe se tu stavoval! A co město? Sbírku nechtělo. Tak jsem ji odvezl na Kynžvart. Čtyři vozy!'], ['skv', 'Poklad pryč, protože radnice šetřila. Tak to jste moderní město.']); povi('hus'); }],
+            ['nej', 'Nejdivnější případ?', async () => { await rec(['hus', 'To bylo ještě před mou dobou. Patnáct set osmdesát devět. Vzpoura cizoložníků.'], ['skv', 'Cizoložníci se VZBOUŘILI?!'], ['hus', 'Město je začalo trestat. Pár jich pověsili, městský sluha dostal pruty a třicet dalších radši uteklo.'], ['skv', 'Třicet? To je u nás jeden vánoční večírek.']); povi('ciz'); }],
+            ['rad', 'Kradlo se na radnici i tenkrát?', async () => { await rec(['hus', 'Purkmistr Klinkervogl! Postavil si domy z obecního dřeva, z obecních cihel, obecními řemeslníky.'], ['hus', 'A když došly tašky, nechal je sundat z pastoušky. Pastýři rovnou nad hlavou!'], ['skv', 'A co mu udělali?'], ['hus', 'Zatkli ho.'], ['skv', 'ZATKLI?! …A pak že je dneska vyspělejší doba.']); povi('kli'); }],
+            ['pat', 'Jak se Cheb vůbec dostal k Čechám?', async () => { await rec(['hus', 'Zástava! Třináct set dvaadvacet. Ludvík Bavor potřeboval peníze, tak dal celý Cheb českému králi.'], ['hus', 'A nikdy ho nevyplatil.'], ['skv', 'Takže celý město je propadlá zástava?'], ['hus', 'Přesně tak.'], ['skv', 'Ota Frcálek by se z toho posral štěstím.']); povi('zas'); }]
+          ]);
+        },
+        use: { denar: async () => { take('denar'); S.f.ckp = 1; const g = give('kapka'); sfx('mince'); await g; await rec(['hus', 'Chebský denár! Pravý, stříbrný! Kde jste ho vzal?!'], ['skv', 'Někdo si něco přál.'], ['hus', 'Tady máte kapky. Dvacet najednou. Při pětadvaceti už se to počítá jako poprava.']); }, petka: () => say('hus', 'Pět korun, ročník devadesát tři? Přijďte za dvě stě let.'), petset: () => say('hus', 'Papír nesbírám. Papír hoří.'), marky: () => say('hus', 'Německé peníze. V Chebu? To už tu jednou bylo.'), pistole: () => say('hus', 'Tomuhle dneska říkáte řemeslo?'), pouta: () => say('hus', 'Hezká práce. My používali provaz, ten se aspoň nezasekne.'), partyzana: () => say('hus', 'Partyzána! Pěkný kus. Jen by to chtělo umýt.'), projimadlo: () => say('hus', 'Fofrlax? To já míchal taky. Jen jsem tomu říkal pravda.') } },
+      { id: 'dh', n: 'Katův dům', r: [1852, 300, 240, 260], at: [1962, 630, 1], vb: 'Zaklepat', if: () => !!f('csk'), look: () => me('Hrázdění, kytičky a nade dveřma KAT. Podomní prodejci sem asi nechoděj.'), act: () => rec(['hus', 'Dále! Nebo radši ne, mám rozdělanou práci.'], ['skv', 'Já… počkám venku.']) }
+    ]
+  }
+});
+
+/* ── Rozhovory a kroky, co se používají víckrát ──── */
+async function valdak() {
+  if (!f('wal0')) { S.f.wal0 = 1; await rec(['wal', 'Kdo ruší vévodu frýdlantského?!'], ['skv', 'Kapitán Škvára, kriminálka. Jdu kvůli tý vraždě.'], ['wal', 'Po TŘECH STECH ŠEDESÁTI TŘECH letech?!'], ['skv', 'Máme skluz.']); }
+  await talk('wal', () => [
+    ['smr', 'Tak jak se to stalo?', async () => { await rec(['wal', 'Byl jsem v noční košili! Vtrhne ke mně rytmistr Deveroux. Kord už měl zlomený, tak popadl partyzánu.'], ['skv', 'Improvizoval. To je přitěžující.'], ['wal', 'A pak mě za nohy stáhli ze schodů. MĚ! Generalissima!'], ['skv', 'U nás po schodech padaj podezřelý. Vždycky sami.'], ['wal', 'A dnes se na mě prodávají lístky! Dvacet korun! A já z toho nemám ani groš!']); povi('vald'); }],
+    ['utk', 'A nikdo z vašich lidí neutek?', async () => { S.f.csh = 1; await rec(['wal', 'Trčka! Prosekal se z hostiny až k hradní bráně. A tam po něm stráž chtěla heslo.'], ['wal', 'A ten nešťastník řekl to staré. „Svatý Jakub.“'], ['skv', 'A platilo?'], ['wal', '„Dům rakouský.“'], ['skv', 'Umřít na špatný heslo. A to ještě neměli počítače.']); povi('hes'); }],
+    ['kun', 'Čí je ten kůň?', async () => { await rec(['wal', 'Můj! Zastřelili mi ho u Lützenu. Prý je to nejstarší vycpanina v Čechách.'], ['skv', 'To jste ještě neviděl Frantu Cirhózu.']); povi('kun'); }],
+    ['noc', 'Co tu děláte po nocích?', async () => { await rec(['wal', 'Jezdím na hrad. Černý kočár, ohniví koně, klasika.'], ['wal', 'Jeden krčmář na to nevěřil. Tak nahlédl dovnitř a uviděl tam sám sebe. Do rána bylo po něm.'], ['skv', 'Já se taky nerad vidím. Hlavně ráno.']); povi('koc'); }],
+    ['noh', 'Proč se tak kroutíte?', () => { S.f.cdn = 1; return rec(['wal', 'Dna! Palec mě pálí tak, že bych tu partyzánu radši snesl podruhé.'], ['wal', 'Uleví-li mi někdo, dám mu, co tu mám. Stejně toho moc není.'], ['skv', 'Zkusím sehnat doktora. Nebo aspoň někoho, kdo se vyzná v bolesti.']); }, () => !f('cka')]
+  ]);
+}
+async function straz() {
+  if (!f('str0')) { S.f.str0 = 1; await rec(['str', 'Stůj! Heslo!'], ['skv', 'Jaký kurva heslo?'], ['str', 'To právě nesmím říct.']); } else await say('str', 'Heslo!');
+  const o = [['jak', 'Svatý Jakub.'], ...(f('csh') ? [['rak', 'Dům rakouský.']] : []), ['hes', 'Heslo je „heslo“.'], ['fiz', 'Policie, kapitán Škvára. Uhni.'], ['x', 'Nic, spletl jsem si hrad.']], k = o[await ask(o.map(([id, t]) => ({ t, id })))] || o[o.length - 1]; await me(k[1]);
+  if (k[0] === 'jak') return rec(['str', 'To platilo včera! CHCÍPNI, ZRÁDČE!'], ['skv', 'Počkej, počkej! To byl jenom pokus!'], ['str', '…Máš štěstí. Ten poslední pokus neměl.'], ['skv', 'Poslední? Kdo tu byl naposled?'], ['str', 'Hrabě Trčka. Valdštejn mi to dodnes vyčítá.']);
+  if (k[0] === 'hes') return rec(['str', 'To taky zkoušeli. Prej to funguje na ministerstvu.']);
+  if (k[0] === 'fiz') return rec(['str', 'Já sloužím císaři.'], ['skv', 'Já plukovníkovi Drbalovi.'], ['str', '…To je mi líto, kamaráde. Ale heslo.']);
+  if (k[0] !== 'rak') return; S.f.csk = 1; sfx('ano');
+  await rec(['str', 'Projdi! No konečně! Víš, kolik lidí tu od tý doby jenom stálo a čumělo?'], ['str', 'Můžu už jít domů?'], ['skv', 'Kámo, ta válka skončila.'], ['str', 'A vyhráli jsme?'], ['skv', 'Nikdo. Jako vždycky.'], ['str', '…Tak já tu radši ještě postojím.']); await walk(330, 604, { who: 'str', v: 300 }); face(A.str, 1);
+}
+async function diplom() {
+  S.f.cdi = 1; const g = give('diplom', 1); sfx('fanf'); await g;
+  await rec(['ohr', `Všech ${PK.length === 22 ? 'dvaadvacet' : PK.length}! Víte, že to ještě nikdo nedal? Ani já ne. Já si půlku vymejšlím.`], ['ohr', 'Jmenuju vás Čestným Chebákem! S nárokem na řízek a bez nároku na cokoliv jinýho.'], ['skv', 'Já… mně něco spadlo do oka.'], ['ohr', 'To je Chebství, pane kapitáne.'], ['skv', 'Kurva. Ono je to fakt nakažlivý.']);
+  await me('S tímhle v kapse mám nervy jak Černá věž. Ať si Bůček řve, co chce.'); return 'konec';
+}
+
+/* ── Co dál a rady od jater v Chebu ──────────────── */
+const chgoal = () => {
+  const t = !f('chk') ? 'Obejdi náměstí a pokecej. Děda u Špalíčku něco hledá.' : !f('csh') ? 'Zjisti v muzeu heslo na hrad.' : !f('csk') ? 'Řekni strážnýmu na hradě správný heslo.' : !f('cka') ? 'Sežeň Valdštejnovi něco na tu nohu.' : !f('che') ? 'Dostaň Helmutovu plechovku z uličky.' : !f('cve') ? 'Sežeň Vencovi šálu Unionu.' : !f('czl') ? 'Doruč starovar alchymistovi.' : povN() < PK.length ? 'Doplň zápisník povídaček.' : !f('cdi') ? 'Řekni si paní Ohřálkové o diplom.' : 'Chebství zažitý. Autobus jede zpátky na Žižkov.';
+  return t;
+};
+const RADYCH = () => [
+  [!f('chk'), 'Ten děda s hůlkou čumí do uličky jak my do prázdný sklenice. Zeptej se ho proč.', 'Promluv s dědou u Špalíčku a zeptej se, co hledá.'],
+  [!f('csh'), 'Heslo na hrad zná jeden mrtvej v noční košili. A ne, tentokrát to nejseš ty.', 'V muzeu se Valdštejna zeptej, jestli nikdo z jeho lidí neutek.'],
+  [!f('csk'), 'Svatej Jakub už neplatí. Tak co asi platí?', 'Strážnýmu na hradě řekni „Dům rakouský“.'],
+  [!f('cdn'), 'Vévoda se kroutí jak my po tuzemáku. Zeptej se ho, co ho bolí.', 'Promluv s Valdštejnem v muzeu a zeptej se, proč se kroutí.'],
+  [!f('cmi'), 'Kdo se nejlíp vyzná v bolesti? Ten, kdo ji dělal profesionálně.', 'Zeptej se kata Husse na hradě na něco na dnu.'],
+  [!f('cde'), 'Kat chce starou minci. A lidi házej mince do vody. My tomu nerozumíme, my dovnitř házíme jenom rum.', 'Šmátrej v kašně s rytířem na náměstí.'],
+  [has('denar'), 'Máš starou minci a znáš sběratele se sekerou v popisu práce.', 'Dej denár katovi Hussovi.'],
+  [has('kapka'), 'Kapky na dnu jsou pro toho, kdo ji má. My máme jiný problémy.', 'Dej kapky Valdštejnovi v muzeu.'],
+  [has('partyzana'), 'Dlouhý, ostrý a s hákem. A v uličce na trámu něco leží.', 'Použij partyzánu na Kramářskou uličku.'],
+  [has('krabicka'), 'Ta plechovka má majitele. Čeká na ni vod roku šestačtyřicet.', 'Dej plechovku Helmutovi.'],
+  [!f('cvs'), 'Ten chlápek s flaškou má něco, co chceme. Musíš zjistit, co chce von. Zkus fotbal.', 'Zeptej se Venci na fotbal.'],
+  [has('marky'), 'Máš marky a na trhu visej šály.', 'Dej marky panu Tranovi.'],
+  [has('sala'), 'Venca bez šály je jak my bez rumu.', 'Dej šálu Vencovi.'],
+  [has('lahvac'), 'NE! Nepít! …Jeden dědek v okně kaple z toho umí uvařit štěstí.', 'Dej starovar alchymistovi Wannovi na hradě.'],
+  [povN() < PK.length, 'V zápisníku máš ještě díry. Je tam i napsaný, kdo co ví.', 'Otevři zápisník nahoře a vyptej se těch, co mají otazníky.'],
+  [!f('cdi'), 'Zápisník plnej, my prázdný. Jdi si pro ten diplom.', 'Promluv s paní Ohřálkovou u autobusu.'],
+  [true, 'Chebství máš v krvi. Hned vedle toho rumu. Můžeme domů?', 'Autobus stojí na kraji náměstí. Zlatej starovar si nech na Bůčka.']
+];
+$('#b-zap').onclick = () => { audioOn(); if ($('#ov').hidden && !skipSay) { sfx('zap'); zapisnik(); } };
+Object.assign(window.pruser, { POV, povi, zapisnik, valdak, RADYCH });
+</script>
+<script>layout(); requestAnimationFrame(loop); titul();</script>
 </body>
 </html>
