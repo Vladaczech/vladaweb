@@ -3,10 +3,9 @@
    • Ikony, manifesty, Firebase SDK, fonty a knihovny z CDN: uložená kopie, jinak síť (adresy mají v sobě verzi).
    • Firestore a přihlášení jdou mimo – jejich offline režim řeší samotné Firebase.
    Při změně seznamu souborů zvyš VERSION. */
-const VERSION = 'posilovna-v6';
+const VERSION = 'posilovna-v7';
 const THEMES = ['neon', 'ocel', 'lava', 'titan', 'ruze', 'levandule', 'broskev'];
 const SHELL = [
-  './ai-access.js',
   './posilovna.html',
   './posilovna-icons/dar-qr.jpg',
   ...THEMES.flatMap(t => [`./posilovna-icons/posilovna-${t}-180.png`, `./posilovna-icons/posilovna-${t}-192.png`, `./posilovna-icons/posilovna-${t}.webmanifest`]),
@@ -64,7 +63,6 @@ self.addEventListener('fetch', e => {
   const u = new URL(req.url);
   const same = u.origin === self.location.origin;
   if (req.mode === 'navigate' || (same && u.pathname.endsWith('/posilovna.html'))) { e.respondWith(networkFirst(e, './posilovna.html')); return; }
-  if (same && u.pathname.endsWith('/ai-access.js')) { e.respondWith(networkFirst(e, './ai-access.js')); return; }
   if (same && u.pathname.includes('/posilovna-icons/')) { e.respondWith(cacheFirst(req)); return; }
   if (STATIC_HOSTS.has(u.hostname) || (u.hostname === 'www.gstatic.com' && u.pathname.startsWith('/firebasejs/'))) { e.respondWith(cacheFirst(req)); }
 });

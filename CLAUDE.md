@@ -135,12 +135,12 @@ Roční shrnutí ve stylu stories (klepnutí vpravo/vlevo, šipky). Jen čte: co
 Vzkaz do dalšího roku: `localStorage` `rok:vzkazy` = `{ rok: { t, at } }`, jen v zařízení; od 1. ledna toho roku je první slide. `?demo` = ukázková data jen v paměti.
 
 
-## Soukromé AI v Teď a Posilovně
+## Soukromé AI v Teď
 
-- Klienti: `projects/ted.html` (`TED_AI_URL`, `/steps`) a `projects/posilovna.html` (`GYM_AI_URL`, `/weight`). Společné zobrazení hlídá `projects/ai-access.js`. Ostatní účty nesmí vidět tlačítka ani prázdné místo po nich.
+- Klient: `projects/ted.html` (`TED_AI_URL`, `/steps`). AI návrh váhy v Posilovně byl na přání zrušen – nevracet (Worker má pořád cestu `/weight`, nic ji nevolá). Zobrazení hlídá `projects/ai-access.js`. Ostatní účty nesmí vidět tlačítka ani prázdné místo po nich.
 - Server: Cloudflare Worker `ted-ai-kroky` na tarifu Workers Free, model Gemma 4. Firebase Spark zajišťuje přihlášení a synchronizaci; Worker do Firestore nezapisuje. Oprávnění vyhodnocuje na serveru podle Firebase tokenu a neveřejného nastavení `TED_AI_ALLOWED_UID`.
 - Před odhalením tlačítek pošli prázdný požadavek na `/steps`; jen autorizovaný účet dostane `400` s `error: input`. Tato kontrola nespotřebuje volání modelu. Neukládej žádné tokeny, klíče ani UID do GitHubu.
-- Teď posílá až po potvrzení pouze vybraný název a odhad. Posilovna posílá dvě předpočítané váhy a související volby, nepovolí váhu nad výpočet a nic sama nezapisuje.
+- Teď posílá až po potvrzení pouze vybraný název a odhad.
 - Zdroj Workeru, testy a postup nasazení jsou také v předaném patchi. Při změnách zachovej Free, model otestuj pod povoleným účtem a ověř, že běžný účet žádnou AI nabídku neuvidí.
 
 ## Foto 3D (`projects/foto3d.html`)
