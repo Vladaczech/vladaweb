@@ -45,6 +45,10 @@ Správce (přehled uživatelů, ikona vedle nastavení) = účet, který má dok
 
 **Běžecký plán** (`RUN_PLAN`, `runCard`, `runSheet`): půlmaraton od nuly, 21 týdnů × 3 běhy, úroveň na závod (18 km) už v týdnu `RUN_GOAL` = 17, poslední 4 týdny jsou rezerva a zvolnění, zapíná se v Nastavení → Běh (ostatním uživatelům se nic neukáže). `S.set.run = { on, race, off, done }` – plán se zarovná k datu závodu od konce, `off` = posun po „Zopakovat/Přeskočit týden“, `done['týden-běh']` = čas; odškrtnutí se ruší hodnotou 0, ne smazáním klíče (nastavení se ukládá s `merge`, smazaný klíč by se vrátil).
 
+**Šablony** (`S.tpl`, kolekce `users/{uid}/templates`, stávající pravidla to pokrývají): `{ id, n, it: [{ ex, n: počet sérií }] }` bez vah – ty se při spuštění (`startTpl`) doplní podle posledních výkonů; trénink ze šablony nese její id v `tpl`. Na šablony se při startu aplikace nečeká. Rozpracovaná úprava je v `ui.tpl`, výběr cviků sdílí `pickSheet` (`ui.pickFor` = `'tpl'`/`'wo'`).
+
+**Karta cviku:** hned vidět je směr doporučení, minule a série; zdůvodnění se rozbalí klepnutím (`ui.cardOpen[id] = 'why'`), Historie a Poznámky jsou až pod sériemi. Dokončení tréninku má jedno potvrzení. Běžící pauza se pamatuje v zařízení (`posilovna-rest`). Nastavení je rozcestník a jeho části (`ui.setSec`, `part` ve `vSet`).
+
 **Hledání cviků** (`exSearch`, `searchInput`): pole se při psaní nepřekresluje, mění se jen seznam (`#lib-list`, `#pick-list`) – jinak na telefonu přeskakuje klávesnice.
 
 **Vzhled:** „liquid glass“ vrstva je samostatný `<style id="glass">` za základními styly – barvy dál řídí `THEMES`.
