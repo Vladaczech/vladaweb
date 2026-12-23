@@ -1189,6 +1189,7 @@ const dLong = d => new Date(d).toLocaleDateString('cs-CZ', { weekday: 'long', da
 const localISO = (t = now()) => { const d = new Date(t); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
 const startOfDay = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const startOfWeek = t => { const d = new Date(startOfDay(t)); const wd = (d.getDay() + 6) % 7; return d.getTime() - wd * DAY; };
+const weekAgo = k => startOfWeek(startOfWeek(now()) - k * 7 * DAY + DAY / 2);   // pondělí před k týdny (i přes změnu času)
 const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
 
 let S = null;                 // dešifrovaný stav
@@ -1281,6 +1282,8 @@ const wName = (w, gx) => wGroups(w, gx).join(' · ');
 const rangeTxt = ex => isCardio(ex) ? `${Math.round(ex.lo / 60)}–${Math.round(ex.hi / 60)} min` : `${ex.lo}–${ex.hi}`;
 function unitOf(ex) { return ex.unit === 's' ? 's' : ex.unit === 'm' ? 'm' : ex.unit === 't' ? 'min' : 'opak.'; }
 const unitHead = ex => ({ s: 'sek.', m: 'metry', t: 'čas' })[ex.unit] || 'opak.';
+// váha osy: cviky s bar: false (EZ / lehká osa) ji nemají pevně danou, osa 0 kg je platné nastavení
+const barOf = ex => ex.eq === 'barbell' && ex.bar !== false ? (S.set.bar ?? 20) : 0;
 const isBW = ex => ex.eq === 'bw' || ex.eq === 'cardio';
 function liveWorkouts() { return S.w.filter(w => !w.del); }
 function openWorkout() { return liveWorkouts().filter(w => w.open).sort((a, b) => b.d.localeCompare(a.d))[0] || null; }
@@ -1344,19 +1347,24 @@ function commit(rerender = false) {
 async function flush() {
   clearTimeout(saveT);
   if (!USER || !db || !S) return;
-  const ops = [];
+  const ops = [], uid0 = USER.uid;
   for (const k in COLLS) {
-    for (const id of dirty[k]) { const x = (S[k] || []).find(o => o.id === id); if (x) ops.push([userDoc().collection(COLLS[k]).doc(id), clean(x)]); }
+    for (const id of dirty[k]) { const x = (S[k] || []).find(o => o.id === id); if (x) ops.push([userDoc().collection(COLLS[k]).doc(id), clean(x), false, () => dirty[k].add(id)]); }
     dirty[k].clear();
   }
-  if (dirty.set) ops.push([userDoc(), { set: clean(S.set), setU: S.setU }, true]);
+  if (dirty.set) ops.push([userDoc(), { set: clean(S.set), setU: S.setU }, true, () => { dirty.set = true; }]);
   dirty.set = false;
   if (!ops.length) { syncStatus(navigator.onLine ? 'ok' : 'off'); return; }
   const commits = [];
   for (let i = 0; i < ops.length; i += 400) {
-    const b = db.batch();
-    ops.slice(i, i + 400).forEach(([ref, data, merge]) => merge ? b.set(ref, data, { merge: true }) : b.set(ref, data));
-    commits.push(b.commit());
+    const b = db.batch(), part = ops.slice(i, i + 400), put = (t, [ref, data, merge]) => merge ? t.set(ref, data, { merge: true }) : t.set(ref, data);
+    part.forEach(o => put(b, o));
+    // odmítnutá dávka: zkus záznamy po jednom, ať jeden vadný nezablokuje ostatní; co neprojde, zůstane k odeslání příště
+    commits.push(b.commit().catch(async () => {
+      let err = null;
+      await Promise.all(part.map(o => { const one = db.batch(); put(one, o); return one.commit().catch(e => { err = e; if (USER && USER.uid === uid0) o[3](); }); }));
+      if (err) throw err;
+    }));
   }
   if (!navigator.onLine) syncStatus('off');
   try { await Promise.all(commits); syncStatus('ok'); }
@@ -1367,7 +1375,7 @@ async function flush() {
 function applyChanges(q, arr, pend) {
   q.docChanges().forEach(ch => {
     const x = ch.doc.data(), i = arr.findIndex(o => o.id === ch.doc.id);
-    if (ch.type === 'removed') { if (i >= 0) arr.splice(i, 1); return; }
+    if (ch.type === 'removed') return;   // aplikace záznamy nemaže (jen značí del) – „removed“ je vrácení zápisu, který server odmítl; v paměti zůstává a pošle se znovu
     if (i < 0) arr.push(x);
     else if (!pend.has(x.id) && (x.u || 0) >= (arr[i].u || 0)) { const o = arr[i]; for (const k of Object.keys(o)) if (!(k in x)) delete o[k]; Object.assign(o, x); }
   });
@@ -1391,7 +1399,7 @@ function subscribe() {
   }
 }
 async function afterLoad() {
-  showApp(); checkAdmin(); await migrateLocal();
+  showApp(); checkAdmin(); await migrateLocal(); if (S) purgePhotos();
   // nový účet bez tréninků → průvodce se spustí sám (jednou, pamatuje se v profilu)
   if (S && !S.set.tourSeen && !liveWorkouts().length) setTimeout(() => { if (!TOUR.open && USER) openTour(); }, 450);
 }
@@ -1405,6 +1413,9 @@ async function loadPhotoData(id) {
   try { const d = await userDoc().collection('photoData').doc(id).get(); const v = d.exists ? d.data().data : null; if (v) photoCache.set(id, v); return v; } catch { return null; }
 }
 function dropPhotoData(id) { photoCache.delete(id); if (USER && db) userDoc().collection('photoData').doc(id).delete().catch(() => {}); }
+// Smazaná fotka: po uplynutí „Vrátit“ zmizí z databáze plná verze i náhled (zůstane jen značka smazání pro ostatní zařízení)
+function purgePhoto(x) { dropPhotoData(x.id); x.thumb = ''; x.note = ''; x.gone = 1; x.u = now(); dirty.photos.add(x.id); commit(); }
+function purgePhotos() { (S.photos || []).filter(x => x.del && !x.gone && now() - (x.u || 0) > 60e3).forEach(purgePhoto); }
 const livePhotos = (kind, ex) => (S.photos || []).filter(p => !p.del && p.kind === kind && (!ex || p.ex === ex)).sort((a, b) => b.d.localeCompare(a.d));
 const liveBody = () => (S.body || []).filter(x => !x.del && x.kg > 0).sort((a, b) => a.d.localeCompare(b.d));
 function loadImage(file) { return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { res(im); setTimeout(() => URL.revokeObjectURL(u), 1000); }; im.onerror = rej; im.src = u; }); }
@@ -1595,7 +1606,7 @@ const repsAt = (e, w, rir) => Math.floor(30 * (e / w - 1) - rir + 1e-9);      //
 const wantWu = (ex, H) => S.set.wu !== false && !isBW(ex) && (!isIso(ex) || !!(H[0] && H[0].wus && H[0].wus.length));
 function wuSet(ex, H, w0) {
   if (!(w0 > 0)) return null;
-  const inc = incOf(ex), bar = ex.eq === 'barbell' && ex.bar !== false ? (S.set.bar || 20) : 0;
+  const inc = incOf(ex), bar = barOf(ex);
   const lw = H[0] && H[0].wus && H[0].wus[0], f0 = H[0] && H[0].sets[0];
   const ratio = lw && f0 && f0.w > 0 ? Math.min(.8, Math.max(.3, lw.w / f0.w)) : .5;
   const w = Math.max(bar, inc, roundTo(w0 * ratio, inc));
@@ -1663,7 +1674,7 @@ function recommend(ex, excludeId, nWant) {
   // váhy v pyramidě neklesají; když série převezme vyšší váhu, dopočítej opakování z jejího odhadu 1RM
   for (let i = 1; i < sets.length; i++) if (sets[i].w < sets[i - 1].w) { const e = e1rm(P(i)); sets[i].w = sets[i - 1].w; sets[i].r = Math.max(1, Math.min(T[i], repsAt(e, sets[i].w, rirT(i)))); }
   const kind = down ? 'down' : up ? 'up' : more ? 'reps' : 'hold';
-  const txt = kind === 'up' ? `${up === n ? 'Všechny série' : pl(up, 'série', 'série', 'sérií')} splnily cíl s rezervou → víc kg${up < n ? ', u ostatních nejdřív dotáhni opakování' : ''}. Váhy jsou spočítané tak, abys je zvedl${' '}s rezervou.`
+  const txt = kind === 'up' ? `${up === n && n > 1 ? 'Všechny série splnily' : pl(up, 'série splnila', 'série splnily', 'sérií splnilo')} cíl s rezervou → víc kg${up < n ? ', u ostatních nejdřív dotáhni opakování' : ''}. Váhy jsou spočítané tak, abys je zvedl${' '}s rezervou.`
     : kind === 'down' ? 'Hluboko pod cílem a do selhání → uber, ať dáš cíl s rezervou 1–2 opakování.'
     : kind === 'reps' ? 'Stejné váhy, dotáhni opakování na cíl série. Až ho dáš s rezervou, přidá se váha.'
     : 'Cíl jsi dal na selhání → zopakuj stejné váhy a nech si aspoň 1 opakování v rezervě.';
@@ -1880,7 +1891,9 @@ function weekBars(vals, labels) {
 /* ═══════════════════════════════════════════════════════════════
    VIEWS
    ═══════════════════════════════════════════════════════════════ */
+let dayShown = 0;   // den, pro který je obrazovka vykreslená – po návratu do aplikace další den se překreslí
 function render() {
+  dayShown = startOfDay(now());
   if (S) applyTheme(S.set.theme);
   $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.view === view));
   $('#btn-set').classList.toggle('on', view === 'set');
@@ -1908,6 +1921,16 @@ async function checkAdmin() {
   $('#btn-adm').classList.toggle('hidden', !IS_ADMIN);
   if (IS_ADMIN) loadReports();
 }
+/* Data ostatních uživatelů a hlášení si každý zapisuje sám, takže se jim nedá věřit: před vykreslením správci se převedou
+   na očekávané typy (čísla, texty, obrázky jen jako data:image), aby v nich nemohl být podstrčený HTML kód. */
+const nOr = (v, d = null) => Number.isFinite(v) ? v : d;
+const safeImg = t => typeof t === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(t) ? t : '';
+const safeSet = s => ({ w: nOr(s.w, 0), r: nOr(s.r, 0), q: diffOf(s.q) ? s.q : null, v: nOr(s.v), i: nOr(s.i), ok: !!s.ok, ...(s.wu ? { wu: 1 } : {}) });
+const safeWorkout = w => ({ id: String(w.id), d: w.d, open: !!w.open, end: nOr(w.end), rpe: RPE_L[w.rpe] ? +w.rpe : null,
+  it: w.it.filter(i => i && Array.isArray(i.s)).map(i => ({ ex: String(i.ex), s: i.s.filter(Boolean).map(safeSet) })) });
+const safeCx = c => ({ id: String(c.id), n: String(c.n || ''), g: GROUPS.includes(c.g) ? c.g : 'Core', eq: EQ[c.eq] ? c.eq : 'bw', lo: nOr(c.lo, 8), hi: nOr(c.hi, 12), m: [], m2: [] });
+const safeReport = r => ({ id: String(r.id), name: String(r.name || ''), kind: String(r.kind || ''), text: String(r.text || ''), t: nOr(r.t, 0), done: !!r.done,
+  thumbs: (Array.isArray(r.thumbs) ? r.thumbs : []).map(safeImg), ctx: r.ctx && typeof r.ctx === 'object' ? r.ctx : null });
 async function loadAdmin() {
   if (!IS_ADMIN || ADM.loading) return;
   ADM.loading = true; ADM.err = ''; if (view === 'admin') render();
@@ -1917,10 +1940,10 @@ async function loadAdmin() {
       const v = d.data();
       const [w, cx] = await Promise.all([d.ref.collection('workouts').get(), d.ref.collection('cx').get()]);
       return {
-        uid: d.id, name: v.name || v.username || 'Bez jména', username: v.username || '', created: v.created || 0,
-        goal: (v.set && v.set.goal) || 3,
-        w: w.docs.map(x => x.data()).filter(x => !x.del && Array.isArray(x.it)),
-        cx: cx.docs.map(x => x.data()).filter(x => !x.del),
+        uid: d.id, name: String(v.name || v.username || 'Bez jména'), username: String(v.username || ''), created: nOr(v.created, 0),
+        goal: nOr(v.set && v.set.goal, 3) || 3,
+        w: w.docs.map(x => x.data()).filter(x => !x.del && Array.isArray(x.it) && typeof x.d === 'string' && !isNaN(new Date(x.d))).map(safeWorkout),
+        cx: cx.docs.map(x => x.data()).filter(x => !x.del).map(safeCx),
       };
     }));
     await loadReports();
@@ -1958,7 +1981,7 @@ function admStats(u) {
 }
 const ago = t => { if (!t) return 'zatím nic'; const d = Math.floor((startOfDay(now()) - startOfDay(t)) / DAY); return d <= 0 ? 'dnes' : d === 1 ? 'včera' : d < 7 ? `před ${d} dny` : d < 60 ? `před ${Math.round(d / 7)} týd.` : dShort(t); };
 const fmtVol = v => v >= 10000 ? fmt(v / 1000, 1) + ' t' : fmtInt(v) + ' kg';
-const weekLabels = n => Array.from({ length: n }, (_, i) => { const t = startOfWeek(now()) - (n - 1 - i) * 7 * DAY; return i === n - 1 ? 'tento týden' : `týden od ${dShort(t)}`; });
+const weekLabels = n => Array.from({ length: n }, (_, i) => { const t = weekAgo(n - 1 - i); return i === n - 1 ? 'tento týden' : `týden od ${dShort(t)}`; });
 
 // Sloupcový graf (jedna řada, žádná legenda – název nese nadpis), tooltip na dotyk i myš
 function colChart(el, vals, labels, unitFn) {
@@ -2176,7 +2199,7 @@ function admReports() {
     ${rs.length > open.length ? `<details class="rep-old"><summary>Vyřešená (${rs.length - open.length})</summary><div class="stack" style="margin-top:8px">${rs.filter(r => r.done).map(item).join('')}</div></details>` : ''}`;
 }
 async function loadReports() {
-  try { const q = await db.collection('reports').orderBy('t', 'desc').limit(60).get(); ADM.reports = q.docs.map(d => d.data()); }
+  try { const q = await db.collection('reports').orderBy('t', 'desc').limit(60).get(); ADM.reports = q.docs.map(d => safeReport({ ...d.data(), id: d.id })); }
   catch (e) { ADM.reports = ADM.reports || []; console.warn('reports', e); }
   $('#btn-adm').classList.toggle('dot', (ADM.reports || []).some(r => !r.done));
 }
@@ -2401,7 +2424,7 @@ function slugsFor(ex, m) {
   return SLUGS[m] || [];
 }
 const MM_RANGES = { week: 'Tento týden', '7d': '7 dní', last: 'Minulý týden' };
-function mmRange(k) { const ws = startOfWeek(now()); return k === 'last' ? [ws - 7 * DAY, ws] : k === '7d' ? [now() - 7 * DAY, now() + 1] : [ws, ws + 7 * DAY]; }
+function mmRange(k) { const ws = startOfWeek(now()); return k === 'last' ? [weekAgo(1), ws] : k === '7d' ? [now() - 7 * DAY, now() + 1] : [ws, ws + 7 * DAY]; }
 function muscleWeek(k) {
   const [a, b] = mmRange(k), vol = Object.fromEntries(Object.keys(MUSCLE).map(m => [m, 0])), slug = {}, exs = {};
   for (const w of doneWorkouts()) {
@@ -2788,7 +2811,7 @@ const cdTxt = (s, ex) => { const C = ex.cd || {}; return `${mmss(s.r || 0)}${s.v
 const cdKm = (sets, ex) => (ex.cd && ex.cd.v === 'km/h') ? sets.reduce((a, s) => a + (s.v > 0 && s.r > 0 ? s.v * s.r / 3600 : 0), 0) : 0;
 function parseDur(v) {
   v = String(v || '').trim().replace(',', '.'); if (!v) return null;
-  if (v.includes(':')) { const [m, sec] = v.split(':'); const r = (+m || 0) * 60 + (+sec || 0); return r > 0 ? Math.round(r) : null; }
+  if (v.includes(':')) { const r = v.split(':').reduce((a, x) => a * 60 + (+x || 0), 0); return r > 0 ? Math.round(r) : null; }
   const m = num(v); return m > 0 ? Math.round(m * 60) : null;        // samotné číslo = minuty
 }
 function cardioCard(w, it, i) {
@@ -2864,7 +2887,8 @@ function delDlg(id, step) {
 const kgIco = `<div class="dlg-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></div>`;
 // série cviku ve všech trénincích (i rozdělaném), které mají váhu
 const exSetsAll = (exId, f = () => true) => liveWorkouts().flatMap(w => w.it.filter(i => i.ex === exId).flatMap(i => i.s.filter(s => s.w > 0 && f(s)).map(s => ({ w, s }))));
-function setSide(exId, v) { S.set.side = { ...(S.set.side || {}) }; if (v === 'one') S.set.side[exId] = 'one'; else delete S.set.side[exId]; S.setU = now(); dirty.set = true; }
+// nemazat klíč: nastavení se ukládá s merge, smazaný by se ze serveru vrátil a váhy by se zase násobily dvěma
+function setSide(exId, v) { S.set.side = { ...(S.set.side || {}) }; S.set.side[exId] = v === 'one' ? 'one' : 'sum'; S.setU = now(); dirty.set = true; }
 function sideDlg(exId, v) {
   const ex = getEx(exId); if (!canSide(ex) || sideOne(ex) === (v === 'one')) return;
   const n = new Set(exSetsAll(exId).map(x => x.w.id)).size;
@@ -2885,11 +2909,12 @@ function dbFixDlg(exId) {
 // fix: '1' = všechny série cviku, '2' = jen série zapsané před zápisem za 1 ks (bez příznaku e)
 function sideGo(exId, fix) {
   const ex = getEx(exId), xs = fix ? exSetsAll(exId, s => fix === '1' || !s.e) : [];
+  const side0 = sideOne(ex) ? 'one' : 'sum';
   if (canSide(ex) && fix !== '2') setSide(exId, 'one');
-  const back = xs.map(x => [x.s, x.s.w]);
-  xs.forEach(x => { x.s.w *= 2; x.s.e = 1; touch(x.w); });
+  const back = xs.map(x => [x.s, x.s.w, x.s.p, x.s.e]);
+  xs.forEach(x => { x.s.w *= 2; if (x.s.p != null) x.s.p *= 2; x.s.e = 1; touch(x.w); });
   commit(true); refreshSheet(exId);
-  if (xs.length) toast(`Opraveno ${pl(xs.length, 'série', 'série', 'sérií')}`, 6000, () => { back.forEach(([s, w]) => { s.w = w; }); xs.forEach(x => touch(x.w)); commit(true); refreshSheet(exId); });
+  if (xs.length) toast(`Opraveno ${pl(xs.length, 'série', 'série', 'sérií')}`, 6000, () => { back.forEach(([s, w, p, e]) => { s.w = w; if (p != null) s.p = p; if (e) s.e = e; else delete s.e; }); if (canSide(ex)) setSide(exId, side0); xs.forEach(x => touch(x.w)); commit(true); refreshSheet(exId); });
   else toast('Zapisuješ 1 stranu – počítá se dvojnásobek');
 }
 const refreshSheet = exId => { if (sheetKind === 'detail' && $('#sheet.on')) detailSheet(exId); };
@@ -2939,10 +2964,10 @@ function finishDlg(step) {
   const w = openWorkout(); if (!w) return;
   const done = w.it.filter(i => doneSets(i).length || (isCardio(getEx(i.ex)) && cdElapsed(i) >= 1000));
   const sets = w.it.reduce((a, i) => a + doneSets(i).length, 0), open = w.it.reduce((a, i) => a + i.s.filter(x => !x.ok).length, 0);
-  const run = w.it.some(i => i.t0), min = Math.max(1, Math.round((now() - new Date(w.d).getTime()) / 60000));
+  const run = w.it.some(i => i.t0), end = endOf(w), min = end ? Math.max(1, Math.round((end - new Date(w.d).getTime()) / 60000)) : 0;
   if (!done.length) { openDlg(`${finIco}<h3 id="dlg-t">Zatím nic odcvičeno</h3><p>Nemáš odškrtnutou žádnou sérii. Odškrtni hotové série ✓, nebo trénink zahoď.</p><div class="dlg-btns"><button class="btn p wide big" data-act="dlgx">Pokračovat v tréninku</button></div>`, 'ok'); return; }
   if (step === 1) openDlg(`${finIco}<h3 id="dlg-t">Dokončit trénink?</h3>
-    <p><b>${pl(done.length, 'cvik', 'cviky', 'cviků')} · ${pl(sets, 'série', 'série', 'sérií')} · ${min} min</b>${open ? `<br><span class="warn-t">${pl(open, 'neodškrtnutá série se nezapíše', 'neodškrtnuté série se nezapíšou', 'neodškrtnutých sérií se nezapíše')}.</span>` : ''}${run ? '<br>Běžící stopky se uloží jako úsek.' : ''}</p>
+    <p><b>${pl(done.length, 'cvik', 'cviky', 'cviků')} · ${pl(sets, 'série', 'série', 'sérií')}${min ? ` · ${min} min` : ''}</b>${open ? `<br><span class="warn-t">${pl(open, 'neodškrtnutá série se nezapíše', 'neodškrtnuté série se nezapíšou', 'neodškrtnutých sérií se nezapíše')}.</span>` : ''}${run ? '<br>Běžící stopky se uloží jako úsek.' : ''}</p>
     <div class="dlg-btns"><button class="btn p wide big" data-act="fin2">Dokončit…</button><button class="btn ghost wide" data-act="dlgx">Ještě cvičím</button></div>`, 'ok');
   else openDlg(`${finIco}<h3 id="dlg-t">Opravdu hotovo?</h3>
     <p>Trénink se uloží do historie a spočítá se doporučení na příště. Upravit ho půjde i potom – v Historii přes <b>Upravit</b>.</p>
@@ -3025,7 +3050,7 @@ function goalCard() {
   const goal = S.set.goal || 3, ws = startOfWeek(now()), dw = doneWorkouts();
   const inWeek = (a, b) => dw.filter(w => { const t = new Date(w.d).getTime(); return t >= a && t < b; });
   const cur = inWeek(ws, ws + 7 * DAY), n = cur.length, days = new Set(cur.map(w => (new Date(w.d).getDay() + 6) % 7));
-  let streak = 0; for (let k = 1; k < 260; k++) { const a = ws - k * 7 * DAY; if (inWeek(a, a + 7 * DAY).length >= goal) streak++; else break; }
+  let streak = 0; for (let k = 1; k < 260; k++) { if (inWeek(weekAgo(k), weekAgo(k - 1)).length >= goal) streak++; else break; }
   if (n >= goal) streak++;
   const C = 2 * Math.PI * 34, pr = Math.min(1, n / goal), today = (new Date().getDay() + 6) % 7;
   return `<div class="card goal"><div class="ringw"><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle class="trk" cx="42" cy="42" r="34"/><circle class="prg" cx="42" cy="42" r="34" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pr)).toFixed(1)}"/></svg><div class="ring-t"><div><b>${n}</b><span>z ${goal}</span></div></div></div>
@@ -3065,7 +3090,7 @@ function vTrain() {
       ${lastW ? `<h2 class="sec">Poslední trénink</h2>${histItem(lastW, false)}<button class="btn wide" data-act="repeat" data-id="${lastW.id}">↻ Zopakovat tento trénink</button>` : ''}`;
   }
   const items = w.it.map((it, i) => exCard(w, it, i)).join('');
-  return `<div class="wo-head"><div><div class="kicker">Trénink běží</div><div class="timer" id="wo-timer">0:00</div></div>
+  return `<div class="wo-head"><div><div class="kicker">${w.orig ? 'Úprava tréninku' : 'Trénink běží'}</div><div class="timer" id="wo-timer">0:00</div></div>
       <div class="wo-tools"><input type="datetime-local" class="wo-dt" data-f="wdate" value="${esc(w.d)}" aria-label="Datum a čas začátku tréninku"></div></div>
     ${items || '<div class="empty">Přidej první cvik.</div>'}
     <button class="btn wide big" data-act="pick" style="margin-bottom:10px">＋ Přidat cvik</button>
@@ -3091,10 +3116,10 @@ function recoBox(rc, ex, kicker, compact) {
   if (rc.last) {
     const t = topSet(rc.last.sets), minR = Math.min(...rc.last.sets.filter(s => s.w === t.w).map(s => s.r));
     const dw = (rc.w ?? t.w) - t.w, dr = rc.r - minR;
-    const what = rc.kind === 'up' || rc.kind === 'down' ? `${dw > 0 ? '+' : '−'}${kgOf(ex, Math.abs(dw))} kg` : dr > 0 ? `+${dr} ${unitOf(ex)} v nejslabší sérii` : 'stejná váha i opakování';
+    const what = dw && (rc.kind === 'up' || rc.kind === 'down') ? `${dw > 0 ? '+' : '−'}${kgOf(ex, Math.abs(dw))} kg` : dr > 0 ? `+${fmt(dr)} ${unitOf(ex)} v nejslabší sérii` : 'stejná váha i opakování';
     chg = `<div class="chg"><span>Minule</span> ${t.w > 0 ? kgOf(ex, t.w) + ' kg × ' : ''}${minR}–${Math.max(...rc.last.sets.filter(s => s.w === t.w).map(s => s.r))} <span>→ Teď</span> <b>${what}</b></div>`;
   }
-  return `<div class="${cls}"><div class="rt"><span class="k">${lab}</span><b>${esc(rc.head)}</b>${rc.n ? `<span class="mono muted" style="font-size:11px">${rc.n} série</span>` : ''}</div>${chg}<p>${esc(rc.txt)}</p></div>`;
+  return `<div class="${cls}"><div class="rt"><span class="k">${lab}</span><b>${esc(rc.head)}</b>${rc.n ? `<span class="mono muted" style="font-size:11px">${pl(rc.n, 'série', 'série', 'sérií')}</span>` : ''}</div>${chg}<p>${esc(rc.txt)}</p></div>`;
 }
 function exHistory(ex, excludeId, limit = 8) {
   const H = sessions(ex.id, excludeId);
@@ -3116,7 +3141,7 @@ function aiWeightCandidates(ex, rc) {
   const first = rc.pyr ? rc.sets?.find(s => !s.wu) : rc;
   const base = first?.w, reps = first?.r, inc = incOf(ex);
   if (!Number.isFinite(base) || !Number.isFinite(inc) || base <= 0 || inc <= 0 || !Number.isInteger(reps)||reps<1||reps>60) return null;
-  const min = ex.eq === 'barbell' ? (S.set.bar || 20) : inc;
+  const min = Math.max(barOf(ex), inc);
   const lighter = +Math.max(min,(base - inc)).toFixed(3);
   if (lighter <= 0 || lighter >= base) return null;
   return {base,lighter,reps,trend:rc.kind};
@@ -3184,7 +3209,7 @@ function exCard(w, it, i) {
   // kotouče a rozcvičení pro první nedokončenou sérii
   const nextSet = it.s.find(x => !x.ok) || it.s[it.s.length - 1];
   const tw = nextSet && nextSet.w > 0 ? nextSet.w : 0;
-  const pls = ex.eq === 'barbell' && tw ? platesFor(tw, S.set.bar) : null;
+  const pls = ex.eq === 'barbell' && ex.bar !== false && tw ? platesFor(tw, S.set.bar) : null;
   const wu = !it.s.some(x => x.ok || x.wu) ? warmup(ex, tw) : null;
   return `<div class="exc" data-i="${i}">
     <div class="exc-h"><button data-act="detail" data-ex="${ex.id}" aria-label="Ukázka cviku">${figSvg(ex, 'fig-mini')}</button>
@@ -3216,7 +3241,7 @@ function platesFor(w, bar = 20) {
 // Rozcvičení: osa, ~40 / 60 / 80 % pracovní váhy s klesajícím počtem opakování
 function warmup(ex, W) {
   if (isIso(ex) || isBW(ex) || !(W > 0)) return null;
-  const bar = ex.eq === 'barbell' ? (S.set.bar || 20) : 0;
+  const bar = barOf(ex);
   if (W < (ex.eq === 'barbell' ? 40 : 30)) return null;
   const inc = incOf(ex), out = [];
   if (bar && W - bar >= 15) out.push([bar, 10]);
@@ -3227,7 +3252,7 @@ function restFor(ex) { return isIso(ex) || ex.g === 'Kondice' ? (S.set.restIso ?
 function photoStrip(list, exId) {
   return `<div class="thumbs">${list.map(p => `<button class="ph" data-act="photo" data-id="${p.id}"><img src="${p.thumb}" alt="Fotka ke cviku"><span>${dShort(p.d)}</span></button>`).join('')}<label class="ph add" aria-label="Přidat fotku">＋<input type="file" accept="image/*" data-photo="ex" data-ex="${exId}" hidden></label></div>`;
 }
-function renderCard(i) { const w = openWorkout(), el = $(`.exc[data-i="${i}"]`); if (!w || !el || !w.it[i]) return render(); el.outerHTML = exCard(w, w.it[i], i); }
+function renderCard(i) { const w = openWorkout(), el = $(`.exc[data-i="${i}"]`); if (!w || !el || !w.it[i]) return render(); el.outerHTML = exCard(w, w.it[i], i); if (USER) window.VladaAI?.reveal($(`.exc[data-i="${i}"]`), USER, GYM_AI_URL, () => USER); }
 function cardMenu(i) {
   const w = openWorkout(), it = w && w.it[i]; if (!it) return;
   const ex = getEx(it.ex);
@@ -3325,9 +3350,9 @@ function planSheet() {
   openSheet(`<div class="kicker">${P.random ? 'Náhodný návrh' : 'Návrh tréninku'} · ~${P.dur} min · ${pl(totalSets, 'série', 'série', 'sérií')}</div>
     <h3>${esc(P.groups.join(' + '))}</h3>
     ${P.note ? `<p class="note" style="margin-top:6px;color:var(--warn)">${esc(P.note)}</p>` : ''}
-    <div class="pick-list">${P.items.map((it, i) => { const e = getEx(it.ex), rc = recommend(e); return `<div class="pick" style="cursor:default">
+    <div class="pick-list">${P.items.map((it, i) => { const e = getEx(it.ex), rc = recommend(e, null, isCardio(e) ? undefined : it.n); return `<div class="pick" style="cursor:default">
         <button data-act="detail" data-ex="${e.id}" aria-label="Ukázka">${figSvg(e, 'static')}</button>
-        <div style="flex:1;min-width:0"><b>${esc(e.n)}</b><span>${isCardio(e) ? 'stopky · ' + esc(rc.head) : `${it.n} × ${esc(rc.head)}`}</span></div>
+        <div style="flex:1;min-width:0"><b>${esc(e.n)}</b><span>${isCardio(e) ? 'stopky · ' + esc(rc.head) : `${pl(it.n, 'série', 'série', 'sérií')} · ${esc(rc.head)}`}</span></div>
         <button class="icon-btn" data-act="planswap" data-i="${i}" aria-label="Vyměnit cvik">↻</button>
         <button class="icon-btn" data-act="planrm" data-i="${i}" aria-label="Odebrat">✕</button></div>`; }).join('')}</div>
     <p class="note" style="margin-top:10px">Série tento týden po tréninku: ${Object.entries(add).map(([g, n]) => `<b>${g}</b> ${wk[g]} → ${wk[g] + n}`).join(' · ')} <span class="muted">(doporučeno 10–20 týdně)</span></p>
@@ -3369,7 +3394,7 @@ function detailSheet(id) {
     <h2 class="sec">Tvoje data</h2>
     ${kgModeUI(ex)}
     <div class="kv"><div class="stat"><div class="v">${isCardio(ex) ? rangeTxt(ex).replace(' min', '') : ex.lo + '–' + ex.hi}</div><div class="l">rozsah ${unitOf(ex)}</div></div>
-      <div class="stat"><div class="v">${best.v ? fmt(best.v, 1) : '–'}</div><div class="l">${isBW(ex) ? 'rekord' : 'odhad 1RM'}</div></div>
+      <div class="stat"><div class="v">${best.v ? (isCardio(ex) ? mmss(best.v) : fmt(best.v, 1)) : '–'}</div><div class="l">${isCardio(ex) ? 'nejdelší úsek' : isBW(ex) ? 'rekord' : 'odhad 1RM'}</div></div>
       <div class="stat"><div class="v">${H.length}</div><div class="l">tréninků</div></div></div>
     ${recoBox(rc, ex)}
     <h2 class="sec">Poznámka ke cviku</h2>
@@ -3423,13 +3448,13 @@ function histItem(w, expandable = true) {
 }
 function vHist() {
   const ws = doneWorkouts();
-  const weeks = 17, start = startOfWeek(now()) - (weeks - 1) * 7 * DAY;
+  const weeks = 17, start = weekAgo(weeks - 1);
   const byDay = {};
   ws.forEach(w => { const k = startOfDay(new Date(w.d).getTime()); byDay[k] = (byDay[k] || 0) + w.it.reduce((a, i) => a + doneSets(i).length, 0); });
   const today = startOfDay(now());
   let cells = '';
   for (let i = 0; i < weeks * 7; i++) {
-    const t = start + i * DAY; const d = new Date(t); d.setHours(0, 0, 0, 0); const k = d.getTime();
+    const t = start + i * DAY + DAY / 2; const d = new Date(t); d.setHours(0, 0, 0, 0); const k = d.getTime();
     const v = byDay[k] || 0; const lv = v === 0 ? '' : v < 8 ? 'l1' : v < 15 ? 'l2' : v < 22 ? 'l3' : 'l4';
     cells += k > today ? '<i style="background:transparent"></i>' : `<i class="${lv} ${k === today ? 'today' : ''}" title="${dShort(k)}: ${v} sérií"></i>`;
   }
@@ -3458,7 +3483,7 @@ function vProg() {
   const H = sessions(ex.id).slice(0, 12);
   // týdenní série podle partie
   const ws0 = startOfWeek(now()), nW = 8;
-  const labels = Array.from({ length: nW }, (_, i) => dShort(ws0 - (nW - 1 - i) * 7 * DAY));
+  const labels = Array.from({ length: nW }, (_, i) => dShort(weekAgo(nW - 1 - i)));
   const per = Object.fromEntries(GROUPS.map(g => [g, Array(nW).fill(0)]));
   doneWorkouts().forEach(w => { const wi = nW - 1 - Math.round((ws0 - startOfWeek(new Date(w.d).getTime())) / (7 * DAY)); if (wi < 0 || wi >= nW) return; w.it.forEach(i => { const g = getEx(i.ex).g; per[g][wi] += doneSets(i).length; }); });
   // rekordy
@@ -3473,7 +3498,7 @@ function vProg() {
     <div style="margin-top:12px">${recoBox(rc, ex)}</div>
     <h2 class="sec">Tabulka</h2>
     <div class="card" style="padding:4px 12px"><table class="tbl"><thead><tr><th>Datum</th><th>Série</th><th class="r">${bw ? 'Max' : '1RM'}</th></tr></thead><tbody>
-      ${H.map(h => `<tr><td class="mono">${dShort(h.d)}</td><td>${h.sets.map(s => `${s.w > 0 ? kgOf(ex, s.w) + '×' : ''}${s.r}${s.q === 0 ? '<span class="f-mark">S</span>' : ''}`).join(' ')}</td><td class="r">${bw ? Math.max(...h.sets.map(s => s.r)) : fmt(bestE1(h.sets), 1)}</td></tr>`).join('')}
+      ${H.map(h => `<tr><td class="mono">${dShort(h.d)}</td><td>${h.sets.map(s => isCardio(ex) ? cdTxt(s, ex) : `${s.w > 0 ? kgOf(ex, s.w) + '×' : ''}${s.r}${s.q === 0 ? '<span class="f-mark">S</span>' : ''}`).join(' ')}</td><td class="r">${bw ? (isCardio(ex) ? mmss : String)(Math.max(...h.sets.map(s => s.r))) : fmt(bestE1(h.sets), 1)}</td></tr>`).join('')}
     </tbody></table></div>
     <h2 class="sec">Série týdně podle partie</h2>
     <p class="note" style="margin:-4px 0 10px">Pás = doporučených 10–20 pracovních sérií na partii za týden.</p>
@@ -3524,7 +3549,7 @@ function vBody() {
   return `<div class="kicker">Váha · fotky · proměna</div><h1 class="title">Tělo<span class="d">.</span></h1>
     <div class="card stack">
       <div class="row"><input id="bw" inputmode="decimal" placeholder="${last ? fmt(last.kg, 1) : 'Váha v kg'}" aria-label="Dnešní váha v kg" style="flex:1"><button class="btn p" data-act="bwsave">${last && last.d === today ? 'Přepsat dnešní' : 'Uložit váhu'}</button></div>
-      <div class="stats"><div class="stat"><div class="v">${last ? fmt(last.kg, 1) : '–'}</div><div class="l">${last ? dShort(last.d) : 'poslední'}</div></div><div class="stat"><div class="v">${avg7 ? fmt(avg7, 1) : '–'}</div><div class="l">Ø 7 dní</div></div><div class="stat"><div class="v" style="${ch ? `color:${ch < 0 ? 'var(--cyan)' : 'var(--neon)'}` : ''}">${ch == null ? '–' : (ch > 0 ? '+' : '−') + fmt(Math.abs(ch), 1)}</div><div class="l">za 30 dní</div></div></div>
+      <div class="stats"><div class="stat"><div class="v">${last ? fmt(last.kg, 1) : '–'}</div><div class="l">${last ? dShort(last.d) : 'poslední'}</div></div><div class="stat"><div class="v">${avg7 ? fmt(avg7, 1) : '–'}</div><div class="l">Ø 7 dní</div></div><div class="stat"><div class="v" style="${ch ? `color:${ch < 0 ? 'var(--cyan)' : 'var(--neon)'}` : ''}">${ch == null ? '–' : (ch > 0 ? '+' : ch < 0 ? '−' : '') + fmt(Math.abs(ch), 1)}</div><div class="l">za 30 dní</div></div></div>
       ${B.length > 1 ? '<div class="chart" id="bwchart"></div>' : '<p class="note">Važ se ideálně ráno po probuzení – denní výkyvy jsou normální, důležitý je trend (Ø 7 dní).</p>'}
       ${B.length ? `<div class="bwrows">${B.slice(-4).reverse().map(x => `<div class="row"><span style="flex:1">${dShort(x.d)}</span><span>${fmt(x.kg, 1)} kg</span><button class="btn sm ghost" data-act="bwdel" data-id="${x.id}" aria-label="Smazat záznam">✕</button></div>`).join('')}</div>` : ''}
     </div>
@@ -3674,7 +3699,7 @@ function beep() {
 function tickTimers() {
   if (!S) return;
   const w = openWorkout(), el = $('#wo-timer');
-  if (w && el) { const st = new Date(w.d).getTime(); el.textContent = mmss(Math.max(0, (now() - st) / 1000)); }
+  if (w && el) { const t0 = new Date(w.d).getTime(), end = w.orig ? endOf(w) : now(); el.textContent = end ? mmss(Math.max(0, (end - t0) / 1000)) : '–'; }
   if (w) $$('.cd-t[data-cdi]').forEach(c => { const it = w.it[+c.dataset.cdi]; if (it && it.t0) c.textContent = mmss(cdElapsed(it) / 1000); });
   if (restEnd) {
     const left = Math.max(0, (restEnd - now()) / 1000);
@@ -3685,6 +3710,7 @@ function tickTimers() {
 }
 setInterval(tickTimers, 1000);
 let wakeLock = null;
+function stopWorkoutUi() { restEnd = 0; ui.rate = null; $('#rest').classList.add('hidden'); if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } }
 async function keepAwake() { try { if (openWorkout() && !document.hidden && 'wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch {} }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -3696,6 +3722,14 @@ function startWorkout(exId) {
   if (exId) w.it.push({ ex: exId, s: newSetsFor(getEx(exId), w) });
   view = 'train'; commit(true); keepAwake(); scrollTo(0, 0);
 }
+// Konec tréninku. Úprava staršího zachová jeho délku (i po posunutí začátku); zpětně zapsaný nebo zapomenutý trénink délku nemá.
+const MAX_WO = 10 * 36e5;
+function endOf(w) {
+  const t0 = new Date(w.d).getTime();
+  if (w.orig) return w.orig.end ? t0 + (w.orig.end - new Date(w.orig.d || w.d).getTime()) : null;
+  const len = Math.max(0, now() - t0);
+  return len < MAX_WO ? t0 + len : null;
+}
 function finishWorkout() {
   const w = openWorkout(); if (!w) return;
   const prev = {};
@@ -3703,10 +3737,11 @@ function finishWorkout() {
   w.it.forEach(i => { if (isCardio(getEx(i.ex))) cdAutoSave(i); delete i.t0; delete i.acc; delete i.sp; i.s = loggedSets(i); });
   w.it = w.it.filter(i => i.s.length);
   if (!w.it.length) { if (!confirm('Žádná série není odškrtnutá. Zahodit trénink?')) { return; } w.del = true; touch(w); commit(true); return; }
-  w.open = false; w.end = Math.max(now(), new Date(w.d).getTime()); delete w.orig; touch(w);
-  const prs = w.it.filter(i => prev[i.ex] > 0 && bestE1(i.s) > prev[i.ex]).map(i => ({ n: getEx(i.ex).n, e: bestE1(i.s), p: prev[i.ex] }));
-  restEnd = 0; ui.rate = null; $('#rest').classList.add('hidden');
-  if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  w.open = false;
+  const end = endOf(w); if (end) w.end = end; else delete w.end;
+  delete w.orig; touch(w);
+  const prs = w.it.filter(i => prev[i.ex] > 0 && bestE1(doneSets(i)) > prev[i.ex] + .01).map(i => ({ n: getEx(i.ex).n, e: bestE1(doneSets(i)), p: prev[i.ex] }));
+  stopWorkoutUi();
   commit(true); flush();
   summarySheet(w.id, prs);
   vib(prs.length ? [40, 60, 40, 60, 80] : 20);
@@ -3716,10 +3751,10 @@ const rpeColor = v => v <= 4 ? '#5cf2c2' : v <= 6 ? '#39ff88' : v === 7 ? '#d4ff
 const rpeLabel = v => v ? `<b style="color:${rpeColor(v)}">${v}/10 · ${RPE_L[v]}</b>${v >= 9 ? ' – příští návrh tréninku bude o sérii kratší, pokud přijde do 36 hodin.' : ''}` : 'Celkový pocit z tréninku (RPE 1–10). Pomáhá plánovat další zátěž.';
 function summarySheet(wid, prs = []) {
   const w = S.w.find(x => x.id === wid); if (!w) return;
-  const dur = Math.max(1, Math.round((w.end - new Date(w.d).getTime()) / 60000));
+  const dur = w.end ? Math.max(1, Math.round((w.end - new Date(w.d).getTime()) / 60000)) : '–';
   const sets = w.it.reduce((a, i) => a + doneSets(i).length, 0), vol = w.it.reduce((a, i) => a + doneSets(i).reduce((b, x) => b + x.w * x.r, 0), 0);
   const rows = w.it.map(it => {
-    const ex = getEx(it.ex), e = bestE1(it.s), prev = sessions(ex.id, w.id)[0], pe = prev ? bestE1(prev.sets) : 0;
+    const ex = getEx(it.ex), e = bestE1(doneSets(it)), prev = sessions(ex.id, w.id).find(h => h.d <= w.d), pe = prev ? bestE1(prev.sets) : 0;
     const pct = pe && e ? (e / pe - 1) * 100 : null;
     return `<div class="sum-ex"><span>${esc(ex.n)}</span><small>${it.s.map(x => setTxt(x, ex)).join(' · ')}</small><b class="${pct > .5 ? 'up' : pct < -.5 ? 'dn' : ''}">${pct == null ? (prev ? '=' : 'nový') : (pct > 0 ? '+' : '') + fmt(pct, 1) + ' %'}</b></div>`;
   }).join('');
@@ -3756,7 +3791,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act],[data-view],[data-rest]');
   if (!b) return;
   if (b.dataset.view) { go(b.dataset.view); return; }
-  if (b.dataset.rest) { const v = b.dataset.rest; if (v === 'x') { restEnd = 0; restDone = false; $('#rest').classList.add('hidden'); } else { restEnd += (+v) * 1000; restTotal = Math.max(restTotal, (restEnd - now()) / 1000); restDone = false; $('#rest').classList.remove('done', 'hidden'); tickTimers(); } return; }
+  if (b.dataset.rest) { const v = b.dataset.rest; if (v === 'x') { restEnd = 0; restDone = false; $('#rest').classList.add('hidden'); } else { restEnd = Math.max(restEnd, now()) + (+v) * 1000; restTotal = Math.max(restTotal, (restEnd - now()) / 1000); restDone = false; $('#rest').classList.remove('done', 'hidden'); tickTimers(); } return; }
   const act = b.dataset.act, w = openWorkout();
   const card = b.closest('.exc'), setEl = b.closest('.set');
   const it = card && w ? w.it[+card.dataset.i] : null;
@@ -3788,7 +3823,7 @@ document.addEventListener('click', async e => {
     case 'doswap': {
       const i = +b.dataset.i, cur = w.it[i], ex = getEx(b.dataset.ex);
       if (cur.s.some(x => x.ok)) { w.it.splice(i + 1, 0, { ex: ex.id, s: newSetsFor(ex, w) }); toast('Původní cvik zůstal – už má hotové série.'); }
-      else { const old = { ...cur }; cur.ex = ex.id; cur.s = newSetsFor(ex, w, cur.s.length || undefined); delete cur.note; toast(`Vyměněno za <b>${esc(ex.n)}</b>`, 4000, () => { Object.assign(cur, old); touch(w); commit(true); }); }
+      else { const old = { ...cur }; cur.ex = ex.id; cur.s = newSetsFor(ex, w, cur.s.filter(x => !x.wu).length || undefined); for (const k of ['note', 't0', 'acc', 'sp', 'xw']) delete cur[k]; toast(`Vyměněno za <b>${esc(ex.n)}</b>`, 4000, () => { Object.assign(cur, old); touch(w); commit(true); }); }
       touch(w); closeSheet(); commit(true); break;
     }
     case 'mvex': { const i = +b.dataset.i, k = i + +b.dataset.d; [w.it[i], w.it[k]] = [w.it[k], w.it[i]]; ui.rate = null; touch(w); closeSheet(); commit(true); setTimeout(() => $(`.exc[data-i="${k}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); break; }
@@ -3852,7 +3887,7 @@ document.addEventListener('click', async e => {
         // propsat změnu váhy do dalších sérií: pyramida posune plán o stejný rozdíl, stejná váha ji zkopíruje
         if (!s.wu) {
           const d = s.p != null ? s.w - s.p : 0;
-          it.s.slice(j + 1).forEach(n => { if (n.ok || n.wu) return; if (n.p != null) { if (d) n.w = Math.max(0, n.w + d); n.p = n.w; } else n.w = s.w; });
+          it.s.slice(j + 1).forEach(n => { if (n.ok || n.wu) return; if (n.p != null) { if (d) n.w = Math.max(0, (n.w || 0) + d); n.p = n.w; } else n.w = s.w; });
           if (s.p != null) s.p = s.w;
         }
         const prev = Math.max(0, ...sessions(ex.id, w.id).map(h => bestE1(h.sets)));
@@ -3862,7 +3897,7 @@ document.addEventListener('click', async e => {
         ui.rate = s.q == null ? { i, j } : null;
         const nx = it.s.find(x => !x.ok), nextEx = w.it[i + 1];
         const label = nx ? `Další: ${nx.w > 0 ? kgOf(ex, nx.w) + ' kg × ' + (nx.r ?? '') : (nx.r ?? '') + ' ' + unitOf(ex)}` : nextEx ? `Další: ${getEx(nextEx.ex).n}` : 'Poslední série ✓';
-        const sec = restFor(ex); if (sec > 0) startRest(sec, label);
+        const sec = w.orig ? 0 : restFor(ex); if (sec > 0) startRest(sec, label);
       } else if (ui.rate && ui.rate.i === i && ui.rate.j === j) ui.rate = null;
       renderCard(i);
       break;
@@ -3876,15 +3911,15 @@ document.addEventListener('click', async e => {
     case 'discgo': {
       if (b.disabled) break;
       const x = openWorkout(); closeDlg(); if (!x) break;
-      const id = x.id; x.del = true; delete x.orig; touch(x); restEnd = 0; ui.rate = null; $('#rest').classList.add('hidden'); commit(true); vib([20, 40, 20]);
+      const id = x.id; x.del = true; touch(x); stopWorkoutUi(); commit(true); vib([20, 40, 20]);
       toast('Trénink zahozen', 6000, () => { const y = S.w.find(o => o.id === id); if (y) { y.del = false; touch(y); commit(true); } });
       break;
     }
     case 'discrev': {
       const x = openWorkout(); closeDlg(); if (!x || !x.orig) break;
-      Object.assign(x, { it: x.orig.it, end: x.orig.end, rpe: x.orig.rpe, note: x.orig.note, open: false }); delete x.orig;
+      Object.assign(x, { d: x.orig.d || x.d, it: x.orig.it, end: x.orig.end, rpe: x.orig.rpe, note: x.orig.note, open: false }); delete x.orig;
       if (!x.end) delete x.end; if (!x.rpe) delete x.rpe; if (!x.note) delete x.note;
-      touch(x); restEnd = 0; ui.rate = null; $('#rest').classList.add('hidden'); commit(true); toast('Úpravy zahozeny – trénink je jako předtím');
+      touch(x); stopWorkoutUi(); commit(true); toast('Úpravy zahozeny – trénink je jako předtím');
       break;
     }
     case 'delw2': delDlg(b.dataset.id, 2); break;
@@ -3904,7 +3939,7 @@ document.addEventListener('click', async e => {
     case 'delphoto': {
       const x = (S.photos || []).find(o => o.id === b.dataset.id); if (!x) return;
       x.del = true; x.u = now(); dirty.photos.add(x.id); closeSheet(); commit(true);
-      setTimeout(() => { if (x.del) dropPhotoData(x.id); }, 7000);
+      setTimeout(() => { const y = S && (S.photos || []).find(o => o.id === x.id); if (y && y.del && !y.gone) purgePhoto(y); }, 7000);
       toast('Fotka smazána', 6000, () => { x.del = false; x.u = now(); dirty.photos.add(x.id); commit(true); });
       break;
     }
@@ -3969,7 +4004,7 @@ document.addEventListener('click', async e => {
     case 'repview': {
       const r = (ADM.reports || []).find(x => x.id === b.dataset.id), i = +b.dataset.i; if (!r) break;
       openSheet(`<div class="kicker">${esc(r.name || '')} · ${esc(dLong(r.t))}</div><div class="viewer"><img id="pv" src="${r.thumbs[i]}" alt="Fotka k hlášení"><div class="pv-load">načítám plné rozlišení…</div></div>`, 'photo');
-      db.collection('reportPhotos').doc(`${r.id}_${i}`).get().then(d => { const im = $('#pv'); if (im && d.exists) im.src = d.data().data; $('.pv-load')?.remove(); }).catch(() => $('.pv-load')?.remove());
+      db.collection('reportPhotos').doc(`${r.id}_${i}`).get().then(d => { const im = $('#pv'); const full = d.exists && safeImg(d.data().data); if (im && full) im.src = full; $('.pv-load')?.remove(); }).catch(() => $('.pv-load')?.remove());
       break;
     }
     case 'copyuid': navigator.clipboard?.writeText(USER.uid).then(() => toast('ID účtu zkopírováno')).catch(() => {}); break;
@@ -3979,7 +4014,7 @@ document.addEventListener('click', async e => {
     case 'editw': {
       if (w) { toast('Nejdřív dokonči rozběhnutý trénink.'); return; }
       const x = S.w.find(x => x.id === b.dataset.id);
-      x.orig = clean({ it: x.it, end: x.end ?? null, rpe: x.rpe ?? null, note: x.note ?? null });
+      x.orig = clean({ d: x.d, it: x.it, end: x.end ?? null, rpe: x.rpe ?? null, note: x.note ?? null });
       x.open = true; x.it.forEach(i => i.s.forEach(s => s.ok = true)); touch(x); view = 'train'; commit(true); scrollTo(0, 0); break;
     }
     case 'addcx': {
@@ -3999,7 +4034,7 @@ document.addEventListener('click', async e => {
       try { await auth.sendPasswordResetEmail(USER.email); toast(`Odkaz na změnu hesla odešel na ${esc(maskEmail(USER.email))}`, 4500); }
       catch (er) { toast(esc(fbErr(er)), 4000); }
       break;
-    case 'logout': if (confirm('Odhlásit se z tohoto zařízení?')) { await flush(); await auth.signOut(); } break;
+    case 'logout': if (confirm('Odhlásit se z tohoto zařízení?')) { if (!navigator.onLine) toast('Jsi offline – neuložené změny se odešlou po dalším přihlášení na tomto zařízení.', 5000); await Promise.race([flush(), new Promise(r => setTimeout(r, 4000))]); await auth.signOut(); } break;
   }
 });
 // Hledání: pole se při psaní nepřekresluje (klávesnice zůstává nativní), mění se jen seznam – jednou za snímek
@@ -4114,7 +4149,7 @@ document.addEventListener('focusin', e => { if (e.target.matches && e.target.mat
 document.addEventListener('visibilitychange', () => {
   if (!S) return;
   if (document.hidden) flush();
-  else { keepAwake(); tickTimers(); }
+  else { keepAwake(); tickTimers(); if (dayShown !== startOfDay(now())) safeRender(); }
 });
 addEventListener('online', () => { if (S) { syncStatus('pend'); flush(); } });
 addEventListener('offline', () => { if (S) syncStatus('off'); });
@@ -4299,6 +4334,7 @@ document.addEventListener('submit', async e => {
   auth.onAuthStateChanged(u => {
     if (USER?.uid !== u?.uid) window.VladaAI?.hide(document);
     unsubs.forEach(f => f()); unsubs = [];
+    if (USER?.uid !== u?.uid) { for (const k in COLLS) dirty[k].clear(); dirty.set = false; photoCache.clear(); }
     if (u) { USER = u; S = blank(); subscribe(); }
     else { USER = null; PROFILE = null; S = null; IS_ADMIN = false; ADM.users = null; ADM.sel = null; $('#btn-adm').classList.add('hidden'); closeSheet(); restEnd = 0; authMode = 'login'; showLock(); }
   });

@@ -3,7 +3,7 @@
    • Ikony, manifesty, Firebase SDK, fonty a knihovny z CDN: uložená kopie, jinak síť (adresy mají v sobě verzi).
    • Firestore a přihlášení jdou mimo – jejich offline režim řeší samotné Firebase.
    Při změně seznamu souborů zvyš VERSION. */
-const VERSION = 'posilovna-v5';
+const VERSION = 'posilovna-v6';
 const THEMES = ['neon', 'ocel', 'lava', 'titan', 'ruze', 'levandule', 'broskev'];
 const SHELL = [
   './ai-access.js',
@@ -36,15 +36,18 @@ self.addEventListener('activate', e => {
   })());
 });
 
-async function networkFirst(req) {
+async function networkFirst(e, key) {
   const c = await caches.open(VERSION);
+  // stažení doběhne a uloží se i po vypršení limitu – na pomalém připojení je nová verze připravená aspoň příště
+  const net = fetch(e.request).then(async res => { if (res.ok) await c.put(key, res.clone()); return res; });
+  e.waitUntil(net.catch(() => {}));
+  let res = null;
   try {
-    const res = await Promise.race([fetch(req), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3500))]);
-    if (res && res.ok) c.put('./posilovna.html', res.clone());
-    return res;
-  } catch {
-    return (await c.match('./posilovna.html')) || (await c.match(req, { ignoreSearch: true })) || Response.error();
-  }
+    res = await Promise.race([net, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3500))]);
+    if (res.ok) return res;
+  } catch {}
+  // výpadek i chyba serveru → uložená kopie; když žádná není, počkej na síť
+  return (await c.match(key)) || res || net.catch(() => Response.error());
 }
 async function cacheFirst(req) {
   const c = await caches.open(VERSION);
@@ -60,7 +63,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const u = new URL(req.url);
   const same = u.origin === self.location.origin;
-  if (req.mode === 'navigate' || (same && u.pathname.endsWith('/posilovna.html'))) { e.respondWith(networkFirst(req)); return; }
+  if (req.mode === 'navigate' || (same && u.pathname.endsWith('/posilovna.html'))) { e.respondWith(networkFirst(e, './posilovna.html')); return; }
+  if (same && u.pathname.endsWith('/ai-access.js')) { e.respondWith(networkFirst(e, './ai-access.js')); return; }
   if (same && u.pathname.includes('/posilovna-icons/')) { e.respondWith(cacheFirst(req)); return; }
   if (STATIC_HOSTS.has(u.hostname) || (u.hostname === 'www.gstatic.com' && u.pathname.startsWith('/firebasejs/'))) { e.respondWith(cacheFirst(req)); }
 });
