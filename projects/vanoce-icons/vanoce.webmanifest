@@ -1,0 +1,32 @@
+{
+  "name": "Perníčkova stezka",
+  "short_name": "Vánoce",
+  "lang": "cs",
+  "id": "../vanoce.html",
+  "start_url": "../vanoce.html",
+  "scope": "../vanoce",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1a14",
+  "theme_color": "#0b1a14",
+  "icons": [
+    {
+      "src": "./vanoce-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./vanoce-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./vanoce-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
