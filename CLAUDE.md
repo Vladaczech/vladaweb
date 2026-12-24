@@ -186,3 +186,15 @@ Sprostá klikací adventura (18+, v decku v tématu Hry) v duchu českých adven
 - **Dabing** (blok `engine`: `vyslov`, `otisk`, `nahravka`, `mluv`, `say`): předtočené repliky v `projects/pruser-hlasy/<kdo>-<otisk>.m4a`; název je otisk čteného textu, takže **po každé změně nebo přidání repliky spusť `natoc.py`** (dotočí chybějící, smaže nepoužité, návod v hlavičce souboru). Jinak tu větu přečte řeč ze zařízení (`DAB`), a když ani ta nejde, postava mumlá (`mumla`). `repliky.py` vytahuje repliky z kódu – větu piš jako obyčejný řetězec v `me`/`say`/`rec`/`talk`, ne skládanou přes `${}` nebo `+` (skládané vypíše). `vyslov` dělá z bubliny text ke čtení (vynechá `*zvuky*`, KŘIK převede na malá, cizí slova ve `VYSL` – jen přímo v tom poli, později přidaná by `repliky.py` neviděl).
   Nová postava = řádek v `HLAS`, `DAB` a v `POST` v `natoc.py` (výška, barva, tempo, efekt); kdo mluví mimo obraz, dostane `h: '<id>'`. Hlasy: Jirka (CC0) a Kasandra (CC BY 4.0, Ondřej Šimek) – **uvedení autora v nabídce hry musí zůstat**. Modely ani Piper do repa nedávat. Vestavěný prohlížeč v aplikaci Claude neumí řeč ze zařízení, tu zkoušet v Safari nebo ve WKWebView.
 - Data jen v zařízení: `localStorage` `pruser:v1` (postup), `pruser:set` (zvuk, hudba, hlasy). Test: `window.pruser`, `pruser.HRA.fast = true` přeskočí řeč i chůzi, `HRA.ask` odpovídá za hráče – po změně hádanek projít hru takhle celou.
+
+## Plástev (`projects/plastev.html`)
+
+Kopací a stavební RPG ve 3D (v decku v tématu Hry): těžba, stavění, výroba, noc a jeskyně jako v sandboxových hrách, k tomu povolání, úrovně, talenty, úkoly, vesnice Medov, čtyři podzemí s bossy a kořist. Vlastní svět, jména, postavy, kresby, hudba i texty – **z Minecraftu ani jiných her nic nepřebírat** (jména tvorů, vzhled, textury, zvuky). Poznávací znak je šestiboká mřížka a včelí/voskový svět. Bez knihoven, čisté WebGL2.
+
+Bloky `<script id>`: `svet` (mřížka, generátor, stavby, světlo, povrchy, srážky), `kresba` (malované textury `T_`, shadery, postavy `MODEL`/`human`), `obsah` (předměty `IT`, recepty `REC`, povolání `CLS`, talenty `TAL`, tvorové `MOB`, lidé `NPC`, úkoly `QST`), `zvuk` (`SFX`, `MUZ`, vše syntéza), `hra` (stav `S`, hráč `P`, souboje, podzemí, ukládání), `ui` (ukazatele `HUD`, okna `UI`, mapa, vstupy, nabídka).
+
+- Buňka `[q, y, r]` = osové souřadnice, střed `x = q + r/2`, `z = r·√3/2`; převod `cellAt`, `cx`, `cz`. Bloky mění jen `setBlock` (přepočítá světlo, zapíše do `S.ed`).
+- Nový blok = `def(id, …)` + malba v `T_`; **id bloků ani klíče předmětů neměnit**, jsou v uložených hrách. Úprava generátoru změní krajinu i v rozehraných světech (ukládají se jen zásahy hráče).
+- Nový tvor = `MOB` + `MODEL` + jméno ve 4. pádě v `GMOB`; nový úkol = řádek v `QST` (cíle kill, mine, craft, have, boss, find, open, harvest).
+- Postup jen v zařízení: IndexedDB `plastev`, `hry` → `h0`–`h2`; nastavení `localStorage` `plastev:set`. `?demo` = rozehraná postava jen v paměti, `?dotyk` = dotykové ovládání na počítači.
+- Test: `window.plastev`, `plastev.tick(dt)` posouvá hru bez čekání, `plastev.UI.nolock = true` vypne zamykání myši.
