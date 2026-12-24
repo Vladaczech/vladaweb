@@ -568,19 +568,21 @@ document.getElementById('defs').innerHTML = `<defs>${DEFS}</defs>`;
 </script>
 <script id="audio">
 'use strict';
-/* ── Zvuk: všechno je syntéza, žádné soubory ─────── */
-const SET = Object.assign({ snd: 1, mus: 1, dab: 0, tap: 0 }, JSON.parse(localStorage.getItem('pruser:set') || '{}'));
+/* ── Zvuk: všechno kromě dabingu je syntéza ─────── */
+const SET = Object.assign({ snd: 1, mus: 1, hlas: 1, tap: 0 }, JSON.parse(localStorage.getItem('pruser:set') || '{}'));
 const AU = { c: null, m: null, s: null, tr: null, step: 0, next: 0 };
 function audioOn() {
-  if (AU.c) { if (AU.c.state === 'suspended') AU.c.resume(); return; }
+  if (AU.c) { if (AU.c.state !== 'running') AU.c.resume(); return; }
   const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
   AU.c = new C(); const comp = AU.c.createDynamicsCompressor(); comp.connect(AU.c.destination);
-  AU.m = AU.c.createGain(); AU.s = AU.c.createGain(); AU.r = AU.c.createGain(); [AU.m, AU.s, AU.r].forEach(g => g.connect(comp)); AU.r.gain.value = 0;
+  AU.m = AU.c.createGain(); AU.s = AU.c.createGain(); AU.r = AU.c.createGain(); AU.v = AU.c.createGain(); AU.v.gain.value = 1.3; [AU.m, AU.s, AU.r, AU.v].forEach(g => g.connect(comp)); AU.r.gain.value = 0;
   const n = AU.c.createBuffer(1, AU.c.sampleRate * 2, AU.c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; AU.n = n;
   const rs = AU.c.createBufferSource(), rf = AU.c.createBiquadFilter(); rs.buffer = n; rs.loop = true; rf.type = 'lowpass'; rf.frequency.value = 1500; rs.connect(rf).connect(AU.r); rs.start();
   audioVol(); setInterval(musTick, 55);
+  /* iPhone pustí řeč jen po klepnutí: prázdná věta ji odemkne */
+  if (SET.hlas && window.speechSynthesis) try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { /* zůstane mumlání */ }
 }
-function audioVol() { if (!AU.c) return; const t = AU.c.currentTime; AU.m.gain.setTargetAtTime(SET.mus ? .3 : 0, t, .1); AU.s.gain.setTargetAtTime(SET.snd ? .8 : 0, t, .05); AU.r.gain.setTargetAtTime(SET.snd && AU.rain ? .045 : 0, t, .4); }
+function audioVol() { if (!AU.c) return; const t = AU.c.currentTime; AU.m.gain.setTargetAtTime(SET.mus ? AU.tis ? .11 : .3 : 0, t, .1); AU.s.gain.setTargetAtTime(SET.snd ? .8 : 0, t, .05); AU.r.gain.setTargetAtTime(SET.snd && AU.rain ? .045 : 0, t, .4); }
 function tone(f, t, d, o = {}) {
   const c = AU.c, os = c.createOscillator(), g = c.createGain(), v = o.v ?? .2; os.type = o.w || 'triangle'; os.frequency.setValueAtTime(f, t); if (o.to) os.frequency.exponentialRampToValueAtTime(o.to, t + d);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (o.a || .006)); g.gain.exponentialRampToValueAtTime(.0008, t + d);
@@ -595,6 +597,7 @@ const SFX = {
   tel: t => { for (let k = 0; k < 2; k++) for (let i = 0; i < 9; i++) { tone(i % 2 ? 1180 : 940, t + k * .62 + i * .045, .07, { w: 'square', v: .06, lp: 2600 }); } },
   vzit: t => { [660, 880, 1320].forEach((f, i) => tone(f, t + i * .07, .22, { v: .16 })); },
   dvere: t => { noise(t, .13, { f: 260, v: .5, ft: 'lowpass' }); tone(95, t + .02, .18, { v: .35, to: 55 }); tone(320, t - 0, .16, { w: 'sawtooth', v: .03, to: 470 }); },
+  chr: t => { noise(t, .75, { f: 210, to: 420, v: .5, q: 3 }); noise(t + .95, .6, { f: 1700, to: 900, v: .07 }); },
   krok: t => noise(t, .05, { f: 420 + Math.random() * 180, v: .11, q: 1.5 }),
   supl: t => { noise(t, .28, { f: 500, to: 1400, v: .22 }); noise(t + .27, .06, { f: 240, v: .5, ft: 'lowpass' }); },
   mince: t => { [2100, 2650, 1980, 2500].forEach((f, i) => tone(f, t + i * .085, .3, { w: 'sine', v: .12 })); },
@@ -612,10 +615,10 @@ const SFX = {
   fanf: t => { [[392, 0], [392, .14], [392, .28], [523, .42], [466, .74], [523, .9], [659, 1.1]].forEach(([f, k]) => { tone(f, t + k, .36, { w: 'sawtooth', v: .1, lp: 2300 }); tone(f / 2, t + k, .36, { w: 'square', v: .05, lp: 900 }); }); }
 };
 function sfx(n) { if (AU.c && SET.snd) try { SFX[n](AU.c.currentTime + .01); } catch (e) { /* bez zvuku se hra obejde */ } }
-/* mumlání místo dabingu */
-const HLAS = { skv: 118, drb: 150, ink: 190, kre: 78, bed: 102, jol: 270, ota: 235, cir: 128, buc: 92, tel: 165 };
+/* mumlání, když postava nemůže mluvit */
+const HLAS = { skv: 118, drb: 150, ink: 190, kre: 78, bed: 102, jol: 270, ota: 235, cir: 128, buc: 92, cas: 290, jat: 60 };
 function mumla(who, n) {
-  if (!AU.c || !SET.snd || SET.dab) return; const b = HLAS[who] || 130, t0 = AU.c.currentTime + .02;
+  if (!AU.c || !SET.snd) return; const b = HLAS[who] || 130, t0 = AU.c.currentTime + .02;
   for (let i = 0, k = 0; i < Math.min(26, n / 3.4); i++) { const d = .055 + Math.random() * .05; if (Math.random() > .16) tone(b * (.86 + Math.random() * .36), t0 + k, d + .03, { w: 'sawtooth', v: .15, lp: 480 + Math.random() * 1100, ft: 'bandpass', q: 3 }); k += d + .028; }
 }
 /* hudba: osminové kroky, tečka = ticho */
@@ -741,17 +744,82 @@ function placeBub() {
   const b = $('#bub'), a = bubFor.a, w = b.offsetWidth, h = b.offsetHeight, hx = (a.x + (a.wx || 0) - cam) * K, hy = (a.y + a.hd * (a.s || 1)) * K, W = VW;
   const x = clamp(hx - w / 2, 8, W - w - 8), y = Math.max(8, hy - h - 13); b.style.transform = `translate(${x}px,${y}px)`; b.style.setProperty('--tx', clamp(hx - x, 26, w - 26) + 'px'); b.classList.toggle('nob', hy < h * .6);
 }
-let csHlas = null; const najdiHlas = () => { if (window.speechSynthesis) csHlas = speechSynthesis.getVoices().find(v => /^cs/i.test(v.lang)) || null; }; najdiHlas(); if (window.speechSynthesis) speechSynthesis.onvoiceschanged = najdiHlas;
+/* ── Hlasy: předtočené repliky v pruser-hlasy/ (natáčí je natoc.py), bez nich řeč ze zařízení, bez ní mumlání ──
+   DAB (jen řeč ze zařízení): [žena?, výška na mužském hlasu, výška na ženském, tempo]; české hlasy bývají ženské, proto chlapi tak nízko */
+const DAB = {
+  skv: [0, .85, .5, 1.02], drb: [0, 1.1, .72, 1.2], ink: [0, 1.25, .8, .92], kre: [0, .5, .5, .8], bed: [0, .72, .56, 1], ota: [0, 1.4, .95, 1.25], cir: [0, 1, .7, .9], buc: [0, .62, .5, 1.12],
+  jol: [1, 1.7, 1.1, 1.02], cas: [1, 1.8, 1.3, .92], jat: [0, .5, 1.7, .88]
+};
+const VYSL = [[/Grüß Gott/g, 'Grýs got'], [/Wechselstube/gi, 'vekslštube'], [/Zimmer frei/gi, 'cimr fraj'], [/Goethe/g, 'Géte'], [/Lützen/gi, 'Lycen'], [/Wastl/g, 'Vastl'], [/Wann/g, 'Van'], [/Widmann/g, 'Vidman'], [/Deveroux/g, 'Deverú'], [/Whisky/gi, 'visky'], [/puzzle/g, 'pucle'], [/pfennig/g, 'fenik'], [/DPH/g, 'dé pé há'], [/JZD/g, 'jé zet dé'], [/ a\. s\./g, ' áes'], [/FBI/g, 'efbíáj'], [/9215/g, 'devět, dva, jedna, pět'], [/(^|\s)[ÁA][áÁ]*([,.!…])/g, '$1Ách$2'], [/pod K([ .…])/g, 'pod ká$1']];
+/* z textu v bublině udělá větu ke čtení: bez zvuků v hvězdičkách, křiku velkými písmeny a chrápání */
+function vyslov(t) {
+  t = t.replace(/\*[^*]*\*/g, ' '); for (const [a, b] of VYSL) t = t.replace(a, b);
+  t = t.replace(/\p{Lu}{2,}/gu, m => m.toLowerCase()).replace(/[„“”"()]/g, '').split(/\s+/).filter(w => !/^(chr{2,}|pš{2,}|hm+)([^\p{L}]|$)/iu.test(w)).join(' ');
+  t = t.replace(/([áéíóúůý])\1+/gi, '$1').replace(/\?!|!\?/g, '?').replace(/\s*…\s*/g, ', ').replace(/ – /g, ', ').replace(/([.!?]) ?,/g, '$1').replace(/^[\s,.!?]+/, '').replace(/,\s*([.!?])/g, '$1').replace(/[,\s]+$/, '').trim();
+  return /\p{L}/u.test(t) ? t : '';
+}
+/* název nahrávky: kdo + otisk čteného textu (FNV-1a) */
+const otisk = (kdo, v) => { let h = 2166136261; for (const c of kdo + '|' + v) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return kdo + '-' + h.toString(36); };
+const REC = { m: [], z: [], u: null, h: null, ko: 0 };
+function najdiHlasy() {
+  const n = v => v.name + ' ' + v.voiceURI, lep = v => /natural|premium|enhanced|neural/i.test(n(v)) ? 2 : /super-compact/i.test(n(v)) ? 0 : 1, l = speechSynthesis.getVoices().filter(v => /^cs/i.test(v.lang)).sort((a, b) => lep(b) - lep(a)), jm = {};
+  const u = l.filter(v => { const k = v.name.replace(/\(.*|microsoft|google|online/gi, '').trim().toLowerCase(); return jm[k] ? 0 : jm[k] = 1; });
+  REC.m = u.filter(v => /jakub|anton[ií]n|jirka|(^|[^e])male|muž/i.test(n(v))); REC.z = u.filter(v => !REC.m.includes(v));
+}
+if (window.speechSynthesis) { najdiHlasy(); speechSynthesis.onvoiceschanged = najdiHlasy; }
+const hlasy = () => [...REC.m, ...REC.z];
+const ztlum = v => { clearTimeout(REC.t); REC.t = setTimeout(() => { AU.tis = v; audioVol(); }, v ? 0 : 450); };
+/* nahrávka jako zvuk k přehrání; drží posledních 80 */
+const NAHR = new Map();
+function nahravka(id) {
+  let p = NAHR.get(id); if (p) return p; if (NAHR.size > 80) NAHR.delete(NAHR.keys().next().value);
+  p = fetch(`pruser-hlasy/${id}.m4a`).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => new Promise((ok, ne) => AU.c.decodeAudioData(b, ok, ne)));
+  NAHR.set(id, p); p.catch(() => NAHR.delete(id)); return p;
+}
+const klic = (who, t, o = {}) => { const v = vyslov(t); return v && otisk((o.h || (o.jat ? 'jat' : who)) + (o.tel ? '-tel' : ''), v); };
+const predtah = (who, t, o) => { const k = SET.hlas && AU.c && !HRA.fast && klic(who, t, o); if (k) nahravka(k).catch(() => { /* zkusí se znovu při větě */ }); };
+/* spustí větu; h.st: 'ceka' → 'mluvi' → 'konec', nebo 'chyba' (pak se mumlá) */
+function mluv(who, t, id) {
+  if (!SET.hlas || document.hidden) return null;
+  const h = { st: 'ceka', kon: 0 }, t0 = performance.now();
+  const kon = st => { if (h.st === 'konec' || h.st === 'chyba') return; h.st = st; h.kon = performance.now(); if (REC.h === h) { REC.h = null; ztlum(0); } if (h.end) h.end(); };
+  const zac = () => { if (h.st !== 'ceka') return; h.st = 'mluvi'; ztlum(1); if (h.start) h.start(); };
+  const zarizeni = () => {
+    if (h.st !== 'ceka') return; if (!hlasy().length || REC.ko > 2) return kon('chyba');
+    const d = DAB[who] || [0, 1, .7, 1], muz = REC.m.length && !d[0], l = d[0] ? (REC.z.length ? REC.z : REC.m) : muz ? REC.m : REC.z, u = new SpeechSynthesisUtterance(t), t1 = performance.now();
+    /* Škvára má první hlas pro sebe, ostatní berou druhý, když v zařízení je */
+    u.voice = l[who === 'skv' ? 0 : l.length > 1 ? 1 : 0]; u.lang = 'cs-CZ'; u.pitch = REC.m.includes(u.voice) ? d[1] : d[2]; u.rate = d[3];
+    u.onstart = () => { REC.ko = 0; zac(); }; u.onend = () => kon(h.st === 'ceka' && performance.now() - t1 < 300 ? 'chyba' : 'konec'); u.onerror = e => kon(/interrupted|canceled/.test(e.error) ? 'konec' : 'chyba');
+    h.zar = 1; const ven = () => { if (h.st === 'ceka') { speechSynthesis.resume(); speechSynthesis.speak(u); } };
+    REC.u = u; if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(ven, 70); } else ven();
+  };
+  h.stop = st => { kon(st || 'konec'); if (h.src) try { h.src.stop(); } catch (e) { /* už dohrálo */ } if (h.zar) speechSynthesis.cancel(); };
+  REC.h = h;
+  if (id && AU.c && AU.c.state === 'running') nahravka(id).then(b => {
+    if (h.st !== 'ceka') return; const n = h.src = AU.c.createBufferSource(); n.buffer = b; n.connect(AU.v); n.onended = () => kon('konec'); n.start(); zac();
+  }).catch(zarizeni); else zarizeni();
+  return h;
+}
+const ticho = () => { if (REC.h) REC.h.stop(); };
 async function say(who, t, o = {}) {
   const a = o.at ? { x: o.at[0], y: o.at[1], hd: 0, s: 1 } : A[who]; kurv(kolik(t)); if (HRA.fast) { HRA.log && HRA.log.push(who + ': ' + t); return; }
   const b = $('#bub'); focus = o.at ? null : who; b.hidden = false; b.className = [o.th && 'th', o.tel && 'tel', o.jat && 'jat'].filter(Boolean).join(' '); b.textContent = t; b.style.maxWidth = ''; bubFor = { a }; placeBub();
-  if (a.el) { a.wx = a.def.wx || 0; if (!o.th) a.el.classList.add('talk'); } mumla(o.tel ? 'tel' : who, t.length);
-  let dab = false; if (SET.dab && csHlas) { const u = new SpeechSynthesisUtterance(t.replace(/\*/g, '')); u.voice = csHlas; u.lang = 'cs-CZ'; u.rate = 1.12; u.pitch = clamp((HLAS[o.tel ? 'tel' : who] || 130) / 150, .3, 1.8); speechSynthesis.cancel(); speechSynthesis.speak(u); dab = true; }
-  await new Promise(r => { const t0 = performance.now(), min = 950 + t.length * 58; const iv = setInterval(() => { const e = performance.now() - t0; if (!SET.tap && e > min && !(dab && speechSynthesis.speaking && e < min * 3)) fin(); }, 80); const fin = () => { clearInterval(iv); skipSay = null; r(); }; skipSay = () => { if (performance.now() - t0 > 140) { if (dab) speechSynthesis.cancel(); fin(); } }; });
+  if (a.el) a.wx = a.def.wx || 0;
+  const kdo = o.h || (o.jat ? 'jat' : who), pusa = z => { if (a.el && !o.th) a.el.classList.toggle('talk', z); }, v = vyslov(t), chr = /^chrr/i.test(t); if (chr) { sfx('chr'); await sleep(1150); }
+  let h = v ? mluv(kdo, v, klic(who, t, o)) : null; if (h) { h.start = () => pusa(true); h.end = () => pusa(false); } else { pusa(true); if (v) mumla(kdo, t.length); }
+  await new Promise(r => {
+    const t0 = performance.now(), min = 950 + t.length * 58; let e = 0, l = t0;
+    const iv = setInterval(() => {
+      const n = performance.now(); if (document.hidden) { l = n; return; } e += n - l; l = n;
+      if (h && h.st === 'ceka' && e > (h.zar ? 2600 : 4000)) h.stop('chyba'); if (h && h.st === 'chyba') { if (h.zar) REC.ko++; h = null; e = 0; pusa(true); mumla(kdo, t.length); }
+      if (!SET.tap && (h ? (h.st === 'konec' && n - h.kon > 260 && e > 900) || e > min * 3 + 6000 : e > min)) fin();
+    }, 80);
+    const fin = () => { clearInterval(iv); skipSay = null; if (h) h.stop(); r(); }; skipSay = () => { if (performance.now() - t0 > 140) fin(); };
+  });
   if (a.el) a.el.classList.remove('talk'); b.hidden = true; bubFor = null; await sleep(90);
 }
 const me = (t, o) => say('skv', t, o);
-async function rec(...r) { for (const [w, t, o] of r) await say(w, t, o); }
+async function rec(...r) { r.forEach(x => predtah(...x)); for (const [w, t, o] of r) await say(w, t, o); }
 
 /* ── Rozhovor ────────────────────────────────────── */
 function ask(list, head = '') {
@@ -762,7 +830,7 @@ function ask(list, head = '') {
 async function talk(key, opts) {
   const m = S.seen[key] = S.seen[key] || {};
   for (;;) {
-    const l = opts().filter(o => !o[3] || o[3]()), i = await ask([...l.map(o => ({ t: o[1], seen: m[o[0]], id: o[0] })), { t: 'Nic, já jen tak votravuju.', id: 'x' }]);
+    const l = opts().filter(o => !o[3] || o[3]()); l.forEach(o => predtah('skv', o[1])); const i = await ask([...l.map(o => ({ t: o[1], seen: m[o[0]], id: o[0] })), { t: 'Nic, já jen tak votravuju.', id: 'x' }]);
     if (i >= l.length) return; const o = l[i]; m[o[0]] = 1; await me(o[1]); if (await o[2]() === 'konec') return;
   }
 }
@@ -831,7 +899,7 @@ function ukaz() {
   $('#inv').addEventListener('click', e => { audioOn(); if (skipSay) { skipSay(); return; } const b = e.target.closest('.it'); if (!b || busy) return; closeCoin(); const id = b.dataset.id; if (sel && sel !== id) { combine(sel, id); return; } sel = sel === id ? null : id; sfx('pip'); inv(); });
   $('#panel').addEventListener('click', e => { if (skipSay && !e.target.closest('#dlg') && !e.target.closest('.it')) skipSay(); });
   addEventListener('keydown', e => { if (!$('#dlg').hidden && /^[1-9]$/.test(e.key)) { const b = $('#dlg').querySelectorAll('button')[+e.key - 1]; if (b) b.click(); } else if ((e.key === ' ' || e.key === 'Escape') && skipSay) { e.preventDefault(); skipSay(); } else if (e.key === 'Escape') { closeCoin(); if (sel) { sel = null; inv(); } } else if (e.key === 'Tab' && e.altKey) ukaz(); });
-  addEventListener('resize', layout); addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); if (AU.c) AU.c.suspend(); } else if (AU.c) AU.c.resume(); });
+  addEventListener('resize', layout); addEventListener('pagehide', () => { save(); ticho(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); ticho(); if (AU.c) AU.c.suspend(); } else if (AU.c) AU.c.resume(); });
 }
 </script>
 <script id="story">
@@ -872,12 +940,12 @@ const SCN = {
           sfx('disk'); await me('Tak ukaž, Cifro, co jsi to do toho trpaslíka nasral…'); await crt(); take('disketa'); S.inv.push('disketa'); S.f.dis = 1; inv();
           await me('No to mě poser. Celej Žižkov na jedný disketě. I Drbal! Čtyřicet táců měsíčně!'); await me('A já tam mám NULU? „Stačí pivo“?! To je kurva urážka!');
           sfx('tel'); A.tel.st = { r: 1 }; drawActor(A.tel); place(A.tel); await sleep(1300); A.tel.st = {}; drawActor(A.tel); place(A.tel);
-          const d = t => say('skv', t, { at: [727, 335], tel: 1 }); await d('Škváro! Máš toho trpaslíka?'); await me('Mám. Teda… spíš už puzzle.'); await d('Přines ho do Bůčkovy kanceláře. Za hernou. Čekáme tě tam.'); await me('Čekáme? Vy a kdo?'); await d('…Já a moje svědomí.'); await me('Tak to se tam aspoň nebudete mačkat.'); await d('*klap*');
+          const d = t => say('skv', t, { at: [727, 335], tel: 1, h: 'drb' }); await d('Škváro! Máš toho trpaslíka?'); await me('Mám. Teda… spíš už puzzle.'); await d('Přines ho do Bůčkovy kanceláře. Za hernou. Čekáme tě tam.'); await me('Čekáme? Vy a kdo?'); await d('…Já a moje svědomí.'); await me('Tak to se tam aspoň nebudete mačkat.'); await d('*klap*');
           await me('Fajn. Do Bůčkova kanclu je čtyřmístnej kód a ten debil si ho nepamatuje. Prsty, mozkový buňky, roky v base.');
         } } },
       { id: 'tl', n: 'Telefon', r: [672, 336, 112, 76], at: [616, 645, 1], vb: 'Zvednout', look: () => me(f('tel') ? 'Služební telefon. Zvoní, jen když je průser. Takže furt.' : 'Zvoní. Každý zazvonění mi buší do mozku jak pneumatický kladivo.'), act: async () => {
-        if (f('tel')) return rec(['skv', 'Haló, přesnej čas?'], ['skv', 'Je dvacet jedna hodin a vy jste zase nalitej, pane kapitáne.', { at: [727, 335], tel: 1 }], ['skv', 'Ta ženská mě zná líp než moje bejvalá.']);
-        S.f.tel = 1; A.tel.st = {}; drawActor(A.tel); place(A.tel); const d = t => say('skv', t, { at: [727, 335], tel: 1 });
+        if (f('tel')) return rec(['skv', 'Haló, přesnej čas?'], ['skv', 'Je dvacet jedna hodin a vy jste zase nalitej, pane kapitáne.', { at: [727, 335], tel: 1, h: 'cas' }], ['skv', 'Ta ženská mě zná líp než moje bejvalá.']);
+        S.f.tel = 1; A.tel.st = {}; drawActor(A.tel); place(A.tel); const d = t => say('skv', t, { at: [727, 335], tel: 1, h: 'drb' });
         await me('Kterej kokot volá před polednem?!'); await d('Je devět večer, Škváro. Tady plukovník Drbal. Kde seš, do prdele?!'); await me('V terénu, pane plukovníku.'); await d('Volám ti na pevnou linku, ty debile.'); await me('…V terénu kanceláře.');
         await d('Drž hubu, čuráku, a poslouchej. Před hernou Las Vegas leží Cifra, Bůčkův účetní. Mrtvej jak Trabant v lednu.'); await me('Příčina?'); await d('Přirozená. Někdo ho majznul popelníkem, tak přirozeně umřel.'); await me('A co je mi po tom?');
         await d('Než chcípnul, šlohnul Bůčkovi trpaslíka. Sádrovýho. Na zahradu.'); await me('Jako že kvůli trpaslíkovi někdo rozštípnul účetního?'); await d('Do toho je ti hovno. Najdeš ho a přineseš MNĚ. Osobně. A nikomu ani slovo!'); await d('*klap*');
@@ -1083,7 +1151,7 @@ async function finale() {
 async function standoff() {
   S.f.gun = 1; await rec(['skv', 'Já mám taky bouchačku, pane plukovníku.'], ['drb', 'Kulový máš! Tu jsi v říjnu zastavil! Všichni to vědí, bylo to v zápisu z porady!'], ['skv', 'Tak jsem ji vyplatil. A je nabitá jak já v pátek.'], ['drb', '…Ty bys střelil do vlastního nadřízenýho?'], ['skv', 'Za šest tisíc čistýho bych střelil i do vlastní nohy.']);
   A.drb.st = { v: 1 }; drawActor(A.drb); place(A.drb); sfx('pouta'); await rec(['drb', 'Dobře! Dobře. Hlavně klid, kurva.'], ['skv', '(Je prázdná. Já se z toho poseru.)', { th: 1 }]);
-  sfx('dvere'); const k = t => say('skv', t, { at: [110, 330] }); await k('Šéfe… u Bédy došel papír…'); await rec(['buc', 'Kredenci! *fňuk* Zab ho!']); await k('Nemůžu, šéfe. Jestli zvednu ruku, tak se poseru.'); sfx('prdel'); await k('…Pozdě.'); await k('*bouch*');
+  sfx('dvere'); const k = t => say('skv', t, { at: [110, 330], h: 'kre' }); await k('Šéfe… u Bédy došel papír…'); await rec(['buc', 'Kredenci! *fňuk* Zab ho!']); await k('Nemůžu, šéfe. Jestli zvednu ruku, tak se poseru.'); sfx('prdel'); await k('…Pozdě.'); await k('*bouch*');
   await me('Profík. A teď ty, plukovníku. Ruce za záda.'); if (!has('pouta')) S.inv.push('pouta');
 }
 async function spoutat() {
@@ -1175,14 +1243,14 @@ function noviny(i) {
 /* ── Nabídka a titul ─────────────────────────────── */
 function menu() {
   const r = (k, t, s) => `<button class="row" role="switch" aria-checked="${!!SET[k]}" data-s="${k}"><span>${t}${s ? `<small>${s}</small>` : ''}</span><i class="sw"></i></button>`;
-  const o = ovl(`<div class="card"><h2>Pauza na cigáro</h2>${r('snd', 'Zvuky')}${r('mus', 'Hudba')}${r('tap', 'Texty odklepávat', 'Bublina počká, až klepneš')}${csHlas ? r('dab', 'Robotický dabing', 'Čte to hlas ze systému. Je to hrozný.') : ''}<button class="btn" data-k="z">Zpátky do bordelu</button><button class="btn b2" data-k="t">Na titulní obrazovku</button><p style="margin:14px 0 0;font-size:14px;color:var(--tlum)">Klepni na věc a vyber akci. Předmět z kapsy vyber dole a klepni, kam patří, nebo na jinej předmět. Lupa ukáže, na co jde sáhnout, játra poradí. Hra se ukládá sama.</p></div>`);
-  o.onclick = e => { const s = e.target.closest('.row'), b = e.target.closest('.btn'); if (s) { SET[s.dataset.s] = SET[s.dataset.s] ? 0 : 1; s.setAttribute('aria-checked', !!SET[s.dataset.s]); localStorage.setItem('pruser:set', JSON.stringify(SET)); audioVol(); if (window.speechSynthesis) speechSynthesis.cancel(); } else if (b || e.target === o) { o.onclick = null; o.hidden = true; if (b && b.dataset.k === 't') { save(); titul(); } } };
+  const o = ovl(`<div class="card"><h2>Pauza na cigáro</h2>${r('snd', 'Zvuky')}${r('mus', 'Hudba')}${r('tap', 'Texty odklepávat', 'Bublina počká, až klepneš')}${r('hlas', 'Postavy mluví nahlas', 'Dabing namluvil počítač. Honorář nechtěl.')}<button class="btn" data-k="z">Zpátky do bordelu</button><button class="btn b2" data-k="t">Na titulní obrazovku</button><p style="margin:14px 0 0;font-size:14px;color:var(--tlum)">Klepni na věc a vyber akci. Předmět z kapsy vyber dole a klepni, kam patří, nebo na jinej předmět. Lupa ukáže, na co jde sáhnout, játra poradí. Hra se ukládá sama.</p><p style="margin:8px 0 0;font-size:12px;color:var(--tlum)">Hlasy: Jirka (CC0) a <a href="https://huggingface.co/ondrazarici/Cassandra-Kasandra-piper-cz" target="_blank" rel="noopener" style="color:inherit">Kasandra, Ondřej Šimek</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.cs" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>, upraveno), syntéza Piper.</p></div>`);
+  o.onclick = e => { const s = e.target.closest('.row[data-s]'), b = e.target.closest('.btn'); if (s) { SET[s.dataset.s] = SET[s.dataset.s] ? 0 : 1; s.setAttribute('aria-checked', !!SET[s.dataset.s]); localStorage.setItem('pruser:set', JSON.stringify(SET)); audioVol(); if (s.dataset.s === 'hlas') { ticho(); if (SET.hlas) { REC.ko = 0; mluv('skv', 'No konečně. Už jsem měl hubu jak Polabí.', klic('skv', 'No konečně. Už jsem měl hubu jak Polabí.')); } } } else if (b || e.target === o) { o.onclick = null; o.hidden = true; if (b && b.dataset.k === 't') { save(); titul(); } } };
 }
 function titul() {
-  playing = false; const s = load(), t = $('#title'), po = innerHeight > innerWidth, ly = po ? -275 : 0; $('#ov').hidden = true; $('#dlg').hidden = true; $('#bub').hidden = true; music('noir'); AU.rain = 1; audioVol();
+  playing = false; ticho(); const s = load(), t = $('#title'), po = innerHeight > innerWidth, ly = po ? -275 : 0; $('#ov').hidden = true; $('#dlg').hidden = true; $('#bub').hidden = true; music('noir'); AU.rain = 1; audioVol();
   t.innerHTML = `<svg viewBox="${po ? '800 -270 480 1090' : '0 0 1280 720'}" preserveAspectRatio="${po ? 'xMidYMax' : 'xMaxYMax'} slice" aria-hidden="true">${R(0, -500, 1280, 1500, '#27323f', 0)}${mix(29, r => mix(14, i => R(i * 100 - (r % 2 ? 50 : 0), (r - 11) * 36, 94, 30, ['#33404f', '#2f3b49', '#384656'][(i * 7 + r * 3) % 3], 0, 3)))}${po ? GL(900, -80, 330, 260, 'ruz', .6) + GL(960, 60, 330, 180, 'zel', .3) : GL(300, 190, 620, 330, 'ruz', .5) + GL(420, 330, 560, 260, 'zel', .28)}${GL(1060, 300, 430, 470, 'jan', .6)}${F('M0 640H1280V1000H0z', '#1a222d')}${L('M0 640H1280', O, 6)}${E(1060, 676, 260, 24, '#4a3a24', 0, 'opacity=".7"')}<g transform="translate(${po ? 90 : 0} ${ly})">${P('M1010 0h100l20 46h-140z', '#39424f')}${E(1060, 50, 52, 12, '#ffe9b8', 3)}</g>${F(`M${po ? 1100 : 1010} ${50 + ly}L820 690H1290L${po ? 1200 : 1110} ${50 + ly}z`, 'url(#l-kuz)', 'opacity=".8"')}<g transform="translate(1072 706) scale(-1.72 1.72)">${CH.skv.svg()}</g>${TRP('#3b78c4', '#d8362f', 'transform="translate(902 700) scale(1.7)"')}</svg><div class="rain" style="position:absolute;inset:0;z-index:2"><i></i></div>
   <a class="bk" href="../aplikace.html">← Rozcestník</a><h1><span>Průser</span><span>na Žižkově</span></h1><div class="sub">Kapitán Škvára, mrtvej účetní a trpaslík, co moc věděl. Nově i zájezd do Chebu.</div>
-  <div class="mn">${s ? '<button class="btn" data-k="c">Pokračovat v průseru</button>' : ''}<button class="btn ${s ? 'b2' : ''}" data-k="n">Nová hra</button><p class="warn">Od 18 let. Mluví se tu sprostě a policie nic nevyřeší. Postavy jsou vymyšlený, podobnost s devadesátkama ne.</p></div>`; t.hidden = false;
+  <div class="mn">${s ? '<button class="btn" data-k="c">Pokračovat v průseru</button>' : ''}<button class="btn ${s ? 'b2' : ''}" data-k="n">Nová hra</button><p class="warn">Od 18 let. Mluví se tu sprostě a nahlas, ve vlaku si vezmi sluchátka. Postavy jsou vymyšlený, podobnost s devadesátkama ne.</p></div>`; t.hidden = false;
   const h = t.querySelector('h1'), sb = t.querySelector('.sub'), pos = () => { sb.style.top = h.offsetTop + h.offsetHeight + 12 + 'px'; }; pos(); if (document.fonts) document.fonts.ready.then(pos); addEventListener('resize', pos);
   t.onclick = e => { audioOn(); const b = e.target.closest('.btn'); if (!b) return; t.hidden = true; t.innerHTML = ''; removeEventListener('resize', pos); start(b.dataset.k === 'c' ? s : null); };
 }
@@ -1195,7 +1263,7 @@ async function start(s) {
 function zvon() { if (!playing || f('tel') || S.sc !== 'urad') return; if (!document.hidden && !skipSay) sfx('tel'); setTimeout(zvon, 3400); }
 
 $('#b-menu').onclick = () => { audioOn(); if ($('#ov').hidden) menu(); }; $('#b-show').onclick = () => { audioOn(); ukaz(); }; $('#b-hint').onclick = () => { audioOn(); if (skipSay) skipSay(); else rada(); };
-window.pruser = { get S() { return S; }, HRA, SCN, A, go: enter, start, doit, combine, konec, noviny, get busy() { return busy; }, hs: id => SC.hs.find(h => h.id === id && (!h.if || h.if())), get SC() { return SC; }, refresh, odejdi };
+window.pruser = { REC, NAHR, vyslov, klic, mluv, get S() { return S; }, HRA, SCN, A, go: enter, start, doit, combine, konec, noviny, get busy() { return busy; }, hs: id => SC.hs.find(h => h.id === id && (!h.if || h.if())), get SC() { return SC; }, refresh, odejdi };
 </script>
 <script id="cheb">
 'use strict';
@@ -1289,6 +1357,7 @@ Object.assign(CH, {
     ${R(-80, -6, 160, 16, '#a8a294', 4)}` }
 });
 Object.assign(HLAS, { ohr: 285, hel: 140, ven: 112, tra: 175, wal: 105, str: 125, hus: 88, wan: 210 });
+Object.assign(DAB, { ohr: [1, 1.9, 1.35, 1.16], hel: [0, 1, .66, .88], ven: [0, .8, .55, 1.04], tra: [0, 1.3, .86, 1.12], wal: [0, .75, .5, .84], str: [0, 1.15, .7, 1.1], hus: [0, .6, .5, .78], wan: [0, 1.5, 1, .86] });
 
 /* Rekvizity */
 Object.assign(PR, {
@@ -1474,7 +1543,7 @@ Object.assign(SCN, {
     on: async from => {
       if (f('chb') || from !== 'uli') return;
       await rec(['skv', 'Vyjížděli jsme v noci a je poledne. Buď je to daleko, nebo řidič bloudil.'], ['ohr', 'Vítejte v Chebu! Ohřálková, průvodkyně. Celou cestu nikdo nezvracel, to je rekord!'], ['skv', 'Já jo. Ale diskrétně.'], ['ohr', 'Řízek bude, až zažijete Chebství.'], ['skv', 'To je nakažlivý?'], ['ohr', 'Doufám! Tady máte zápisník. Každej vám tu něco nakecá a vy si to zapíšete.'], ['skv', 'Takže výslech. To umím.'], ['ohr', 'Za plnej zápisník je diplom. A pozor: půlka těch povídaček je pravda. A ta druhá taky.']);
-      S.f.chb = 1; chHud(); sfx('zap'); await me(`${PK.length} povídaček za jeden řízek. Vyšetřoval jsem i za míň.`);
+      S.f.chb = 1; chHud(); sfx('zap'); await me('Dvaadvacet povídaček za jeden řízek. Vyšetřoval jsem i za míň.');
     },
     hs: [
       { id: 'bs', n: 'Autobus zpátky na Žižkov', r: [6, 398, 330, 240], at: [350, 660, -1], exit: 'uli' },
@@ -1622,7 +1691,7 @@ async function straz() {
 }
 async function diplom() {
   S.f.cdi = 1; const g = give('diplom', 1); sfx('fanf'); await g;
-  await rec(['ohr', `Všech ${PK.length === 22 ? 'dvaadvacet' : PK.length}! Víte, že to ještě nikdo nedal? Ani já ne. Já si půlku vymejšlím.`], ['ohr', 'Jmenuju vás Čestným Chebákem! S nárokem na řízek a bez nároku na cokoliv jinýho.'], ['skv', 'Já… mně něco spadlo do oka.'], ['ohr', 'To je Chebství, pane kapitáne.'], ['skv', 'Kurva. Ono je to fakt nakažlivý.']);
+  await rec(['ohr', 'Všech dvaadvacet! Víte, že to ještě nikdo nedal? Ani já ne. Já si půlku vymejšlím.'], ['ohr', 'Jmenuju vás Čestným Chebákem! S nárokem na řízek a bez nároku na cokoliv jinýho.'], ['skv', 'Já… mně něco spadlo do oka.'], ['ohr', 'To je Chebství, pane kapitáne.'], ['skv', 'Kurva. Ono je to fakt nakažlivý.']);
   await me('S tímhle v kapse mám nervy jak Černá věž. Ať si Bůček řve, co chce.'); return 'konec';
 }
 
