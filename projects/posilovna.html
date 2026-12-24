@@ -1099,6 +1099,39 @@ const EX = [
   { id: 'woodchop', n: 'Dřevorubec na kladce', al: 'drevorubec woodchopper rotace kladka', g: 'Core', eq: 'cable', lo: 10, hi: 15, m: ['obliques', 'abs'], m2: ['delts'],
     tips: ['Horní kladka, postav se bokem, madlo oběma rukama.', 'Táhni šikmo dolů přes tělo, rotuj trupem a pivotuj zadní nohou.', 'Paže zůstávají natažené, zpátky pod kontrolou. Udělej obě strany.'],
     a: { front: true, same: true, eq: 'handle', cable: [18, -20], stacks: [[2, -30]], A: { H: [100, 71], hand: [68, 0], th: 12, sh: 4 }, B: { hand: [122, 66] } } },
+  { id: 'kbtwist', n: 'Přendávání kettlebellu vsedě', al: 'rusky twist s kettlebellem prendavani ze strany na stranu rotace russian', g: 'Core', eq: 'kettlebell', lo: 12, hi: 24, m: ['obliques', 'abs'], m2: ['delts', 'forearms'],
+    tips: ['Sedni si, pokrč kolena a zakloň se s rovnými zády tak, až zabere břicho.', 'Přenes kettlebell oběma rukama přes klín a dotkni se jím země vedle boku – otáčí se celý hrudník, ne jen ruce.', 'Počítej obě strany dohromady. Lehčí: paty na zemi, těžší: chodidla ve vzduchu.'],
+    a: { front: true, same: true, eo: -1, vb: '30 34 140 122', eq: 'kettlebell', A: { H: [100, 140], tl: 42, lean: -7, hand: [62, 130], kn: [121, 113], foot: [119, 146] }, M: { lean: 0, hand: [100, 104] }, B: { lean: 7, hand: [138, 130] } } },
+  { id: 'situp', n: 'Sedy-lehy', al: 'sed leh sit up situp', g: 'Core', eq: 'bw', lo: 12, hi: 25, m: ['abs'], m2: ['obliques'],
+    tips: ['Kolena pokrčená, chodidla na zemi, ruce zkřížené na hrudníku.', 'Zvedej se postupně, obratel po obratli, bez švihu.', 'Dolů pomalu. Těžší: kotouč nebo jednoručka na hrudníku (+kg).'],
+    a: { ab: -1, A: { H: [96, 143], t: -90, hand: 'chest', foot: [140, 146], ft: 80 }, B: { t: -172 } } },
+  { id: 'vup', n: 'Sklapovačky', al: 'v up vup sklapacky', g: 'Core', eq: 'bw', lo: 8, hi: 15, m: ['abs'], m2: ['obliques', 'quads'],
+    tips: ['Lehni si na záda, paže za hlavou, nohy natažené.', 'Zvedni trup i nohy zároveň a nahoře se dotkni špiček.', 'Dolů pomalu, bedra nepropadají. Lehčí: pokrčená kolena.'],
+    a: { A: { H: [104, 143], t: -90, ua: -92, fa: -92, th: 92, sh: 92, ft: 160 }, B: { t: -140, ua: -244, fa: -244, th: 140, sh: 140, ft: 190 } } },
+  { id: 'toetouch', n: 'Dotyky špiček vleže', al: 'toe touch dotyky spicek nohy nahoru', g: 'Core', eq: 'bw', lo: 12, hi: 20, m: ['abs'], m2: ['obliques'],
+    tips: ['Vleže zvedni natažené nohy kolmo ke stropu a drž je tam.', 'Odlep lopatky a sahej rukama ke špičkám.', 'Nahoře vydechni, dolů pomalu. Těžší: kotouč v rukou (+kg).'],
+    a: { A: { H: [112, 143], t: -92, ua: 168, fa: 168, th: 178, sh: 178, ft: 95 }, B: { t: -122, ua: 144, fa: 144 } } },
+  { id: 'flutter', n: 'Nůžky nohama', al: 'nuzky flutter kicks stribani nohama kmitani', g: 'Core', eq: 'bw', unit: 's', inc: 5, lo: 20, hi: 45, m: ['abs'], m2: ['quads'],
+    tips: ['Vleže, ruce pod hýžděmi, lopatky lehce nad zemí.', 'Natažené nohy drž těsně nad zemí a střídavě jimi kmitej nahoru a dolů.', 'Bedra tlač do země – když se odlepují, zvedni nohy výš.'],
+    a: { ab: -1, A: { H: [104, 143], t: -102, hand: [108, 148], th: 118, sh: 116, ft: 125, th2: 94, sh2: 94, ft2: 110 }, B: { th: 94, sh: 94, ft: 110, th2: 118, sh2: 116, ft2: 125 } } },
+  { id: 'benchtuck', n: 'Přitahování kolen vsedě na lavičce', al: 'seated knee tuck pritahovani kolen lavicka', g: 'Core', eq: 'bw', lo: 12, hi: 20, m: ['abs'], m2: ['obliques', 'quads'],
+    tips: ['Sedni si na kraj lavičky, rukama se drž za boky a mírně se zakloň.', 'Přitáhni kolena k hrudníku a zároveň k nim zvedni trup.', 'Nohy natahuj pomalu a nepokládej je na zem.'],
+    a: { props: [['bench', 44, 112, 60]], A: { H: [90, 106], t: -146, hand: [72, 111], th: 100, sh: 94, ft: 160 }, B: { t: -164, th: 142, sh: 42, ft: 110 } } },
+  { id: 'hangknee', n: 'Přitahování kolen ve visu', al: 'hanging knee raise zvedani kolen hrazda', g: 'Core', eq: 'bw', lo: 8, hi: 15, m: ['abs'], m2: ['obliques', 'forearms'],
+    tips: ['Klidný vis na hrazdě, ramena aktivní.', 'Přitáhni kolena k hrudníku a nahoře podsaď pánev.', 'Dolů pomalu, bez houpání. Lehčí verze zvedání nohou ve visu.'],
+    a: { vb: 1, props: [['bar', 60, 140, -36]], A: { H: [100, 64], t: 180, hand: [100, -35], th: 2, sh: 2, ft: 60 }, B: { th: 118, sh: 8, ft: 85 } } },
+  { id: 'shouldertap', n: 'Plank s dotyky ramen', al: 'shoulder taps dotyky ramen prkno', g: 'Core', eq: 'bw', lo: 12, hi: 24, m: ['abs', 'obliques'], m2: ['delts', 'triceps'],
+    tips: ['Opora na dlaních pod rameny, chodidla na šíři boků.', 'Střídavě se rukou dotkni protějšího ramene.', 'Boky se nekývou do stran – raději pomaleji. Počítej obě strany dohromady.'],
+    a: { ab2: 1, A: { H: [108, 114], t: 112, hand: [150, 150], hand2: [153, 150], foot: [40, 145], ft: 60 }, B: { hand: [156, 104] } } },
+  { id: 'birddog', n: 'Bird dog', al: 'ptak pes na vsech ctyrech protilehla ruka noha', g: 'Core', eq: 'bw', lo: 8, hi: 16, m: ['abs', 'lowerback'], m2: ['glutes', 'delts'],
+    tips: ['Klekni si na všechny čtyři – ruce pod rameny, kolena pod kyčlemi.', 'Natáhni protilehlou ruku a nohu do roviny s trupem a 2 s podrž.', 'Bedra se neprohýbají a pánev nevytáčí. Počítej obě strany dohromady.'],
+    a: { A: { H: [84, 108], t: 105, hand: [128, 149], hand2: [130, 149], th: 0, sh: -90, ft: -90, th2: 0, sh2: -90, ft2: -90 }, B: { hand2: [179, 86], th: -96, sh: -94, ft: -30 } } },
+  { id: 'sidebend', n: 'Úklony s jednoručkou', al: 'uklony side bend do strany', g: 'Core', eq: 'dumbbell', dbn: 1, lo: 10, hi: 15, m: ['obliques'], m2: ['abs', 'lowerback'],
+    tips: ['Stoj rovně, jednoručka v jedné ruce, druhá v bok.', 'Ukloň se za činkou do strany a silou protějšího boku se vrať přes střed.', 'Jen do strany – nepředklánět ani netočit. Zapisuj opakování jedné strany.'],
+    a: { front: true, eq: 'dumbbell', eq1: 1, eo: -1, A: { H: [100, 70], lean: 24, ua: 2, fa: 2, handL: [84, 70], th: 6, sh: 0 }, B: { lean: -12 } } },
+  { id: 'suitcase', n: 'Chůze s kettlebellem v jedné ruce', al: 'suitcase carry kufr kufrikova chuze farmar', g: 'Core', eq: 'kettlebell', unit: 'm', lo: 20, hi: 40, m: ['obliques', 'abs'], m2: ['forearms', 'traps', 'glutes'],
+    tips: ['Kettlebell v jedné ruce podél těla, jako když neseš kufr.', 'Jdi rovně a nenech se závažím naklonit – ramena ve stejné výšce.', 'Krátké kroky, břicho zpevněné. Pak vyměň ruku; zapisuj metry jedné strany.'],
+    a: { eq: 'kettlebell', A: { H: [92, 76], t: 178, ua: 2, fa: 2, hand2: [120, 72], foot: [112, 145], foot2: [72, 140], ft: 85, ft2: 40 }, M: { H: [92, 73], foot: [94, 145], foot2: [86, 128], ft: 80, ft2: 55 }, Mb: { H: [92, 73], foot: [86, 128], foot2: [94, 145], ft: 55, ft2: 80 }, B: { hand2: [80, 80], foot: [72, 140], foot2: [112, 145], ft: 40, ft2: 85 } } },
 
   { id: 'kbswing', n: 'Kettlebell swing', g: 'Kondice', eq: 'kettlebell', lo: 12, hi: 20, m: ['glutes', 'hamstrings'], m2: ['lowerback', 'delts', 'forearms'],
     tips: ['Pohyb jde z kyčlí – zadek dozadu, ne dřep.', 'Nahoře prudce propni kyčle a zatni hýždě.', 'Paže jen vedou, zvon do výšky hrudníku.'],
@@ -1770,10 +1803,11 @@ function solve(an, p, back) {
 }
 function solveFront(an, p, back) {
   const P = poseAt(an, p, back);
-  const H = P.H, to = P.tl ?? LEN.to, S = add(H, [0, -to]), Hd = add(S, [0, -LEN.nk]);
+  const H = P.H, to = P.tl ?? LEN.to, la = 180 - (P.lean || 0), S = add(H, V(la, to)), Hd = add(S, V(la, LEN.nk));   // lean = úklon trupu do strany (°)
+  const lc = Math.cos((P.lean || 0) * Math.PI / 180), ls = Math.sin((P.lean || 0) * Math.PI / 180);
   const mir = (q, sg) => [100 + sg * (q[0] - 100), q[1]];
   const side = sg => {
-    const Sx = add(S, [13 * sg, 2]), Hx = add(H, [7 * sg, 0]);
+    const Sx = add(S, [13 * sg * lc - 2 * ls, 13 * sg * ls + 2 * lc]), Hx = add(H, [7 * sg, 0]);
     // fly: paže ve výšce ramen, k = průmět do strany (1 = upaženo, záporné = ruce před hrudníkem)
     // hand = cíl ruky (zrcadlí se; same = obě ruce na jednom místě), handL = levá ruka zvlášť; loket dopočítá IK, eo = loket ven
     let E, W;
@@ -1823,7 +1857,7 @@ function figSvg(ex, cls = '') {
   const an = ex.a;
   if (!an) return `<svg class="fig ${cls}" viewBox="-10 -36 220 192"><text x="100" y="70" text-anchor="middle" fill="#3a3a3a" font-family="Inter" font-size="14">${esc(ex.g)}</text><line class="floor" x1="0" y1="150" x2="200" y2="150"/></svg>`;
   const L = (k, c = 'b') => `<line class="${c}" data-k="${k}"/>`, D = (k, n = 1) => Array.from({ length: n }, (_, i) => `<path class="cable" data-k="${k}${i}" style="fill:none;stroke-dasharray:none;stroke-width:3"/>`).join('');
-  const head = `<svg class="fig ${cls}" viewBox="${an.vb ? '-10 -50 220 206' : '-10 -36 220 192'}" data-ex="${ex.id}"><line class="floor" x1="0" y1="150" x2="200" y2="150"/>`;
+  const head = `<svg class="fig ${cls}" viewBox="${typeof an.vb === 'string' ? an.vb : an.vb ? '-10 -50 220 206' : '-10 -36 220 192'}" data-ex="${ex.id}"><line class="floor" x1="0" y1="150" x2="200" y2="150"/>`;
   const props = (an.stacks || []).map(stackSvg).join('') + (an.props || []).map(propSvg).join('');
   const pul = an.cable ? `${L('cab', 'cable')}<circle class="pul" cx="${an.cable[0]}" cy="${an.cable[1]}" r="5"/>` : '';
   const lev = (an.levers || []).map(([x, y], i) => an.front
@@ -1834,7 +1868,7 @@ function figSvg(ex, cls = '') {
     return `${head}${props}${fp}${pul}${lev}
       <g class="glow">${L('to')}${L('sl')}${L('hl')}${['R', 'L'].map(s => L('ua' + s) + L('fa' + s) + L('th' + s) + L('sh' + s) + L('ft' + s)).join('')}<circle class="hd" r="9" data-k="hd"/></g>
       ${an.fbar ? '<g data-k="fb"><line class="eq" x1="-64" y1="0" x2="64" y2="0"/><rect class="eq plate" x="-57" y="-13" width="7" height="26" rx="2"/><rect class="eq plate" x="50" y="-13" width="7" height="26" rx="2"/></g>' : ''}
-      ${an.eq ? `<g data-k="eqR">${eqShape(an.eq)}</g><g data-k="eqL">${eqShape(an.eq)}</g>` : ''}</svg>`;
+      ${an.eq ? `<g data-k="eqR">${eqShape(an.eq)}</g>${an.eq1 ? '' : `<g data-k="eqL">${eqShape(an.eq)}</g>`}` : ''}</svg>`;
   }
   return `${head}${props}${pul}${an.rope ? D('rp', 2) : ''}${lev}${an.bpad ? L('bp', 'padl') + L('bs', 'padl') : ''}
     <g class="far">${an.A.foot2 || an.A.th2 != null ? L('th2') + L('sh2') + L('ft2') : ''}${an.A.hand2 || an.A.ua2 != null ? L('ua2') + L('fa2') : ''}</g>${an.land ? L('ld', 'lever') : ''}
@@ -2333,7 +2367,7 @@ const silhouette = (w, sh, tone, glow) => {
 
 const TOUR_SLIDES = [
   { b: 'Vítej', t: 'Vítej v Posilovně.', p: 'Tréninkový deník, který za tebe hlídá progresivní přetížení. Za dvě minuty ti ukážu, jak ho používat – klepni na Další, nebo přejeď prstem.',
-    v: () => `<div class="t-hero">${figSvg(getEx('squat'))}</div><div class="t-tag">70+ cviků · každý s animací</div>` },
+    v: () => `<div class="t-hero">${figSvg(getEx('squat'))}</div><div class="t-tag">100 cviků · každý s animací</div>` },
   { b: 'Vítej', t: 'Co všechno umí', p: 'Zapisuješ série, aplikace ti řekne, co zvednout příště, a ukáže, jak rosteš. Všechno se ukládá do tvého účtu a funguje i bez signálu.',
     v: () => `<div class="t-grid">${[
       ['<path d="M5 12l5 5L20 7"/>', 'Záznam sérií', 'váha, opakování, náročnost'],
@@ -2631,7 +2665,7 @@ async function renderShareCard(w, o = {}) {
       for (const q of [o.R, o.L]) { seg(q.Sx, q.E, A, 10); seg(q.E, q.W, A, 10); seg(q.Hx, q.K, A, 10); seg(q.K, q.A, A, 10); seg(q.A, q.T, A, 10); }
       g.strokeStyle = A; head([o.Hd[0], o.Hd[1] + 4], 9);
       if (hero.a.fbar) { const y = o.R.W[1]; seg([36, y], [164, y], '#d7d7d7', 6); for (const x of [46, 154]) seg([x, y - 12], [x, y + 12], '#d7d7d7', 12); }
-      weight(o.R.W); weight(o.L.W);
+      weight(o.R.W); if (!hero.a.eq1) weight(o.L.W);
     } else {
       const o = solve(hero.a, .55);
       if (o.K2) { seg(o.H, o.K2, `rgba(${RGB},.4)`, 9); seg(o.K2, o.A2, `rgba(${RGB},.4)`, 9); }
