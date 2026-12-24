@@ -48,7 +48,7 @@ def texty(v):
     return o
 
 def nacti():
-    h = open(HRA, encoding='utf-8').read(); js = '\n'.join(re.findall(r'<script id="(?:engine|story|cheb)">(.*?)</script>', h, re.S))
+    h = open(HRA, encoding='utf-8').read(); js = '\n'.join(re.findall(r'<script id="(?:engine|story|cheb|boleslav)">(.*?)</script>', h, re.S))
     dab = set(re.findall(r'\b([a-z]{3}): \[[01], [\d.]+, [\d.]+, [\d.]+\]', js)); R, div = {}, []
     def pridej(kdo, lit, volby='', slep=False):
         if slep or '${' in lit: div.append((kdo, lit)); return
@@ -75,10 +75,11 @@ def nacti():
         for m in re.finditer(r"await %s\(('(?:[^'\\]|\\.)*')\)" % z, js): pridej(kdo, m[1], vo)
     def pole(jm):
         i = re.search(r'const %s = (?:\(\) => )?\[' % jm, js).end() - 1; return casti(js[i + 1:zavorka(js, i) - 1])
-    for p in pole('URAZKY'): a = casti(p[1:-1]); pridej('buc', a[0]); pridej('skv', a[1])
-    for jm in ('TRAPNY', 'NEJDE'):
+    for jm, kdo in (('URAZKY', 'buc'), ('KECY', 'lad')):
+        for p in pole(jm): a = casti(p[1:-1]); pridej(kdo, a[0]); pridej('skv', a[1])
+    for jm in ('TRAPNY', 'NEJDE', 'TRAPKY'):
         for p in pole(jm): pridej('skv', p)
-    for jm in ('RADY', 'RADYCH'):
+    for jm in ('RADY', 'RADYCH', 'RADYM'):
         for p in pole(jm):
             for x in casti(p[1:-1])[1:3]: R[('jat', 'Tady játra. ' + hodnota(x))] = 1
     pridej('skv', "'Nic, já jen tak votravuju.'")

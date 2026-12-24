@@ -16,6 +16,8 @@ POST = {
     'bed': ('jirka', .69, .86, 13.2, 1, 'bas'), 'ota': ('jirka', 1.2, 1.14, 15, .95, 'nos'), 'cir': ('jirka', .84, .97, 11.6, 1, 'opily'), 'buc': ('jirka', .64, .80, 14, 1.1, 'bas chrapot'),
     'hel': ('jirka', .92, 1.02, 11.6, .95, 'stary'), 'ven': ('jirka', .81, .95, 13.8, 1, 'huba'), 'tra': ('jirka', 1.1, 1.1, 13.6, .95, ''), 'wal': ('jirka', .73, .88, 11.6, 1, 'duch'),
     'str': ('jirka', .88, 1, 13.4, 1, 'prilba duch'), 'hus': ('jirka', .62, .80, 11, 1, 'duch'), 'wan': ('jirka', 1.14, 1.08, 11.8, .95, 'stary duch'), 'jat': ('jirka', 1.24, 1.2, 13, .9, 'sbor'),
+    'lad': ('jirka', .96, 1, 16.4, 1, ''), 'duc': ('jirka', 1.06, .98, 10.8, .95, 'stary'), 'kil': ('jirka', .86, .9, 14.6, 1, 'chrapot'), 'boh': ('jirka', .66, .84, 12.6, 1, 'bas huba'),
+    'vra': ('jirka', .86, 1.06, 12, 1, 'nos'), 'spa': ('jirka', 1.12, .98, 13.8, 1, ''), 'kle': ('jirka', 1.04, 1.06, 15, 1, 'duch'), 'lau': ('jirka', .66, .9, 10.6, .95, 'duch'), 'odt': ('jirka', .74, 1, 13.4, 1, 'huba'),
     'jol': ('kasandra', .84, .93, 13.2, 1, 'chrapot'), 'ohr': ('kasandra', 1.12, 1.08, 15.4, .95, ''), 'cas': ('kasandra', 1, 1, 12, 1, ''),
 }
 
