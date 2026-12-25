@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ADAS</title>
+<meta name="description" content="Pracovní kompas vývojáře asistenčních systémů: Euro NCAP 2026, homologace, výpočty, postup a zdroje.">
+<meta name="theme-color" content="#0e0f0f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ADAS">
+<link rel="apple-touch-icon" href="./adas-icons/adas-180.png">
+<link rel="icon" type="image/png" href="./adas-icons/adas-192.png">
+<link rel="manifest" href="./adas-icons/adas.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  ADAS – pracovní kompas pro vývoj jedné asistenční funkce: co chce Euro NCAP, co zákon, kde se liší,
+  výpočty, postup vývoje a homologace, zdroje. Obsah je v bloku „obsah“, výpočty v bloku „vypocty“, obrazovky v „ui“.
+  Data (výběr funkce, odškrtnuté kroky, poznámky, predikční mřížka) zůstávají jen v zařízení: localStorage adas:v1.
+-->
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0e0f0f;--s1:#161717;--s2:#1e1f1f;--s3:#282929;--line:#222323;--line2:#303131;
+  --ink:#ededea;--ink2:#b9bab6;--mute:#8e8f8c;--mute2:#6b6c69;
+  --acc:#a9b8f5;--on-acc:#0e0f0f;--warn:#e8c27a;--bad:#f28b82;
+  --c-g:#4fae6a;--c-y:#e3d04b;--c-o:#e39a3b;--c-b:#8a6b2c;--c-r:#cf4a42;
+  --glow:color-mix(in srgb,var(--acc) 18%,transparent);
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f4f1;--s1:#ffffff;--s2:#efefeb;--s3:#e6e6e1;--line:#e7e7e2;--line2:#d4d4ce;
+  --ink:#161716;--ink2:#4a4c49;--mute:#696b67;--mute2:#8b8c87;
+  --acc:#4156b8;--on-acc:#ffffff;--warn:#8a5f0d;--bad:#b83c32;
+  --c-g:#3f9d5b;--c-y:#dcc531;--c-o:#de8d28;--c-b:#80622a;--c-r:#c9423a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:70px}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.5;min-height:100dvh;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;font-feature-settings:"tnum" 1}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(560px 300px at 88% -80px,var(--glow),transparent 70%)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;touch-action:manipulation}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+[hidden]{display:none!important}
+.app{position:relative;max-width:780px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 20px calc(118px + env(safe-area-inset-bottom))}
+
+/* hlavička a lišta */
+header.top{display:flex;align-items:center;gap:8px;height:44px}
+.brand{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:600;letter-spacing:-.01em;margin-right:auto;text-decoration:none}
+.brand i{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 9px var(--acc)}
+.ib{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--s1);color:var(--mute);flex:none;transition:background .15s,color .15s;text-decoration:none}
+.ib:hover{background:var(--s2);color:var(--ink)}
+.ib svg,.tab svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:2px;padding:5px;border-radius:999px;background:color-mix(in srgb,var(--s1) 82%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 0 0 1px var(--line2),0 14px 40px rgba(0,0,0,.28)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;width:78px;padding:7px 0 6px;border-radius:999px;font-size:11px;font-weight:500;color:var(--mute);text-decoration:none}
+.tab.on{color:var(--ink);background:var(--s3)}
+.tab.on svg{color:var(--acc);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--acc) 55%,transparent))}
+
+/* text */
+.kick{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kick a,.lnk{color:var(--acc);text-decoration:none}
+.kick a:hover,.lnk:hover{text-decoration:underline}
+.hero{padding:34px 0 6px}
+h1{font-size:34px;font-weight:600;letter-spacing:-.035em;line-height:1.12;margin-top:6px;text-wrap:balance}
+.lead{font-size:16.5px;color:var(--ink2);margin-top:12px;max-width:56ch}
+h2.sec{font-size:13px;font-weight:500;color:var(--mute);margin:30px 2px 9px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+h2.sec small{font-size:12px;font-weight:400;color:var(--mute2)}
+h3{font-size:14.5px;font-weight:600;margin:20px 0 6px;letter-spacing:-.005em}
+h3:first-child{margin-top:0}
+.b p{margin:8px 0;color:var(--ink2);font-size:14.5px;max-width:68ch}
+.b ul,.b ol{margin:8px 0 8px 18px;color:var(--ink2);font-size:14.5px;max-width:68ch}
+.b li{margin:5px 0;padding-left:3px}
+.b li::marker{color:var(--mute2)}
+.b b,.b strong{color:var(--ink);font-weight:600}
+.src{font-size:12.5px;color:var(--mute);margin-top:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.src a{color:var(--mute);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.src a:hover{color:var(--ink)}
+.note{font-size:13px;color:var(--mute);max-width:66ch}
+.warnb{border-radius:16px;padding:12px 14px;background:color-mix(in srgb,var(--warn) 10%,var(--s1));font-size:13.5px;color:var(--ink2);margin:12px 0}
+.warnb b{color:var(--ink)}
+
+/* plochy */
+.card{background:var(--s1);border-radius:22px;box-shadow:inset 0 0 0 1px var(--line);padding:18px}
+.rows{background:var(--s1);border-radius:22px;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:15px 18px;border-top:1px solid var(--line);text-decoration:none;min-height:58px}
+.row:first-child{border-top:0}
+a.row:hover,button.row:hover{background:var(--s2)}
+.row .t{flex:1;min-width:0}
+.row .n{font-size:15.5px;font-weight:500;letter-spacing:-.01em}
+.row .d{font-size:13px;color:var(--mute);margin-top:1px}
+.row .v{font-size:13px;color:var(--mute);white-space:nowrap}
+.row .ch,summary .ch{width:16px;height:16px;flex:none;stroke:var(--mute2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:24px;border-block:1px solid var(--line2)}
+.facts div{padding:13px 14px 13px 0}
+.facts div+div{padding-left:16px;border-left:1px solid var(--line2)}
+.facts b{display:block;font-size:19px;font-weight:600;letter-spacing:-.02em;line-height:1.25}
+.facts span{display:block;font-size:12.5px;color:var(--mute);line-height:1.35;margin-top:3px}
+
+/* rozbalovací části */
+details.ac{border-top:1px solid var(--line)}
+details.ac:first-child{border-top:0}
+details.ac>summary{list-style:none;display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer;min-height:62px}
+details.ac>summary::-webkit-details-marker{display:none}
+details.ac>summary:hover{background:var(--s2)}
+details.ac>summary .t{flex:1;min-width:0}
+details.ac>summary .n{font-size:15.5px;font-weight:500;letter-spacing:-.01em}
+details.ac>summary .d{font-size:13px;color:var(--mute);margin-top:1px}
+details.ac[open]>summary .ch{transform:rotate(90deg)}
+details.ac>.b{padding:2px 18px 20px}
+
+/* tabulky */
+.tw{overflow-x:auto;margin:10px -18px;padding:0 18px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{font-weight:500;color:var(--mute);text-align:left;font-size:12.5px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line2);vertical-align:bottom}
+td{padding:8px 14px 8px 0;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--ink);font-weight:500}
+td.r,th.r{text-align:right;white-space:nowrap}
+.nw{white-space:nowrap}
+
+/* ovládání */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 16px;border-radius:999px;background:var(--s2);font-size:14px;font-weight:500;white-space:nowrap;text-decoration:none;transition:background .15s}
+.btn:hover{background:var(--s3)}
+.btn.p{background:var(--acc);color:var(--on-acc);font-weight:600;box-shadow:0 6px 22px var(--glow)}
+.btn.sm{min-height:34px;padding:0 13px;font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.seg{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line);overflow-x:auto;scrollbar-width:none;max-width:100%}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:500;color:var(--mute);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--s3);color:var(--ink)}
+.fld{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line)}
+.fld:first-child{border-top:0;padding-top:0}
+.fld label{font-size:14px}
+.fld output{font-size:15px;font-weight:600;white-space:nowrap}
+.fld small{grid-column:1/-1;font-size:12.5px;color:var(--mute)}
+.fld input[type=range]{grid-column:1/-1;width:100%;height:30px;accent-color:var(--acc);margin:0;background:none}
+.fld input[type=number],.fld select,input.q,textarea{background:var(--s2);border:0;border-radius:12px;padding:9px 12px;font-size:16px;min-width:0}
+.fld input[type=number]{width:120px;text-align:right}
+input.q{width:100%;height:46px;border-radius:999px;padding:0 18px}
+textarea{width:100%;min-height:120px;border-radius:16px;padding:13px 15px;resize:vertical;line-height:1.5;font-size:15px}
+::placeholder{color:var(--mute2)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 20px;margin-top:4px}
+.res b{display:block;font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1.15}
+.res span{font-size:12.5px;color:var(--mute);line-height:1.35;display:block;margin-top:2px}
+.ok{color:var(--c-g)}.no{color:var(--bad)}
+.stars{font-size:34px;letter-spacing:3px;line-height:1}
+.stars i{font-style:normal;color:var(--acc);text-shadow:0 0 12px color-mix(in srgb,var(--acc) 45%,transparent)}
+.stars u{text-decoration:none;color:var(--line2)}
+
+/* barevná pásma */
+.cg{--c:var(--c-g)}.cy{--c:var(--c-y)}.co{--c:var(--c-o)}.cb{--c:var(--c-b)}.cr{--c:var(--c-r)}
+.band{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin-top:8px}
+.band div{text-align:center;font-size:11px;color:var(--mute)}
+.band i{display:grid;place-items:center;height:38px;border-radius:8px;background:var(--c);font-style:normal;font-size:12px;font-weight:600;color:#fff;margin-bottom:4px}
+.band .cy i,.band .co i{color:#201a05}
+.gridw{overflow-x:auto;margin:12px -18px 0;padding:0 18px 4px}
+.grid{display:grid;gap:3px;min-width:max-content;user-select:none;-webkit-user-select:none}
+.grid .h{font-size:11.5px;color:var(--mute);display:flex;align-items:center;justify-content:center;padding:0 4px;height:24px;white-space:nowrap}
+.grid .rh{justify-content:flex-start;padding-right:10px;position:sticky;left:0;background:var(--s1);z-index:1;height:32px}
+.grid button{min-width:42px;height:32px;border-radius:7px;background:var(--s3);font-size:12px;font-weight:600;color:var(--mute)}
+.grid button.e{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line2)}
+.grid button[data-c]{background:var(--c);color:#fff}
+.grid button.e[data-c]{background:color-mix(in srgb,var(--c) 55%,var(--s1));box-shadow:inset 0 0 0 1.5px var(--c)}
+.grid button.cy,.grid button.co{color:#201a05}
+.grid .na{height:32px;display:grid;place-items:center;color:var(--mute2);font-size:11px}
+.pal{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.pal button{display:flex;align-items:center;gap:7px;min-height:36px;padding:0 12px 0 9px;border-radius:999px;background:var(--s2);font-size:13px}
+.pal button i{width:14px;height:14px;border-radius:5px;background:var(--c,var(--line2))}
+.pal button[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.bar{height:6px;border-radius:9px;background:var(--s3);overflow:hidden;margin-top:9px}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--acc);box-shadow:0 0 8px var(--glow)}
+
+/* postup */
+.ck{display:flex;gap:13px;align-items:flex-start;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--ink2)}
+.ck:first-of-type{border-top:0}
+.ck i{width:21px;height:21px;flex:none;border-radius:7px;box-shadow:inset 0 0 0 1.5px var(--line2);display:grid;place-items:center;margin-top:1px;color:transparent;font-style:normal;font-size:13px;font-weight:700}
+.ck[aria-pressed="true"]{color:var(--mute)}
+.ck[aria-pressed="true"] i{background:var(--acc);color:var(--on-acc);box-shadow:0 0 9px var(--glow)}
+.ck small{display:block;font-size:12.5px;color:var(--mute);margin-top:1px}
+
+/* časová osa */
+.tl{border-left:1.5px solid var(--line2);margin:6px 0 0 5px;padding-left:20px}
+.tl div{position:relative;padding:0 0 18px}
+.tl div::before{content:"";position:absolute;left:-25.5px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--mute2)}
+.tl div.past::before{background:var(--mute2)}
+.tl div.next::before{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.tl b{display:block;font-size:14px;font-weight:600}
+.tl div.past b{color:var(--mute)}
+.tl span{font-size:14px;color:var(--ink2)}
+
+dl.gl>div{padding:11px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:118px 1fr;gap:14px}
+dl.gl>div:first-child{border-top:0}
+dl.gl dt{font-weight:600;font-size:14px}
+dl.gl dd{font-size:14px;color:var(--ink2)}
+.st{padding:14px 0;border-top:1px solid var(--line)}
+.st:first-child{border-top:0;padding-top:0}
+.st .h{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.st p{font-size:14px;color:var(--ink2);margin-top:4px;max-width:66ch}
+.st .m{font-size:12.5px;color:var(--mute);margin-top:5px}
+.st .m a{color:var(--mute);text-underline-offset:3px;text-decoration-color:var(--line2)}
+.foot{margin-top:36px;font-size:12.5px;color:var(--mute);max-width:66ch}
+mark{background:color-mix(in srgb,var(--acc) 28%,transparent);color:inherit;border-radius:3px}
+
+/* hledání */
+.ov{position:fixed;inset:0;z-index:40;background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 14px) 20px 60px}
+.ov .in{max-width:740px;margin:0 auto}
+.ov .qh{display:flex;gap:8px;align-items:center;margin-bottom:16px}
+.toast{position:fixed;z-index:60;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13.5px;padding:9px 16px;border-radius:999px;white-space:nowrap}
+
+@media (min-width:900px){
+  .app{max-width:860px;padding-top:22px;padding-bottom:80px}
+  nav.tabs{bottom:auto;top:24px;box-shadow:inset 0 0 0 1px var(--line2)}
+  .tab{flex-direction:row;justify-content:center;gap:7px;width:auto;padding:7px 15px;font-size:13px}
+  .tab svg{width:16px;height:16px}
+  .hero{padding-top:54px}
+  h1{font-size:42px}
+}
+@media (max-width:520px){
+  .facts{grid-template-columns:1fr}
+  .facts div{padding:11px 0;display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:baseline}
+  .facts div+div{padding-left:0;border-left:0;border-top:1px solid var(--line2)}
+  .facts b{font-size:16px}
+  .facts span{margin:0;font-size:13px}
+  .band{grid-template-columns:repeat(7,1fr);row-gap:8px}
+  dl.gl>div{grid-template-columns:1fr;gap:1px}
+  .res{grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:12px 14px}
+  .res b{font-size:20px}
+}
+@media (max-width:360px){.tab{width:70px}}
+@media (prefers-reduced-motion:no-preference){details.ac[open]>.b{animation:in .22s ease}@keyframes in{from{opacity:0;transform:translateY(-4px)}}}
+@media print{
+  :root,:root[data-theme]{color-scheme:light;--bg:#fff;--s1:#fff;--s2:#f3f3f3;--s3:#e8e8e8;--line:#ddd;--line2:#bbb;--ink:#000;--ink2:#222;--mute:#555;--mute2:#777;--acc:#33449a}
+  body::before,nav.tabs,header.top,.btns,.kick a,.noprint{display:none!important}
+  .app{max-width:none;padding:0}
+  .hero{padding:0}
+  .rows,.card{box-shadow:none;border-radius:0;overflow:visible}
+  .tw{overflow:visible;margin:8px 0;padding:0}
+  details.ac>summary,details.ac>.b{padding-left:0;padding-right:0}
+  details.ac>summary .ch{display:none}
+  table,tr,.st{break-inside:avoid}
+}
+</style>
+<script>try{const t=JSON.parse(localStorage.getItem('adas:v1')||'{}').theme;document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="#/f"><i></i>ADAS</a>
+    <button class="ib" id="bSearch" aria-label="Hledat"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+    <button class="ib" id="bTheme" aria-label="Světlý nebo tmavý režim"><svg viewBox="0 0 24 24"><path d="M20 14.2A8 8 0 1 1 9.8 4a6.4 6.4 0 0 0 10.2 10.2z"/></svg></button>
+    <a class="ib" href="../aplikace.html" aria-label="Zpět na aplikace"><svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="6" height="6" rx="1.6"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.6"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.6"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.6"/></svg></a>
+  </header>
+  <main id="v"></main>
+</div>
+<nav class="tabs" aria-label="Hlavní">
+  <a class="tab" data-t="f" href="#/f"><svg viewBox="0 0 24 24"><path d="M8.5 21 10.5 3M15.5 21 13.5 3M12 6v2M12 11v2.5M12 17v3"/></svg>Funkce</a>
+  <a class="tab" data-t="n" href="#/n"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3.5-5 3 3L20 7"/></svg>Výpočty</a>
+  <a class="tab" data-t="p" href="#/p"><svg viewBox="0 0 24 24"><path d="m4 6.5 1.5 1.5L8 5M4 12.5 5.5 14 8 11M4 18.5 5.5 20 8 17M11.5 6.5H20M11.5 12.5H20M11.5 18.5H20"/></svg>Postup</a>
+  <a class="tab" data-t="z" href="#/z"><svg viewBox="0 0 24 24"><path d="M5 4.5h9.5a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h9.5"/></svg>Zdroje</a>
+</nav>
+
+<script id="obsah">
+/* ===== obsah: vlastní shrnutí, čísla ověřená v dokumentech uvedených v DOC ===== */
+const VER = '25. 12. 2026';
+const NC = 'https://cdn.euroncap.com/cars/assets/';
+const DOC = {
+  overall:{n:'Celkové hodnocení (hvězdy)',v:'v10.1 · 07/2026',g:'ncap',u:NC+'Euro_NCAP_Protocol_Overall_Assessment_v10_1_7da9b490b2.pdf'},
+  front:{n:'Čelní srážky (AEB, FCW)',v:'v1.2 · 07/2026',g:'ncap',u:NC+'Euro_NCAP_Protocol_Crash_Avoidance_Frontal_Collisions_v1_2_220d87e28a.pdf'},
+  lane:{n:'Vyjetí z pruhu (ELK, LDW)',v:'v1.2 · 07/2026',g:'ncap',u:NC+'Euro_NCAP_Protocol_Crash_Avoidance_Lane_Departure_Collisions_v1_2_4c2613beca.pdf'},
+  low:{n:'Nízké rychlosti',v:'v1.2',g:'ncap',u:NC+'Euro_NCAP_Protocol_Crash_Avoidance_Low_Speed_Collisions_v1_2_3d24fa41ea.pdf'},
+  va:{n:'Vehicle Assistance (rychlost, ACC, řízení)',v:'v1.2',g:'ncap',u:NC+'Euro_NCAP_Protocol_Safe_Driving_Vehicle_Assistance_v1_2_b6fb486fa6.pdf'},
+  de:{n:'Driver Engagement (sledování řidiče)',v:'v1.2',g:'ncap',u:NC+'Euro_NCAP_Protocol_Safe_Driving_Driver_Engagement_v1_2_ebce03a443.pdf'},
+  ad:{n:'Assisted Driving (samostatné hodnocení)',v:'v1.2',g:'ncap',u:NC+'Euro_NCAP_Protocol_Assisted_Driving_v1_2_7150e4e41e.pdf'},
+  vt:{n:'Virtuální testování',v:'v1.1',g:'ncap',u:NC+'Euro_NCAP_Supporting_Protocol_Safe_Driving_and_Crash_Avoidance_Virtual_Testing_v1_1_5ff51c1897.pdf'},
+  vss:{n:'Výběr vozu, výbava a opakování testů',v:'v8.1',g:'ncap',u:NC+'euro_ncap_protocol_vehicle_specification_sponsorship_testing_and_retesting_protocol_v81_4c3fe886c4.pdf'},
+  caHub:{n:'Crash Avoidance – seznam platných verzí a technických bulletinů',v:'průběžně',g:'ncap',u:'https://www.euroncap.com/crash-avoidance/'},
+  sdHub:{n:'Safe Driving – seznam platných verzí a technických bulletinů',v:'průběžně',g:'ncap',u:'https://www.euroncap.com/safe-driving/'},
+  osc:{n:'Scénáře Euro NCAP v OpenSCENARIO',v:'GitHub',g:'ncap',u:'https://github.com/vectorgrp/OSC-NCAP-scenarios'},
+  gsr:{n:'(EU) 2019/2144 – obecná bezpečnost vozidel (GSR)',v:'příloha II = termíny',g:'eu',u:'https://eur-lex.europa.eu/eli/reg/2019/2144/oj'},
+  ta:{n:'(EU) 2018/858 – schvalování typu',v:'konsolidované znění',g:'eu',u:'https://eur-lex.europa.eu/eli/reg/2018/858/oj'},
+  isa:{n:'(EU) 2021/1958 – inteligentní asistent rychlosti',v:'ISA',g:'eu',u:'https://eur-lex.europa.eu/eli/reg_del/2021/1958/oj'},
+  elks:{n:'(EU) 2021/646 – nouzové udržení v pruhu',v:'ELKS',g:'eu',u:'https://eur-lex.europa.eu/eli/reg_impl/2021/646/oj'},
+  ddaw:{n:'(EU) 2021/1341 – varování při ospalosti',v:'DDAW',g:'eu',u:'https://eur-lex.europa.eu/eli/reg_del/2021/1341/oj'},
+  addw:{n:'(EU) 2023/2590 – varování při rozptýlení',v:'ADDW',g:'eu',u:'https://eur-lex.europa.eu/eli/reg_del/2023/2590/oj'},
+  r152:{n:'EHK OSN č. 152 – nouzové brzdění M1/N1',v:'02. série · Úř. věst. 2024/2497',g:'un',u:'https://eur-lex.europa.eu/eli/reg/2024/2497/oj'},
+  r171:{n:'EHK OSN č. 171 – asistované řízení (DCAS)',v:'Úř. věst. 2024/2689',g:'un',u:'https://eur-lex.europa.eu/eli/reg/2024/2689/oj'},
+  r79:{n:'EHK OSN č. 79 – řízení (ACSF, CSF, ESF, RMF)',v:'04. série, dopl. 6 · Úř. věst. 2025/3',g:'un',u:'https://eur-lex.europa.eu/eli/reg/2025/3/oj'},
+  r158:{n:'EHK OSN č. 158 – couvání',v:'Úř. věst. 2021/828',g:'un',u:'https://eur-lex.europa.eu/eli/reg/2021/828/oj'},
+  r155:{n:'EHK OSN č. 155 – kybernetická bezpečnost',v:'Úř. věst. 2021/387',g:'un',u:'https://eur-lex.europa.eu/eli/reg/2021/387/oj'},
+  r175:{n:'EHK OSN č. 175 – záměna pedálů (ACPE)',v:'v platnosti od 23. 6. 2025',g:'un',u:'https://treaties.un.org/doc/Publication/MTDSG/Volume%20I/Chapter%20XI/XI-B-16-175.en.pdf'},
+  epiq:{n:'Škoda Epiq – výsledek Euro NCAP 2026',v:'16. 12. 2026',g:'ncap',u:'https://www.euroncap.com/assessments/skoda/epiq/1273/'},
+};
+
+const STU = {
+  fildes:{t:'Nouzové brzdění v nízkých rychlostech: o 38 % méně nárazů zezadu',p:'Společná analýza policejních dat z více zemí. Rozdíl mezi městem a silnicemi mimo město se statisticky neprokázal.',m:'Fildes a kol. 2015, Accident Analysis & Prevention 81',u:'https://pubmed.ncbi.nlm.nih.gov/25935427/',f:['aeb']},
+  cicch17:{t:'Varování + brzdění: o 50 % méně nárazů zezadu',p:'Samotné varování 27 %, brzdění v nízkých rychlostech 43 %, kombinace 50 %. Nehody se zraněním: 20, 45 a 56 %. Data z USA.',m:'Cicchino 2017, Accident Analysis & Prevention 99',u:'https://www.itskrs.its.dot.gov/2017-b01177',f:['aeb']},
+  parts:{t:'Velký vzorek z USA: AEB −49 % nárazů zezadu, s novějšími ročníky roste',p:'U středně těžkých a horších zranění −55 %. Studie sleduje, zda auto systém mělo, ne zda byl při nehodě zapnutý.',m:'PARTS (NHTSA a 13 automobilek), modelové roky 2015–2023',u:'https://www.nhtsa.gov/parts',f:['aeb']},
+  cicch22:{t:'Chodci: AEB snižuje riziko o 25–27 %, na neosvětlené silnici v noci ne',p:'Zranění −29 až −30 %. Bez veřejného osvětlení se rozdíl neprokázal – proto jsou noční scénáře samostatná disciplína.',m:'Cicchino 2022, Accident Analysis & Prevention',u:'https://www.iihs.org/news/detail/pedestrian-crash-avoidance-systems-cut-crashes--but-not-in-the-dark',f:['aeb']},
+  kull:{t:'Švédsko: cyklisté −21 %, chodci −8 % (neprůkazné), ve tmě žádný efekt',p:'Ve dne a za šera −18 % u chodců a −23 % u cyklistů. Široké intervaly spolehlivosti (±15 a ±17 procentních bodů).',m:'Kullgren, Amin, Tingvall 2023, Traffic Injury Prevention 24',u:'https://research.chalmers.se/en/publication/536175',f:['aeb']},
+  stern:{t:'Varování a udržení v pruhu: −53 % čelních srážek a vyjetí ze silnice',p:'Platí pro silnice 70–120 km/h bez sněhu a ledu. Malý vzorek: dolní mez spolehlivosti je jen 11 %. Přes všechny podmínky vychází −30 %.',m:'Sternlund a kol. 2017, Traffic Injury Prevention',u:'https://research.chalmers.se/en/publication/248488',f:['lss']},
+  ldw:{t:'Varování před vyjetím v USA: −11 % nehod, −21 % se zraněním',p:'Skromnější výsledek. IIHS uvádí jako možný důvod, že si řidiči v USA systém často vypínají.',m:'Cicchino 2018, Journal of Safety Research',u:'https://www.iihs.org/news/detail/lane-departure-warning-blind-spot-detection-help-drivers-avoid-trouble',f:['lss']},
+  use:{t:'Udržování v pruhu mělo zapnuté jen 51 % aut',p:'Pozorování 983 aut v servisech v USA. Kdo měl systém vypnutý, považoval varování za rušivé a zbytečné. Systémy, které zasahují nebo vibrují, zůstávaly zapnuté častěji.',m:'Reagan a kol. 2018, Transportation Research Part F 52',u:'https://www.iihs.org/topics/bibliography/ref/2140',f:['lss','dms']},
+  bsm:{t:'Sledování mrtvého úhlu: −14 % nehod při změně pruhu',p:'U nehod se zraněním −23 %, ale tenhle rozdíl nebyl statisticky průkazný.',m:'Cicchino 2018, Traffic Injury Prevention',u:'https://pubmed.ncbi.nlm.nih.gov/29927678/',f:['lss']},
+  carsten:{t:'Povinné omezení rychlosti: odhad −20 % nehod se zraněním, −37 % smrtelných',p:'Jde o modelovou předpověď pro systém, který překročení vůbec nedovolí. Dnešní ISA jen varuje nebo jde přebít, takže efekt bude menší.',m:'Carsten, Tate 2005, Accident Analysis & Prevention 37',u:'https://eprints.whiterose.ac.uk/id/eprint/2008/',f:['isa']},
+  klauer:{t:'Pohled mimo silnici nad 2 s aspoň zdvojnásobí riziko',p:'Sledování 100 aut v běžném provozu. Jízda v ospalosti zvyšuje riziko 4–6×. Krátké kontrolní pohledy naopak riziko snižují.',m:'Klauer a kol. 2006, NHTSA DOT HS 810 594',u:'https://rosap.ntl.bts.gov/view/dot/62931',f:['dms','dcas']},
+  reagan:{t:'Po měsíci s asistovaným řízením roste nepozornost',p:'Deset řidičů, čtyři týdny: známky odpojení od řízení 3× častější, obě ruce mimo volant 17× častější než na začátku. Čísla po opravě dat autory, vzorek je malý.',m:'Reagan a kol. 2021, Transportation Research Part F 82',u:'https://www.iihs.org/news/detail/drivers-let-their-focus-slip-as-they-get-used-to-partial-automation',f:['dcas','acc','dms']},
+  green:{t:'Reakce na brzdu: 0,7 s čekaná, 1,25 s běžná, 1,5 s překvapivá',p:'Přehled studií. Očekávání řidiče mění reakční dobu zhruba dvojnásobně – důležité pro načasování varování.',m:'Green 2000, Transportation Human Factors 2',u:'https://doi.org/10.1207/STHF0203_1',f:['aeb','acc']},
+  kalra:{t:'Bezpečnost se nedá jen „odjezdit“',p:'Prokázat s 95% jistotou úmrtnost na úrovni lidských řidičů by chtělo zhruba 275 milionů mil bez smrtelné nehody. Odtud potřeba simulací a scénářů.',m:'Kalra, Paddock 2016, RAND RR-1478',u:'https://www.rand.org/pubs/research_reports/RR1478.html',f:['aeb','dcas']},
+};
+
+const NORM = [
+  ['ISO 26262:2018','Funkční bezpečnost: co když se něco porouchá. HARA, ASIL, bezpečnostní cíle. Třetí vydání je ve fázi návrhu.'],
+  ['ISO 21448:2022','SOTIF: co když nic není rozbité, a systém se přesto splete (falešné brzdění, přehlédnutý chodec).'],
+  ['ISO/SAE 21434:2021','Kybernetická bezpečnost vývoje. Souvisí s EHK č. 155.'],
+  ['ISO 24089:2023','Aktualizace softwaru. Souvisí s EHK č. 156.'],
+  ['ISO 34502:2022','Hodnocení bezpečnosti podle scénářů. Psaná pro automatizované řízení na dálnici, metoda se hodí i jinde.'],
+  ['ISO/PAS 8800:2024','Bezpečnost AI ve vozidlech, třeba neuronových sítí ve vnímání.'],
+  ['ISO 15622','Adaptivní tempomat: výkonové požadavky a zkoušky.'],
+  ['ISO 15623 a 22839','Varování před čelní srážkou a systémy zmírnění srážky.'],
+  ['ISO 17361 a 11270','Varování před vyjetím z pruhu a udržování v pruhu.'],
+  ['ISO 19206 (řada)','Zkušební cíle: atrapy auta, chodce a cyklisty.'],
+  ['ISO/TS 18571','Objektivní porovnání dvou signálů – Euro NCAP jím měří shodu simulace a testu.'],
+  ['Automotive SPICE','Hodnocení vyspělosti vývojových procesů u dodavatelů.'],
+];
+
+const FN = {
+aeb:{
+  n:'Nouzové brzdění', z:'AEB · FCW', s:'Varuje před srážkou a sám zabrzdí',
+  lead:'Varuje před srážkou, a když řidič nezareaguje, sám zabrzdí. Největší jednotlivý balík bodů v Euro NCAP.',
+  facts:[['60 bodů','ze 100 ve stupni Crash Avoidance'],['EHK č. 152','předpis pro typové schválení'],['7. 7. 2026','od kdy musí každé nové auto brzdit i kvůli chodcům a cyklistům']],
+  ncap:{d:'60 bodů: 40 auta a motorky, 20 chodci a cyklisté',h:`
+<p>Každý scénář je mřížka: rychlost auta × místo nárazu (nebo rychlost cíle). Výrobce předem <b>předpoví barvu každého políčka</b> a laboratoř náhodně ověří jen pár z nich. Přesnost predikce je tedy stejně důležitá jako výkon.</p>
+<ul><li><b>Standard Range</b> nese 80 % bodů. Barvy dávají 1 / 0,75 / 0,5 / 0,25 / 0 bodu za políčko.</li>
+<li><b>Extended Range</b> nese 10 %. Stačí jakákoli barva kromě červené, ale celkem aspoň 50 % políček, jinak nula.</li>
+<li><b>Robustness Layers</b> nesou 10 %: noc, déšť, nízké slunce, jiný vzhled cíle. Počítají se, až když má scénář aspoň 50 % ze Standard Range.</li></ul>
+<div class="tw"><table><tr><th>Scénář</th><th>Co se děje</th><th>Rychlost auta</th><th class="r">Body</th></tr>
+<tr><td>CCRs · CCRm · CCRb</td><td>Auto vpředu stojí, jede pomalu, brzdí −4 m/s² z odstupu 1,0 s</td><td class="nw">10–80 · 30–130 · 30–130</td><td class="r">6,5</td></tr>
+<tr><td>CCFhos · CCFhol</td><td>Protijedoucí auto v našem pruhu, rovně nebo při předjíždění</td><td class="nw">30–100</td><td class="r">5</td></tr>
+<tr><td>CMRs · CMRb</td><td>Motorka vpředu stojí nebo brzdí</td><td class="nw">10–80 · 30–130</td><td class="r">3,5</td></tr>
+<tr><td>CCFtap · CMFtap</td><td>Odbočení přes protijedoucí auto nebo motorku</td><td class="nw">10–25</td><td class="r">10</td></tr>
+<tr><td>CCCscp · CMCscp</td><td>Křižovatka, cíl vyjede kolmo zpoza zaparkovaných aut</td><td class="nw">20–80</td><td class="r">15</td></tr>
+<tr><td>CPLA · CBLA</td><td>Chodec nebo cyklista jde/jede stejným směrem</td><td class="nw">10–80 · 20–80</td><td class="r">5</td></tr>
+<tr><td>CPTA · CBTA</td><td>Odbočení přes chodce nebo cyklistu</td><td class="nw">10–25</td><td class="r">5</td></tr>
+<tr><td>CPNA · CPFA · CPNCO</td><td>Chodec přechází zblízka, běží z druhé strany, dítě zpoza aut (den i noc)</td><td class="nw">10–60</td><td class="r">5</td></tr>
+<tr><td>CBNA · CBFA · CBNAO</td><td>Cyklista křižuje, i zpoza překážky</td><td class="nw">10–60</td><td class="r">5</td></tr></table></div>
+<h3>Bez čeho nejsou body žádné</h3>
+<ul><li>Systém je při každé jízdě zapnutý a nejde vypnout jedním krátkým stiskem.</li>
+<li>Varování má hlasitou a jasnou zvukovou složku.</li>
+<li>Chodec v CPNA-75: funkce pracuje od 10 km/h ve dne i v noci.</li>
+<li>Stojící auto: do 20 km/h včetně úplné zastavení ve všech místech nárazu Standard Range.</li>
+<li>Body za chodce a cyklisty jen při aspoň 10 bodech za ochranu chodců v pasivní bezpečnosti.</li></ul>`,src:['front','overall','vt','osc']},
+  law:{d:'EHK č. 152: splnil, nebo nesplnil',h:`
+<ul><li>Brzdění aspoň <b>5 m/s²</b>, rozsah 10–60 km/h na vozidla, 20–60 km/h na chodce a cyklisty.</li>
+<li>Stojící vozidlo a chodec: <b>do 40 km/h bez nárazu</b>, pak povolená nárazová rychlost roste (50 km/h → 25, 60 km/h → 35). Cyklista: bez nárazu do 38 km/h, 60 km/h → 40.</li>
+<li>Varování na auto aspoň 0,8 s před brzděním, na chodce a cyklisty nejpozději s ním. Dva způsoby varování zároveň.</li>
+<li>Ruční vypnutí nejméně dvěma úkony, ne nad 10 km/h, a při každém startu se systém sám zapne.</li>
+<li>Příloha 3: výrobce dokládá bezpečnost elektroniky a <b>strategie proti falešným reakcím</b> (simulace, data z provozu, zkoušky).</li></ul>`,src:['r152','gsr']},
+  vs:[['Rychlosti','10–60 km/h (chodci a kola od 20)','10–130 km/h podle scénáře'],['Scénáře','jízda za vozidlem, křižující chodec a cyklista','navíc motorky, protisměr, odbočování, křižovatky, zákryt'],['Světlo','den: aspoň 1 000 lx, u chodců a kol 2 000 lx','i noc, protisvětlo a nízké slunce'],['Varování','aspoň 0,8 s před brzděním na auto','u podélného chodce a cyklisty TTC aspoň 1,7 s'],['Výsledek','splnil / nesplnil','body podle zbytkové rychlosti'],['Důkaz','zkoušky u technické zkušebny + dokumentace','predikce výrobce + náhodné ověření']],
+  traps:[
+    '<b>Přehnaná predikce se trestá.</b> Když v režimu Self-claim projde z pěti ověřovacích testů jen tři, scénář má nula. Virtual Testing sráží mírněji, ale model musí projít kvalifikací.',
+    '<b>Čelní srážky mají strop.</b> Snížení rychlosti o 20–35 km/h je zelené, nad 35 km/h je pásmo červené a výrobce musí doložit nízkou míru falešných zásahů.',
+    '<b>Noc a zákryt.</b> Ve studiích z provozu tam přínos pro chodce mizí, v protokolu mají noční scénáře vlastní body.',
+    '<b>Falešné brzdění je SOTIF, ne porucha.</b> Řeš ho podle ISO 21448, ne jen podle ISO 26262.',
+    '<b>Euro NCAP hlídá i přijetí řidičem.</b> Při neúnosných falešných zásazích může zadržet zveřejnění hvězd.'],
+  ask:['Který protokol a rok hodnocení je cílem? Prahy 2026, 2027 a 2028 se liší.','Které scénáře dnes ztrácejí nejvíc bodů a proč – vnímání, rozhodnutí, nebo brzdy?','Predikce půjde přes Virtual Testing, nebo Self-claim? Kdo ručí za kvalifikaci modelu?','Jaká je cílová a naměřená míra falešných zásahů a z kolika kilometrů?','Co je sdílené s koncernem a co se ladí jen pro naše vozy?']
+},
+lss:{
+  n:'Udržení v pruhu', z:'ELK · LDW · LKA', s:'Vrátí auto do pruhu při nechtěném vyjetí',
+  lead:'Vrátí auto do pruhu, když z něj řidič nechtěně vyjíždí. Citlivá na jízdní projev: když ruší, řidiči ji vypnou.',
+  facts:[['20 bodů','ze 100 ve stupni Crash Avoidance'],['(EU) 2021/646','nouzové udržení v pruhu, ELKS'],['7. 7. 2024','od kdy ji musí mít každé nové osobní auto']],
+  ncap:{d:'20 bodů: 10 samostatné vyjetí, 10 auta a motorky',h:`
+<div class="tw"><table><tr><th>Část</th><th>Podmínky</th><th class="r">Body</th></tr>
+<tr><td>Jízdní projev</td><td>Přebíjecí moment do 3,0 Nm (+ 0,5 tolerance), plynulé chování</td><td class="r">2</td></tr>
+<tr><td>Vazba na stav řidiče</td><td>Citlivost podle pozornosti; při neznámém stavu do 1 s zpět na běžné nastavení</td><td class="r">3</td></tr>
+<tr><td>Okraj vozovky</td><td>50–100 km/h, boční rychlost 0,2–0,7 m/s, kolo nejvýš 0,1 m za hranou</td><td class="r">5</td></tr>
+<tr><td>Protijedoucí auto · motorka</td><td>50–100 km/h, 0,3–0,6 m/s</td><td class="r">2,5 + 2,5</td></tr>
+<tr><td>Předjíždějící, nechtěně</td><td>50–130 km/h, cíl o 10 km/h rychlejší</td><td class="r">1,25 + 1,25</td></tr>
+<tr><td>Předjíždějící, záměrně</td><td>50–90 km/h, 0,4–0,8 m/s, s blinkrem</td><td class="r">1,25 + 1,25</td></tr></table></div>
+<ul><li>Zásah musí jít přes <b>řízení</b>, ne přes přibrzdění jednoho kola.</li>
+<li>Systém musí být zapnutý při každé jízdě a nejde vypnout jedním krátkým stiskem.</li>
+<li>Extended Range se počítá až od 25 % bodů ve Standard Range, Robustness od 50 %.</li>
+<li>Haptické varování dá u okraje v Extended Range půl bodu, sledování mrtvého úhlu půl bodu u předjíždění (musí být samo zapnuté).</li>
+<li>Okraj vozovky nad 80 km/h a motorky nad 80 km/h jsou „corner cases“: dokládají se simulací nebo vlastním měřením.</li></ul>`,src:['lane','overall']},
+  law:{d:'(EU) 2021/646: varování + korekce',h:`
+<ul><li><b>Varování (LDWS)</b> 65–130 km/h při boční rychlosti 0,1–0,5 m/s, nejpozději 0,3 m za čarou. Dva způsoby, nebo jeden haptický či zvukový s náznakem směru.</li>
+<li><b>Korekce (CDCF)</b> 70–130 km/h, 0,2–0,5 m/s (nad 100 km/h do 0,3), plné čáry, nejvýš 0,3 m za čarou.</li>
+<li>Řidič ji musí přebít silou <b>do 50 N</b>.</li>
+<li>Zvuk, když zásah trvá přes 10 s nebo se opakuje do 180 s.</li>
+<li>Vypnutí nejméně dvěma úkony; po zapnutí auta je systém zase aktivní.</li>
+<li>Samotné řízení spadá pod EHK č. 79 (korekční funkce CSF).</li></ul>`,src:['elks','r79','gsr']},
+  vs:[['Rychlosti','65/70–130 km/h','50–130 km/h podle scénáře'],['Boční rychlost','0,2–0,5 m/s (nad 100 km/h do 0,3)','0,2–0,8 m/s'],['Mez za čarou','0,3 m','0,1 m u okraje vozovky'],['Na co reaguje','čáry na vozovce','i okraj bez čáry, auta a motorky'],['Přebití řidičem','síla do 50 N','moment do 3,0 Nm (+ 0,5)'],['Způsob zásahu','předpis řeší výsledek','jen řízení, ne přibrzdění kola']],
+  traps:[
+    '<b>Silný zásah = vypnutá funkce.</b> V servisech v USA měla udržování v pruhu zapnuté jen 51 % aut. Jízdní projev proto není kosmetika.',
+    '<b>Záměrné vyjetí.</b> Blinkr, uhýbání cyklistovi a práce na silnici jsou nejčastější zdroj rozčilení. Vazba na sledování řidiče tu má vlastní body.',
+    '<b>Okraj bez čáry</b> (tráva, štěrk) je jiná úloha vnímání než čára.',
+    '<b>Moment na volantu ≠ síla na věnci.</b> Zákon měří v newtonech, Euro NCAP v newtonmetrech; převod závisí na poloměru volantu.'],
+  ask:['Jak často řidiči funkci vypínají a máme o tom data z provozu?','Jaký moment na volantu opravdu cítí řidič a kdo ho schvaluje?','Jak funkce pozná záměr řidiče a co dělá, když kamera řidiče nevidí?','Jak se liší chování na okraji s čárou a bez ní?','Které trhy mimo EU mají jiné požadavky?']
+},
+isa:{
+  n:'Hlídání rychlosti', z:'ISA · SLIF · SCF', s:'Zná limit a pomáhá ho dodržet',
+  lead:'Pozná platný limit ze značek a mapy a pomáhá ho dodržet. Rozhoduje přesnost v celé Evropě, ne na polygonu.',
+  facts:[['20 bodů','ze 40 v části Vehicle Assistance'],['(EU) 2021/1958','inteligentní asistent rychlosti'],['7. 7. 2024','od kdy ho musí mít každé nové auto']],
+  ncap:{d:'20 bodů: informace 12, řízení rychlosti 8',h:`
+<div class="tw"><table><tr><th>Část</th><th>Podmínky</th><th class="r">Body</th></tr>
+<tr><td>Přesnost</td><td>Správný limit na více než 80 % vzdálenosti (2 b.) a při změnách limitu (2 b.); trasa aspoň 2 000 km ve 3–5 zemích</td><td class="r">4</td></tr>
+<tr><td>Pokročilé limity</td><td>Podmíněné, implicitní a proměnné značky</td><td class="r">3</td></tr>
+<tr><td>Místní nebezpečí</td><td>Příjem a odesílání varování o nebezpečí před autem</td><td class="r">3</td></tr>
+<tr><td>Aktualizace</td><td>Průběžný tok 2 b., čtvrtletní aktualizace na dálku 1 b.</td><td class="r">2</td></tr>
+<tr><td>Řízení rychlosti</td><td>Omezovač 5 b., inteligentní tempomat 8 b.</td><td class="r">8</td></tr></table></div>
+<ul><li>Plný počet za řízení rychlosti jen s tachometrem v pásmu <b>−3/+0 km/h</b>; při −5/+0 polovina.</li>
+<li>Novou rychlost musí systém nabídnout do 5 s, odchylka nastavená řidičem je nejvýš 10 km/h.</li>
+<li>Zkušební trasa: nejméně 10 % v noci a 60 % po dálnici.</li></ul>`,src:['va','overall']},
+  law:{d:'(EU) 2021/1958: 90 % vzdálenosti správně',h:`
+<ul><li>Zobrazení limitu + <b>buď varování, nebo řízení rychlosti</b>.</li>
+<li>Jízda v provozu 400 km (nejméně 300, když je výsledek ustálený): správně aspoň <b>90 % vzdálenosti celkem a 80 % na každém typu silnice</b>. Každý typ aspoň 25 % trasy, tma aspoň 15 %.</li>
+<li>Značku s číslem musí rozpoznat nejpozději 2,0 s po průjezdu.</li>
+<li>Vizuální varování do 1,5 s. Zvuk nebo haptika s odstupem 3 až 6 s podle toho, o kolik řidič limit překračuje (130 % → 3 s, nad 100 % → 6 s). Zvuk nejdéle 5 s.</li>
+<li>Řízení rychlosti zpomaluje nejvýš 3,0 m/s² a řidič ho přebije plynem.</li>
+<li>Jde vypnout, ale po každém zapnutí auta zase běží. Data o překročení se nesmí ukládat ani odesílat.</li></ul>`,src:['isa','gsr']},
+  vs:[['Trasa','400 km v EU','aspoň 2 000 km ve 3–5 zemích'],['Přesnost','90 % celkem, 80 % na každém typu silnice','nad 80 % vzdálenosti + zvlášť změny limitu'],['Podíl tmy','aspoň 15 %','aspoň 10 %'],['Dálnice','aspoň 25 %','aspoň 60 %'],['Zásah','varování, nebo řízení rychlosti','body roste s řízením rychlosti'],['Navíc','–','podmíněné limity, místní nebezpečí, aktualizace map']],
+  traps:[
+    '<b>Špatný limit zničí důvěru.</b> Dodatkové tabulky, výjezdy z dálnice, stavby a značky na souběžné silnici jsou typické zdroje chyb.',
+    '<b>Mapa stárne.</b> Body za aktualizace předpokládají provoz služby po celou dobu života modelu – je to náklad, ne funkce.',
+    '<b>Tachometr rozhoduje o bodech.</b> Přesnost −3/+0 km/h musí hlídat někdo i mimo tým asistentů.',
+    '<b>Česká specifika:</b> začátek a konec obce mění limit bez čísla na značce.'],
+  ask:['Jaká je dnešní přesnost podle zemí a kde je nejhorší?','Kdo dodává mapy, jak často se mění a kdo platí provoz po prodeji?','Zvolili jsme varování, nebo řízení rychlosti – a proč?','Jak si řidiči na varování stěžují a co s tím smíme podle předpisu udělat?','Jaká je skutečná přesnost tachometru na různých pneumatikách?']
+},
+acc:{
+  n:'Adaptivní tempomat', z:'ACC', s:'Drží rychlost a odstup',
+  lead:'Drží rychlost a odstup od vozidla vpředu. V Euro NCAP se nově hodnotí, kolik situací vyřeší sám, než zasáhne nouzové brzdění.',
+  facts:[['15 bodů','ze 40 v části Vehicle Assistance'],['bez vlastního předpisu','spolu s vedením v pruhu platí EHK č. 171'],['2028','Safety Pack bude muset mít místo ACC celé asistované řízení']],
+  ncap:{d:'15 bodů: auta 6, motorky 5, zbytek 4',h:`
+<div class="tw"><table><tr><th>Část</th><th>Příklady</th><th class="r">Body</th></tr>
+<tr><td>Auta</td><td>Stojící 60–130 km/h i v zatáčce, pomalejší (20 a 60 km/h), brzdící, zařazení a odkrytí stojícího auta</td><td class="r">6</td></tr>
+<tr><td>Motorky</td><td>Obdobné situace s motorkou</td><td class="r">5</td></tr>
+<tr><td>Chodci a cyklisté</td><td>Podélné situace</td><td class="r">2</td></tr>
+<tr><td>Prvky silnice</td><td>Zatáčky, kruhové objezdy, křižovatky, semafory</td><td class="r">1</td></tr>
+<tr><td>Automatický rozjezd</td><td>Bezpečné pokračování po zastavení</td><td class="r">1</td></tr></table></div>
+<ul><li>Hodnotí se <b>ACC, ne nouzové brzdění</b>: zpomalení nejvýš 5 m/s² (+10 %).</li>
+<li>Úplné vyhnutí 1 bod, snížení rychlosti o víc než 15 km/h před zásahem AEB půl bodu.</li>
+<li>Zařazení auta před nás s TTC 0 a 1,5 s, odkrytí stojící překážky s TTC 3 s.</li></ul>`,src:['va','vss','overall']},
+  law:{d:'Samostatný ACC vlastní předpis nemá',h:`
+<p>Pro samostatný adaptivní tempomat osobních aut jsem zvláštní předpis EHK ani EU nenašel – <b>ověř s homologací</b>. V praxi se ho týká:</p>
+<ul><li>EHK č. 152: nouzové brzdění musí být ve voze tak jako tak a ACC ho nesmí vyřadit.</li>
+<li>EHK č. 171: jakmile se ACC spojí s trvalým vedením v pruhu, jde o asistované řízení (DCAS) se sledováním řidiče.</li>
+<li>(EU) 2021/1958: při jízdě s tempomatem platí pro varování před rychlostí zvláštní pravidla – místo haptiky v pedálu zpomalit, nebo varovat zvukem.</li>
+<li>ISO 15622 popisuje obvyklé výkonové meze a zkoušky.</li></ul>`,src:['r152','r171','isa']},
+  vs:[['Požadavek na výkon','pro samostatný ACC žádný','bodované scénáře 55–130 km/h'],['Zpomalení','podle normy a vlastní specifikace','do 5 m/s² (+10 %)'],['Motorky a chodci','–','7 z 15 bodů'],['Povinná výbava','ne','pro Safety Pack ano (2026–27)']],
+  traps:[
+    '<b>Komfort proti bodům.</b> Dřívější brzdění na stojící překážku zlepší výsledek, ale zvýší počet zbytečných zpomalení.',
+    '<b>Odkrytí stojícího auta</b> (vůz před námi uhne) je hlavně úloha dosahu a rychlosti potvrzení cíle.',
+    '<b>Předání mezi ACC a AEB</b> musí mít jasného vlastníka, jinak se ladí proti sobě.'],
+  ask:['Kde je hranice mezi ACC a AEB a kdo ji vlastní?','Kolik stížností zákazníků je na pozdní a kolik na zbytečné brzdění?','Od jaké vzdálenosti spolehlivě vidíme stojící auto a motorku?','Je ACC v základu, nebo v balíčku? Co to udělá s hvězdami bez balíčku?']
+},
+dcas:{
+  n:'Asistované řízení', z:'DCAS · Travel Assist', s:'ACC a vedení v pruhu dohromady',
+  lead:'Tempomat a vedení v pruhu dohromady, odpovědnost má stále řidič. Hlavní otázka nezní „jak dobře jede“, ale „jak udrží řidiče ve hře“.',
+  facts:[['200 bodů','samostatné hodnocení Assisted Driving'],['EHK č. 171','řídicí asistenční systémy, DCAS'],['5 s','bez pohledu na silnici → nejpozdější výzva řidiči']],
+  ncap:{d:'Samostatná známka + vliv na hvězdy',h:`
+<ul><li>Známka: Very Good od 160 bodů, Good 140, Moderate 120, Entry 100.</li>
+<li>100 bodů <b>Assistance Competence</b> = nižší z výsledků za zapojení řidiče a za schopnosti vozu. Silný stroj se slabým hlídáním řidiče tedy nepomůže.</li>
+<li>100 bodů <b>Safety Backup</b>: porucha nebo zakrytý senzor 25, nereagující řidič 25, kolize 50.</li>
+<li>Název funkce nesmí slibovat autonomii – pojmy jako „auto“ nebo „pilot“ jsou problém, „assist“ boduje.</li>
+<li>Přebití řidičem do 2,5 Nm dostane plný počet.</li></ul>
+<h3>Vliv na hvězdy</h3>
+<ul><li>Vedení v pruhu dává 5 bodů ve Vehicle Assistance (esíčko při 60–130 km/h a změna pruhu).</li>
+<li>Když vůz asistované řízení nabízí, 30 bodů za Driver Engagement dostane jen při aspoň 50 % v Driver Monitoring a 50 % v Driving Collaboration.</li></ul>`,src:['ad','va','overall']},
+  law:{d:'EHK č. 171: dokumentace, HMI, dohled po prodeji',h:`
+<ul><li>Sleduje se <b>odpojení rukou i očí</b>. Přístrojový panel se nepočítá jako pohled na silnici.</li>
+<li>Nad 10 km/h: ruce mimo volant 5 s → výzva (až o 5 s později, když oči prokazatelně sledují silnici), do 10 s zesílení.</li>
+<li>Oči mimo silnici 5 s → výzva, do 3 s zesílení se zvukem nebo haptikou, do dalších 5 s pokyn převzít řízení.</li>
+<li>Bez reakce nejpozději 10 s po prvním zesílení systém zahájí bezpečné zastavení (funkce RMF podle EHK č. 79).</li>
+<li>Boční zrychlení v pruhu do 3 m/s², klouzavý průměr trhnutí do 5 m/s³.</li>
+<li>Po uvedení na trh: <b>hlášení závažných událostí</b> schvalovacímu orgánu a nejméně jednou ročně souhrnná zpráva.</li>
+<li>Výrobce nesmí systém popisovat zavádějícím způsobem, ani v reklamě.</li></ul>
+<div class="warnb"><b>Ověřit:</b> popis vychází ze znění v Úředním věstníku 2024/2689. Předpis se rychle mění, přibyly další série změn (řízení bez rukou, manévry zahájené systémem). Než podle něj začneš pracovat, vyžádej si platnou sérii od homologace.</div>`,src:['r171','r79']},
+  vs:[['Smysl','smí se to prodávat','jak dobře spolupracuje s řidičem'],['Oči mimo silnici','výzva nejpozději po 5 s','dlouhé rozptýlení už 3–4 s'],['Přebití','bezpečně a kdykoli','plný počet do 2,5 Nm'],['Dohled po prodeji','povinný, zpráva aspoň ročně','–'],['Povinná výbava','ne; platí, když je funkce ve voze','od 2028 podmínka pro Safety Pack']],
+  traps:[
+    '<b>Přesvědčivá funkce uspává.</b> Studie s deseti řidiči ukázala po měsíci výrazně častější ruce mimo volant.',
+    '<b>Marketing je součást shody.</b> Název, video i návod posuzuje předpis i Euro NCAP.',
+    '<b>Dohled po prodeji</b> potřebuje data z aut, právní základ a lidi – plánuj ho už v zadání.',
+    '<b>Změna softwaru může znamenat rozšíření schválení.</b> Domluv s homologací předem, co se počítá jako změna typu.'],
+  ask:['Podle které série EHK č. 171 schvalujeme a kdy musíme přejít na další?','Kdo sbírá a vyhodnocuje události z provozu a do kdy je hlásíme?','Jaký je plán pro jízdu bez rukou?','Kdo schvaluje texty v návodu a marketingu?','Jak se systém chová na hranici svých možností a co uvidí řidič?']
+},
+dms:{
+  n:'Sledování řidiče', z:'DMS · ADDW · DDAW', s:'Pozná rozptýlení, únavu a nereagujícího řidiče',
+  lead:'Pozná rozptýlení, únavu a nereagujícího řidiče. V protokolu 2026 už nejde o jedno varování, ale o vazbu na ostatní asistenty.',
+  facts:[['30 bodů','ze 100 ve stupni Safe Driving'],['(EU) 2023/2590','rozptýlení (ADDW); únava (EU) 2021/1341'],['7. 7. 2026','od kdy musí mít varování při rozptýlení každé nové auto']],
+  ncap:{d:'30 bodů: sledování 25, ovládání 5',h:`
+<div class="tw"><table><tr><th>Stav</th><th>Hranice</th><th class="r">Body</th></tr>
+<tr><td>Dlouhé rozptýlení</td><td>Pohled mimo 3–4 s</td><td class="r">5</td></tr>
+<tr><td>Krátké opakované</td><td>Dohromady 10 s během 30 s</td><td class="r">5</td></tr>
+<tr><td>Telefon</td><td>Používání telefonu</td><td class="r">5</td></tr>
+<tr><td>Zhoršená způsobilost</td><td>Únava nad KSS 7 a jiné příčiny, od 50 km/h</td><td class="r">4</td></tr>
+<tr><td>Mikrospánek</td><td>Zavřené oči 1–2 s</td><td class="r">2</td></tr>
+<tr><td>Spánek</td><td>Zavřené oči aspoň 3 s</td><td class="r">2</td></tr>
+<tr><td>Nereagující</td><td>Oči zavřené aspoň 6 s, nebo bez reakce 3 s po varování</td><td class="r">2</td></tr>
+<tr><td>Ovládací prvky</td><td>Fyzická tlačítka pro blinkry, klakson, výstražná světla, stěrače, eCall</td><td class="r">5</td></tr></table></div>
+<ul><li>Zapnuto při každé jízdě, citlivost nejde měnit, funguje od 20 km/h.</li>
+<li>Když systém nevidí, řekne to do 10 s.</li>
+<li>Musí zvládnout věk 16–80 let, různé postavy, všechny odstíny pleti, brýle a světlo 1–100 000 lx.</li>
+<li>Při rozptýlení má čelní varování nebo brzdění přijít aspoň o 200 ms dřív.</li></ul>`,src:['de','overall']},
+  law:{d:'Dva předpisy: rozptýlení a únava',h:`
+<h3>Rozptýlení – ADDW, (EU) 2023/2590</h3>
+<ul><li>Od 20 km/h. Pohled dolů (víc než 30° pod vodorovnou): varování nejpozději po <b>3,5 s nad 50 km/h</b>, po 6 s mezi 20 a 50 km/h.</li>
+<li>Vizuální + zvukové nebo haptické varování. Jde vypnout, po zapnutí auta zase běží.</li></ul>
+<h3>Únava – DDAW, (EU) 2021/1341</h3>
+<ul><li>Aktivní nad 70 km/h, pracuje v rozsahu 65–130 km/h.</li>
+<li>Varuje nejpozději při stupni <b>8 na stupnici ospalosti KSS</b> (smí už při 7).</li>
+<li>Samotný systém vypnout nejde, vypnout jdou jen jeho varování.</li></ul>
+<h3>Soukromí – pro oba</h3>
+<ul><li>Funguje bez biometrického rozpoznání osoby, data zůstávají v uzavřeném okruhu a nikam se nepředávají.</li></ul>`,src:['addw','ddaw','gsr']},
+  vs:[['Rozptýlení','3,5 s (nad 50 km/h) nebo 6 s','3–4 s a navíc krátké opakované pohledy'],['Telefon','–','vlastních 5 bodů'],['Únava','KSS 8','nad KSS 7'],['Rychlost pro únavu','65–130 km/h','od 50 km/h'],['Reakce auta','varování','dřívější brzdění, zásah v pruhu, bezpečné zastavení'],['Vypnutí','varování vypnout jde','citlivost nejde měnit']],
+  traps:[
+    '<b>Falešná varování jsou nejrychlejší cesta k zalepené kameře.</b> Měř je stejně pečlivě jako úspěšnost.',
+    '<b>Rozmanitost lidí.</b> Brýle, řasy, postava a pleť jsou v protokolu vyjmenované – plán zkoušek musí mít odpovídající vzorek.',
+    '<b>Ochrana dat.</b> Kamera v kabině vyvolá otázky dřív než jakákoli jiná funkce. Měj připravenou jednoduchou odpověď, co se ukládá (nic).',
+    '<b>Závislost ostatních.</b> Brzdění i pruh čerpají ze stavu řidiče. Výpadek kamery proto snižuje výkon na víc místech.'],
+  ask:['Jaká je míra falešných varování za hodinu jízdy a jaký je cíl?','Na jakém vzorku lidí se systém ověřoval?','Které asistenty používají stav řidiče a co dělají, když není znám?','Kdo za ochranu osobních údajů popis funkce schválil?','Co uvidí řidič, když je kamera zakrytá?']
+},
+low:{
+  n:'Nízké rychlosti', z:'couvání · rozjezd · dveře', s:'Couvání, rozjezd, záměna pedálů a otevírání dveří',
+  lead:'Couvání, rozjezd na křižovatce, záměna pedálů a otevírání dveří před cyklistou. Málo rychlosti, hodně různých situací.',
+  facts:[['20 bodů','ze 100 ve stupni Crash Avoidance'],['EHK č. 158','výhled a detekce při couvání'],['0,6 s','do kdy musí couvací senzor podat signál']],
+  ncap:{d:'20 bodů: 10 auta a motorky, 10 chodci a cyklisté',h:`
+<div class="tw"><table><tr><th>Scénář</th><th>Co se děje</th><th class="r">Body</th></tr>
+<tr><td>CCFtap · CMFtap</td><td>Rozjezd do odbočení přes protijedoucí auto nebo motorku</td><td class="r">1 + 3</td></tr>
+<tr><td>CCCscp · CMCscp</td><td>Rozjezd do křižovatky, cíl jede kolmo</td><td class="r">3 + 3</td></tr>
+<tr><td>CBNAO</td><td>Rozjezd, cyklista zpoza překážky</td><td class="r">3</td></tr>
+<tr><td>CPMRCm · CPMRCs</td><td>Couvání na jdoucí nebo stojící dítě</td><td class="r">1,5 + 1,5</td></tr>
+<tr><td>CPMFC</td><td>Sešlápnutý plyn místo brzdy, před autem dítě</td><td class="r">2</td></tr>
+<tr><td>CBDA</td><td>Otevření dveří před cyklistou (10, 15, 20 km/h)</td><td class="r">2</td></tr></table></div>
+<ul><li>U rozjezdu, křižovatky a couvání se počítá jen <b>úplné zabránění</b>. Snížení rychlosti nestačí.</li>
+<li>Záměna pedálů: stačí potlačit hnací moment, jako by řidič plyn pustil.</li>
+<li>Dveře: informace aspoň 2,3 s předem (hnědá), varování 1,7 s (oranžová, u všech dveří žlutá), podržení dveří od 1,7 s (u všech dveří zelená).</li>
+<li>Po zásahu při couvání brzdy držet; s kamerou je lze uvolnit po 1,5 s.</li>
+<li>Vše zapnuté při každé jízdě a nevypnutelné jedním krátkým stiskem.</li></ul>`,src:['low','overall']},
+  law:{d:'EHK č. 158 a okolí',h:`
+<ul><li><b>Couvání</b>: aspoň jeden prostředek výhledu nebo upozornění. Detekční systém dává nejméně dva druhy signálu, zvukový nebo haptický do 0,6 s.</li>
+<li><b>Parkování</b>: řízení do 10 km/h na pokyn řidiče je podle EHK č. 79 kategorie A (ACSF A), dálkové ovládání má vlastní pravidla.</li>
+<li><b>Záměna pedálů</b>: EHK č. 175 (ACPE), v platnosti od 23. 6. 2025. Zda a odkdy bude v EU povinný, jsem nenašel – ověř s homologací.</li>
+<li>Automatické brzdění při couvání ani varování u dveří zákon pro osobní auta nevyžaduje.</li></ul>`,src:['r158','r79','r175','gsr']},
+  vs:[['Couvání','vidět nebo být upozorněn','samočinně zastavit před dítětem'],['Rozjezd na křižovatce','–','10 bodů za auta a motorky, 3 za cyklistu'],['Dveře','–','2 body'],['Záměna pedálů','samostatný předpis č. 175','2 body']],
+  traps:[
+    '<b>Víc týmů, jeden scénář.</b> Dveře, pohon, brzdy a radary mají různé vlastníky – vyjasni odpovědnost hned na začátku.',
+    '<b>Zadní rohové radary</b> slouží couvání, dveřím i mrtvému úhlu. Zakrytí nosičem kol nebo blátem se projeví všude.',
+    '<b>Buď úplně, nebo vůbec.</b> Bez barevného odstupňování je bod na hraně velmi citlivý na rozptyl brzd.'],
+  ask:['Které senzory funkce sdílí a kdo rozhoduje při střetu priorit?','Jak se chová s tažným zařízením a nosičem kol?','Které trhy předpis o záměně pedálů už vyžadují?','Jak často funkce zabrzdí zbytečně při parkování?']
+}};
+const FO = ['aeb','lss','isa','acc','dcas','dms','low'];
+
+const POSTUP = [
+ {id:'d90',n:'Prvních 90 dní',s:'než začneš cokoli měnit',t:[
+  ['Zjistit přesný název a hranice funkce','Co dělá, co už ne, kdo vlastní sousední funkce.'],
+  ['Sepsat vozy, trhy a termíny náběhu','Z toho plyne, který protokol a která série předpisu platí.'],
+  ['Získat přístup k zadání, výsledkům zkoušek a otevřeným chybám','Požadavky, poslední predikce pro Euro NCAP, seznam problémů.'],
+  ['Projet si funkci v autě s někým zkušeným','Včetně nejhorších míst. Zapisovat dojmy, dokud jsou čerstvé.'],
+  ['Být u jednoho dne na polygonu','Uvidíš přípravu, tolerance a proč se test opakuje.'],
+  ['Poznat lidi: homologace, Euro NCAP, funkční bezpečnost, dodavatel, zkušebna','U každého se zeptat, co by od tebe potřeboval.'],
+  ['Přečíst platný protokol a předpis celý jednou','Ne shrnutí. Vypsat si nejasnosti a nechat si je vysvětlit.'],
+  ['Udělat jednostránkový přehled stavu','Cíl, dnešní výsledek, tři největší rizika, další rozhodnutí.']]},
+ {id:'zad',n:'Zadání',s:'co se má splnit a proč',t:[
+  ['Určit cílový rok hodnocení a počet hvězd','Prahy pro 2026, 2027 a 2028 se liší.'],
+  ['Rozhodnout základ a Safety Pack','Hodnotí se výbava, která je v celé EHP sériová; balíček znamená dvojí hodnocení.'],
+  ['Vypsat předpisy s číslem série a datem povinnosti','Zvlášť nové typy a zvlášť všechna nově registrovaná auta.'],
+  ['Stanovit cílovou míru falešných zásahů','Číslo na kilometry nebo hodiny, ne „co nejméně“.'],
+  ['Rozdělit body na dílčí cíle','Který scénář kolik přinese a kdo za něj odpovídá.']]},
+ {id:'kon',n:'Koncept a bezpečnost',s:'HARA, SOTIF, hranice funkce',t:[
+  ['Popsat provozní podmínky (ODD)','Rychlosti, silnice, počasí, světlo, zakrytí senzorů.'],
+  ['Provést analýzu nebezpečí a rizik (HARA)','ISO 26262: závažnost, vystavení, ovladatelnost → ASIL.'],
+  ['Sepsat známé nedostatky funkce a spouštěcí podmínky (SOTIF)','ISO 21448: situace, kdy se systém splete bez poruchy.'],
+  ['Posoudit kybernetická rizika','EHK č. 155, ISO/SAE 21434.'],
+  ['Navrhnout chování při výpadku senzoru','Co uvidí řidič a co smí funkce dál dělat.']]},
+ {id:'vyv',n:'Vývoj a integrace',s:'požadavky, dodavatel, HMI',t:[
+  ['Provázat požadavky se zákonem, protokolem a zkouškou','Ke každému požadavku důkaz, ke každé zkoušce požadavek.'],
+  ['Dohodnout s dodavatelem rozhraní a rozsah odpovědnosti','Kdo ladí, kdo dokládá bezpečnost, kdo vlastní data.'],
+  ['Ověřit HMI s řidiči mimo tým','Pochopení, rušivost, vypínání.'],
+  ['Řešit střety s ostatními asistenty','Priority varování a zásahů.']]},
+ {id:'ver',n:'Ověření a validace',s:'simulace, polygon, provoz',t:[
+  ['Kvalifikovat simulační model','Euro NCAP: chyba okamžiku brzdění do ±0,2 s, nárazové rychlosti do ±1 m/s, polohy v pruhu do ±0,2 m.'],
+  ['Projet scénáře i s rozptylem','Pneumatiky, zatížení, teplota brzd, tolerance rychlosti ±2 km/h.'],
+  ['Změřit falešné zásahy v běžném provozu','Kolik kilometrů je potřeba, spočítá nástroj Kilometry pro důkaz.'],
+  ['Vyzkoušet noc, déšť, protisvětlo a zakrytí','Podklady pro Robustness Layers.'],
+  ['Udělat generálku ověřovacích testů','Náhodný výběr políček, jako to udělá laboratoř.']]},
+ {id:'hom',n:'Homologace',s:'typové schválení',t:[
+  ['Domluvit se schvalovacím orgánem a zkušebnou rozsah','Žádost vždy jen u jednoho schvalovacího orgánu.'],
+  ['Připravit informační dokument a dokumentaci k elektronice','Popis funkce, hranice, bezpečnostní koncept, strategie proti falešným reakcím.'],
+  ['Provést zkoušky u technické zkušebny','Vozidlo odpovídající typu, protokol o zkoušce.'],
+  ['Doložit shodnost výroby (CoP)','Orgán ověřuje, že se vyrábí to, co se schválilo.'],
+  ['Určit, co je při změně revize, rozšíření a co nový typ','Revize: bez nových zkoušek. Rozšíření: nové kontroly, změna certifikátu nebo nový požadavek.']]},
+ {id:'enc',n:'Hodnocení Euro NCAP',s:'predikce a ověření',t:[
+  ['Odevzdat predikce a dossiery před testem','Bez dat od výrobce se test nezačne nebo nejsou body.'],
+  ['Zkontrolovat výbavu všech variant v EHP','Sériová, bez předplatného a bez možnosti funkci odhlásit.'],
+  ['Mít plán pro odchylku od predikce','Dvě opakování navíc platí výrobce a obě musí projít.'],
+  ['Připravit vysvětlení pro vedení a komunikaci','Co hvězdy říkají a co ne.']]},
+ {id:'pro',n:'Po uvedení na trh',s:'data, stížnosti, aktualizace',t:[
+  ['Sledovat stížnosti, vypínání a servisní závady','Nejlepší zdroj toho, co polygon neukáže.'],
+  ['Nastavit hlášení událostí, pokud ho předpis chce','U asistovaného řízení povinné, zpráva nejméně jednou ročně.'],
+  ['Posoudit každou aktualizaci softwaru','Mění chování schválené funkce? Pak s homologací před vydáním (EHK č. 156).'],
+  ['Hlídat nové verze protokolů a předpisů','Euro NCAP vydává verze i během roku – kontrola jednou za čtvrtletí.']]},
+];
+
+const OSA = [
+  ['2022-07-06','První termíny GSR','Nové typy: ISA, varování při ospalosti, nouzové brzdění na vozidla, udržení v pruhu, couvání, kybernetická bezpečnost.'],
+  ['2024-07-07','GSR pro všechna nová auta','Totéž povinně při registraci každého nového osobního auta. Pro nové typy přibývá brzdění na chodce a cyklisty a varování při rozptýlení.'],
+  ['2026-01-01','Euro NCAP: čtyři stupně','Safe Driving, Crash Avoidance, Crash Protection, Post-Crash. První rok s mírnějšími prahy.'],
+  ['2026-07-07','Chodci, cyklisté a rozptýlení všude','Brzdění na chodce a cyklisty a varování při rozptýlení povinně v každém nově registrovaném autě.'],
+  ['2027-01-01','Euro NCAP: přísnější prahy','Pět hvězd: Safe Driving 70 %, Crash Avoidance 80 %.'],
+  ['2028-01-01','Euro NCAP: plné prahy','Ve všech stupních 80 / 70 / 60 / 50 / 40 %. Safety Pack musí mít asistované řízení, ne jen ACC.'],
+  ['2029-01-01','Euro NCAP: další velká revize','Podle plánu Vision 2030 přicházejí změny v tříletých krocích 2026, 2029 a 2032.'],
+];
+
+const GL = [
+ ['ABS','Zabraňuje zablokování kol při brzdění.'],['ACC','Adaptivní tempomat: drží rychlost a odstup.'],['ACPE','Zásah při záměně pedálů (EHK č. 175).'],
+ ['ACSF','Automaticky řízená funkce řízení podle EHK č. 79. A = do 10 km/h, B1 = vedení v pruhu, C = změna pruhu na pokyn řidiče.'],
+ ['ADAS','Pokročilé asistenční systémy řidiče.'],['ADDW','Pokročilé varování při rozptýlení řidiče, (EU) 2023/2590.'],['ADS','Automatizovaný řídicí systém (úroveň 3 a výš), na rozdíl od asistence.'],
+ ['AEB','Automatické nouzové brzdění. V předpisech AEBS.'],['AES','Automatické nouzové vyhnutí řízením.'],['ALKS','Automatizované vedení v pruhu, EHK č. 157.'],
+ ['ASIL','Úroveň integrity bezpečnosti A–D podle ISO 26262. QM = stačí běžné řízení kvality.'],['ASPICE','Hodnocení vývojových procesů softwaru.'],
+ ['Backstop','Podmínka, bez které se body nebo hvězdy neudělí, i když součet vychází.'],['BSM','Sledování mrtvého úhlu.'],
+ ['CBDA','Cyklista a otevírané dveře.'],['CBFA','Cyklista křižuje ze vzdálenější strany.'],['CBLA','Cyklista jede stejným směrem.'],['CBNA','Cyklista křižuje z bližší strany.'],['CBNAO','Cyklista křižuje zpoza překážky.'],['CBTA','Odbočení přes cyklistu.'],
+ ['CCCscp','Dvě auta na kolmých drahách v křižovatce.'],['CCFhol','Protijedoucí auto, které předjíždí v našem pruhu.'],['CCFhos','Protijedoucí auto jede rovně v našem pruhu.'],['CCFtap','Odbočení přes protijedoucí auto.'],
+ ['CCRb','Auto vpředu brzdí.'],['CCRm','Auto vpředu jede pomalu.'],['CCRs','Auto vpředu stojí.'],['CDCF','Korekční část nouzového udržení v pruhu.'],
+ ['CMCscp','Motorka na kolmé dráze v křižovatce.'],['CMFtap','Odbočení přes protijedoucí motorku.'],['CMRb · CMRs','Motorka vpředu brzdí / stojí.'],
+ ['CoC','Prohlášení o shodě, které dostane každé auto.'],['CoP','Shodnost výroby se schváleným typem.'],
+ ['CPFA','Běžící dospělý ze vzdálenější strany.'],['CPLA','Chodec jde stejným směrem.'],['CPMFC','Dítě před autem, řidič sešlápne plyn místo brzdy.'],['CPMRCm · CPMRCs','Couvání na jdoucí / stojící dítě.'],['CPNA','Dospělý přechází z bližší strany.'],['CPNCO','Dítě vyběhne zpoza zaparkovaných aut.'],['CPTA','Odbočení přes chodce.'],
+ ['CSF','Korekční funkce řízení podle EHK č. 79.'],['CSMS','Systém řízení kybernetické bezpečnosti, EHK č. 155.'],
+ ['DCA','Pokyn okamžitě převzít řízení (EHK č. 171).'],['DCAS','Řídicí asistenční systém: trvalá podpora podélně i příčně, odpovídá řidič.'],['DDAW','Varování při ospalosti a nepozornosti, (EU) 2021/1341.'],['DMS · DSM','Sledování stavu řidiče.'],
+ ['Dossier','Písemné doložení, které výrobce předá Euro NCAP před testem.'],['DTLE','Vzdálenost kola od hrany čáry nebo vozovky, záporná = už za ní.'],['Dual Rating','Dvojí hodnocení: základ a vůz se Safety Packem.'],
+ ['EBT','Atrapa cyklisty.'],['EHK OSN','Evropská hospodářská komise OSN; pod ní vznikají předpisy „R“ (anglicky UNECE).'],['ELK','Nouzové udržení v pruhu v Euro NCAP. V zákoně ELKS.'],['EMT','Atrapa motorky.'],['EOR','Výzva sledovat silnici.'],['EPT','Atrapa chodce; EPTc = dítě.'],['ESF','Nouzová funkce řízení podle EHK č. 79.'],['ESS','V Euro NCAP podpora vyhýbacího manévru; v předpisech také signalizace nouzového brzdění.'],
+ ['Extended Range','Rozšířená část mřížky scénáře, 10 % bodů.'],['FCW','Varování před čelní srážkou.'],['FTTI','Doba, za kterou porucha může vést k nebezpečné události.'],
+ ['GRVA','Pracovní skupina OSN pro automatizovaná vozidla, chystá předpisy pro asistenty.'],['GSR','Nařízení o obecné bezpečnosti (EU) 2019/2144.'],['GVT','Atrapa auta.'],
+ ['HARA','Analýza nebezpečí a posouzení rizik podle ISO 26262.'],['HiL · SiL · MiL','Zkoušení s hardwarem, softwarem nebo modelem ve smyčce.'],['HMI','Rozhraní mezi řidičem a autem.'],['HOR','Výzva vrátit ruce na volant.'],
+ ['iACC','Tempomat, který si rychlost bere z platného limitu.'],['ISA','Inteligentní asistent rychlosti.'],['KSS','Devítistupňová stupnice ospalosti (Karolinska).'],['LDW','Varování před vyjetím z pruhu.'],['LKA','Udržování v pruhu.'],
+ ['M1 · N1','Osobní auta (do 8 míst + řidič) · užitkové do 3,5 t.'],['MRM','Manévr minimálního rizika: bezpečné zastavení.'],['ODD','Podmínky, pro které je funkce navržená.'],['OTA','Aktualizace na dálku.'],
+ ['PBC','Součinitel přilnavosti při brzdění. Zkoušky chtějí aspoň 0,9.'],['PTW','Motorové dvoukolo.'],['RMF','Funkce zmírnění rizika: zastaví auto s nereagujícím řidičem.'],['Robustness Layers','Ztížené podmínky ke Standard Range, 10 % bodů.'],['RXSWIN','Označení softwaru rozhodného pro schválení typu.'],
+ ['Safety Pack','Balíček výbavy pro druhé hodnocení; musí ho mít aspoň polovina prodaných aut.'],['SCF','Funkce řízení rychlosti.'],['Self-claim','Predikce výrobce bez dalších důkazů. Přísnější srážky.'],['SfS','Rozjezd z klidu.'],['SLIF · SLWF','Informace o rychlostním limitu · varování při jeho překročení.'],['SOTIF','Bezpečnost zamýšlené funkce, ISO 21448.'],['Standard Range','Základní část mřížky scénáře, 80 % bodů.'],['SUMS','Systém řízení aktualizací softwaru, EHK č. 156.'],
+ ['Technická zkušebna','Organizace, která pro schvalovací orgán provádí zkoušky.'],['THW','Časový odstup od vozidla vpředu.'],['True Negative','Situace, kdy systém zasáhnout nemá a nezasáhne.'],['TTC','Čas do srážky při nezměněném pohybu.'],
+ ['VATS','Opakované krátké odvracení pozornosti.'],['Virtual Testing','Predikce ze simulace s kvalifikovaným modelem.'],['VRU','Zranitelní účastníci: chodci, cyklisté, motorkáři.'],['VUT','Zkoušené vozidlo.'],['WP.29','Světové fórum OSN pro předpisy o vozidlech; schvaluje předpisy EHK.'],
+];
+</script>
+
+<script id="vypocty">
+/* ===== výpočty – bez vykreslování, jdou volat z konzole (window.adas) ===== */
+const PRAH = {2026:{sd:[60,50,40,30,20],ca:[70,60,50,40,30]},2027:{sd:[70,60,50,40,30],ca:[80,70,60,50,40]},2028:{sd:[80,70,60,50,40],ca:[80,70,60,50,40]}};
+const PRAH0 = [80,70,60,50,40];
+/* hvězdy podle Overall Assessment 10.1: nejhorší stupeň, kompenzace nejvýš 5 b. jen mezi sousedy z prvních tří stupňů */
+function hvezdy({sd,ca,cp,pc,rok=2026,red=false}){
+  const f=Math.floor; [sd,ca,cp,pc]=[f(sd),f(ca),f(cp),f(pc)];
+  const P=PRAH[Math.min(2028,rok)];
+  for(let i=0;i<5;i++){
+    const dS=sd-P.sd[i], dA=ca-P.ca[i], dP=cp-PRAH0[i];
+    if(pc<PRAH0[i]) continue;
+    const need=Math.max(0,-dS)+Math.max(0,-dA)+Math.max(0,-dP);
+    let ok=need===0;
+    if(!ok&&need<=5){
+      if(dA>=0) ok=Math.max(0,-dS)+Math.max(0,-dP)<=dA;           // přebytek Crash Avoidance se smí rozdělit
+      else ok=dS>=0&&dP>=0&&(-dA)<=dS+dP;                          // chybí Crash Avoidance: berou sousedé
+    }
+    if(ok){let h=5-i; if(h===5&&red) h=4; return {h,komp:need,meze:{sd:P.sd,ca:P.ca}}}
+  }
+  return {h:0,komp:0,meze:{sd:P.sd,ca:P.ca}};
+}
+/* barva podle relativní nárazové rychlosti (Frontal v1.2, obr. 5-1) */
+function barva(v,vi){
+  if(vi<=0.05) return 'g'; if(v<30) return 'r';
+  if(v<40) return vi<=10?'b':'r';
+  if(v<50) return vi<=10?'o':vi<=20?'b':'r';
+  return vi<=10?'y':vi<=20?'o':vi<=30?'b':'r';
+}
+/* brzdění na cíl jedoucí stálou rychlostí: dráha k dorovnání rychlosti při lineárním náběhu */
+function drahaKNule(dv,a,tr){ // dv m/s
+  const vr=a*tr/2; // úbytek během náběhu
+  if(dv<=vr){const t=Math.sqrt(2*dv*tr/a); return dv*t-a*t**3/(6*tr)}
+  return dv*tr-a*tr*tr/6+(dv-vr)**2/(2*a);
+}
+function brzdeni({v,vt=0,a=8,tr=.3,ttc=1.2}){ // km/h, m/s², s
+  const dv=(v-vt)/3.6; if(dv<=0) return {vi:0,ttcReq:0};
+  const d=dv*ttc, req=drahaKNule(dv,a,tr);
+  if(req<=d) return {vi:0,ttcReq:req/dv,zbyva:d-req};
+  const pr=t=>t<=tr?dv*t-a*t**3/(6*tr):dv*tr-a*tr*tr/6+(dv-a*tr/2)*(t-tr)-a*(t-tr)**2/2;
+  let lo=0,hi=tr+(dv/a)+1; const top=dv<=a*tr/2?Math.sqrt(2*dv*tr/a):tr+(dv-a*tr/2)/a; hi=top;
+  for(let i=0;i<60;i++){const m=(lo+hi)/2; if(pr(m)<d) lo=m; else hi=m}
+  const t=(lo+hi)/2, vi=t<=tr?dv-a*t*t/(2*tr):dv-a*tr/2-a*(t-tr);
+  return {vi:Math.max(0,vi)*3.6,ttcReq:req/dv,zbyva:0};
+}
+/* nejvyšší povolená nárazová rychlost, EHK č. 152, M1; auto: maximální hmotnost / pohotovostní */
+function r152(v,co){
+  const T={auto:[[40,0],[42,10],[45,15],[50,25],[55,30],[60,35]],kolo:[[38,0],[40,10],[45,25],[50,30],[55,35],[60,40]]}[co==='kolo'?'kolo':'auto'];
+  if(v>60||v<(co==='auto'?10:20)) return null;
+  for(let i=0;i<T.length;i++) if(v<=T[i][0]) return T[i][1];
+  return null;
+}
+/* vyjetí z pruhu */
+function pruh({v,vl,d,ay=1.5,td=.2}){
+  const uhel=Math.asin(Math.min(1,vl/(v/3.6)))*180/Math.PI;
+  const dojezd=vl*td+vl*vl/(2*ay);
+  return {uhel,tlc:d/vl,dojezd,dtle:d-dojezd,draha:v/3.6*(d/vl)};
+}
+/* kolik km je potřeba pro důkaz četnosti (Poisson, jednostranná horní mez) */
+function lamMez(k,C){ let lo=0,hi=20+k*3+20; const F=l=>{let s=0,t=Math.exp(-l);for(let i=0;i<=k;i++){s+=t;t*=l/(i+1)}return s};
+  for(let i=0;i<80;i++){const m=(lo+hi)/2; if(F(m)>1-C) lo=m; else hi=m} return (lo+hi)/2 }
+const kmDukaz=(cil,k,C)=>lamMez(k,C)*cil;
+/* ASIL podle ISO 26262-3 (tabulka S/E/C je ekvivalentní součtu) */
+function asil(s,e,c){ if(!s||!e||!c) return 'QM'; const n=s+e+c; return n>=10?'D':n===9?'C':n===8?'B':n===7?'A':'QM' }
+
+/* ===== predikční mřížka Frontal Collisions v1.2 ===== */
+const R=(a,b,s=10)=>{const o=[];for(let x=a;x<=b;x+=s)o.push(x);return o};
+const pc=a=>a.map(x=>x+' %');
+const rad=(vs,f)=>vs.map(v=>({v,l:v+' km/h',...(f?f(v):{})}));
+const turn=[{v:10,l:'10 dál'},{v:15,l:'15 dál'},{v:20,l:'20 dál'},{v:25,l:'25 dál'},{v:10,l:'10 blíž',near:1}];
+const SC=[
+ {id:'CCRs',g:'Auto a motorka',n:'stojící auto',cols:[125,100,75,50,25,0,-25],rows:rad(R(10,80)),k:'rel',st:(r,c)=>c>=0&&c<=100,p:[1.2,.15,.15],lay:8,vt:3},
+ {id:'CCRm',g:'Auto a motorka',n:'pomalejší auto',cols:[125,100,75,50,25,0,-25],rows:rad(R(30,130)),k:'rel',st:(r,c)=>c>=0&&c<=100,p:[2.4,.3,.3],lay:7,vt:3},
+ {id:'CCRb',g:'Auto a motorka',n:'brzdící auto',cols:[125,100,75,50,25,0,-25],rows:rad(R(30,130)),k:'rel',st:(r,c)=>r.v<=80&&c>=0&&c<=100,p:[1.6,.2,.2],lay:9,vt:3},
+ {id:'CCFhos',g:'Auto a motorka',n:'protisměr rovně',cols:[100,75,50,25],rows:rad(R(30,100)),k:'red',st:(r,c)=>r.v<=80&&c<=75,p:[2,.25,.25],lay:6,vt:4},
+ {id:'CCFhol',g:'Auto a motorka',n:'protisměr při předjíždění',cols:[100,75,50,25],rows:rad(R(30,100)),k:'red',st:(r,c)=>r.v<=80&&c<=75,p:[2,.25,.25],lay:6,vt:4},
+ {id:'CMRs',g:'Auto a motorka',n:'stojící motorka',cols:[90,75,50,25,10],rows:rad(R(10,80)),k:'rel',st:(r,c)=>c>=25&&c<=75,p:[1.2,.15,.15],lay:8,vt:3},
+ {id:'CMRb',g:'Auto a motorka',n:'brzdící motorka',cols:[90,75,50,25,10],rows:rad(R(30,130)),k:'rel',st:(r,c)=>r.v<=80&&c>=25&&c<=75,p:[1.6,.2,.2],lay:9,vt:3},
+ {id:'CCFtap',g:'Auto a motorka',n:'odbočení, auto v protisměru',cols:[30,45,60,80],cu:' km/h',rows:rad([10,15,20,25]),k:'imp',st:(r,c)=>r.v<=20&&c<=60,p:[4,.5,.5],lay:8,vt:3},
+ {id:'CMFtap',g:'Auto a motorka',n:'odbočení, motorka v protisměru',cols:[30,45,60,80],cu:' km/h',rows:rad([10,15,20,25]),k:'imp',st:(r,c)=>r.v<=20&&c<=60,p:[4,.5,.5],lay:8,vt:3},
+ {id:'CCCscp',g:'Auto a motorka',n:'křižovatka, auto',cols:R(20,80),cu:' km/h',rows:rad(R(20,80)),k:'imp',st:(r,c)=>r.v<=60&&c<=60,na:(r,c)=>(r.v>30&&c>60)||(r.v>60&&c>30),p:[6,.75,.75],lay:8,vt:5},
+ {id:'CMCscp',g:'Auto a motorka',n:'křižovatka, motorka',cols:R(20,80),cu:' km/h',rows:rad(R(20,80)),k:'imp',st:(r,c)=>r.v<=60&&c<=60,na:(r,c)=>(r.v>30&&c>60)||(r.v>60&&c>30),p:[6,.75,.75],lay:8,vt:5},
+ ...['den','noc'].map(d=>({id:'CPLA '+d,grp:'CPLA',g:'Chodec a cyklista',n:'chodec podélně, '+d,cols:[10,25,50,75],rows:[...rad(R(10,60)),...rad(R(50,80),v=>({fcw:1,l:v+' FCW'}))],k:'rel',st:(r,c)=>r.fcw?c===25:c===50,p:[1,.125,.125],lay:7,vt:3})),
+ {id:'CBLA',g:'Chodec a cyklista',n:'cyklista podélně',cols:[10,25,50,75],rows:[...rad(R(20,60)),...rad(R(50,80),v=>({fcw:1,l:v+' FCW'}))],k:'rel',st:(r,c)=>r.fcw?c===25:c===50,p:[2,.25,.25],lay:7,vt:3},
+ {id:'CPTA stejný',g:'Chodec a cyklista',n:'odbočení, chodec stejným směrem',cols:[10,25,50,75,90],rows:turn,k:'imp',st:(r,c)=>c===50&&r.v<=20,p:[1,.125,.125],lay:9,vt:3},
+ {id:'CPTA opačný',g:'Chodec a cyklista',n:'odbočení, chodec proti',cols:[10,25,50,75,90],rows:turn,k:'imp',st:(r,c)=>c===50&&r.v<=20,p:[1,.125,.125],lay:9,vt:3},
+ {id:'CBTA stejný',g:'Chodec a cyklista',n:'odbočení, cyklista stejným směrem',cols:[100,75,0],cl:['100 %','75 % bok','0 %'],rows:turn,k:'imp',st:(r,c)=>r.near?c===0:c===100&&r.v<=20,na:(r,c)=>r.near?c===100:c===0,p:[1,.125,.125],lay:9,vt:3},
+ {id:'CBTA opačný',g:'Chodec a cyklista',n:'odbočení, cyklista proti',cols:[10,25,50,75,90],rows:turn,k:'imp',st:(r,c)=>c===50&&r.v<=20,na:(r,c)=>r.near&&(c===10||c===90),p:[1,.125,.125],lay:9,vt:3},
+ ...['den','noc'].map(d=>({id:'CPNA '+d,grp:'CPNA',g:'Chodec a cyklista',n:'dospělý z bližší strany, '+d,cols:[10,25,50,75,90],rows:rad(R(10,60)),k:'rel',st:(r,c)=>c>=25&&c<=75,p:[.5,.0625,.0625],lay:10,vt:3})),
+ ...['den','noc'].map(d=>({id:'CPFA '+d,grp:'CPFA',g:'Chodec a cyklista',n:'běžící dospělý ze vzdálenější strany, '+d,cols:[10,25,50,75,90],rows:rad(R(10,60)),k:'rel',st:(r,c)=>c===50,p:[.5,.0625,.0625],lay:10,vt:3})),
+ ...['den','noc'].map(d=>({id:'CPNCO '+d,grp:'CPNCO',g:'Chodec a cyklista',n:'dítě zpoza aut, '+d,cols:[25,50,75],rows:rad(R(10,60)),k:'rel',st:(r,c)=>c===50,p:[1,.125,.125],lay:10,vt:3})),
+ {id:'CBNA',g:'Chodec a cyklista',n:'cyklista z bližší strany',cols:[10,25,50,75,90],rows:rad(R(10,60)),k:'rel',st:(r,c)=>c===50||c===75,p:[1,.125,.125],lay:10,vt:3},
+ {id:'CBFA',g:'Chodec a cyklista',n:'cyklista ze vzdálenější strany',cols:[10,25,50,75,90],rows:rad(R(10,60)),k:'rel',st:(r,c)=>c===25||c===50,p:[1,.125,.125],lay:10,vt:3},
+ {id:'CBNAO',g:'Chodec a cyklista',n:'cyklista zpoza překážky',cols:[10,25,50,75,90],rows:rad(R(10,60)),k:'rel',st:(r,c)=>c===50||c===75,p:[2,.25,.25],lay:10,vt:3},
+];
+const HOD={g:1,y:.75,o:.5,b:.25,r:0};
+function dovolene(s,r){ if(s.k==='imp'||r.fcw) return 'gr'; if(s.k==='red') return 'gor'; return r.v<30?'gr':r.v<40?'gbr':r.v<50?'gobr':'gyobr' }
+const druh=(s,r,c)=>s.na&&s.na(r,c)?'na':s.st(r,c)?'s':'e';
+const zao=x=>Math.round((x+1e-9)*100)/100;
+/* m = {'ri,ci': barva}, lay = počet uznaných vrstev */
+function skore(s,m={},lay=0){
+  let ns=0,ss=0,ne=0,se=0;
+  s.rows.forEach((r,i)=>s.cols.forEach((c,j)=>{const d=druh(s,r,c),b=m[i+','+j]; if(d==='s'){ns++;ss+=b?HOD[b]:0} else if(d==='e'){ne++;se+=b&&b!=='r'?1:0}}));
+  const ps=ss/ns, pe=ne?se/ne:0, ke=pe>=1-1e-9?1:pe>=.75?.75:pe>=.5?.5:0;
+  const std=zao(ps*s.p[0]), ext=ke*s.p[1], rob=ps>=.5?s.p[2]/s.lay*Math.min(lay,s.lay):0;
+  return {std,ext,rob,sum:std+ext+rob,max:s.p[0]+s.p[1]+s.p[2],ps,pe,ns,ne};
+}
+window.adas={hvezdy,barva,brzdeni,r152,pruh,lamMez,kmDukaz,asil,SC,skore,druh,dovolene};
+</script>
+
+<script id="ui">
+/* ===== stav ===== */
+const KEY='adas:v1';
+let S={}; try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+S.done=S.done||{}; S.note=S.note||{}; S.grid=S.grid||{}; S.lay=S.lay||{}; S.in=S.in||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=(q,r=document)=>r.querySelector(q), $$=(q,r=document)=>[...r.querySelectorAll(q)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cz=(x,d=0)=>Number(x).toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d});
+const CH='<svg class="ch" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>';
+const BN={g:'Zelená',y:'Žlutá',o:'Oranžová',b:'Hnědá',r:'Červená'};
+const V=$('#v');
+const toast=t=>{$('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)};
+const plain=h=>h.replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
+const srcs=a=>'<div class="src">'+a.map(k=>`<a href="${DOC[k].u}" target="_blank" rel="noopener">${esc(DOC[k].n)}</a>`).join('')+'</div>';
+const ac=(id,n,d,b)=>`<details class="ac" id="${id}"><summary><span class="t"><span class="n">${n}</span><span class="d" style="display:block">${d}</span></span>${CH}</summary><div class="b">${b}</div></details>`;
+const studie=k=>{const s=STU[k];return `<div class="st"><div class="h">${s.t}</div><p>${s.p}</p><div class="m"><a href="${s.u}" target="_blank" rel="noopener">${esc(s.m)}</a></div></div>`};
+
+/* ===== funkce ===== */
+function vFn(id){
+  if(!id) return S.f?vFn(S.f):vPick();
+  const f=FN[id]; if(!f) return vPick();
+  const st=Object.keys(STU).filter(k=>STU[k].f.includes(id));
+  V.innerHTML=`<section class="hero"><div class="kick"><span>${f.z}</span><a href="#/f/vyber">Jiná funkce</a></div><h1>${f.n}</h1><p class="lead">${f.lead}</p>
+  <div class="facts">${f.facts.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div></section>
+  <h2 class="sec">Co potřebuješ vědět</h2>
+  <div class="rows">
+  ${ac('a-ncap','Euro NCAP',f.ncap.d,f.ncap.h+srcs(f.ncap.src))}
+  ${ac('a-law','Homologace',f.law.d,f.law.h+srcs(f.law.src))}
+  ${ac('a-vs','Zákon a hvězdy vedle sebe','Co stačí ke schválení a co chce hodnocení navíc',`<div class="tw"><table><tr><th></th><th>Zákon</th><th>Euro NCAP</th></tr>${f.vs.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`)}
+  ${ac('a-trap','Kde to vázne','Místa, na která si dát pozor',`<ul>${f.traps.map(x=>`<li>${x}</li>`).join('')}</ul><p class="note">Tahle část je můj úsudek nad dokumenty a studiemi, ne citace předpisu.</p>`)}
+  ${st.length?ac('a-stu','Co ukazují studie',st.length+(st.length<5?' zdroje':' zdrojů')+' s hlavním číslem',st.map(studie).join('')):''}
+  ${ac('a-ask','Otázky na první schůzky','S kým si co vyjasnit',`<ol>${f.ask.map(x=>`<li>${x}</li>`).join('')}</ol><div class="btns"><button class="btn sm" data-a="copyAsk" data-id="${id}">Zkopírovat</button></div>`)}
+  </div>
+  ${id==='aeb'?`<h2 class="sec">K tomu výpočty</h2><div class="rows"><a class="row" href="#/n/mrizka"><span class="t"><span class="n">Predikční mřížka</span><span class="d" style="display:block">Vybarvi políčka a uvidíš body ze 60</span></span>${CH}</a><a class="row" href="#/n/brzdeni"><span class="t"><span class="n">Brzdění a TTC</span><span class="d" style="display:block">Kdy musí zásah přijít</span></span>${CH}</a></div>`:''}
+  ${id==='lss'?`<h2 class="sec">K tomu výpočet</h2><div class="rows"><a class="row" href="#/n/pruh"><span class="t"><span class="n">Vyjetí z pruhu</span><span class="d" style="display:block">Jak daleko za čáru auto dojede</span></span>${CH}</a></div>`:''}
+  <h2 class="sec noprint">Moje poznámky</h2>
+  <div class="noprint"><textarea id="note" placeholder="Jména, odkazy, otevřené otázky…" aria-label="Moje poznámky k funkci">${esc(S.note[id]||'')}</textarea>
+  <p class="note" style="margin-top:8px">Zůstávají jen v tomhle zařízení. Interní informace z práce sem přesto nepiš.</p></div>
+  <div class="btns"><button class="btn" data-a="print">Vytisknout tahák</button></div>
+  <p class="foot">Čísla ověřená v dokumentech k ${VER}. Je to pracovní shrnutí, ne náhrada platného znění. Před rozhodnutím vždy otevři zdroj.</p>`;
+  $('#note').addEventListener('input',e=>{S.note[id]=e.target.value;save()});
+}
+function vPick(){
+  V.innerHTML=`<section class="hero"><h1>Kterou funkci máš na starost?</h1><p class="lead">Podle výběru se seřadí požadavky Euro NCAP, homologace i podklady. Změnit to jde kdykoli.</p></section>
+  <div class="rows" style="margin-top:22px">${FO.map(k=>`<button class="row" data-a="pick" data-id="${k}"><span class="t"><span class="n">${FN[k].n}</span><span class="d" style="display:block">${FN[k].s}</span></span><span class="v">${k===S.f?'vybráno':FN[k].z.split(' · ')[0]}</span>${CH}</button>`).join('')}</div>`;
+}
+
+/* ===== výpočty ===== */
+const TOOLS=[['hvezdy','Hvězdy','Kolik hvězd dají čtyři stupně v roce 2026, 2027 a 2028'],['mrizka','Predikční mřížka','Čelní srážky: vybarvi políčka, spočítej body ze 60'],['brzdeni','Brzdění a TTC','Zbytková rychlost, barva Euro NCAP a mez EHK č. 152'],['pruh','Vyjetí z pruhu','Úhel nájezdu, čas k čáře a přesah'],['dukaz','Kilometry pro důkaz','Kolik najezdit, aby falešné zásahy něco znamenaly'],['asil','ASIL','Závažnost, vystavení a ovladatelnost']];
+function vN(id){
+  const t=TOOLS.find(x=>x[0]===id);
+  if(!t){V.innerHTML=`<section class="hero"><h1>Výpočty</h1></section><div class="rows" style="margin-top:20px">${TOOLS.map(x=>`<a class="row" href="#/n/${x[0]}"><span class="t"><span class="n">${x[1]}</span><span class="d" style="display:block">${x[2]}</span></span>${CH}</a>`).join('')}</div><p class="foot">Zjednodušené modely pro rychlý odhad a pochopení souvislostí. Nenahrazují simulaci ani zkoušku.</p>`;return}
+  V.innerHTML=`<section class="hero"><div class="kick"><a href="#/n">Výpočty</a></div><h1>${t[1]}</h1><p class="lead">${t[2]}.</p></section><div id="tool" style="margin-top:20px"></div>`;
+  ({hvezdy:tH,mrizka:tM,brzdeni:tB,pruh:tP,dukaz:tD,asil:tA})[id]($('#tool'));
+}
+const inp=(t,def)=>S.in[t]=Object.assign({},def,S.in[t]);
+const sl=(k,l,min,max,step,v,u,h='')=>`<div class="fld"><label for="i-${k}">${l}</label><output id="o-${k}"></output><input type="range" id="i-${k}" data-k="${k}" data-u="${u}" min="${min}" max="${max}" step="${step}" value="${v}">${h?`<small>${h}</small>`:''}</div>`;
+const segm=(k,o,v)=>`<div class="seg" role="group">${o.map(([x,l])=>`<button data-seg="${k}" data-v="${x}" aria-pressed="${String(x)===String(v)}">${l}</button>`).join('')}</div>`;
+function bind(root,I,calc){
+  const upd=()=>{$$('input[type=range]',root).forEach(e=>{const s=e.step.split('.')[1]?.length||0;$('#o-'+e.dataset.k).textContent=cz(I[e.dataset.k],s)+' '+e.dataset.u});calc();save()};
+  root.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;I[k]=+e.target.value;upd()});
+  root.addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;const v=b.dataset.v;I[b.dataset.seg]=isNaN(v)?v:+v;$$(`[data-seg="${b.dataset.seg}"]`,root).forEach(x=>x.setAttribute('aria-pressed',x===b));upd()});
+  upd();
+}
+function tH(r){
+  const I=inp('hvezdy',{sd:71,ca:76,cp:92,pc:95,rok:2026,red:0});
+  r.innerHTML=`${segm('rok',[[2026,'2026'],[2027,'2027'],[2028,'2028 a dál']],I.rok)}
+  <div class="card" style="margin-top:12px"><div id="hv"></div></div>
+  <div class="card" style="margin-top:12px">${sl('sd','Safe Driving',0,100,1,I.sd,'%')}${sl('ca','Crash Avoidance',0,100,1,I.ca,'%')}${sl('cp','Crash Protection',0,100,1,I.cp,'%')}${sl('pc','Post-Crash Safety',0,100,1,I.pc,'%')}</div>
+  <div class="btns"><button class="btn sm" data-pre="71,76,92,95">Epiq se Safety Packem</button><button class="btn sm" data-pre="57,65,92,95">Epiq v základu</button></div>
+  <h2 class="sec">Jak se to počítá</h2><div class="b"><ul><li>Rozhoduje <b>nejslabší stupeň</b>, průměr nepomůže. Výsledek stupně se zaokrouhluje dolů.</li><li>Chybějící body lze doplnit z přebytku sousedního stupně, dohromady nejvýš 5. Jen mezi prvními třemi stupni; Safe Driving a Crash Protection spolu nesousedí.</li><li>Pět hvězd není možných s červeně hodnocenou částí těla.</li><li><b>Jeden bod tvé funkce = jeden procentní bod stupně</b>, protože každý stupeň má 100 bodů.</li></ul>
+  <p>Škoda Epiq (prosinec 2026) je dobrý příklad: v základu 57 / 65 / 92 / 95 % a 4 hvězdy, se Safety Packem 71 / 76 / 92 / 95 % a 5 hvězd. O hvězdě tedy rozhodly asistenty, ne karoserie.</p></div>${srcs(['overall','epiq'])}`;
+  r.addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(!b)return;const p=b.dataset.pre.split(',').map(Number);['sd','ca','cp','pc'].forEach((k,i)=>{I[k]=p[i];$('#i-'+k).value=p[i];$('#o-'+k).textContent=p[i]+' %'});calc();save()});
+  const calc=()=>{const x=hvezdy({...I,red:!!I.red}),up=5-x.h;
+    const nm={sd:'Safe Driving',ca:'Crash Avoidance',cp:'Crash Protection',pc:'Post-Crash'};
+    let nx=''; if(x.h<5){const i=5-(x.h+1),P={sd:x.meze.sd[i],ca:x.meze.ca[i],cp:PRAH0[i],pc:PRAH0[i]};const ch=Object.keys(P).filter(k=>I[k]<P[k]).map(k=>`${nm[k]} +${P[k]-I[k]}`);nx=`Do ${x.h+1}. hvězdy chybí: ${ch.join(', ')}`+(ch.length?' (bez kompenzace).':'')}
+    else nx=x.komp?`Vyšlo jen díky kompenzaci ${x.komp} b. ze sousedního stupně.`:'Všechny prahy splněné bez kompenzace.';
+    $('#hv').innerHTML=`<div class="stars" role="img" aria-label="${x.h} z 5 hvězd"><i>${'★'.repeat(x.h)}</i><u>${'★'.repeat(5-x.h)}</u></div><p class="note" style="margin-top:10px">${nx}</p>`};
+  bind(r,I,calc);
+}
+function tB(r){
+  const I=inp('brzdeni',{v:60,vt:0,ttc:1.2,a:8.5,tr:.3,co:'auto'});
+  r.innerHTML=`<div class="card"><div class="res" id="rs"></div></div>
+  <div class="card" style="margin-top:12px">${sl('v','Rychlost auta',10,130,5,I.v,'km/h')}${sl('vt','Rychlost cíle stejným směrem',0,100,5,I.vt,'km/h')}${sl('ttc','Čas do srážky, kdy začne brzdit',.3,3,.05,I.ttc,'s')}${sl('a','Plné zpomalení',3,10.5,.1,I.a,'m/s²','EHK č. 152 chce aspoň 5. Suchý asfalt a dobré pneumatiky dají kolem 9 až 10.')}${sl('tr','Náběh brzd na plný tlak',0,.8,.05,I.tr,'s')}</div>
+  <h2 class="sec">Stejné nastavení napříč rychlostmi <small>zbytková rychlost v km/h</small></h2><div class="card"><div class="band" id="bn"></div></div>
+  <h2 class="sec">Mez podle EHK č. 152 <small>stojící cíl, 20–60 km/h</small></h2>${segm('co',[['auto','Auto a chodec'],['kolo','Cyklista']],I.co)}<div class="card" style="margin-top:10px"><p class="b" id="rg" style="font-size:14.5px"></p></div>
+  <h2 class="sec">Předpoklady</h2><div class="b"><ul><li>Cíl jede stálou rychlostí, brzdy nabíhají lineárně, pak je zpomalení stálé.</li><li>Barvy platí pro nárazy zezadu a pro křižující chodce a cyklisty (Frontal Collisions, obr. 5-1). U křižování má cíl v ose auta rychlost 0.</li><li>Neřeší se klopení, svah ani pokles přilnavosti.</li></ul></div>${srcs(['front','r152'])}`;
+  bind(r,I,()=>{const x=brzdeni(I),b=barva(I.v,x.vi),dv=I.v-I.vt;
+    $('#rs').innerHTML=dv<=0?'<div><b>–</b><span>cíl není pomalejší než auto</span></div>':`<div><b>${x.vi<.05?'Bez nárazu':cz(x.vi)+' km/h'}</b><span>${x.vi<.05?'zbývá '+cz(x.zbyva,1)+' m':'relativní nárazová rychlost'}</span></div><div><b style="display:flex;align-items:center;gap:9px"><i class="c${b}" style="width:18px;height:18px;border-radius:6px;background:var(--c)"></i>${BN[b]}</b><span>${cz(HOD[b],2)} bodu za políčko</span></div><div><b>${cz(x.ttcReq,2)} s</b><span>nejpozdější zásah pro úplné zastavení</span></div>`;
+    $('#bn').innerHTML=R(10,130).map(v=>{if(v<=I.vt)return `<div><i style="background:var(--s3);color:var(--mute2)">–</i>${v}</div>`;const y=brzdeni({...I,v}),c=barva(v,y.vi);return `<div class="c${c}"><i>${y.vi<.05?'0':cz(y.vi)}</i>${v}</div>`}).join('');
+    const m=r152(I.v,I.co),y=brzdeni({...I,vt:0});
+    $('#rg').innerHTML=m===null?`Pro ${I.v} km/h předpis mez nárazové rychlosti neuvádí.`:`Při ${I.v} km/h na stojící cíl smí být nárazová rychlost nejvýš <b>${m} km/h</b>. S tímto nastavením vychází <b class="${y.vi<=m+.05?'ok':'no'}">${cz(y.vi)} km/h – ${y.vi<=m+.05?'vyhovuje':'nevyhovuje'}</b>.`;
+  });
+}
+function tP(r){
+  const I=inp('pruh',{v:80,vl:.4,d:.2,ay:1.5,td:.2});
+  r.innerHTML=`<div class="card"><div class="res" id="rs"></div></div>
+  <div class="card" style="margin-top:12px">${sl('v','Rychlost auta',50,130,5,I.v,'km/h')}${sl('vl','Boční rychlost',.1,.8,.05,I.vl,'m/s','Zákon zkouší 0,2–0,5, Euro NCAP až 0,8 m/s.')}${sl('d','Vzdálenost kola od čáry při rozhodnutí zasáhnout',-.2,1,.05,I.d,'m')}${sl('ay','Boční zrychlení zásahu',.5,3,.1,I.ay,'m/s²')}${sl('td','Zpoždění řízení',0,.6,.05,I.td,'s')}</div>
+  <h2 class="sec">Vejde se to do mezí?</h2><div class="card b" id="lm"></div>
+  <h2 class="sec">Předpoklady</h2><div class="b"><ul><li>Přímá silnice, stálá boční rychlost, po zpoždění stálé boční zrychlení zpět.</li><li>Přesah = boční rychlost × zpoždění + boční rychlost² ÷ (2 × boční zrychlení).</li><li>Skutečný zásah nabíhá pozvolna, reálný přesah bude o něco větší.</li></ul></div>${srcs(['lane','elks'])}`;
+  bind(r,I,()=>{const x=pruh(I),D=x.dtle;
+    $('#rs').innerHTML=`<div><b>${cz(x.uhel,2)}°</b><span>úhel nájezdu na čáru</span></div><div><b>${I.d>0?cz(x.tlc,2)+' s':'už za čarou'}</b><span>čas k přejetí bez zásahu</span></div><div><b>${D>=0?cz(D,2)+' m před':cz(-D,2)+' m za'}</b><span>nejzazší poloha kola vůči čáře</span></div>`;
+    const l=(t,m)=>`<li>${t}: nejvýš ${cz(m,1)} m za hranou – <b class="${-D<=m+1e-9?'ok':'no'}">${-D<=m+1e-9?'vyhovuje':'nevyhovuje'}</b></li>`;
+    $('#lm').innerHTML=`<ul style="margin-top:0">${l('Zákon, korekce ELKS',.3)}${l('Euro NCAP, okraj vozovky',.1)}</ul>`;
+  });
+}
+function tD(r){
+  const I=inp('dukaz',{x:4,k:0,C:95,den:500,auta:4});
+  const cile=[1e3,5e3,1e4,2e4,5e4,1e5,2e5,5e5,1e6,1e7];
+  r.innerHTML=`<div class="card"><div class="res" id="rs"></div></div>
+  <div class="card" style="margin-top:12px"><div class="fld"><label for="i-x">Cíl: nejvýš jedna událost za</label><output id="ox"></output><input type="range" id="i-x" min="0" max="${cile.length-1}" step="1" value="${I.x}"></div>
+  <div class="fld"><label for="i-k">Kolik událostí při zkoušce nastalo</label><output id="ok2"></output><input type="range" id="i-k" min="0" max="20" step="1" value="${I.k}"></div>
+  <div class="fld"><label for="i-den">Kilometry jednoho auta za den</label><output id="od"></output><input type="range" id="i-den" min="100" max="1000" step="50" value="${I.den}"></div>
+  <div class="fld"><label for="i-auta">Počet aut</label><output id="oa"></output><input type="range" id="i-auta" min="1" max="50" step="1" value="${I.auta}"></div></div>
+  <h2 class="sec">Jistota</h2>${segm('C',[[80,'80 %'],[90,'90 %'],[95,'95 %'],[99,'99 %']],I.C)}
+  <h2 class="sec">Co z toho plyne</h2><div class="b"><ul><li>Bez jediné události platí hrubé pravidlo: pro 95% jistotu najeď <b>trojnásobek</b> cílové vzdálenosti.</li><li>Každá událost navíc potřebnou vzdálenost výrazně zvedne. Rozhodnutí „ještě chvíli jezdit“ po první chybě proto nestačí.</li><li>Platí jen pro stejný software a stejný druh provozu. Po změně se počítá znovu, nebo se musí doložit, že změna na výsledek nemá vliv.</li><li>U vzácných následků se bezpečnost jízdou dokázat nedá – proto simulace, scénáře a opětovné přehrání nahraných dat.</li></ul></div>
+  <div class="card">${studie('kalra')}</div><p class="note" style="margin-top:12px">Model: události nezávislé a náhodné (Poissonovo rozdělení), jednostranná horní mez.</p>`;
+  const calc=()=>{const X=cile[I.x],km=kmDukaz(X,I.k,I.C/100),dni=km/(I.den*I.auta);
+    $('#ox').textContent=cz(X)+' km';$('#ok2').textContent=I.k;$('#od').textContent=cz(I.den)+' km';$('#oa').textContent=I.auta;
+    $('#rs').innerHTML=`<div><b>${km>=1e6?cz(km/1e6,1)+' mil. km':cz(Math.ceil(km/100)*100)+' km'}</b><span>najet v reprezentativním provozu</span></div><div><b>${dni<1?'do 1 dne':dni>730?cz(dni/365,1)+' roku':cz(Math.ceil(dni))+' dní'}</b><span>s ${I.auta} ${I.auta===1?'autem':'auty'} bez přestávky</span></div><div><b>${cz(km/X,1)}×</b><span>násobek cílové vzdálenosti</span></div>`;save()};
+  r.addEventListener('input',e=>{const k=e.target.id.slice(2);if(k in I){I[k]=+e.target.value;calc()}});
+  r.addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;I.C=+b.dataset.v;$$('[data-seg]',r).forEach(x=>x.setAttribute('aria-pressed',x===b));calc()});
+  calc();
+}
+function tA(r){
+  const I=inp('asil',{s:3,e:4,c:2});
+  const O={s:['S0 žádné zranění','S1 lehké','S2 těžké, přežití pravděpodobné','S3 život ohrožující až smrtelné'],e:['E0 nepředstavitelné','E1 velmi nízká','E2 nízká','E3 střední','E4 vysoká'],c:['C0 obecně ovladatelné','C1 snadno','C2 běžně','C3 obtížně až vůbec']};
+  const g=(k,l,h)=>`<h2 class="sec">${l}<small>${h}</small></h2><div class="rows">${O[k].map((t,i)=>`<button class="row" style="min-height:46px;padding:10px 18px" data-as="${k}" data-v="${i}"><span class="t">${t}</span><span class="v"></span></button>`).join('')}</div>`;
+  r.innerHTML=`<div class="card"><div class="res" id="rs"></div></div>${g('s','Závažnost','co se může stát')}${g('e','Vystavení','jak často situace nastává')}${g('c','Ovladatelnost','zvládne to řidič nebo okolí')}
+  <h2 class="sec">Jak to číst</h2><div class="b"><ul><li>Posuzuje se <b>nebezpečná událost</b> (chybné chování × provozní situace), ne součástka.</li><li>Příklad k zamyšlení: nechtěné plné brzdění na dálnici a chybějící brzdění mají různé hodnoty, protože u druhého řidič stále brzdí sám.</li><li>Skutečné zařazení patří do týmové analýzy HARA s doloženým odůvodněním. Tahle kalkulačka jen převádí S, E a C na ASIL podle tabulky v ISO 26262-3.</li><li>ASIL neřeší chyby bez poruchy – na ty je SOTIF (ISO 21448).</li></ul></div>`;
+  const calc=()=>{const a=asil(I.s,I.e,I.c);$('#rs').innerHTML=`<div><b>${a==='QM'?'QM':'ASIL '+a}</b><span>S${I.s} · E${I.e} · C${I.c}${a==='QM'?' – stačí běžné řízení kvality':a==='D'?' – nejpřísnější požadavky':''}</span></div>`;$$('[data-as]',r).forEach(b=>{const on=I[b.dataset.as]===+b.dataset.v;b.setAttribute('aria-pressed',on);$('.v',b).innerHTML=on?'<b class="lnk">vybráno</b>':''});save()};
+  r.addEventListener('click',e=>{const b=e.target.closest('[data-as]');if(!b)return;I[b.dataset.as]=+b.dataset.v;calc()});
+  calc();
+}
+let brush='';
+function tM(r){
+  const I=inp('mrizka',{sc:'CCRs'}); if(!SC.some(s=>s.id===I.sc)) I.sc='CCRs';
+  const total=()=>{let a=0,b=0;SC.forEach(s=>{const x=skore(s,S.grid[s.id],S.lay[s.id]||0);if(s.g[0]==='A')a+=x.sum;else b+=x.sum});return [a,b]};
+  const cl=(s,j)=>s.cl?s.cl[j]:s.cols[j]+(s.cu?'':' %');
+  const draw=()=>{
+    const s=SC.find(x=>x.id===I.sc),m=S.grid[s.id]=S.grid[s.id]||{},x=skore(s,m,S.lay[s.id]||0),[a,b]=total();
+    const used=new Set(s.rows.flatMap(q=>[...dovolene(s,q)]));
+    r.innerHTML=`<div class="card"><div class="res"><div><b>${cz(a+b,2)} <span style="display:inline;font-size:15px">z 60</span></b><span>čelní srážky celkem</span></div><div><b>${cz(a,2)}</b><span>auta a motorky, ze 40</span></div><div><b>${cz(b,2)}</b><span>chodci a cyklisté, z 20</span></div></div></div>
+    <div class="card" style="margin-top:12px"><div class="fld" style="padding-top:0"><label for="scs">Scénář</label><span></span><select id="scs" style="grid-column:1/-1;width:100%">${['Auto a motorka','Chodec a cyklista'].map(g=>`<optgroup label="${g}">${SC.filter(q=>q.g===g).map(q=>{const y=skore(q,S.grid[q.id],S.lay[q.id]||0);return `<option value="${q.id}" ${q.id===s.id?'selected':''}>${q.id} – ${q.n} (${cz(y.sum,2)} / ${cz(y.max,2)})</option>`}).join('')}</optgroup>`).join('')}</select></div>
+    <div class="gridw"><div class="grid" style="grid-template-columns:auto repeat(${s.cols.length},minmax(42px,1fr))"><span class="h rh">${s.cu?'auto \\ cíl km/h':'auto \\ místo'}</span>${s.cols.map((c,j)=>`<span class="h">${cl(s,j)}</span>`).join('')}
+    ${s.rows.map((q,i)=>`<span class="h rh">${q.l}</span>`+s.cols.map((c,j)=>{const d=druh(s,q,c),k=i+','+j,bb=m[k];return d==='na'?'<span class="na">–</span>':`<button class="${d} ${bb?'c'+bb:''}" ${bb?`data-c="${bb}"`:''} data-cell="${k}" aria-label="${q.l}, ${cl(s,j)}, ${d==='s'?'Standard':'Extended'}, ${bb?BN[bb]:'nevyplněno'}"></button>`}).join('')).join('')}</div></div>
+    <div class="pal" role="group" aria-label="Barva">${[['','Střídat klepnutím'],...[...'gyobr'].filter(c=>used.has(c)).map(c=>[c,BN[c]])].map(([c,l])=>`<button class="${c?'c'+c:''}" data-br="${c}" aria-pressed="${brush===c}">${c?'<i></i>':''}${l}</button>`).join('')}</div>
+    <div class="btns"><button class="btn sm" data-g="std">Standard zeleně</button><button class="btn sm" data-g="all">Vše zeleně</button><button class="btn sm" data-g="clr">Vymazat</button></div></div>
+    <div class="card" style="margin-top:12px"><div class="res"><div><b>${cz(x.std,2)}</b><span>Standard, z ${cz(s.p[0],2)} (${cz(x.ps*100)} %)</span></div><div><b>${cz(x.ext,3)}</b><span>Extended, z ${cz(s.p[1],3)} (${cz(x.pe*100)} % políček)</span></div><div><b>${cz(x.rob,3)}</b><span>Robustness, z ${cz(s.p[2],3)}</span></div></div>
+    <div class="fld" style="margin-top:14px"><label for="lay">Uznané vrstvy robustnosti</label><output>${S.lay[s.id]||0} z ${s.lay}</output><input type="range" id="lay" min="0" max="${s.lay}" value="${S.lay[s.id]||0}">${x.ps<.5?'<small>Počítají se až od 50 % ve Standard Range.</small>':''}</div></div>
+    <h2 class="sec">Pravidla</h2><div class="b"><ul><li>Plná políčka = Standard Range, obrysová = Extended Range. Nabízejí se jen barvy, které pro danou rychlost existují.</li>
+    <li>${s.k==='rel'?'Barva podle relativní nárazové rychlosti'+(s.rows.some(q=>q.fcw)?'; řádky FCW: varování při TTC aspoň 1,7 s zelená, jinak červená':'')+'.':s.k==='red'?'Barva podle snížení rychlosti: 10–20 km/h oranžová, 20–35 zelená, pod 10 a nad 35 červená (nad 35 je nutné doložit nízkou míru falešných zásahů).':'Jen úplné zabránění: bez nárazu zelená, jinak červená.'}</li>
+    <li>Laboratoř ověří ${s.vt} náhodná políčka Standard Range a 2 Extended. Rozdíl mezi predikcí a testem body sráží – tady se nepočítá.</li><li>Robustnost u denních a nočních variant protokol hodnotí společně, tady je rozpočítaná napůl.</li></ul></div>${srcs(['front'])}
+    <div class="btns"><button class="btn sm" data-g="csv">Stáhnout jako CSV</button></div>`;
+  };
+  r.addEventListener('change',e=>{if(e.target.id==='scs'){I.sc=e.target.value;save();draw()}if(e.target.id==='lay'){S.lay[I.sc]=+e.target.value;save();draw()}});
+  r.addEventListener('click',e=>{const s=SC.find(x=>x.id===I.sc),m=S.grid[s.id]=S.grid[s.id]||{};
+    const c=e.target.closest('[data-cell]'),b=e.target.closest('[data-br]'),g=e.target.closest('[data-g]');const sx=$('.gridw',r)?.scrollLeft||0;
+    if(c){const k=c.dataset.cell,q=s.rows[+k.split(',')[0]],D=dovolene(s,q);if(brush){let n=brush;const O='gyobr';while(!D.includes(n)&&n!=='r')n=O[O.indexOf(n)+1];if(m[k]===n)delete m[k];else m[k]=n}else{const i=m[k]?D.indexOf(m[k])+1:0;if(i>=D.length)delete m[k];else m[k]=D[i]}}
+    else if(b) brush=b.dataset.br;
+    else if(g){const a=g.dataset.g;if(a==='clr')S.grid[s.id]={};else if(a==='csv')return csv();else s.rows.forEach((q,i)=>s.cols.forEach((cc,j)=>{const d=druh(s,q,cc);if(d==='s'||(d==='e'&&a==='all'))m[i+','+j]='g'}))}
+    else return;
+    save();const f=c?.dataset.cell;draw();$('.gridw',r).scrollLeft=sx;if(f)$(`[data-cell="${f}"]`,r)?.focus({preventScroll:true})});
+  const csv=()=>{const o=[['scenar','rozsah','rychlost auta','sloupec','barva']];SC.forEach(s=>s.rows.forEach((q,i)=>s.cols.forEach((c,j)=>{const d=druh(s,q,c);if(d!=='na')o.push([s.id,d==='s'?'Standard':'Extended',q.l,cl(s,j)+(s.cu||''),BN[(S.grid[s.id]||{})[i+','+j]]||''])})));dl('adas-predikce.csv','\ufeff'+o.map(l=>l.map(x=>`"${x}"`).join(';')).join('\r\n'),'text/csv')};
+  draw();
+}
+function dl(n,t,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+
+/* ===== postup ===== */
+function vP(open){
+  const cnt=p=>p.t.filter((_,i)=>S.done[p.id+i]).length;
+  const all=POSTUP.reduce((a,p)=>a+p.t.length,0),dn=POSTUP.reduce((a,p)=>a+cnt(p),0);
+  V.innerHTML=`<section class="hero"><h1>Postup</h1><p class="lead">Od prvního dne v roli po sledování funkce v provozu. Odškrtávej si, co máš za sebou.</p><div class="bar" style="margin-top:20px" role="img" aria-label="Hotovo ${dn} z ${all}"><i style="width:${dn/all*100}%"></i></div></section>
+  <div class="rows" style="margin-top:20px">${POSTUP.map(p=>ac('p-'+p.id,p.n,p.s,p.t.map((t,i)=>`<button class="ck" data-a="ck" data-id="${p.id+i}" aria-pressed="${!!S.done[p.id+i]}"><i>✓</i><span>${t[0]}<small>${t[1]}</small></span></button>`).join('')).replace(CH,`<span class="v" style="font-size:13px;color:var(--mute)" data-cnt="${p.id}">${cnt(p)} / ${p.t.length}</span>`+CH)).join('')}</div>
+  <h2 class="sec">Kdo je kdo při schvalování</h2><div class="card b"><ul style="margin-top:0"><li><b>Schvalovací orgán</b> vydává schválení typu. Na jeden typ existuje v EU jen jedno.</li><li><b>Technická zkušebna</b> pro něj provádí zkoušky a píše protokol.</li><li><b>Výrobce</b> ručí za shodu, vydává prohlášení o shodě ke každému autu a hlásí změny.</li><li><b>Euro NCAP</b> stojí mimo. Není to úřad, hvězdy nejsou podmínka prodeje.</li></ul><p>U osobních aut orgán nejpozději po <b>sedmi letech</b> od poslední aktualizace ověřuje, že typ stále odpovídá platným předpisům.</p>${srcs(['ta'])}</div>
+  <p class="foot">Kroky jsou obecný rámec z veřejných norem a předpisů. Interní procesy a milníky budou mít vlastní názvy i pořadí – řiď se jimi.</p>`;
+  if(open){const d=$('#p-'+open);if(d){d.open=true;d.scrollIntoView({block:'start'})}}
+}
+
+/* ===== zdroje ===== */
+let zt='doc',gq='';
+function vZ(t){
+  if(t) zt=t;
+  const seg=[['doc','Dokumenty'],['osa','Termíny'],['stu','Studie'],['nor','Normy'],['slo','Slovník']];
+  const dg=(g,l)=>`<h2 class="sec">${l}</h2><div class="rows">${Object.values(DOC).filter(d=>d.g===g).map(d=>`<a class="row" href="${d.u}" target="_blank" rel="noopener"><span class="t"><span class="n">${d.n}</span><span class="d" style="display:block">${d.v}</span></span>${CH}</a>`).join('')}</div>`;
+  const now=new Date().toISOString().slice(0,10); let nx=false;
+  const body={
+   doc:()=>dg('ncap','Euro NCAP')+dg('eu','Nařízení EU')+dg('un','Předpisy EHK OSN')+`<div class="warnb" style="margin-top:18px"><b>Verze se mění i během roku.</b> Přímé odkazy vedou na znění přečtené ${VER}. Platnou verzi vždy najdeš na stránkách Crash Avoidance a Safe Driving výše, u předpisů EHK se ptej na aktuální sérii změn.</div>`,
+   osa:()=>`<h2 class="sec">Osobní auta (M1)</h2><div class="card"><div class="tl">${OSA.map(o=>{const p=o[0]<=now,c=p?'past':nx?'':(nx=true,'next');return `<div class="${c}"><b>${new Date(o[0]+'T12:00').toLocaleDateString('cs-CZ')} · ${o[1]}</b><span>${o[2]}</span></div>`}).join('')}</div></div>
+     <h2 class="sec">Prahy Euro NCAP pro 5 a 4 hvězdy</h2><div class="card"><div class="tw" style="margin-top:0"><table><tr><th>Stupeň</th><th class="r">2026</th><th class="r">2027</th><th class="r">od 2028</th></tr><tr><td>Safe Driving</td><td class="r">60 / 50 %</td><td class="r">70 / 60 %</td><td class="r">80 / 70 %</td></tr><tr><td>Crash Avoidance</td><td class="r">70 / 60 %</td><td class="r">80 / 70 %</td><td class="r">80 / 70 %</td></tr><tr><td>Crash Protection, Post-Crash</td><td class="r">80 / 70 %</td><td class="r">80 / 70 %</td><td class="r">80 / 70 %</td></tr></table></div></div>
+     <div class="warnb"><b>K ověření:</b> předpis OSN pro automatizované řízení (ADS) byl přijat 24. 6. 2026; zdroje se rozcházejí, zda platí od léta 2026, nebo od ledna 2027. U malých sérií a zvláštních vozidel má varování při rozptýlení pozdější termíny – (EU) 2026/1188.</div>${srcs(['gsr','overall','vss'])}`,
+   stu:()=>`<h2 class="sec">Účinnost a chování řidičů</h2><div class="card">${Object.keys(STU).map(studie).join('')}</div><p class="foot">Procenta mezi studiemi neporovnávej přímo: liší se země, roky, systémy i typy nehod. Údaje jsou z abstraktů a tiskových shrnutí autorů, plné texty jsem číst nemohl.</p>`,
+   nor:()=>`<h2 class="sec">Co která norma řeší</h2><div class="card"><dl class="gl">${NORM.map(n=>`<div><dt>${n[0]}</dt><dd>${n[1]}</dd></div>`).join('')}</dl></div><p class="foot">Texty norem jsou placené, obsah tady popisuji obecně. Platné vydání ověř na iso.org nebo ve firemní databázi norem.</p>`,
+   slo:()=>`<div style="margin-top:16px"><input class="q" id="gq" type="search" placeholder="Zkratka nebo slovo" value="${esc(gq)}" aria-label="Hledat ve slovníku"></div><div class="card" style="margin-top:12px"><dl class="gl" id="gl"></dl></div>`};
+  V.innerHTML=`<section class="hero"><h1>Zdroje</h1></section><div style="margin-top:18px"><div class="seg" role="group">${seg.map(([k,l])=>`<button data-z="${k}" aria-pressed="${k===zt}">${l}</button>`).join('')}</div></div>${body[zt]()}
+  ${zt==='doc'?`<h2 class="sec">Moje data</h2><p class="note">Výběr funkce, poznámky, odškrtnuté kroky a mřížka jsou jen v tomhle prohlížeči.</p><div class="btns"><button class="btn sm" data-a="exp">Uložit zálohu</button><button class="btn sm" data-a="imp">Načíst zálohu</button><input type="file" id="fi" accept="application/json,.json" hidden></div><h2 class="sec">Učení</h2><div class="rows"><a class="row" href="./engram.html"><span class="t"><span class="n">Kartičky a test v Engramu</span><span class="d" style="display:block">Knihovna balíčků → Asistenční systémy</span></span>${CH}</a></div>`:''}`;
+  const g=()=>{const q=norm(gq),l=GL.filter(x=>norm(x.join(' ')).includes(q));$('#gl').innerHTML=l.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')||'<p class="note">Nic takového tu není. Zkus hledat v celé aplikaci.</p>'};
+  if(zt==='slo'){g();$('#gq').addEventListener('input',e=>{gq=e.target.value;g()})}
+  $('#fi')?.addEventListener('change',async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!d||typeof d!=='object'||!d.done)throw 0;const th=S.theme;S=Object.assign({done:{},note:{},grid:{},lay:{},in:{}},d);S.theme=th;save();toast('Záloha načtená')}catch(x){toast('Tenhle soubor není záloha z ADAS')}});
+}
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+/* ===== hledání ===== */
+let IDX;
+function index(){ if(IDX) return IDX; IDX=[];
+  const add=(n,d,h,x='')=>IDX.push({n,d,h,q:norm(n+' '+d+' '+x),nn:norm(n)});
+  FO.forEach(k=>{const f=FN[k];add(f.n,f.z,'#/f/'+k,f.lead);
+    [['ncap','Euro NCAP',plain(f.ncap.h)],['law','Homologace',plain(f.law.h)],['vs','Zákon a hvězdy',f.vs.flat().join(' ')],['trap','Kde to vázne',plain(f.traps.join(' '))],['ask','Otázky',f.ask.join(' ')]].forEach(([a,l,t])=>IDX.push({n:f.n+' – '+l,d:'',t,h:'#/f/'+k+'/'+a,q:norm(f.n+' '+l+' '+t),nn:norm(f.n+l)}))});
+  GL.forEach(g=>add(g[0],g[1],'#/z/slo'));
+  TOOLS.forEach(t=>add(t[1],t[2],'#/n/'+t[0]));
+  Object.values(DOC).forEach(d=>add(d.n,d.v,d.u));
+  Object.values(STU).forEach(s=>add(s.t,s.m,s.u,s.p));
+  NORM.forEach(n=>add(n[0],n[1],'#/z/nor'));
+  POSTUP.forEach(p=>p.t.forEach(t=>add(t[0],p.n+' · '+t[1],'#/p/'+p.id)));
+  return IDX }
+function openSearch(){
+  const o=document.createElement('div');o.className='ov';o.setAttribute('role','dialog');o.setAttribute('aria-label','Hledání');
+  o.innerHTML=`<div class="in"><div class="qh"><input class="q" type="search" placeholder="Zkratka, scénář, předpis…" aria-label="Hledat"><button class="ib" aria-label="Zavřít hledání"><svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="sr"></div></div>`;
+  document.body.append(o);const q=$('.q',o),sr=$('#sr',o);q.focus();
+  const close=()=>{o.remove();document.removeEventListener('keydown',kd);$('#bSearch').focus()};
+  const kd=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',kd);
+  $('button',o).onclick=close;
+  q.oninput=()=>{const w=norm(q.value.trim()).split(/\s+/).filter(Boolean);if(!w.length){sr.innerHTML='';return}
+    const l=index().filter(x=>w.every(y=>x.q.includes(y))).map(x=>[x,(x.nn===w[0]?8:0)+(x.nn.startsWith(w[0])?4:0)+(x.nn.includes(w[0])?2:0)]).sort((a,b)=>b[1]-a[1]).slice(0,30);
+    const cut=(x)=>{if(!x.t)return esc(x.d);const i=Math.max(0,norm(x.t).indexOf(w[0])-50);return (i?'… ':'')+esc(x.t.slice(i,i+150))+' …'};
+    sr.innerHTML=l.length?`<div class="rows">${l.map(([x])=>`<a class="row" href="${x.h}" ${x.h[0]==='#'?'':'target="_blank" rel="noopener"'}><span class="t"><span class="n">${esc(x.n)}</span><span class="d" style="display:block">${cut(x)}</span></span></a>`).join('')}</div>`:'<p class="note">Nic nenalezeno. Zkus jinou zkratku nebo číslo předpisu.</p>'};
+  sr.onclick=e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')[0]==='#'){const h=a.getAttribute('href');if(h.startsWith('#/z/slo'))gq=$('.n',a).textContent.split(' · ')[0];close();if(location.hash===h)route()}};
+}
+
+/* ===== směrování a akce ===== */
+let last='';
+function route(){
+  const [,t='f',a,b]=location.hash.replace(/^#/,'').split('/');
+  $$('.tab').forEach(x=>{const on=x.dataset.t===t;x.classList.toggle('on',on);on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});
+  if(t==='n') vN(a); else if(t==='p') vP(a); else if(t==='z') vZ(a); else if(a==='vyber') vPick(); else vFn(a);
+  document.title=($('h1')?.textContent||'ADAS')+' · ADAS';
+  if(t==='f'&&b){const d=$('#a-'+b);if(d){d.open=true;d.scrollIntoView({block:'start'})}} else if(!(t==='p'&&a)&&last!==location.hash) scrollTo(0,0);
+  last=location.hash;
+}
+addEventListener('hashchange',route);
+document.addEventListener('click',async e=>{
+  const z=e.target.closest('[data-z]'); if(z){zt=z.dataset.z;history.replaceState(null,'','#/z/'+zt);last=location.hash;vZ();return}
+  const b=e.target.closest('[data-a]'); if(!b) return; const a=b.dataset.a,id=b.dataset.id;
+  if(a==='pick'){S.f=id;save();location.hash='#/f/'+id}
+  if(a==='ck'){S.done[id]?delete S.done[id]:S.done[id]=1;save();b.setAttribute('aria-pressed',!!S.done[id]);
+    POSTUP.forEach(p=>{const c=$(`[data-cnt="${p.id}"]`);if(c)c.textContent=p.t.filter((_,i)=>S.done[p.id+i]).length+' / '+p.t.length});
+    const n=POSTUP.reduce((x,p)=>x+p.t.length,0),d=Object.keys(S.done).length;$('.bar i').style.width=d/n*100+'%'}
+  if(a==='print'){const o=$$('details.ac').map(d=>[d,d.open]);o.forEach(([d])=>d.open=true);setTimeout(()=>{print();o.forEach(([d,v])=>d.open=v)},60)}
+  if(a==='copyAsk'){const f=FN[id];try{await navigator.clipboard.writeText(f.n+' – otázky\n'+f.ask.map((x,i)=>`${i+1}. ${x}`).join('\n'));toast('Zkopírováno')}catch(x){toast('Kopírování prohlížeč nepovolil')}}
+  if(a==='exp') dl('adas-zaloha.json',JSON.stringify(S),'application/json');
+  if(a==='imp') $('#fi').click();
+});
+$('#bSearch').onclick=openSearch;
+$('#bTheme').onclick=()=>{S.theme=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=S.theme;save()};
+matchMedia('(prefers-color-scheme: light)').addEventListener('change',e=>{if(!S.theme)document.documentElement.dataset.theme=e.matches?'light':'dark'});
+addEventListener('keydown',e=>{if(((e.metaKey||e.ctrlKey)&&e.key==='k')||(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){e.preventDefault();if(!$('.ov'))openSearch()}});
+route();
+if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('./adas-sw.js',{scope:'./adas'}).catch(()=>{});
+</script>
+</body>
+</html>

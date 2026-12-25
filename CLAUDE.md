@@ -134,6 +134,17 @@ Spojení Daily a Teď do jedné „deep focus“ aplikace (vzhled Klid, téměř
 - Převzetí dat (`migrate`, při prvním spuštění, znovu v Nastavení): z Teď oblasti → roční cíle (`g:m<oblast>`), otevřené úkoly (dnešní `mit` → priority), bloky → sessions; z Daily voda po dnech, poznámky dne a dnešní priority. Auto z Daily (`car:` a koš `car`) převezme `migrateCar` jednorázově zvlášť (`fokus:migCar`). Id s předponou `m`, takže opakování nic nezdvojí.
 - Offline: `projects/fokus-sw.js` (scope `./fokus`), ikony a manifest v `projects/fokus-icons/`. Při změně seznamu souborů zvyš `VERSION`. `?demo` = ukázková data jen v paměti.
 
+## ADAS (`projects/adas.html`)
+
+Pracovní kompas pro vývoj jedné asistenční funkce (od ledna 2027): Euro NCAP, homologace, výpočty, postup, zdroje. Vzhled Klid rovnou v základních stylech, akcent `#a9b8f5`. Na první pohled minimum, hloubka až po rozkliknutí. Bloky `<script id>`: `obsah` (dokumenty `DOC`, studie `STU`, funkce `FN`, postup `POSTUP`, termíny `OSA`, slovník `GL`), `vypocty` (čisté funkce, v konzoli `window.adas`), `ui` (obrazovky podle adresy `#/f/<funkce>/<část>`, `#/n/<výpočet>`, `#/p`, `#/z/<část>`).
+
+- **Repo je veřejné: žádné interní informace z práce, žádné logo Škody.** Protokoly Euro NCAP a normy jsou chráněné – jen vlastní shrnutí a čísla s odkazem, texty ani obrázky nekopírovat.
+- Každé číslo musí být ověřené v originálu (ne v souhrnu vyhledávače); co ověřit nešlo, je označené „ověř“. Datum ověření je `VER`. Protokoly vycházejí i během roku: při aktualizaci změnit verzi a odkaz v `DOC`, čísla ve `FN`, mřížky `SC`, prahy `PRAH` a kartičky.
+- Kontrola po změně výpočtů: součet plně zelených mřížek `SC` = 60 (40 auta a motorky + 20 chodci a cyklisté); Škoda Epiq 2026: 57/65/92/95 → 4 hvězdy, 71/76/92/95 → 5.
+- Data jen v zařízení: `localStorage` `adas:v1` (vybraná funkce, poznámky, odškrtnuté kroky podle pořadí v `POSTUP`, mřížka) – nové kroky přidávat na konec fáze. Bez synchronizace, záloha je v Zdrojích.
+- Offline: `projects/adas-sw.js` (scope `./adas`), ikony a manifest v `projects/adas-icons/`. Při změně seznamu souborů zvyš `VERSION`.
+- Kartičky a test: `engram-decks/adas01.json` a `adas01-test.json` (skupina „Asistenční systémy“).
+
 ## Rok v aplikacích (`projects/rok.html`)
 
 Roční shrnutí ve stylu stories (klepnutí vpravo/vlevo, šipky). Jen čte: commity z veřejného GitHub API, deck a `index.json` knihovny Engramu z raw.githubusercontent.com, a místní data aplikací v tomhle zařízení – Engram (IndexedDB `engram`, otevírá se bez verze a neexistující databázi nezakládá), Daily (`daily:v1`), Zpěvník (`zpevnik:v1`). Nic neodesílá. Posilovna v něm není (data jsou šifrovaná / ve Firebase). Slide se ukáže jen, když pro něj jsou data. Do 14. ledna ukazuje uplynulý rok.

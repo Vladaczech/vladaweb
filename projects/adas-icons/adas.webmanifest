@@ -1,0 +1,17 @@
+{
+ "name": "ADAS",
+ "short_name": "ADAS",
+ "description": "Pracovní kompas pro vývoj asistenční funkce: Euro NCAP 2026, homologace, výpočty, postup a zdroje.",
+ "lang": "cs",
+ "id": "../adas.html",
+ "start_url": "../adas.html",
+ "scope": "../adas",
+ "display": "standalone",
+ "background_color": "#0e0f0f",
+ "theme_color": "#0e0f0f",
+ "icons": [
+  { "src": "adas-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+  { "src": "adas-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "adas-512m.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+ ]
+}

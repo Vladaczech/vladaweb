@@ -169,6 +169,16 @@
    "color": "#2c9465",
    "count": 17,
    "updated": "2026-11-28"
+  },
+  {
+   "id": "adas01",
+   "file": "adas01.json",
+   "name": "ADAS 01 – Euro NCAP, homologace a bezpečnost",
+   "group": "Asistenční systémy",
+   "desc": "Hvězdy 2026–2028, scénáře, předpisy EU a EHK, sledování řidiče, SOTIF a hlavní studie k asistentům.",
+   "color": "#5b6fd6",
+   "count": 85,
+   "updated": "2026-12-25"
   }
  ],
  "tests": [
@@ -375,6 +385,18 @@
    "open": 4,
    "count": 17,
    "updated": "2026-11-28"
+  },
+  {
+   "id": "adas01-test",
+   "file": "adas01-test.json",
+   "name": "Test ADAS 01 – Euro NCAP a homologace",
+   "group": "Asistenční systémy",
+   "desc": "Otázky ABCD i otevřené k hodnocení, předpisům a bezpečnosti asistentů.",
+   "deck": "adas01",
+   "abcd": 49,
+   "open": 12,
+   "count": 61,
+   "updated": "2026-12-25"
   }
  ]
 }
