@@ -179,6 +179,16 @@
    "color": "#5b6fd6",
    "count": 85,
    "updated": "2026-12-25"
+  },
+  {
+   "id": "adas02",
+   "file": "adas02.json",
+   "name": "ADAS 02 – ACC a Front Assist",
+   "group": "Asistenční systémy",
+   "desc": "Od pohodlného brzdění po nouzové: předání, Euro NCAP, předpisy, falešné zásahy a studie.",
+   "color": "#5b6fd6",
+   "count": 69,
+   "updated": "2026-12-25"
   }
  ],
  "tests": [
@@ -396,6 +406,18 @@
    "abcd": 49,
    "open": 12,
    "count": 61,
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "adas02-test",
+   "file": "adas02-test.json",
+   "name": "Test ADAS 02 – ACC a Front Assist",
+   "group": "Asistenční systémy",
+   "desc": "Otázky ABCD i otevřené k tempomatu, nouzovému brzdění a předání mezi nimi.",
+   "deck": "adas02",
+   "abcd": 45,
+   "open": 12,
+   "count": 57,
    "updated": "2026-12-25"
   }
  ]

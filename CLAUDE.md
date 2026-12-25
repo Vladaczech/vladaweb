@@ -143,7 +143,9 @@ Pracovní kompas pro vývoj jedné asistenční funkce (od ledna 2027): Euro NCA
 - Kontrola po změně výpočtů: součet plně zelených mřížek `SC` = 60 (40 auta a motorky + 20 chodci a cyklisté); Škoda Epiq 2026: 57/65/92/95 → 4 hvězdy, 71/76/92/95 → 5.
 - Data jen v zařízení: `localStorage` `adas:v1` (vybraná funkce, poznámky, odškrtnuté kroky podle pořadí v `POSTUP`, mřížka) – nové kroky přidávat na konec fáze. Bez synchronizace, záloha je v Zdrojích.
 - Offline: `projects/adas-sw.js` (scope `./adas`), ikony a manifest v `projects/adas-icons/`. Při změně seznamu souborů zvyš `VERSION`.
-- Kartičky a test: `engram-decks/adas01.json` a `adas01-test.json` (skupina „Asistenční systémy“).
+- Hlavní je společná stránka `FN.podel` „ACC a Front Assist“ (první ve `FO`, otevře se bez výběru): navíc části `pre`/`post` (`{id, n, d, h, src}`), pořadí studií `st` a vlastní hlavička srovnání `vsn`/`vsh`. Skupina `prax` v `DOC` = šetření NHTSA, servisní bulletiny, TNO. Stav šetření VW Atlas (EA24004) při aktualizaci znovu ověřit.
+- `predani` (Předání ACC → AEB): kontrola 130 km/h na stojící cíl, potvrzení 0,8 s, 5 m/s², přidávání 3 m/s³ → potřebný dohled 189 m; volant proti brzdě se láme kolem 40 km/h rozdílu. Výchozí hodnoty jsou příklad, nikdy skutečné nastavení vozu.
+- Kartičky a testy: `engram-decks/adas01` (hodnocení, homologace, bezpečnost) a `adas02` (ACC a Front Assist), vždy i `-test` (skupina „Asistenční systémy“).
 
 ## Rok v aplikacích (`projects/rok.html`)
 

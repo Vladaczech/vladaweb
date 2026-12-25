@@ -159,6 +159,7 @@ textarea{width:100%;min-height:120px;border-radius:16px;padding:13px 15px;resize
 .band div{text-align:center;font-size:11px;color:var(--mute)}
 .band i{display:grid;place-items:center;height:38px;border-radius:8px;background:var(--c);font-style:normal;font-size:12px;font-weight:600;color:#fff;margin-bottom:4px}
 .band .cy i,.band .co i{color:#201a05}
+.band.b8{grid-template-columns:repeat(8,1fr)}
 .gridw{overflow-x:auto;margin:12px -18px 0;padding:0 18px 4px}
 .grid{display:grid;gap:3px;min-width:max-content;user-select:none;-webkit-user-select:none}
 .grid .h{font-size:11.5px;color:var(--mute);display:flex;align-items:center;justify-content:center;padding:0 4px;height:24px;white-space:nowrap}
@@ -193,6 +194,7 @@ textarea{width:100%;min-height:120px;border-radius:16px;padding:13px 15px;resize
 .tl b{display:block;font-size:14px;font-weight:600}
 .tl div.past b{color:var(--mute)}
 .tl span{font-size:14px;color:var(--ink2)}
+.tl small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
 
 dl.gl>div{padding:11px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:118px 1fr;gap:14px}
 dl.gl>div:first-child{border-top:0}
@@ -227,13 +229,14 @@ mark{background:color-mix(in srgb,var(--acc) 28%,transparent);color:inherit;bord
   .facts div+div{padding-left:0;border-left:0;border-top:1px solid var(--line2)}
   .facts b{font-size:16px}
   .facts span{margin:0;font-size:13px}
-  .band{grid-template-columns:repeat(7,1fr);row-gap:8px}
+  .band:not(.b8){grid-template-columns:repeat(7,1fr);row-gap:8px}
   dl.gl>div{grid-template-columns:1fr;gap:1px}
   .res{grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:12px 14px}
   .res b{font-size:20px}
+  .res.r4{grid-template-columns:1fr 1fr}
 }
 @media (max-width:360px){.tab{width:70px}}
-@media (prefers-reduced-motion:no-preference){details.ac[open]>.b{animation:in .22s ease}@keyframes in{from{opacity:0;transform:translateY(-4px)}}}
+@media (prefers-reduced-motion:no-preference){details.ac[open]>.b{animation:in .22s ease}@keyframes in{from{transform:translateY(-5px)}}}
 @media print{
   :root,:root[data-theme]{color-scheme:light;--bg:#fff;--s1:#fff;--s2:#f3f3f3;--s3:#e8e8e8;--line:#ddd;--line2:#bbb;--ink:#000;--ink2:#222;--mute:#555;--mute2:#777;--acc:#33449a}
   body::before,nav.tabs,header.top,.btns,.kick a,.noprint{display:none!important}
@@ -294,6 +297,14 @@ const DOC = {
   r158:{n:'EHK OSN č. 158 – couvání',v:'Úř. věst. 2021/828',g:'un',u:'https://eur-lex.europa.eu/eli/reg/2021/828/oj'},
   r155:{n:'EHK OSN č. 155 – kybernetická bezpečnost',v:'Úř. věst. 2021/387',g:'un',u:'https://eur-lex.europa.eu/eli/reg/2021/387/oj'},
   r175:{n:'EHK OSN č. 175 – záměna pedálů (ACPE)',v:'v platnosti od 23. 6. 2025',g:'un',u:'https://treaties.un.org/doc/Publication/MTDSG/Volume%20I/Chapter%20XI/XI-B-16-175.en.pdf'},
+  r13h:{n:'EHK OSN č. 13-H – brzdy osobních aut',v:'02. série · Úř. věst. 2026/502',g:'un',u:'https://eur-lex.europa.eu/eli/reg/2026/502/oj'},
+  tsb:{n:'Audi: servisní bulletin ke stupňům zásahu Front Assistu',v:'11/2024 · zveřejnila NHTSA',g:'prax',u:'https://static.nhtsa.gov/odi/tsbs/2024/MC-11011287-0001.pdf'},
+  vwh:{n:'Volkswagen USA: přehled asistentů pro prodejce',v:'03/2019 · zveřejnila NHTSA',g:'prax',u:'https://static.nhtsa.gov/odi/tsbs/2019/MC-10158729-0001.pdf'},
+  atlas:{n:'NHTSA: falešné brzdění VW Atlas – závěr předběžného šetření',v:'PE23017 · 12/2024',g:'prax',u:'https://static.nhtsa.gov/odi/inv/2023/INCLA-PE23017-10941.pdf'},
+  atlas2:{n:'NHTSA: na co se úřad ptal Volkswagenu',v:'EA24004 · 4. 3. 2026',g:'prax',u:'https://static.nhtsa.gov/odi/inv/2024/INIM-EA24004-87752.pdf'},
+  tesla:{n:'NHTSA: nečekané zpomalování Tesly – závěr šetření',v:'PE22002 · 06/2026',g:'prax',u:'https://static.nhtsa.gov/odi/inv/2022/INCLA-PE22002-25796.pdf'},
+  tno:{n:'TNO: falešné brzdění a schvalování typu',v:'R11852 · 02/2022',g:'prax',u:'https://www.tweedekamer.nl/downloads/document?id=2026D53459'},
+  epiqsp:{n:'Škoda Epiq se Safety Packem – výsledek Euro NCAP 2026',v:'16. 12. 2026',g:'ncap',u:'https://www.euroncap.com/assessments/skoda/epiq/1273sp/'},
   epiq:{n:'Škoda Epiq – výsledek Euro NCAP 2026',v:'16. 12. 2026',g:'ncap',u:'https://www.euroncap.com/assessments/skoda/epiq/1273/'},
 };
 
@@ -311,6 +322,12 @@ const STU = {
   klauer:{t:'Pohled mimo silnici nad 2 s aspoň zdvojnásobí riziko',p:'Sledování 100 aut v běžném provozu. Jízda v ospalosti zvyšuje riziko 4–6×. Krátké kontrolní pohledy naopak riziko snižují.',m:'Klauer a kol. 2006, NHTSA DOT HS 810 594',u:'https://rosap.ntl.bts.gov/view/dot/62931',f:['dms','dcas']},
   reagan:{t:'Po měsíci s asistovaným řízením roste nepozornost',p:'Deset řidičů, čtyři týdny: známky odpojení od řízení 3× častější, obě ruce mimo volant 17× častější než na začátku. Čísla po opravě dat autory, vzorek je malý.',m:'Reagan a kol. 2021, Transportation Research Part F 82',u:'https://www.iihs.org/news/detail/drivers-let-their-focus-slip-as-they-get-used-to-partial-automation',f:['dcas','acc','dms']},
   green:{t:'Reakce na brzdu: 0,7 s čekaná, 1,25 s běžná, 1,5 s překvapivá',p:'Přehled studií. Očekávání řidiče mění reakční dobu zhruba dvojnásobně – důležité pro načasování varování.',m:'Green 2000, Transportation Human Factors 2',u:'https://doi.org/10.1207/STHF0203_1',f:['aeb','acc']},
+  iihs24:{t:'ACC navíc k brzdění: v nehodách skoro žádný další přínos',p:'Nissan Rogue: nárazy zezadu −49 % s varováním a brzděním, −54 % i s ACC. V pojistných datech u stejného vozu ACC nepřidal nic. Data neříkají, zda byl systém při nehodě zapnutý.',m:'IIHS a HLDI 2024',u:'https://www.iihs.org/news/detail/iihs-hldi-research-finds-little-evidence-that-partial-automation-prevents-crashes',f:['acc']},
+  trucks:{t:'Auta −53 %, motorky −41 %, nákladní auta −38 % nárazů zezadu',p:'Přínos varování a brzdění podle toho, do čeho se naráží. Při zkouškách systémy varovaly před atrapou auta asi v 9 z 10 jízd, před motorkou asi v 7 z 10.',m:'Cicchino, Kidd (IIHS), modelové roky 2016–2020',u:'https://www.iihs.org/news/detail/better-detection-of-large-trucks-motorcycles-would-improve-front-crash-prevention',f:['aeb']},
+  picc:{t:'S ACC řidič začne brzdit později',p:'Když tempomat potichu selhal a vůz vpředu brzdil, reagovali řidiči na simulátoru průkazně později než s obyčejným tempomatem. Čím kritičtější situace, tím rychlejší reakce.',m:'Bianchi Piccinini a kol. 2020, Human Factors 62',u:'https://eprints.whiterose.ac.uk/id/eprint/152572/',f:['acc']},
+  winter:{t:'ACC ubírá zátěž jen málo, pozornost odchází jinam',p:'Vnímaná zátěž: ručně 43,5 %, s ACC 38,6 %, při vysoké automatizaci 22,7 % (32 studií). Kdo se při jízdě s ACC věnuje něčemu jinému, má horší přehled o situaci než při ruční jízdě.',m:'de Winter a kol. 2014, Transportation Research Part F 27',u:'https://repository.tudelft.nl/record/uuid:5ada23fd-2b15-4566-bff4-0583c6e81d23',f:['acc']},
+  monfort:{t:'S ACC se častěji překračuje rychlost',p:'Pravděpodobnost jízdy nad limit 95 % s ACC proti 77 % ručně, nejvýrazněji na dálnicích s nižším limitem. Část bezpečnostního přínosu se tím ztrácí.',m:'Monfort a kol. 2022, Traffic Injury Prevention 23',u:'https://www.iihs.org/topics/bibliography/ref/2222',f:['acc','isa']},
+  gunter:{t:'Kolona s ACC zpomalení zesiluje',p:'Všech 7 zkoušených vozů bylo řetězově nestabilních. V koloně osmi stejných aut narostl počáteční pokles o 6 mph o dalších 19 mph. Modelový rok 2018, dvě značky.',m:'Gunter a kol. 2021, IEEE Trans. on Intelligent Transportation Systems',u:'https://arxiv.org/abs/1905.02108',f:['acc']},
   kalra:{t:'Bezpečnost se nedá jen „odjezdit“',p:'Prokázat s 95% jistotou úmrtnost na úrovni lidských řidičů by chtělo zhruba 275 milionů mil bez smrtelné nehody. Odtud potřeba simulací a scénářů.',m:'Kalra, Paddock 2016, RAND RR-1478',u:'https://www.rand.org/pubs/research_reports/RR1478.html',f:['aeb','dcas']},
 };
 
@@ -321,7 +338,7 @@ const NORM = [
   ['ISO 24089:2023','Aktualizace softwaru. Souvisí s EHK č. 156.'],
   ['ISO 34502:2022','Hodnocení bezpečnosti podle scénářů. Psaná pro automatizované řízení na dálnici, metoda se hodí i jinde.'],
   ['ISO/PAS 8800:2024','Bezpečnost AI ve vozidlech, třeba neuronových sítí ve vnímání.'],
-  ['ISO 15622','Adaptivní tempomat: výkonové požadavky a zkoušky.'],
+  ['ISO 15622:2018','Adaptivní tempomat: výkonové požadavky a zkoušky. Rozlišuje FSRA (celý rozsah rychlostí) a LSRA (omezený). Chystá se 4. vydání.'],
   ['ISO 15623 a 22839','Varování před čelní srážkou a systémy zmírnění srážky.'],
   ['ISO 17361 a 11270','Varování před vyjetím z pruhu a udržování v pruhu.'],
   ['ISO 19206 (řada)','Zkušební cíle: atrapy auta, chodce a cyklisty.'],
@@ -330,6 +347,96 @@ const NORM = [
 ];
 
 const FN = {
+podel:{
+  n:'ACC a Front Assist', z:'ACC · FCW · AEB', s:'Celý řetězec od pohodlného brzdění po nouzové',
+  lead:'Tempomat brzdí včas a pohodlně. Když to nestačí, Front Assist varuje a zasáhne. Nejtěžší místo je předání mezi nimi.',
+  facts:[['60 + 15 bodů','čelní srážky v Crash Avoidance a ACC v Safe Driving'],['5 m/s²','hranice obou funkcí: nejvíc pro ACC v Euro NCAP, nejmíň pro nouzové brzdění v zákoně'],['1,3 m/s²','od většího zpomalení musí při brzdění tempomatem svítit brzdová světla']],
+  st:['iihs24','parts','trucks','picc','winter','monfort','gunter','cicch22','reagan','green'],
+  pre:[
+  {id:'ret',n:'Řetězec zásahu',d:'Kdo brzdí, kdy a jak silně',h:`
+<div class="tl" style="margin-top:12px"><div class="next"><b>ACC</b><span>Plynule drží odstup, řidič zpomalení čeká.</span><small>Euro NCAP: nejvýš 5 m/s² (+10 %) · brzdová světla povinně nad 1,3 m/s²</small></div>
+<div class=""><b>Předvarování</b><span>Zvuk a obraz, brzdy se připraví.</span><small>Zákon: na auto aspoň 0,8 s před nouzovým brzděním · Euro NCAP měří začátek zvuku</small></div>
+<div class=""><b>Akutní varování</b><span>Krátké trhnutí brzdami.</span><small>Zákon: aspoň dva způsoby ze zvuku, obrazu a haptiky</small></div>
+<div class=""><b>Částečné brzdění</b><span>Získává řidiči čas na reakci.</span></div>
+<div class="next"><b>Plné brzdění</b><span>Zabrání srážce, nebo ji zmírní.</span><small>Zákon: aspoň 5 m/s² · Euro NCAP hodnotí zbytkovou rychlost</small></div>
+<div class=""><b>Dobrzdění a vyhnutí</b><span>Řidič brzdí málo – systém přidá. Řidič zatočí – systém pomůže.</span></div>
+</div>
+<p class="note">Stupně Front Assistu podle veřejných podkladů Audi (modelový rok 2025) a Volkswagenu (2019). Ve vašich vozech se mohou lišit, platí interní specifikace.</p>
+<h3>Proč to nevyřeší jen nouzové brzdění</h3>
+<p>S rozdílem rychlostí roste čas, který brzdy potřebují. Čas na vyhnutí volantem zůstává stejný. Zhruba <b>od 40 km/h rozdílu</b> se řidič ještě může vyhnout, i když ubrzdit už nejde (<a class="lnk" href="#/n/predani">můj výpočet</a>). Nouzové brzdění proto ve vyšší rychlosti buď přijde pozdě, nebo zasáhne ve chvíli, kdy řidič nebezpečí nevidí.</p>
+<p>ACC tenhle spor nemá. Řidič zpomalení čeká, takže smí začít dřív. <b>Těžiště pro vyšší rychlosti proto patří do ACC, pro město do Front Assistu.</b> Když řidič ACC nezapne, zbývá Front Assist i s tímhle kompromisem.</p>`,src:['tsb','vwh','r152','r13h']}],
+  ncap:{d:'75 bodů ve dvou stupních, překrývají se jen částečně',h:`
+<div class="tw"><table><tr><th>Situace</th><th>ACC, km/h</th><th>Front Assist, km/h</th></tr>
+<tr><td>Stojící auto</td><td>60–130, i v zatáčce</td><td>10–80</td></tr>
+<tr><td>Pomalejší auto</td><td>60–130 na 20<br>70–130 na 60</td><td>30–130</td></tr>
+<tr><td>Brzdící auto, −4 m/s²</td><td>55 na 50</td><td>30–130, odstup 1,0 s</td></tr>
+<tr><td>Zařazení před nás</td><td>50 na 10, TTC 0 s<br>120 na 70, TTC 1,5 s</td><td>–</td></tr>
+<tr><td>Odkrytí stojícího auta</td><td>nastaveno 70 za vozem 50<br>90 za vozem 70, TTC 3 s</td><td>–</td></tr>
+<tr><td>Stojící motorka</td><td>60–90, i v zatáčce</td><td>10–80</td></tr>
+<tr><td>Chodec a cyklista ve směru jízdy</td><td>60–90</td><td>10–80 a 20–80</td></tr>
+<tr><td>Odbočování, křižovatky, přecházení</td><td>–</td><td>10–80, celkem 40 z 60 bodů</td></tr></table></div>
+<h3>Jak se měří ACC</h3>
+<ul><li>Nejkratší nastavitelný odstup, rychlost nastavená podle tachometru.</li>
+<li>Plné vyhnutí 1 bod za políčko, u chodců a cyklistů stačí snížení o víc než 30 km/h. Snížení o víc než 15 km/h půl bodu.</li>
+<li>Výrobce předpoví barvy. Laboratoř ověří nejvyšší zelenou rychlost, nejvyšší oranžovou a jednu náhodnou, zařazení a odkrytí všechna.</li>
+<li>TTC u zařazení platí pro okamžik, kdy manévr <b>skončí</b>. Při 120 na 70 km/h zbývá 21 m a jen brzdění 5 m/s² spotřebuje 19 m. Reagovat se tedy musí už během přejíždění.</li>
+<li>TTC u odkrytí platí pro vůz před námi ve chvíli, kdy začne uhýbat.</li></ul>
+<h3>Samostatné hodnocení Assisted Driving</h3>
+<p>Tady se tytéž situace jedou podruhé a počítá se <b>ACC a AEB dohromady</b>: vyhnutí 1 bod, snížení o víc než 30 km/h půl bodu, jinak čtvrt bodu za varování s TTC nad 1,5 s. Zařazení i odkrytí jsou kritičtější než u samotného ACC.</p>`,src:['va','front','ad']},
+  law:{d:'EHK č. 152 pro Front Assist, č. 13-H pro brzdění obou',h:`
+<h3>Front Assist: EHK č. 152</h3>
+<ul><li>Povinná výbava, zkouší se 10–60 km/h na auta a 20–60 km/h na chodce a cyklisty. Podrobně v části <a class="lnk" href="#/f/aeb/law">Nouzové brzdění</a>.</li>
+<li>Řidič musí mít možnost zásah přerušit vědomým úkonem, třeba plným plynem nebo blinkrem. Seznam těch úkonů dodává výrobce.</li>
+<li>Výrobce vysvětluje strategii proti falešným reakcím ve čtyřech předepsaných typech situací.</li></ul>
+<h3>ACC: zvláštní předpis nemá, brzdy ano</h3>
+<ul><li>Brzdění tempomatem je podle EHK č. 13-H <b>automaticky řízené brzdění</b>. Požadavek nad 1,3 m/s² musí rozsvítit brzdová světla, do 1,3 m/s² je rozsvítit smí. Světla nesmí blikat.</li>
+<li>Signalizace nouzového brzdění nesmí začít pod 6 m/s² a musí skončit nejpozději pod 2,5 m/s².</li>
+<li>Bezpečnost elektroniky, která si o brzdění říká, se dokládá podle přílohy 8.</li>
+<li>Jakmile ACC trvale spolupracuje s vedením v pruhu, platí EHK č. 171.</li></ul>
+<div class="warnb"><b>Ověř s homologací:</b> EHK č. 152 odkazuje na 01. sérii předpisu č. 13-H, od 12. 6. 2025 platí 02. série. Kterou potřebuje tvůj vůz, záleží na datu schválení.</div>`,src:['r152','r13h','r171']},
+  vsn:['ACC a Front Assist vedle sebe','Stejné senzory a brzdy, jiný slib řidiči'], vsh:['','ACC','Front Assist'],
+  vs:[['Slib řidiči','pohodlí: nemusíš hlídat odstup','záchrana: zasáhnu, když nestíháš'],['Kdo zapíná','řidič, když chce','zapne se sám při každém startu'],['Zpomalení','v Euro NCAP do 5 m/s² (+10 %)','v zákoně aspoň 5 m/s²'],['Kdy začne','brzy, podle odstupu','co nejpozději, ale včas'],['Falešný zásah','otravný, řidič přestane věřit','nebezpečný pro auto za námi'],['Pozdní zásah','převezme řidič nebo Front Assist','srážka'],['Zákon','EHK č. 13-H (brzdy)','EHK č. 152 a 13-H'],['Euro NCAP','15 bodů, Safe Driving','60 bodů, Crash Avoidance'],['Výbava','základ, nebo balíček','povinně v každém autě']],
+  post:[
+  {id:'fal',n:'Falešné zásahy',d:'Co zkouší zákon a co ukázal provoz',h:`
+<h3>Čtyři situace z EHK č. 152</h3>
+<div class="tw"><table><tr><th>Situace</th><th>Příklad průběhu</th></tr>
+<tr><td>Odbočení před stojícím protijedoucím autem</td><td>Z 30 km/h, začátek zatáčení nejvýš 2,8 s před srážkou</td></tr>
+<tr><td>Vůz vpředu odbočuje</td><td>Oba 40 km/h, vůz vpředu zpomalí na 10, my projedeme rovně</td></tr>
+<tr><td>Ostrá zatáčka se svodidlem, za ním auto, chodec nebo kolo</td><td>Poloměr do 25 m, 30 km/h, nejvýš 1,6 s před srážkou</td></tr>
+<tr><td>Cedule uprostřed pruhu, zúžení na stavbě</td><td>40 km/h, začátek vyhýbání nejvýš 4,2 s před cedulí</td></tr></table></div>
+<p>Výrobce ke každé vysvětlí strategii a doloží chování ze simulace, provozu nebo z polygonu. Na dálnici se nic z toho nejede. TNO už v roce 2022 starší znění kritizovalo za příliš málo zkoušek a doporučilo sledovat falešné zásahy v provozu.</p>
+<h3>Co ukázal provoz v USA</h3>
+<ul><li><b>VW Atlas 2018–2019, přímo Front Assist:</b> 264 hlášení na 156 376 vozů, 8 se zraněním a 2 s nehodou. Kvůli modelovému roku 2019 úřad otevřel podrobnější šetření a v březnu 2026 si od Volkswagenu vyžádal data. Výsledek jsem nenašel.</li>
+<li><b>Tesla Model 3 a Y:</b> nečekané zpomalování při zapnutém <b>tempomatu</b>, ne nouzové brzdění. Uzavřeno v červnu 2026 bez opatření.</li></ul>
+<h3>Co si z toho vzít</h3>
+<ul><li><b>Ke každému zásahu ukládat, která funkce brzdila.</b> Právě na to se úřad ptal: ACC, nebo AEB, typ silnice, nadjezd či plech na stavbě, rychlost, provoz, verze softwaru.</li>
+<li><b>Servis musí umět zásah dohledat.</b> Prodejci Atlasu ho často nedokázali zopakovat nebo ho označili za normální. U nových Audi diagnostika vypíše zásahy od tří dnů před zadaným datem do tří dnů po něm.</li>
+<li><b>Obvyklé příčiny podle TNO:</b> objekty mimo dráhu (cedule, nadjezdy, stěny tunelu), odrazy radaru, nízké slunce, špatná kalibrace, nepřesná příčná poloha. Úplně se jim vyhnout nejde.</li></ul>`,src:['r152','tno','atlas','atlas2','tesla','tsb']},
+  {id:'epiq',n:'Škoda Epiq jako měřítko',d:'Kde bral body a kde je ztratil',h:`
+<div class="tw"><table><tr><th>Část</th><th class="r">Základ</th><th class="r">Safety Pack</th></tr>
+<tr><td>ACC: auta</td><td class="r">0 %</td><td class="r">77 %</td></tr>
+<tr><td>ACC: motorky</td><td class="r">0 %</td><td class="r">85 %</td></tr>
+<tr><td>ACC: chodci a cyklisté</td><td class="r">0 %</td><td class="r">50 %</td></tr>
+<tr><td>Nárazy zezadu a čelně</td><td class="r">92 %</td><td class="r">92 %</td></tr>
+<tr><td>Odbočení přes auto a motorku</td><td class="r">96 %</td><td class="r">96 %</td></tr>
+<tr><td>Křižovatka, cíl zboku</td><td class="r">19 %</td><td class="r">48 %</td></tr>
+<tr><td>Chodci a cyklisté ve směru jízdy</td><td class="r">97 %</td><td class="r">97 %</td></tr>
+<tr><td>Odbočení přes chodce a cyklisty</td><td class="r">68 %</td><td class="r">57 %</td></tr>
+<tr><td>Přecházející chodci a cyklisté</td><td class="r">71 %</td><td class="r">73 %</td></tr></table></div>
+<ul><li><b>Safe Driving stoupl z 57 na 71 % jen díky části Vehicle Assistance.</b> Ostatní části stupně zůstaly stejné. Zhruba 10 ze 14 bodů připadá na ACC (můj dopočet z procent).</li>
+<li><b>Nárazy zezadu jsou skoro vyřešené,</b> rezerva je v křižovatkách. Tam podle Euro NCAP chybí základnímu vozu přední rohové radary.</li>
+<li>Se Safety Packem kleslo odbočování přes chodce a cyklisty. Důvod Euro NCAP neuvádí.</li></ul>
+<p class="note">Velká část výsledku vychází ze zkoušek sesterského VW ID.Polo.</p>`,src:['epiq','epiqsp']}],
+  traps:[
+    '<b>Předání bez vlastníka.</b> Když ACC a Front Assist ladí dva týmy, každý zlepší svou metriku a řidič dostane tempomat, který do poslední chvíle nebrzdí, a pak trhne.',
+    '<b>Potvrzení cíle stojí metry.</b> Při 130 km/h je každá půlsekunda 18 m. Rychlejší potvrzení zase přidá falešné zásahy.',
+    '<b>Společné vnímání, společná chyba.</b> Špatně zařazený objekt spustí obě funkce. Druhá funkce proto není nezávislá pojistka té první.',
+    '<b>S ACC řidič reaguje později.</b> Varování naladěné pro ruční jízdu nemusí při jízdě s tempomatem stačit.',
+    '<b>Motorka je samostatný úkol.</b> V ACC nese 5 z 15 bodů a v provozu ji systémy vidí hůř než auto.',
+    '<b>Nejkratší odstup rozhoduje.</b> Euro NCAP zkouší právě ten. Zákazník ho ale chce kvůli předjíždějícím co nejkratší.',
+    '<b>Základní výbava.</b> Když je ACC jen v balíčku, základní auto má za něj nulu.'],
+  ask:['Vlastním ACC, Front Assist, nebo rozhraní mezi nimi? Kdo rozhoduje spory?','Při jakém zpomalení, TTC a rychlosti dnes ACC předává Front Assistu? Je to někde napsané?','Od jaké vzdálenosti potvrdíme stojící auto a stojící motorku, ve dne, v noci a v dešti?','Co udělá Front Assist, když ACC už brzdí 5 m/s²? Varuje, nebo rovnou přidá?','Kolik falešných zpomalení ACC a kolik zásahů Front Assistu máme na 10 000 km? Měří se to stejně?','Poznáme ze záznamu, která funkce brzdila a co viděla?','Která verze EHK č. 152 a č. 13-H platí pro náš vůz?','Bude ACC v základu? Kolik bodů stojí, když ne?','Co je společné pro koncern a co smíme ladit sami?']
+},
 aeb:{
   n:'Nouzové brzdění', z:'AEB · FCW', s:'Varuje před srážkou a sám zabrzdí',
   lead:'Varuje před srážkou, a když řidič nezareaguje, sám zabrzdí. Největší jednotlivý balík bodů v Euro NCAP.',
@@ -360,7 +467,7 @@ aeb:{
 <li>Stojící vozidlo a chodec: <b>do 40 km/h bez nárazu</b>, pak povolená nárazová rychlost roste (50 km/h → 25, 60 km/h → 35). Cyklista: bez nárazu do 38 km/h, 60 km/h → 40.</li>
 <li>Varování na auto aspoň 0,8 s před brzděním, na chodce a cyklisty nejpozději s ním. Dva způsoby varování zároveň.</li>
 <li>Ruční vypnutí nejméně dvěma úkony, ne nad 10 km/h, a při každém startu se systém sám zapne.</li>
-<li>Příloha 3: výrobce dokládá bezpečnost elektroniky a <b>strategie proti falešným reakcím</b> (simulace, data z provozu, zkoušky).</li></ul>`,src:['r152','gsr']},
+<li>Příloha 3: výrobce dokládá bezpečnost elektroniky a <b>strategie proti falešným reakcím</b> (simulace, data z provozu, zkoušky). <a class="lnk" href="#/f/podel/fal">Čtyři předepsané situace</a>.</li></ul>`,src:['r152','gsr']},
   vs:[['Rychlosti','10–60 km/h (chodci a kola od 20)','10–130 km/h podle scénáře'],['Scénáře','jízda za vozidlem, křižující chodec a cyklista','navíc motorky, protisměr, odbočování, křižovatky, zákryt'],['Světlo','den: aspoň 1 000 lx, u chodců a kol 2 000 lx','i noc, protisvětlo a nízké slunce'],['Varování','aspoň 0,8 s před brzděním na auto','u podélného chodce a cyklisty TTC aspoň 1,7 s'],['Výsledek','splnil / nesplnil','body podle zbytkové rychlosti'],['Důkaz','zkoušky u technické zkušebny + dokumentace','predikce výrobce + náhodné ověření']],
   traps:[
     '<b>Přehnaná predikce se trestá.</b> Když v režimu Self-claim projde z pěti ověřovacích testů jen tři, scénář má nula. Virtual Testing sráží mírněji, ale model musí projít kvalifikací.',
@@ -434,7 +541,7 @@ isa:{
 acc:{
   n:'Adaptivní tempomat', z:'ACC', s:'Drží rychlost a odstup',
   lead:'Drží rychlost a odstup od vozidla vpředu. V Euro NCAP se nově hodnotí, kolik situací vyřeší sám, než zasáhne nouzové brzdění.',
-  facts:[['15 bodů','ze 40 v části Vehicle Assistance'],['bez vlastního předpisu','spolu s vedením v pruhu platí EHK č. 171'],['2028','Safety Pack bude muset mít místo ACC celé asistované řízení']],
+  facts:[['15 bodů','ze 40 v části Vehicle Assistance'],['EHK č. 13-H','jen brzdění; vlastní předpis ACC nemá'],['2028','Safety Pack bude muset mít místo ACC celé asistované řízení']],
   ncap:{d:'15 bodů: auta 6, motorky 5, zbytek 4',h:`
 <div class="tw"><table><tr><th>Část</th><th>Příklady</th><th class="r">Body</th></tr>
 <tr><td>Auta</td><td>Stojící 60–130 km/h i v zatáčce, pomalejší (20 a 60 km/h), brzdící, zařazení a odkrytí stojícího auta</td><td class="r">6</td></tr>
@@ -443,14 +550,15 @@ acc:{
 <tr><td>Prvky silnice</td><td>Zatáčky, kruhové objezdy, křižovatky, semafory</td><td class="r">1</td></tr>
 <tr><td>Automatický rozjezd</td><td>Bezpečné pokračování po zastavení</td><td class="r">1</td></tr></table></div>
 <ul><li>Hodnotí se <b>ACC, ne nouzové brzdění</b>: zpomalení nejvýš 5 m/s² (+10 %).</li>
-<li>Úplné vyhnutí 1 bod, snížení rychlosti o víc než 15 km/h před zásahem AEB půl bodu.</li>
+<li>Úplné vyhnutí 1 bod (u chodců a cyklistů stačí snížení o víc než 30 km/h), snížení o víc než 15 km/h půl bodu.</li>
 <li>Zařazení auta před nás s TTC 0 a 1,5 s, odkrytí stojící překážky s TTC 3 s.</li></ul>`,src:['va','vss','overall']},
-  law:{d:'Samostatný ACC vlastní předpis nemá',h:`
+  law:{d:'Vlastní předpis nemá, brzdění ale spadá pod EHK č. 13-H',h:`
 <p>Pro samostatný adaptivní tempomat osobních aut jsem zvláštní předpis EHK ani EU nenašel – <b>ověř s homologací</b>. V praxi se ho týká:</p>
-<ul><li>EHK č. 152: nouzové brzdění musí být ve voze tak jako tak a ACC ho nesmí vyřadit.</li>
+<ul><li>EHK č. 13-H: když si tempomat řekne o zpomalení nad 1,3 m/s², musí svítit brzdová světla. Bezpečnost elektroniky se dokládá podle přílohy 8.</li>
+<li>EHK č. 152: nouzové brzdění musí být ve voze tak jako tak a ACC ho nesmí vyřadit.</li>
 <li>EHK č. 171: jakmile se ACC spojí s trvalým vedením v pruhu, jde o asistované řízení (DCAS) se sledováním řidiče.</li>
 <li>(EU) 2021/1958: při jízdě s tempomatem platí pro varování před rychlostí zvláštní pravidla – místo haptiky v pedálu zpomalit, nebo varovat zvukem.</li>
-<li>ISO 15622 popisuje obvyklé výkonové meze a zkoušky.</li></ul>`,src:['r152','r171','isa']},
+<li>ISO 15622 popisuje obvyklé výkonové meze a zkoušky.</li></ul>`,src:['r13h','r152','r171','isa']},
   vs:[['Požadavek na výkon','pro samostatný ACC žádný','bodované scénáře 55–130 km/h'],['Zpomalení','podle normy a vlastní specifikace','do 5 m/s² (+10 %)'],['Motorky a chodci','–','7 z 15 bodů'],['Povinná výbava','ne','pro Safety Pack ano (2026–27)']],
   traps:[
     '<b>Komfort proti bodům.</b> Dřívější brzdění na stojící překážku zlepší výsledek, ale zvýší počet zbytečných zpomalení.',
@@ -553,7 +661,7 @@ low:{
     '<b>Buď úplně, nebo vůbec.</b> Bez barevného odstupňování je bod na hraně velmi citlivý na rozptyl brzd.'],
   ask:['Které senzory funkce sdílí a kdo rozhoduje při střetu priorit?','Jak se chová s tažným zařízením a nosičem kol?','Které trhy předpis o záměně pedálů už vyžadují?','Jak často funkce zabrzdí zbytečně při parkování?']
 }};
-const FO = ['aeb','lss','isa','acc','dcas','dms','low'];
+const FO = ['podel','aeb','lss','isa','acc','dcas','dms','low'];
 
 const POSTUP = [
  {id:'d90',n:'Prvních 90 dní',s:'než začneš cokoli měnit',t:[
@@ -576,12 +684,14 @@ const POSTUP = [
   ['Provést analýzu nebezpečí a rizik (HARA)','ISO 26262: závažnost, vystavení, ovladatelnost → ASIL.'],
   ['Sepsat známé nedostatky funkce a spouštěcí podmínky (SOTIF)','ISO 21448: situace, kdy se systém splete bez poruchy.'],
   ['Posoudit kybernetická rizika','EHK č. 155, ISO/SAE 21434.'],
-  ['Navrhnout chování při výpadku senzoru','Co uvidí řidič a co smí funkce dál dělat.']]},
+  ['Navrhnout chování při výpadku senzoru','Co uvidí řidič a co smí funkce dál dělat.'],
+  ['Popsat předání mezi sousedními funkcemi','U podélných hlavně ACC → varování → nouzové brzdění: kdo, od kdy a jak silně.']]},
  {id:'vyv',n:'Vývoj a integrace',s:'požadavky, dodavatel, HMI',t:[
   ['Provázat požadavky se zákonem, protokolem a zkouškou','Ke každému požadavku důkaz, ke každé zkoušce požadavek.'],
   ['Dohodnout s dodavatelem rozhraní a rozsah odpovědnosti','Kdo ladí, kdo dokládá bezpečnost, kdo vlastní data.'],
   ['Ověřit HMI s řidiči mimo tým','Pochopení, rušivost, vypínání.'],
-  ['Řešit střety s ostatními asistenty','Priority varování a zásahů.']]},
+  ['Řešit střety s ostatními asistenty','Priority varování a zásahů.'],
+  ['Zajistit záznam každého zásahu','Která funkce brzdila, co viděla a s jakým softwarem. Bez toho stížnosti nevysvětlíš.']]},
  {id:'ver',n:'Ověření a validace',s:'simulace, polygon, provoz',t:[
   ['Kvalifikovat simulační model','Euro NCAP: chyba okamžiku brzdění do ±0,2 s, nárazové rychlosti do ±1 m/s, polohy v pruhu do ±0,2 m.'],
   ['Projet scénáře i s rozptylem','Pneumatiky, zatížení, teplota brzd, tolerance rychlosti ±2 km/h.'],
@@ -622,24 +732,24 @@ const GL = [
  ['ADAS','Pokročilé asistenční systémy řidiče.'],['ADDW','Pokročilé varování při rozptýlení řidiče, (EU) 2023/2590.'],['ADS','Automatizovaný řídicí systém (úroveň 3 a výš), na rozdíl od asistence.'],
  ['AEB','Automatické nouzové brzdění. V předpisech AEBS.'],['AES','Automatické nouzové vyhnutí řízením.'],['ALKS','Automatizované vedení v pruhu, EHK č. 157.'],
  ['ASIL','Úroveň integrity bezpečnosti A–D podle ISO 26262. QM = stačí běžné řízení kvality.'],['ASPICE','Hodnocení vývojových procesů softwaru.'],
- ['Backstop','Podmínka, bez které se body nebo hvězdy neudělí, i když součet vychází.'],['BSM','Sledování mrtvého úhlu.'],
+ ['Brake jolt','Krátké trhnutí brzdami jako akutní varování.'],['Backstop','Podmínka, bez které se body nebo hvězdy neudělí, i když součet vychází.'],['Brzdová světla při ACC','Musí svítit, jakmile si tempomat řekne o zpomalení nad 1,3 m/s² (EHK č. 13-H).'],['BSM','Sledování mrtvého úhlu.'],
  ['CBDA','Cyklista a otevírané dveře.'],['CBFA','Cyklista křižuje ze vzdálenější strany.'],['CBLA','Cyklista jede stejným směrem.'],['CBNA','Cyklista křižuje z bližší strany.'],['CBNAO','Cyklista křižuje zpoza překážky.'],['CBTA','Odbočení přes cyklistu.'],
  ['CCCscp','Dvě auta na kolmých drahách v křižovatce.'],['CCFhol','Protijedoucí auto, které předjíždí v našem pruhu.'],['CCFhos','Protijedoucí auto jede rovně v našem pruhu.'],['CCFtap','Odbočení přes protijedoucí auto.'],
  ['CCRb','Auto vpředu brzdí.'],['CCRm','Auto vpředu jede pomalu.'],['CCRs','Auto vpředu stojí.'],['CDCF','Korekční část nouzového udržení v pruhu.'],
  ['CMCscp','Motorka na kolmé dráze v křižovatce.'],['CMFtap','Odbočení přes protijedoucí motorku.'],['CMRb · CMRs','Motorka vpředu brzdí / stojí.'],
  ['CoC','Prohlášení o shodě, které dostane každé auto.'],['CoP','Shodnost výroby se schváleným typem.'],
  ['CPFA','Běžící dospělý ze vzdálenější strany.'],['CPLA','Chodec jde stejným směrem.'],['CPMFC','Dítě před autem, řidič sešlápne plyn místo brzdy.'],['CPMRCm · CPMRCs','Couvání na jdoucí / stojící dítě.'],['CPNA','Dospělý přechází z bližší strany.'],['CPNCO','Dítě vyběhne zpoza zaparkovaných aut.'],['CPTA','Odbočení přes chodce.'],
- ['CSF','Korekční funkce řízení podle EHK č. 79.'],['CSMS','Systém řízení kybernetické bezpečnosti, EHK č. 155.'],
+ ['Cut-in · Cut-out','Auto se zařadí těsně před nás · auto před námi uhne a odkryje překážku.'],['CSF','Korekční funkce řízení podle EHK č. 79.'],['CSMS','Systém řízení kybernetické bezpečnosti, EHK č. 155.'],
  ['DCA','Pokyn okamžitě převzít řízení (EHK č. 171).'],['DCAS','Řídicí asistenční systém: trvalá podpora podélně i příčně, odpovídá řidič.'],['DDAW','Varování při ospalosti a nepozornosti, (EU) 2021/1341.'],['DMS · DSM','Sledování stavu řidiče.'],
  ['Dossier','Písemné doložení, které výrobce předá Euro NCAP před testem.'],['DTLE','Vzdálenost kola od hrany čáry nebo vozovky, záporná = už za ní.'],['Dual Rating','Dvojí hodnocení: základ a vůz se Safety Packem.'],
  ['EBT','Atrapa cyklisty.'],['EHK OSN','Evropská hospodářská komise OSN; pod ní vznikají předpisy „R“ (anglicky UNECE).'],['ELK','Nouzové udržení v pruhu v Euro NCAP. V zákoně ELKS.'],['EMT','Atrapa motorky.'],['EOR','Výzva sledovat silnici.'],['EPT','Atrapa chodce; EPTc = dítě.'],['ESF','Nouzová funkce řízení podle EHK č. 79.'],['ESS','V Euro NCAP podpora vyhýbacího manévru; v předpisech také signalizace nouzového brzdění.'],
- ['Extended Range','Rozšířená část mřížky scénáře, 10 % bodů.'],['FCW','Varování před čelní srážkou.'],['FTTI','Doba, za kterou porucha může vést k nebezpečné události.'],
+ ['Extended Range','Rozšířená část mřížky scénáře, 10 % bodů.'],['FCW','Varování před čelní srážkou.'],['Front Assist','Koncernový název pro varování a nouzové brzdění vpředu (FCW + AEB).'],['FSRA · LSRA','ACC pro celý rozsah rychlostí až do zastavení · jen pro omezený rozsah (ISO 15622).'],['FTTI','Doba, za kterou porucha může vést k nebezpečné události.'],
  ['GRVA','Pracovní skupina OSN pro automatizovaná vozidla, chystá předpisy pro asistenty.'],['GSR','Nařízení o obecné bezpečnosti (EU) 2019/2144.'],['GVT','Atrapa auta.'],
  ['HARA','Analýza nebezpečí a posouzení rizik podle ISO 26262.'],['HiL · SiL · MiL','Zkoušení s hardwarem, softwarem nebo modelem ve smyčce.'],['HMI','Rozhraní mezi řidičem a autem.'],['HOR','Výzva vrátit ruce na volant.'],
  ['iACC','Tempomat, který si rychlost bere z platného limitu.'],['ISA','Inteligentní asistent rychlosti.'],['KSS','Devítistupňová stupnice ospalosti (Karolinska).'],['LDW','Varování před vyjetím z pruhu.'],['LKA','Udržování v pruhu.'],
  ['M1 · N1','Osobní auta (do 8 míst + řidič) · užitkové do 3,5 t.'],['MRM','Manévr minimálního rizika: bezpečné zastavení.'],['ODD','Podmínky, pro které je funkce navržená.'],['OTA','Aktualizace na dálku.'],
- ['PBC','Součinitel přilnavosti při brzdění. Zkoušky chtějí aspoň 0,9.'],['PTW','Motorové dvoukolo.'],['RMF','Funkce zmírnění rizika: zastaví auto s nereagujícím řidičem.'],['Robustness Layers','Ztížené podmínky ke Standard Range, 10 % bodů.'],['RXSWIN','Označení softwaru rozhodného pro schválení typu.'],
- ['Safety Pack','Balíček výbavy pro druhé hodnocení; musí ho mít aspoň polovina prodaných aut.'],['SCF','Funkce řízení rychlosti.'],['Self-claim','Predikce výrobce bez dalších důkazů. Přísnější srážky.'],['SfS','Rozjezd z klidu.'],['SLIF · SLWF','Informace o rychlostním limitu · varování při jeho překročení.'],['SOTIF','Bezpečnost zamýšlené funkce, ISO 21448.'],['Standard Range','Základní část mřížky scénáře, 80 % bodů.'],['SUMS','Systém řízení aktualizací softwaru, EHK č. 156.'],
+ ['Phantom braking','Falešné brzdění bez zjevného důvodu.'],['PBC','Součinitel přilnavosti při brzdění. Zkoušky chtějí aspoň 0,9.'],['PTW','Motorové dvoukolo.'],['RMF','Funkce zmírnění rizika: zastaví auto s nereagujícím řidičem.'],['Robustness Layers','Ztížené podmínky ke Standard Range, 10 % bodů.'],['RXSWIN','Označení softwaru rozhodného pro schválení typu.'],
+ ['Safety Pack','Balíček výbavy pro druhé hodnocení; musí ho mít aspoň polovina prodaných aut.'],['SCF','Funkce řízení rychlosti.'],['Self-claim','Predikce výrobce bez dalších důkazů. Přísnější srážky.'],['SfS','Rozjezd z klidu.'],['SLIF · SLWF','Informace o rychlostním limitu · varování při jeho překročení.'],['SOV','Druhé vozidlo ve zkoušce, například to, které uhne a odkryje stojící cíl.'],['SOTIF','Bezpečnost zamýšlené funkce, ISO 21448.'],['Standard Range','Základní část mřížky scénáře, 80 % bodů.'],['SUMS','Systém řízení aktualizací softwaru, EHK č. 156.'],
  ['Technická zkušebna','Organizace, která pro schvalovací orgán provádí zkoušky.'],['THW','Časový odstup od vozidla vpředu.'],['True Negative','Situace, kdy systém zasáhnout nemá a nezasáhne.'],['TTC','Čas do srážky při nezměněném pohybu.'],
  ['VATS','Opakované krátké odvracení pozornosti.'],['Virtual Testing','Predikce ze simulace s kvalifikovaným modelem.'],['VRU','Zranitelní účastníci: chodci, cyklisté, motorkáři.'],['VUT','Zkoušené vozidlo.'],['WP.29','Světové fórum OSN pro předpisy o vozidlech; schvaluje předpisy EHK.'],
 ];
@@ -689,6 +799,20 @@ function brzdeni({v,vt=0,a=8,tr=.3,ttc=1.2}){ // km/h, m/s², s
   const t=(lo+hi)/2, vi=t<=tr?dv-a*t*t/(2*tr):dv-a*tr/2-a*(t-tr);
   return {vi:Math.max(0,vi)*3.6,ttcReq:req/dv,zbyva:0};
 }
+/* předání ACC → AEB: ACC brzdí po potvrzení cíle, AEB zasáhne, když potřebné zpomalení překročí mez */
+function predani({v,vt=0,D=150,tc=.8,aa=4,j=3,ax=6,ab=9}){ // km/h, m, s, m/s², m/s³
+  const dv0=(v-vt)/3.6; if(dv0<=0) return null;
+  let d=Math.min(D,dv0*10,250),dv=dv0,a=0,t=0,vA=null; const dt=.002,d0=d;
+  while(dv>0&&d>0){
+    if(vA===null&&t>=tc&&dv*dv/(2*d)>=ax) vA=dv;
+    if(vA!==null) a=Math.min(ab,a+ab/.3*dt); else if(t>=tc) a=Math.min(aa,a+j*dt);
+    d-=dv*dt-a*dt*dt/2; dv-=a*dt; t+=dt;
+  }
+  const vi=dv>0?dv*3.6:0, ubral=(dv0-(vA!==null?vA:Math.max(0,dv)))*3.6;
+  const b=vA===null&&!vi?'g':ubral>15?'o':'s';
+  return {b,body:b==='g'?1:b==='o'?.5:0,vA:vA===null?null:vA*3.6,ubral,vi,d0,dosah:dv0*tc+drahaKNule(dv0,aa,aa/j)};
+}
+const ttcBrzda=(dv,a,tr=.3)=>drahaKNule(dv,a,tr)/dv, ttcVolant=(y=2,ay=7)=>Math.sqrt(2*y/ay);
 /* nejvyšší povolená nárazová rychlost, EHK č. 152, M1; auto: maximální hmotnost / pohotovostní */
 function r152(v,co){
   const T={auto:[[40,0],[42,10],[45,15],[50,25],[55,30],[60,35]],kolo:[[38,0],[40,10],[45,25],[50,30],[55,35],[60,40]]}[co==='kolo'?'kolo':'auto'];
@@ -751,7 +875,7 @@ function skore(s,m={},lay=0){
   const std=zao(ps*s.p[0]), ext=ke*s.p[1], rob=ps>=.5?s.p[2]/s.lay*Math.min(lay,s.lay):0;
   return {std,ext,rob,sum:std+ext+rob,max:s.p[0]+s.p[1]+s.p[2],ps,pe,ns,ne};
 }
-window.adas={hvezdy,barva,brzdeni,r152,pruh,lamMez,kmDukaz,asil,SC,skore,druh,dovolene};
+window.adas={hvezdy,barva,brzdeni,predani,ttcBrzda,ttcVolant,r152,pruh,lamMez,kmDukaz,asil,SC,skore,druh,dovolene};
 </script>
 
 <script id="ui">
@@ -774,22 +898,24 @@ const studie=k=>{const s=STU[k];return `<div class="st"><div class="h">${s.t}</d
 
 /* ===== funkce ===== */
 function vFn(id){
-  if(!id) return S.f?vFn(S.f):vPick();
+  if(!id) return vFn(FN[S.f]?S.f:FO[0]);
   const f=FN[id]; if(!f) return vPick();
-  const st=Object.keys(STU).filter(k=>STU[k].f.includes(id));
+  const st=f.st||Object.keys(STU).filter(k=>STU[k].f.includes(id)), cast=l=>(l||[]).map(x=>ac('a-'+x.id,x.n,x.d,x.h+srcs(x.src))).join('');
+  const nas=(({podel:['predani','mrizka','brzdeni','dukaz'],aeb:['mrizka','brzdeni','predani'],acc:['predani'],lss:['pruh']})[id]||[]).map(k=>TOOLS.find(t=>t[0]===k));
   V.innerHTML=`<section class="hero"><div class="kick"><span>${f.z}</span><a href="#/f/vyber">Jiná funkce</a></div><h1>${f.n}</h1><p class="lead">${f.lead}</p>
   <div class="facts">${f.facts.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div></section>
   <h2 class="sec">Co potřebuješ vědět</h2>
   <div class="rows">
+  ${cast(f.pre)}
   ${ac('a-ncap','Euro NCAP',f.ncap.d,f.ncap.h+srcs(f.ncap.src))}
   ${ac('a-law','Homologace',f.law.d,f.law.h+srcs(f.law.src))}
-  ${ac('a-vs','Zákon a hvězdy vedle sebe','Co stačí ke schválení a co chce hodnocení navíc',`<div class="tw"><table><tr><th></th><th>Zákon</th><th>Euro NCAP</th></tr>${f.vs.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`)}
+  ${ac('a-vs',...(f.vsn||['Zákon a hvězdy vedle sebe','Co stačí ke schválení a co chce hodnocení navíc']),`<div class="tw"><table><tr>${(f.vsh||['','Zákon','Euro NCAP']).map(x=>`<th>${x}</th>`).join('')}</tr>${f.vs.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`)}
+  ${cast(f.post)}
   ${ac('a-trap','Kde to vázne','Místa, na která si dát pozor',`<ul>${f.traps.map(x=>`<li>${x}</li>`).join('')}</ul><p class="note">Tahle část je můj úsudek nad dokumenty a studiemi, ne citace předpisu.</p>`)}
   ${st.length?ac('a-stu','Co ukazují studie',st.length+(st.length<5?' zdroje':' zdrojů')+' s hlavním číslem',st.map(studie).join('')):''}
   ${ac('a-ask','Otázky na první schůzky','S kým si co vyjasnit',`<ol>${f.ask.map(x=>`<li>${x}</li>`).join('')}</ol><div class="btns"><button class="btn sm" data-a="copyAsk" data-id="${id}">Zkopírovat</button></div>`)}
   </div>
-  ${id==='aeb'?`<h2 class="sec">K tomu výpočty</h2><div class="rows"><a class="row" href="#/n/mrizka"><span class="t"><span class="n">Predikční mřížka</span><span class="d" style="display:block">Vybarvi políčka a uvidíš body ze 60</span></span>${CH}</a><a class="row" href="#/n/brzdeni"><span class="t"><span class="n">Brzdění a TTC</span><span class="d" style="display:block">Kdy musí zásah přijít</span></span>${CH}</a></div>`:''}
-  ${id==='lss'?`<h2 class="sec">K tomu výpočet</h2><div class="rows"><a class="row" href="#/n/pruh"><span class="t"><span class="n">Vyjetí z pruhu</span><span class="d" style="display:block">Jak daleko za čáru auto dojede</span></span>${CH}</a></div>`:''}
+  ${nas.length?`<h2 class="sec noprint">K tomu výpočty</h2><div class="rows noprint">${nas.map(t=>`<a class="row" href="#/n/${t[0]}"><span class="t"><span class="n">${t[1]}</span><span class="d" style="display:block">${t[2]}</span></span>${CH}</a>`).join('')}</div>`:''}
   <h2 class="sec noprint">Moje poznámky</h2>
   <div class="noprint"><textarea id="note" placeholder="Jména, odkazy, otevřené otázky…" aria-label="Moje poznámky k funkci">${esc(S.note[id]||'')}</textarea>
   <p class="note" style="margin-top:8px">Zůstávají jen v tomhle zařízení. Interní informace z práce sem přesto nepiš.</p></div>
@@ -799,16 +925,16 @@ function vFn(id){
 }
 function vPick(){
   V.innerHTML=`<section class="hero"><h1>Kterou funkci máš na starost?</h1><p class="lead">Podle výběru se seřadí požadavky Euro NCAP, homologace i podklady. Změnit to jde kdykoli.</p></section>
-  <div class="rows" style="margin-top:22px">${FO.map(k=>`<button class="row" data-a="pick" data-id="${k}"><span class="t"><span class="n">${FN[k].n}</span><span class="d" style="display:block">${FN[k].s}</span></span><span class="v">${k===S.f?'vybráno':FN[k].z.split(' · ')[0]}</span>${CH}</button>`).join('')}</div>`;
+  <div class="rows" style="margin-top:22px">${FO.map(k=>`<button class="row" data-a="pick" data-id="${k}"><span class="t"><span class="n">${FN[k].n}</span><span class="d" style="display:block">${FN[k].s}</span></span><span class="v">${k===(S.f||FO[0])?'vybráno':FN[k].z.split(' · ')[0]}</span>${CH}</button>`).join('')}</div>`;
 }
 
 /* ===== výpočty ===== */
-const TOOLS=[['hvezdy','Hvězdy','Kolik hvězd dají čtyři stupně v roce 2026, 2027 a 2028'],['mrizka','Predikční mřížka','Čelní srážky: vybarvi políčka, spočítej body ze 60'],['brzdeni','Brzdění a TTC','Zbytková rychlost, barva Euro NCAP a mez EHK č. 152'],['pruh','Vyjetí z pruhu','Úhel nájezdu, čas k čáře a přesah'],['dukaz','Kilometry pro důkaz','Kolik najezdit, aby falešné zásahy něco znamenaly'],['asil','ASIL','Závažnost, vystavení a ovladatelnost']];
+const TOOLS=[['predani','Předání ACC → AEB','Stihne to tempomat sám, nebo musí zasáhnout Front Assist'],['hvezdy','Hvězdy','Kolik hvězd dají čtyři stupně v roce 2026, 2027 a 2028'],['mrizka','Predikční mřížka','Čelní srážky: vybarvi políčka, spočítej body ze 60'],['brzdeni','Brzdění a TTC','Zbytková rychlost, barva Euro NCAP a mez EHK č. 152'],['pruh','Vyjetí z pruhu','Úhel nájezdu, čas k čáře a přesah'],['dukaz','Kilometry pro důkaz','Kolik najezdit, aby falešné zásahy něco znamenaly'],['asil','ASIL','Závažnost, vystavení a ovladatelnost']];
 function vN(id){
   const t=TOOLS.find(x=>x[0]===id);
   if(!t){V.innerHTML=`<section class="hero"><h1>Výpočty</h1></section><div class="rows" style="margin-top:20px">${TOOLS.map(x=>`<a class="row" href="#/n/${x[0]}"><span class="t"><span class="n">${x[1]}</span><span class="d" style="display:block">${x[2]}</span></span>${CH}</a>`).join('')}</div><p class="foot">Zjednodušené modely pro rychlý odhad a pochopení souvislostí. Nenahrazují simulaci ani zkoušku.</p>`;return}
   V.innerHTML=`<section class="hero"><div class="kick"><a href="#/n">Výpočty</a></div><h1>${t[1]}</h1><p class="lead">${t[2]}.</p></section><div id="tool" style="margin-top:20px"></div>`;
-  ({hvezdy:tH,mrizka:tM,brzdeni:tB,pruh:tP,dukaz:tD,asil:tA})[id]($('#tool'));
+  ({predani:tT,hvezdy:tH,mrizka:tM,brzdeni:tB,pruh:tP,dukaz:tD,asil:tA})[id]($('#tool'));
 }
 const inp=(t,def)=>S.in[t]=Object.assign({},def,S.in[t]);
 const sl=(k,l,min,max,step,v,u,h='')=>`<div class="fld"><label for="i-${k}">${l}</label><output id="o-${k}"></output><input type="range" id="i-${k}" data-k="${k}" data-u="${u}" min="${min}" max="${max}" step="${step}" value="${v}">${h?`<small>${h}</small>`:''}</div>`;
@@ -818,6 +944,26 @@ function bind(root,I,calc){
   root.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;I[k]=+e.target.value;upd()});
   root.addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;const v=b.dataset.v;I[b.dataset.seg]=isNaN(v)?v:+v;$$(`[data-seg="${b.dataset.seg}"]`,root).forEach(x=>x.setAttribute('aria-pressed',x===b));upd()});
   upd();
+}
+function tT(r){
+  const I=inp('predani',{v:100,vt:0,D:150,tc:.8,aa:4,j:3,ax:6,ab:9});
+  const PRE=[['Stojící auto, 130',130,0,250],['Pomalé auto, 130 na 20',130,20,250],['Zařazení, 120 na 70',120,70,21],['Odkrytí, 70',70,0,55]];
+  r.innerHTML=`<div class="card"><div class="res r4" id="rs"></div></div>
+  <div class="btns">${PRE.map((p,i)=>`<button class="btn sm" data-pre="${i}">${p[0]}</button>`).join('')}</div>
+  <div class="card" style="margin-top:12px">${sl('v','Rychlost auta',40,130,5,I.v,'km/h')}${sl('vt','Rychlost cíle stejným směrem',0,100,5,I.vt,'km/h')}${sl('D','Na kolik metrů senzory cíl uvidí',10,250,1,I.D,'m')}${sl('tc','Za jak dlouho ho potvrdí a začnou jednat',0,3,.1,I.tc,'s')}${sl('aa','Nejsilnější brzdění ACC',2,5,.1,I.aa,'m/s²','Euro NCAP počítá jako ACC nejvýš 5.')}${sl('j','Jak rychle ACC brzdění přidává',1,10,.5,I.j,'m/s³')}${sl('ax','Kdy zasáhne Front Assist: potřebné zpomalení nad',5,9,.1,I.ax,'m/s²')}${sl('ab','Plné brzdění Front Assistu',6,10.5,.1,I.ab,'m/s²')}</div>
+  <h2 class="sec">Stejné nastavení napříč rychlostmi <small>km/h</small></h2><div class="card"><p class="note" style="margin:0">Rychlost, při které ACC předává</p><div class="band b8" id="b1"></div><p class="note" style="margin:14px 0 0">Nárazová rychlost i s Front Assistem</p><div class="band b8" id="b2"></div></div>
+  <h2 class="sec">Proč to nevyřeší jen nouzové brzdění <small>nejpozdější TTC v sekundách</small></h2><div class="card"><div class="tw" style="margin-top:0"><table id="tt"></table></div><p class="note">Tučně je to, co jde udělat později. Kde vyhrává volant, řidič při brzdění na poslední chvíli ještě nemusí cítit nebezpečí.</p></div>
+  <h2 class="sec">Předpoklady</h2><div class="b"><ul><li>Výchozí hodnoty jsou jen příklad, ne nastavení skutečného vozu.</li><li>Cíl jede stálou rychlostí. Auto začíná nejdál 10 s nebo 250 m od něj, jako v Euro NCAP.</li><li>Potřebné zpomalení = rozdíl rychlostí² ÷ (2 × vzdálenost). Front Assist na něj reaguje až po potvrzení cíle a naběhne za 0,3 s.</li><li>Barvy ACC: zelená bez zásahu Front Assistu, oranžová snížení o víc než 15 km/h, šedá míň.</li><li>U zařazení je 21 m odstup na konci manévru, u odkrytí je 55 m můj odhad, kdy se cíl ukáže.</li><li>Vyhnutí volantem: posun o 2 m s bočním zrychlením 7 m/s². Reakce řidiče se nepočítá ani u brzdění, ani u řízení.</li></ul></div>${srcs(['va','front'])}`;
+  const calc=()=>{const x=predani(I),P={g:'Zelená',o:'Oranžová',s:'Šedá'},K={g:'cg',o:'co',s:''};
+    const pol=(c,t,v)=>`<div class="${c}"><i${c?'':' style="background:var(--s3);color:var(--ink2)"'}>${t}</i>${v}</div>`;
+    $('#rs').innerHTML=!x?'<div><b>–</b><span>cíl není pomalejší než auto</span></div>':`<div><b>${x.b==='g'?'Stačí ACC':x.vA===null?'Nestihne nic':'Od '+cz(x.vA+I.vt)+' km/h'}</b><span>${x.b==='g'?'Front Assist nezasáhne':x.vA===null?'cíl se nepotvrdí včas':'brzdí Front Assist'}</span></div><div><b style="display:flex;align-items:center;gap:9px"><i class="${K[x.b]}" style="width:18px;height:18px;border-radius:6px;background:var(--c,var(--line2))"></i>${P[x.b]}</b><span>${cz(x.body,1)} bodu za ACC</span></div><div><b>${x.vi<.05?'Bez nárazu':cz(x.vi)+' km/h'}</b><span>${x.vi<.05?'obě funkce dohromady':'náraz i s Front Assistem'}</span></div><div><b>${cz(x.dosah)} m</b><span>musí být cíl vidět, aby stačilo ACC${x.dosah>x.d0+.5?' – teď je to '+cz(x.d0)+' m':''}</span></div>`;
+    const VS=R(60,130).map(v=>[v,predani({...I,v})]);
+    $('#b1').innerHTML=VS.map(([v,y])=>!y?pol('','–',v):pol(K[y.b],y.b==='g'?'✓':y.vA===null?'×':cz(y.vA+I.vt),v)).join('');
+    $('#b2').innerHTML=VS.map(([v,y])=>!y?pol('','–',v):pol(y.vi<.05?'cg':'cr',y.vi<.05?'0':cz(y.vi),v)).join('');
+    const s=ttcVolant(); $('#tt').innerHTML='<tr><th>Rozdíl rychlostí</th><th class="r">ACC</th><th class="r">Brzda</th><th class="r">Volant</th></tr>'+[30,50,80,110,130].map(k=>{const d=k/3.6,b=ttcBrzda(d,I.ab),w=(t,o)=>o?`<b>${cz(t,1)}</b>`:cz(t,1);return `<tr><td>${k} km/h</td><td class="r">${cz(ttcBrzda(d,I.aa,I.aa/I.j),1)}</td><td class="r">${w(b,b<=s)}</td><td class="r">${w(s,s<b)}</td></tr>`}).join('');
+  };
+  r.addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(!b)return;const p=PRE[b.dataset.pre];['v','vt','D'].forEach((k,i)=>{I[k]=p[i+1];const el=$('#i-'+k);el.value=I[k];el.dispatchEvent(new Event('input',{bubbles:true}))})});
+  bind(r,I,calc);
 }
 function tH(r){
   const I=inp('hvezdy',{sd:71,ca:76,cp:92,pc:95,rok:2026,red:0});
@@ -942,7 +1088,7 @@ function vZ(t){
   const dg=(g,l)=>`<h2 class="sec">${l}</h2><div class="rows">${Object.values(DOC).filter(d=>d.g===g).map(d=>`<a class="row" href="${d.u}" target="_blank" rel="noopener"><span class="t"><span class="n">${d.n}</span><span class="d" style="display:block">${d.v}</span></span>${CH}</a>`).join('')}</div>`;
   const now=new Date().toISOString().slice(0,10); let nx=false;
   const body={
-   doc:()=>dg('ncap','Euro NCAP')+dg('eu','Nařízení EU')+dg('un','Předpisy EHK OSN')+`<div class="warnb" style="margin-top:18px"><b>Verze se mění i během roku.</b> Přímé odkazy vedou na znění přečtené ${VER}. Platnou verzi vždy najdeš na stránkách Crash Avoidance a Safe Driving výše, u předpisů EHK se ptej na aktuální sérii změn.</div>`,
+   doc:()=>dg('ncap','Euro NCAP')+dg('eu','Nařízení EU')+dg('un','Předpisy EHK OSN')+dg('prax','Z provozu a servisu')+`<div class="warnb" style="margin-top:18px"><b>Verze se mění i během roku.</b> Přímé odkazy vedou na znění přečtené ${VER}. Platnou verzi vždy najdeš na stránkách Crash Avoidance a Safe Driving výše, u předpisů EHK se ptej na aktuální sérii změn.</div>`,
    osa:()=>`<h2 class="sec">Osobní auta (M1)</h2><div class="card"><div class="tl">${OSA.map(o=>{const p=o[0]<=now,c=p?'past':nx?'':(nx=true,'next');return `<div class="${c}"><b>${new Date(o[0]+'T12:00').toLocaleDateString('cs-CZ')} · ${o[1]}</b><span>${o[2]}</span></div>`}).join('')}</div></div>
      <h2 class="sec">Prahy Euro NCAP pro 5 a 4 hvězdy</h2><div class="card"><div class="tw" style="margin-top:0"><table><tr><th>Stupeň</th><th class="r">2026</th><th class="r">2027</th><th class="r">od 2028</th></tr><tr><td>Safe Driving</td><td class="r">60 / 50 %</td><td class="r">70 / 60 %</td><td class="r">80 / 70 %</td></tr><tr><td>Crash Avoidance</td><td class="r">70 / 60 %</td><td class="r">80 / 70 %</td><td class="r">80 / 70 %</td></tr><tr><td>Crash Protection, Post-Crash</td><td class="r">80 / 70 %</td><td class="r">80 / 70 %</td><td class="r">80 / 70 %</td></tr></table></div></div>
      <div class="warnb"><b>K ověření:</b> předpis OSN pro automatizované řízení (ADS) byl přijat 24. 6. 2026; zdroje se rozcházejí, zda platí od léta 2026, nebo od ledna 2027. U malých sérií a zvláštních vozidel má varování při rozptýlení pozdější termíny – (EU) 2026/1188.</div>${srcs(['gsr','overall','vss'])}`,
@@ -962,7 +1108,7 @@ let IDX;
 function index(){ if(IDX) return IDX; IDX=[];
   const add=(n,d,h,x='')=>IDX.push({n,d,h,q:norm(n+' '+d+' '+x),nn:norm(n)});
   FO.forEach(k=>{const f=FN[k];add(f.n,f.z,'#/f/'+k,f.lead);
-    [['ncap','Euro NCAP',plain(f.ncap.h)],['law','Homologace',plain(f.law.h)],['vs','Zákon a hvězdy',f.vs.flat().join(' ')],['trap','Kde to vázne',plain(f.traps.join(' '))],['ask','Otázky',f.ask.join(' ')]].forEach(([a,l,t])=>IDX.push({n:f.n+' – '+l,d:'',t,h:'#/f/'+k+'/'+a,q:norm(f.n+' '+l+' '+t),nn:norm(f.n+l)}))});
+    [['ncap','Euro NCAP',plain(f.ncap.h)],['law','Homologace',plain(f.law.h)],['vs',f.vsn?f.vsn[0]:'Zákon a hvězdy',f.vs.flat().join(' ')],...[...(f.pre||[]),...(f.post||[])].map(x=>[x.id,x.n,plain(x.h)]),['trap','Kde to vázne',plain(f.traps.join(' '))],['ask','Otázky',f.ask.join(' ')]].forEach(([a,l,t])=>IDX.push({n:f.n+' – '+l,d:'',t,h:'#/f/'+k+'/'+a,q:norm(f.n+' '+l+' '+t),nn:norm(f.n+l)}))});
   GL.forEach(g=>add(g[0],g[1],'#/z/slo'));
   TOOLS.forEach(t=>add(t[1],t[2],'#/n/'+t[0]));
   Object.values(DOC).forEach(d=>add(d.n,d.v,d.u));
