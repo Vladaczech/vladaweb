@@ -21,6 +21,26 @@
    "updated": "2026-11-27"
   },
   {
+   "id": "pvs03",
+   "file": "pvs03.json",
+   "name": "PVS 03 – Výrobní systémy",
+   "group": "Projektování výrobních systémů",
+   "desc": "Lekce 3: pojem a složky výrobního systému, toky, typy výroby, uspořádání, pružnost, hierarchie řízení, využití ploch, OEE, digitální nástroje.",
+   "color": "#3b7ff2",
+   "count": 32,
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "pvs04",
+   "file": "pvs04.json",
+   "name": "PVS 04 – Výrobní procesy",
+   "group": "Projektování výrobních systémů",
+   "desc": "Lekce 4: pojem procesu, hierarchie a role, druhy procesů, push a pull, techniky zobrazení (CPM, PERT, Gantt, plavecké dráhy), analýza, změny a návrh procesu.",
+   "color": "#0e9fb3",
+   "count": 32,
+   "updated": "2026-12-26"
+  },
+  {
    "id": "pvs05",
    "file": "pvs05.json",
    "name": "PVS 05 – Podpůrné procesy",
@@ -29,6 +49,16 @@
    "color": "#8e4ec6",
    "count": 115,
    "updated": "2026-11-27"
+  },
+  {
+   "id": "pvs05b",
+   "file": "pvs05b.json",
+   "name": "PVS 05b – Dodavatelsko-odběratelské řetězce",
+   "group": "Projektování výrobních systémů",
+   "desc": "Lekce 5: články řetězce (OEM, Tier 1–3, distributor, dealer), ukazatele dodávek, modely řetězce, vztahy s dodavateli, informační systémy, rizika a odolnost.",
+   "color": "#c98417",
+   "count": 28,
+   "updated": "2026-12-26"
   },
   {
    "id": "pvs06",
@@ -147,8 +177,8 @@
    "group": "Základy udržitelného rozvoje",
    "desc": "Mitigace, adaptace, resilience, ESG a CSRD, DNSH, dekarbonizace, Agenda 2030 a 17 SDG, Strategický rámec ČR 2030, environmentální reporting, Pakt starostů, Green Procurement, Fahrradakademie, udržitelná turistika, zelené budovy, oběhové hospodářství, emise a výroba elektřiny.",
    "color": "#2c9465",
-   "count": 50,
-   "updated": "2026-11-28"
+   "count": 51,
+   "updated": "2026-12-26"
   },
   {
    "id": "zur06",
@@ -189,6 +219,96 @@
    "color": "#5b6fd6",
    "count": 69,
    "updated": "2026-12-25"
+  },
+  {
+   "id": "frpi01",
+   "file": "frpi01.json",
+   "name": "FRI 01 – Finanční řízení podnikových inovací",
+   "group": "Finanční řízení podnikových inovací",
+   "desc": "Investice a NPV, bod zvratu, časová hodnota peněz, finanční analýza, pracovní kapitál, riziko a CAPM, WACC, plánování, oceňování, fúze, dluhopisy.",
+   "color": "#2c9465",
+   "count": 89,
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "ind401",
+   "file": "ind401.json",
+   "name": "P40 01 – Průmysl 4.0",
+   "group": "Průmysl 4.0",
+   "desc": "Průmyslové revoluce a české země, průmyslová politika a iniciativy států, technologické předpoklady, samořiditelná auta, bezpečnost a role státu.",
+   "color": "#5b6fd6",
+   "count": 51,
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "ksys01",
+   "file": "ksys01.json",
+   "name": "KSYS 01 – Základy, vedení, optika a mobilní sítě",
+   "group": "Komunikační systémy a sítě",
+   "desc": "Přednášky 1–7: signál, historie, metalické vedení a xDSL, telefonní síť, optika, mobilní sítě, multiplexy, CDMA a modulace.",
+   "color": "#3b7ff2",
+   "count": 100,
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "ksys02",
+   "file": "ksys02.json",
+   "name": "KSYS 02 – Satelity, televize, Wi-Fi, NGN, IoT a trh",
+   "group": "Komunikační systémy a sítě",
+   "desc": "Přednášky 8–14: satelity, digitální televize a IPTV, Wi-Fi, NGN a síťové modely, internet věcí, trh, standardizace, regulace a výstavba sítí.",
+   "color": "#0e9fb3",
+   "count": 93,
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "prdo01",
+   "file": "prdo01.json",
+   "name": "DOP 01 – Projekty v dopravě",
+   "group": "Projekty v dopravě",
+   "desc": "Koncepce a zadání dopravních projektů, dokumentace, studie, územní plánování, EIA a SEA, Natura 2000, TEN-T, logistická centra, financování a PPP, Value Engineering.",
+   "color": "#c98417",
+   "count": 72,
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "stan01",
+   "file": "stan01.json",
+   "name": "STA 01 – Statistická analýza",
+   "group": "Statistická analýza",
+   "desc": "Popisná statistika, pravděpodobnost, odhady a testy, kontingenční tabulky, analýza rozptylu, regrese a korelace, časové řady, vícerozměrné metody.",
+   "color": "#d6409f",
+   "count": 59,
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "strr01",
+   "file": "strr01.json",
+   "name": "STR 01 – Strategické plánování ve veřejném sektoru",
+   "group": "Strategické řízení",
+   "desc": "Přístupy a metody, vývoj v Česku, struktura strategického plánu a časové horizonty, participace veřejnosti.",
+   "color": "#8e4ec6",
+   "count": 39,
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "strr02",
+   "file": "strr02.json",
+   "name": "STR 02 – Strategie firem a mezinárodní prostředí",
+   "group": "Strategické řízení",
+   "desc": "Tvorba strategie, analytické nástroje, školy strategického řízení, vstup na zahraniční trhy, outsourcing, konkurenceschopnost, CSR a CSV.",
+   "color": "#8e4ec6",
+   "count": 51,
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "tchm01",
+   "file": "tchm01.json",
+   "name": "TCH 01 – Technologie pro chytrá města",
+   "group": "Technologie pro chytrá města",
+   "desc": "Smart City, udržitelný rozvoj, mobilita, GIS, internet věcí, chytré budovy a BIM, průmyslové revoluce, zemědělství, participace, umělá inteligence.",
+   "color": "#0e9fb3",
+   "count": 83,
+   "updated": "2026-12-26"
   }
  ],
  "tests": [
@@ -217,6 +337,30 @@
    "updated": "2026-11-27"
   },
   {
+   "id": "pvs03-test",
+   "file": "pvs03-test.json",
+   "name": "Test PVS 03 – Výrobní systémy",
+   "group": "Projektování výrobních systémů",
+   "desc": "Otázky ABCD i otevřené k tématu Výrobní systémy.",
+   "deck": "pvs03",
+   "abcd": 26,
+   "open": 6,
+   "count": 32,
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "pvs04-test",
+   "file": "pvs04-test.json",
+   "name": "Test PVS 04 – Výrobní procesy",
+   "group": "Projektování výrobních systémů",
+   "desc": "Otázky ABCD i otevřené k tématu Výrobní procesy.",
+   "deck": "pvs04",
+   "abcd": 27,
+   "open": 6,
+   "count": 33,
+   "updated": "2026-12-26"
+  },
+  {
    "id": "pvs05-test",
    "file": "pvs05-test.json",
    "name": "Test PVS 05 – Podpůrné procesy",
@@ -227,6 +371,18 @@
    "open": 12,
    "count": 62,
    "updated": "2026-11-27"
+  },
+  {
+   "id": "pvs05b-test",
+   "file": "pvs05b-test.json",
+   "name": "Test PVS 05b – Dodavatelsko-odběratelské řetězce",
+   "group": "Projektování výrobních systémů",
+   "desc": "Otázky ABCD i otevřené k tématu Dodavatelsko-odběratelské řetězce.",
+   "deck": "pvs05b",
+   "abcd": 25,
+   "open": 6,
+   "count": 31,
+   "updated": "2026-12-26"
   },
   {
    "id": "pvs06-test",
@@ -368,9 +524,9 @@
    "desc": "Otázky ABCD i otevřené k tématu Nové trendy v udržitelném rozvoji.",
    "deck": "zur05",
    "abcd": 29,
-   "open": 8,
-   "count": 37,
-   "updated": "2026-11-28"
+   "open": 9,
+   "count": 38,
+   "updated": "2026-12-26"
   },
   {
    "id": "zur06-test",
@@ -419,6 +575,114 @@
    "open": 12,
    "count": 57,
    "updated": "2026-12-25"
+  },
+  {
+   "id": "frpi01-test",
+   "file": "frpi01-test.json",
+   "name": "Test FRI 01 – Finanční řízení podnikových inovací",
+   "group": "Finanční řízení podnikových inovací",
+   "desc": "Otázky ABCD i otevřené k tématu Finanční řízení podnikových inovací.",
+   "deck": "frpi01",
+   "abcd": 40,
+   "open": 10,
+   "count": 50,
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "ind401-test",
+   "file": "ind401-test.json",
+   "name": "Test P40 01 – Průmysl 4.0",
+   "group": "Průmysl 4.0",
+   "desc": "Otázky ABCD i otevřené k tématu Průmysl 4.0.",
+   "deck": "ind401",
+   "abcd": 34,
+   "open": 10,
+   "count": 44,
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "ksys01-test",
+   "file": "ksys01-test.json",
+   "name": "Test KSYS 01 – Základy, vedení, optika a mobilní sítě",
+   "group": "Komunikační systémy a sítě",
+   "desc": "Otázky ABCD i otevřené k tématu Základy, vedení, optika a mobilní sítě.",
+   "deck": "ksys01",
+   "abcd": 41,
+   "open": 10,
+   "count": 51,
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "ksys02-test",
+   "file": "ksys02-test.json",
+   "name": "Test KSYS 02 – Satelity, televize, Wi-Fi, NGN, IoT a trh",
+   "group": "Komunikační systémy a sítě",
+   "desc": "Otázky ABCD i otevřené k tématu Satelity, televize, Wi-Fi, NGN, IoT a trh.",
+   "deck": "ksys02",
+   "abcd": 38,
+   "open": 10,
+   "count": 48,
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "prdo01-test",
+   "file": "prdo01-test.json",
+   "name": "Test DOP 01 – Projekty v dopravě",
+   "group": "Projekty v dopravě",
+   "desc": "Otázky ABCD i otevřené k tématu Projekty v dopravě.",
+   "deck": "prdo01",
+   "abcd": 35,
+   "open": 15,
+   "count": 50,
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "stan01-test",
+   "file": "stan01-test.json",
+   "name": "Test STA 01 – Statistická analýza",
+   "group": "Statistická analýza",
+   "desc": "Otázky ABCD i otevřené k tématu Statistická analýza.",
+   "deck": "stan01",
+   "abcd": 27,
+   "open": 10,
+   "count": 37,
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "strr01-test",
+   "file": "strr01-test.json",
+   "name": "Test STR 01 – Strategické plánování ve veřejném sektoru",
+   "group": "Strategické řízení",
+   "desc": "Otázky ABCD i otevřené k tématu Strategické plánování ve veřejném sektoru.",
+   "deck": "strr01",
+   "abcd": 25,
+   "open": 6,
+   "count": 31,
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "strr02-test",
+   "file": "strr02-test.json",
+   "name": "Test STR 02 – Strategie firem a mezinárodní prostředí",
+   "group": "Strategické řízení",
+   "desc": "Otázky ABCD i otevřené k tématu Strategie firem a mezinárodní prostředí.",
+   "deck": "strr02",
+   "abcd": 27,
+   "open": 11,
+   "count": 38,
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "tchm01-test",
+   "file": "tchm01-test.json",
+   "name": "Test TCH 01 – Technologie pro chytrá města",
+   "group": "Technologie pro chytrá města",
+   "desc": "Otázky ABCD i otevřené k tématu Technologie pro chytrá města.",
+   "deck": "tchm01",
+   "abcd": 31,
+   "open": 25,
+   "count": 56,
+   "updated": "2026-12-26"
   }
  ]
 }
